@@ -5,6 +5,7 @@
     python3 tests/run.py doors                          # one check by name
 Screenshots go to tests/shots/ so you can look at the result too.
 """
+import itertools
 import json
 import re
 import sys
@@ -429,15 +430,63 @@ def walk(g, touch):
         g.pg.keyboard.press('e')
 
 
+SIZES = {'laptop': (1280, 720), 'tablet': (1024, 768), 'upright': (820, 1180), 'pane': (665, 800), 'phone': (390, 780)}
+
+
+def cables(browser):
+    """However fast the plugs go in, the link light is only ever explained as the Ethernet cable's, and the panel stays the same height."""
+    size = itertools.cycle(['tablet', 'phone', 'upright', 'pane', 'laptop'])
+    for mode, (first, second), (wait, still) in itertools.product(
+            ['recruit', 'operator'], [('net', 'power'), ('power', 'net')], [(0, False), (1400, False), (0, True)]):
+        z = next(size)
+        g = Game(browser, f'cables-{z}-{mode}-{first}-{"still" if still else "slow" if wait else "fast"}', *SIZES[z], False, mode,
+                 mission='welcome', still=still, spy=SPY)
+        g.use('laptop')
+        g.pg.wait_for_selector('.lap')
+        g.wait(450)
+        g.press('#send')
+        g.press('#look')
+        box = lambda: g.pg.evaluate("['#panel', '#send'].map(q => document.querySelector(q).getBoundingClientRect()).map(r => [r.top, r.height])")
+        before = box()
+        for k in (first, second):
+            g.press(f'[data-plug={k}]')
+            g.press(f'[data-hole={k}]')
+            assert box() == before, f'the panel jumped, {g.name}'
+            g.wait(wait)
+        g.wait(1200)
+        g.shot('both')
+        assert box() == before, f'the panel jumped, {g.name}'
+        assert g.pg.evaluate('(p => p.scrollHeight <= p.clientHeight)(document.querySelector("#panel"))'), f'it all fits, {g.name}'
+        ethernet, light, power = (
+            ('It carries messages.', 'See the green light?', 'That is the power cable. It brings electricity.') if mode == 'recruit' else
+            ('all the way to the server bay.', 'The green link light means', 'That is the power cable. It brings electricity'))
+        flat = lambda t: re.sub(r'\s+', ' ', t)
+        for t in map(flat, g.pg.evaluate('[...seen]')):
+            assert light not in t or f'{ethernet} {light}' in t, f'the link light explained as something else, {g.name}: {t}'
+        for part in (ethernet, light, power):
+            assert part in flat(g.text('#log')), f'"{part}" cannot be read, {g.name}'
+        g.done()
+
+
+def whole_planet(g):
+    """The planet behind the bridge used to be cut off where the painted ship ends, 180 past the hull."""
+    for a, b in [((2830, 60), (2850, 60)), ((2620, -170), (2620, -190))]:  # either side of the old edges
+        (x, y), (u, v) = [g.pg.evaluate(f'suspectPacket.toScreen({p[0]}, {p[1]})') for p in (a, b)]
+        seen = g.pg.evaluate("""p => p.map(([x, y]) => { const c = document.querySelector('#view'), k = c.width / innerWidth;
+            return [...c.getContext('2d').getImageData(x * k, y * k, 1, 1).data] })""", [[x, y], [u, v]])
+        assert seen[0][0] > 40 and max(abs(m - n) for m, n in zip(*seen)) < 12, f'the planet is cut off: {seen}'
+
+
 def welcome(browser):
-    """Level 1 from the airlock to the win card: both modes, four sizes, touch or keys alone, either cable first, with and without motion."""
-    sizes = {'laptop': (1280, 720), 'tablet': (1024, 768), 'pane': (665, 800), 'phone': (390, 780)}
+    """Level 1 from the airlock to the win card: both modes, five sizes, touch or keys alone, either cable first, with and without motion."""
+    cables(browser)
     for size, mode, touch, first, still, skip in [
             ('tablet', 'recruit', True, 'net', False, False), ('tablet', 'operator', True, 'power', False, True),
             ('laptop', 'recruit', False, 'power', False, True), ('laptop', 'operator', False, 'net', False, False),
             ('pane', 'recruit', False, 'net', True, False), ('pane', 'operator', True, 'power', False, True),
+            ('upright', 'recruit', True, 'net', False, False), ('upright', 'operator', True, 'power', True, False),
             ('phone', 'recruit', True, 'power', False, True), ('phone', 'operator', True, 'net', True, False)]:
-        g = Game(browser, f'welcome-{size}-{mode}', *sizes[size], touch, mode, start=False, still=still, spy=SPY)
+        g = Game(browser, f'welcome-{size}-{mode}', *SIZES[size], touch, mode, start=False, still=still, spy=SPY)
         easy, kb = mode == 'recruit', g.pg.keyboard
         assert 'Welcome Aboard' in g.text('#play'), 'a new player starts with level 1'
         g.press(f'[data-m={mode}]')
@@ -514,13 +563,15 @@ def welcome(browser):
         assert g.mode() == 'watch' and 'Commander Juno' not in g.text('#feed'), 'the hello is still on its way'
         g.shot('8-on-its-way')
         if skip:
-            g.pg.touchscreen.tap(sizes[size][0] / 2, sizes[size][1] / 2) if touch else kb.press('x')
+            g.pg.touchscreen.tap(SIZES[size][0] / 2, SIZES[size][1] / 2) if touch else kb.press('x')
             g.wait(150)
         else:
             g.pg.wait_for_function("document.querySelector('#feed').innerText.includes('Loud and clear')", timeout=1500 if still else 6000)
         assert 'Loud and clear' in g.text('#feed'), 'Juno answers'
         g.wait(900)
         g.shot('9-hello')
+        if size == 'upright':
+            whole_planet(g)
         g.pg.wait_for_selector('.medals', timeout=9000)
         g.wait(200)
         g.shot('10-win')

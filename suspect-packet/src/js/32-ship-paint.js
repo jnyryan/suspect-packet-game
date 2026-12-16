@@ -44,6 +44,26 @@ function hazard(g, x, y, w, h) {
   }
   g.restore();
 }
+/* Space goes straight onto the screen, behind the painted ship, so there is no edge to see however far out the camera looks.
+   The painting has its own stars, and these carry on where it stops. x0 to x1 and y0 to y1 is what is in view */
+const PLANET = { x: W + 40, y: -40, r: 200 };
+const star = (g, x, y, a, b) => C(g, x, y, a * 2 + 0.5, b > 0.8 ? '#ffce8a' : '#b9cfd0', 0);
+function sky(g, x0, y0, x1, y1) {
+  const cell = 215; // four stars in each, about as many as the painting has
+  for (let i = Math.floor(x0 / cell); i * cell < x1; i++)
+    for (let j = Math.floor(y0 / cell); j * cell < y1; j++)
+      for (let n = 0; n < 4; n++) {
+        const r = (k) => {
+            const v = Math.sin(i * 127.1 + j * 311.7 + n * 74.7 + k * 39.3) * 43758.5;
+            return v - Math.floor(v);
+          },
+          x = (i + r(0)) * cell,
+          y = (j + r(1)) * cell;
+        if (x < -M || x > W + M || y < -M || y > H + M) star(g, x, y, r(2), r(3));
+      }
+  C(g, PLANET.x, PLANET.y, PLANET.r, '#4a2c22', 0);
+  C(g, PLANET.x - 28, PLANET.y - 32, PLANET.r - 34, '#7a4630', 0);
+}
 function paintShip() {
   bk = Math.min(sc * dpr, 1.7);
   bg = bg || document.createElement('canvas');
@@ -53,14 +73,12 @@ function paintShip() {
   g.lineCap = g.lineJoin = 'round';
   g.scale(bk, bk);
   g.translate(M, M);
-  g.fillStyle = '#0a0f10';
-  g.fillRect(-M, -M, W + 2 * M, H + 2 * M);
   let s = 7;
   const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 420; i++)
-    C(g, r() * (W + 2 * M) - M, r() * (H + 2 * M) - M, r() * 2 + 0.5, r() > 0.8 ? '#ffce8a' : '#b9cfd0', 0);
-  C(g, W + 40, -40, 200, '#4a2c22', 0);
-  C(g, W + 12, -72, 166, '#7a4630', 0);
+  for (let i = 0; i < 420; i++) {
+    const [x, y, a, b] = [r() * (W + 2 * M) - M, r() * (H + 2 * M) - M, r(), r()];
+    if (Math.hypot(x - PLANET.x, y - PLANET.y) > PLANET.r + 12) star(g, x, y, a, b); // not in front of the planet
+  }
   for (const y of [150, 900]) {
     R(g, -70, y, 110, 190, 16, '#49554f', 6);
     R(g, -110, y + 35, 60, 120, 10, '#2b3531', 6);

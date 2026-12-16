@@ -328,6 +328,7 @@ function draw() {
     oy = vh / 2 / sc - cam.y,
     tf = () => g.setTransform(k, 0, 0, k, ox * k, oy * k);
   tf();
+  sky(g, -ox, -oy, vw / sc - ox, vh / sc - oy);
   g.drawImage(bg, -M, -M, W + 2 * M, H + 2 * M);
   signs(g);
   if (S && mission().shuttle) shuttle(g);

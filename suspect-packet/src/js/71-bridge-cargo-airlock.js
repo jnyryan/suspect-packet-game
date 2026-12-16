@@ -162,11 +162,6 @@ function floatEnd() {
   if (n === 1 && hacked()) msg('null', 'even i would not press that.');
 }
 function floatDraw() {
-  // extra stars past the painted background, then whoever is drifting
-  let s = 11;
-  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 170; i++)
-    C(g, W + M + r() * 1300, -900 + r() * 2500, r() * 2 + 0.5, r() > 0.8 ? '#ffce8a' : '#b9cfd0', 0);
   if (F.a > 0.4) {
     g.globalAlpha = Math.max(0, 0.5 - (F.a - 0.4) * 0.4);
     for (let i = 0; i < 7; i++)

@@ -157,11 +157,37 @@
     hole: { power: 'Round socket', net: 'Square socket' },
     fitted: { power: 'Power cable', net: 'Ethernet cable' },
   };
+  /* what a cable does. `alone` is true while the other one is not in yet, `lit` once the link light is on */
+  const about = (k, alone, lit) =>
+    k === 'power'
+      ? both(
+          'That is the <b>power cable</b>. It brings electricity. The battery is filling up.',
+          'That is the <b>power cable</b>. It brings electricity and nothing else.',
+        ) +
+        (alone
+          ? both(
+              ' Still not connected, though.',
+              ' The battery is charging, but the laptop still says “Not connected”.',
+            )
+          : '')
+      : both(
+          'Click! That is an <b>Ethernet cable</b>. It carries messages.',
+          'Click. That is an <b>Ethernet cable</b>. It carries messages. This one runs all the way to the server bay.',
+        ) +
+        (lit
+          ? both(
+              ' See the green light? That is the <b>link light</b>. The cable works, and something is awake at the other end.',
+              ' The green <b>link light</b> means the laptop can feel something turned on at the far end.',
+            ) + (alone ? both(' Now the battery, before it runs out.', ' Now the power, before the battery dies.') : '')
+          : '');
   function plugPanel() {
     const part = { plug: null, hole: null }, // what is picked so far
-      since = {}; // when each plug went in, or bumped against the wrong socket
+      since = {}, // when each plug went in, or bumped against the wrong socket
+      order = CABLES.filter((k) => S.plugs[k]); // what is in, first one first
     let lit = joined(), // the light comes on a moment after the click
-      words = '';
+      bump = ''; // what to say about a wrong socket
+    /* always worked out from what is in, so a quick player cannot get one cable's words mixed up with the other's */
+    const words = (on, light) => on.map((k) => `<p>${about(k, on.length === 1, light)}</p>`).join('');
     const cards = [
       ['plug', 'power'],
       ['plug', 'net'],
@@ -169,7 +195,7 @@
       ['hole', 'power'],
     ];
     show(
-      `<h2 style="padding-right:54px">Two plugs, two sockets</h2><div class="status" id="status"></div><div class="cards four plugs">${cards.map(([a, k]) => `<button data-${a}="${k}" aria-pressed="false"><canvas></canvas><span></span></button>`).join('')}</div><p class="tip" id="log" aria-live="polite"></p><div class="row">${btn('send', 'Send hello', 1)}${READ()}</div>`,
+      `<h2 style="padding-right:54px">Two plugs, two sockets</h2><div class="status" id="status"></div><div class="cards four plugs">${cards.map(([a, k]) => `<button data-${a}="${k}" aria-pressed="false"><canvas></canvas><span></span></button>`).join('')}</div><div class="tip words"><div id="log" aria-live="polite"></div><div class="most" aria-hidden="true">${words(CABLES, true)}</div></div><div class="row">${btn('send', 'Send hello', 1)}${READ()}</div>`,
       { wide: 1 },
     );
     const at = (a, k) => panel.querySelector(`[data-${a}="${k}"]`),
@@ -187,7 +213,9 @@
         b.querySelector('span').textContent = !inn ? NAME[a][k] : a === 'plug' ? 'Plugged in' : NAME.fitted[k];
       }
       log.innerHTML =
-        words || both('Tap a plug, then the socket it fits.', 'Match each plug to its socket. Go by the shape.');
+        bump ||
+        words(order, lit) ||
+        both('Tap a plug, then the socket it fits.', 'Match each plug to its socket. Go by the shape.');
       $('#send').disabled = !allIn() || !lit;
     }
     function choose(a, k) {
@@ -204,7 +232,7 @@
           since.bump = t;
           since.which = hole;
           tone(95, 0.16, 0.12, 'sine', 0.3, 60); // a soft thud
-          words = both(
+          bump = both(
             'That does not fit. Look at the shapes.',
             'Wrong shape. Round goes to round, square goes to square.',
           );
@@ -214,43 +242,21 @@
     }
     function plugIn(k) {
       S.plugs[k] = 1;
+      order.push(k);
+      bump = '';
       since[k] = t;
       const click = still ? 0 : 0.16;
       tone(1900, 0.03, click, 'square', 0.07);
       tone(950, 0.05, click + 0.045, 'square', 0.08);
-      if (k === 'power') {
-        tone(110, 0.5, click + 0.1, 'triangle', 0.1, 220);
-        words =
-          both(
-            'That is the <b>power cable</b>. It brings electricity. The battery is filling up.',
-            'That is the <b>power cable</b>. It brings electricity and nothing else.',
-          ) +
-          (joined()
-            ? ''
-            : both(
-                ' Still not connected, though.',
-                ' The battery is charging, but the laptop still says “Not connected”.',
-              ));
-      } else {
+      if (k === 'power') tone(110, 0.5, click + 0.1, 'triangle', 0.1, 220);
+      else {
         delete S.off.laptop;
-        words = both(
-          'Click! That is an <b>Ethernet cable</b>. It carries messages.',
-          'Click. That is an <b>Ethernet cable</b>. It carries messages. This one runs all the way to the server bay.',
-        );
         setTimeout(
           () => {
             if (!log.isConnected) return;
             lit = true;
             since.lit = t;
             [880, 1319].forEach((f, i) => tone(f, 0.6, i * 0.12, 'triangle', 0.13));
-            words +=
-              both(
-                ' See the green light? That is the <b>link light</b>. The cable works, and something is awake at the other end.',
-                ' The green <b>link light</b> means the laptop can feel something turned on at the far end.',
-              ) +
-              (S.plugs.power
-                ? ''
-                : both(' Now the battery, before it runs out.', ' Now the power, before the battery dies.'));
             paint();
             next();
           },

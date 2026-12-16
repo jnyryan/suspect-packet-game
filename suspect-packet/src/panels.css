@@ -469,8 +469,21 @@ h1 {
   background: #24452c;
   border-color: var(--ok);
 }
-.plugs + .tip {
-  min-height: 98px;
+/* the words and a hidden copy of the most there can be, in the same place: the box is big enough from the start */
+.words {
+  display: grid;
+}
+.words > * {
+  grid-area: 1 / 1;
+}
+.words > .most {
+  visibility: hidden;
+}
+.words p {
+  margin: 0;
+}
+.words p + p {
+  margin-top: 8px;
 }
 @media (max-width: 620px) {
   .lap .mail {
@@ -487,6 +500,14 @@ h1 {
     gap: 5px;
   }
   .plugs canvas {
-    height: 112px;
+    height: 100px;
+  }
+  /* a short phone has to scroll, but never to find the button */
+  .plugs ~ .row {
+    position: sticky;
+    bottom: -16px;
+    margin-bottom: -16px;
+    padding: 8px 0 16px;
+    background: var(--panel);
   }
 }
