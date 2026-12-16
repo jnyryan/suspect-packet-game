@@ -33,7 +33,8 @@ The first case on a device is always the games console stealing the wall screen'
 
 ## Ideas, not yet built
 
-- **Full Bars, No Internet** (Level 8): Wi-Fi is fine but nothing loads. Test one hop at a time to find the fault beyond the modem. Most of the pieces exist.
+The 13 levels, what each one teaches and the scripts for the first three are in [levels.md](levels.md). Stolen Address is level 9 there, and Full Bars, No Internet is level 12. Popcorn Problem (level 6) covers interference, so Radio Silence would build on it. The ideas below are not part of that plan.
+
 - **Clogged link:** a giant game update fills the link to Earth, and the player decides what goes first. Teaches broadband.
 - **Radio Silence:** Null jams the Wi-Fi and the killbots freeze. Choose Bluetooth (short range), Zigbee (each bot passes messages on) or LoRa (very long range, tiny messages) for each job.
 - **Bridge:** long-range radio, sensor station with a live traffic map, red alert switch.

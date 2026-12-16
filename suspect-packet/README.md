@@ -30,4 +30,5 @@ This plays the whole level at four screen sizes, walks through every door and ch
 ## Docs
 
 - `docs/original-spec.md`: the 24-level plan, concepts and crew. Written for the classic version.
-- `docs/null-signal.md`: what Null Signal changed, and what to build next.
+- `docs/null-signal.md`: what Null Signal changed, and ideas for later.
+- `docs/levels.md`: the 13 levels for Null Signal, with full scripts for the first three. Build from this.
