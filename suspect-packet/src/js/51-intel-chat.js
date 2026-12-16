@@ -57,8 +57,9 @@ function paintChat() {
   const k = S.clues.length;
   $('#count').textContent =
     (unread ? `${unread} new, ` : '') +
-    `${k} ${k === 1 ? 'clue' : 'clues'}, ${chat.classList.contains('shut') ? 'show' : 'hide'}`;
-  $('#ask').hidden = pro() || S.hints >= 2 || !k || S.fixed;
+    (mission().clue ? `${k} ${k === 1 ? 'clue' : 'clues'}, ` : '') +
+    (chat.classList.contains('shut') ? 'show' : 'hide');
+  $('#ask').hidden = pro() || !k || S.fixed || S.hints >= (mission().hints?.().length || 0);
   feed.scrollTop = feed.scrollHeight;
   chatH = chat.offsetHeight;
 }
@@ -80,10 +81,7 @@ $('#fold').onclick = () => {
   if (mode === 'play') cv.focus({ preventScroll: true });
 };
 $('#ask').onclick = () => {
-  const h = [
-    'Two devices are cutting out, not one. Compare their addresses.',
-    `The lease log says who .${dupe()} belongs to. Who is using it without being in the log?`,
-  ][S.hints];
+  const h = mission().hints()[S.hints];
   msg('you', S.hints ? 'Anything else?' : 'Any ideas, Pip?');
   S.hints++;
   msg('pip', h);

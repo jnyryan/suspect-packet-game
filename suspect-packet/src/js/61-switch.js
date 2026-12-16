@@ -1,4 +1,4 @@
-/* ---------- switch ---------- */
+/* ---------- switch: swInfo() is the plain panel, board() a sorting game where two devices share an address ---------- */
 function swInfo(body, done) {
   show(
     `${head('Switch')}${body}<p class="tip">Every cable on the ship plugs in here. The switch checks who each packet is for, then sends it down one cable only. The router decides what goes in and out of the ship, and the switch divides it up inside.${pro() ? ' (A real switch goes by the MAC address, not the IP address. That comes in a later level.)' : ''}</p><div class="row">${btn('hub', 'What if it was a hub?')}</div>${OK()}`,
@@ -11,7 +11,6 @@ function board() {
   const c = S.c,
     n = dupe(),
     miss = IDS.filter((d) => !S.seen[d]);
-  S.seen.plates = 1;
   if (S.tasks.plates) {
     swInfo(`<p>Packets sorted. ${clueText('plates')}</p>`);
     return;

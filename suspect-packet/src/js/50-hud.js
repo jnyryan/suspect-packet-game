@@ -1,14 +1,15 @@
 /* ---------- HUD ---------- */
-const ready = () => S && S.tasks.scan && S.tasks.plates && !out();
+const ready = () => !!S && !!mission().debrief && !out() && !mission().debrief.need().length;
+/* the red ! over something the player has not looked at yet. A mission can point at fewer things with mark(id) */
+const todoMark = (id) => (mission().mark ? mission().mark(id) : !S.seen[id] && STUFF[id].kind !== 'spot');
 function list() {
-  const li = (d, s, c = '') => `<li class="${d ? 'done' : c}">${s}</li>`,
-    n = IDS.filter((d) => S.seen[d]).length;
+  const li = (d, s, c = '') => `<li class="${d ? 'done' : c}">${s}</li>`;
   $('#list').innerHTML =
     (out() ? li(0, 'Restore power: breaker, far left of the ops deck', 'hot') : '') +
-    li(n === 4, `Inspect the devices (${n} of 4)`) +
-    li(S.tasks.scan, 'Flag the bad address on the terminal') +
-    li(S.tasks.plates, 'Sort the packets at the switch') +
-    li(S.fixed, 'Call the debrief');
+    mission()
+      .todo()
+      .map(([done, text]) => li(done, text))
+      .join('');
   paintChat();
   $('#clock').textContent = save.timer ? mmss(S.time) : '';
 }

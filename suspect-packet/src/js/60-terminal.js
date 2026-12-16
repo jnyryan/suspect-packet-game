@@ -1,7 +1,6 @@
 /* ---------- terminal ---------- */
 const CMDS = ['arp-scan', 'ping', 'flag', 'help'];
 function term() {
-  S.seen.scanner = 1;
   if (!S.term.length) S.term = [['h', 'SHIP TERMINAL. Type help for commands.']];
   show(
     `<h2 style="padding-right:54px">Terminal</h2><p>This terminal is on the ship’s network too. Its address is <b>${ip(TERM)}</b>.</p><div id="out" role="log" tabindex="0"></div><form id="cmd"><label for="in">&gt;</label><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" placeholder="type a command">${btn('run', 'Run', 1)}</form><div class="row" id="chips"></div><p class="tip" id="log"></p><div class="row">${btn('ok', 'Leave terminal<kbd>Esc</kbd>')}${READ()}</div>`,
@@ -19,13 +18,8 @@ function term() {
       }),
     );
     o.scrollTop = o.scrollHeight;
-    $('#log').textContent = S.tasks.scan
-      ? 'Address flagged. It is in the Intel chat. Leave the terminal when you are ready.'
-      : pro()
-        ? 'Find the address with a problem and flag it. Press Tab to complete a command.'
-        : S.arp
-          ? 'One address shows up twice. Use flag with that address.'
-          : 'Start with arp-scan. It makes every device on the network answer.';
+    $('#log').textContent =
+      mission().about?.('scanner')?.tip || 'arp-scan lists every device on the network. ping checks one of them.';
     menuChips();
   };
   const menuChips = () => {
@@ -88,7 +82,7 @@ function term() {
           say(seen[x] > 1 ? 'e' : '', ip(x).padEnd(16) + MAC[d] + (seen[x] > 1 ? `  (DUP: ${seen[x]})` : ''));
         }
       for (let x = 101; x < 106; x++) say('', ip(x).padEnd(16) + fmac(x) + '  ' + FIXED[x]);
-      say('', '13 devices answered');
+      say('', `${9 + IDS.filter(linked).length} devices answered`);
     } else if (c === 'ping' && (a === 'earth' || a === 'wan')) {
       if (S.wan !== false) {
         for (const r of [642, 655, 639]) say('', `earth: reply, ${r} ms`);

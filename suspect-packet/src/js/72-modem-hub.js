@@ -1,7 +1,6 @@
 /* ---------- modem: where the ship's network (LAN) meets everything outside it (WAN) ---------- */
 function modem() {
   const on = S.wan !== false;
-  S.seen.modem = 1;
   show(
     `${head('Modem')}<dl class="facts"><dt>Inside the hull</dt><dd>LAN, the ship’s own network</dd><dt>Outside the hull</dt><dd>WAN, the link to everyone else</dd><dt>Link to Earth</dt><dd>${on ? 'Online' : 'Unplugged'}</dd>${pro() ? '<dt>Broadband</dt><dd>500 Mbps down, 50 Mbps up</dd>' : ''}</dl><p class="tip">The modem is a translator. It turns the signal from the dish outside into packets a cable can carry, and back again. ${pro() ? 'Broadband means the link is wide enough to carry a lot of data at once.' : 'At home, the “dish” is a fibre, cable or phone line from the street.'}</p><div class="row">${btn('plug', on ? 'Unplug it and see what breaks' : 'Plug it back in')}</div>${OK()}`,
   );
@@ -17,11 +16,13 @@ function modem() {
         'core',
         'Link to Earth is down. Every packet from outside has stopped. Look at the cables: the ship’s own devices are still talking to each other. That is the LAN, and it does not need the internet.',
       );
-      msg('null', 'hey. i was using that.');
-      msg(
-        'juno',
-        'Unplugging keeps Null out, but it does not undo what Null already changed. We still need to find it.',
-      );
+      if (hacked()) {
+        msg('null', 'hey. i was using that.');
+        msg(
+          'juno',
+          'Unplugging keeps Null out, but it does not undo what Null already changed. We still need to find it.',
+        );
+      }
     } else {
       sfx.up();
       msg('core', 'Link to Earth restored. The blue packets coming in from the dish are WAN traffic.');

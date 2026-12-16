@@ -1,6 +1,5 @@
-/* ---------- debrief ---------- */
-const SUS = [...IDS, 'router'],
-  nm = (d) => (d === 'router' ? 'router' : DEV[d].name);
+/* ---------- debrief: name a suspect, back it up with two clues, fix it. mission().debrief has the words ---------- */
+const nm = (d) => STUFF[d].name;
 function scene(star, mood) {
   icon($('#scene'), (g, w, h) => {
     const s = h / 178,
@@ -44,9 +43,10 @@ function scene(star, mood) {
   });
 }
 function debrief() {
+  const m = mission().debrief;
   sfx.alarm();
   show(
-    `<canvas id="scene" class="scene"></canvas><h2>Which device did Null hijack?</h2><p>${DEV[S.c.victim].cry} Make your call.</p><div class="cards">${SUS.map((d) => `<button data-s="${d}"><canvas></canvas>${cap(nm(d))}</button>`).join('')}</div><div class="row">${btn('ok', 'Not sure yet')}${READ()}</div>`,
+    `<canvas id="scene" class="scene"></canvas><h2>${m.ask}</h2><p>${m.problem()} Make your call.</p><div class="cards">${m.suspects.map((d) => `<button data-s="${d}"><canvas></canvas>${cap(nm(d))}</button>`).join('')}</div><div class="row">${btn('ok', 'Not sure yet')}${READ()}</div>`,
     { wide: 1 },
   );
   scene();
@@ -88,19 +88,12 @@ function evidence(d, msg) {
   a.onclick = () => verdict(d, p);
 }
 function verdict(d, p) {
-  const c = S.c,
-    n = dupe();
-  if (d !== c.culprit) {
+  const m = mission().debrief;
+  if (d !== S.c.culprit) {
     S.wrong++;
     sfx.no();
-    const say =
-      d === 'router'
-        ? `${cap(The(others()[0]))} and ${The(others()[1])} run through me all day with no trouble. Check my lights.`
-        : d === c.victim
-          ? `.${n} is MY address. The router gave it to me. Read the lease log.`
-          : `I’m the only one on .${c.addr[d]}. Scan me. I’m clean.`;
     show(
-      `<canvas id="scene" class="scene"></canvas><h2>Wrong call. It wasn’t the ${nm(d)}.</h2><p class="tip bad">“${say}”</p>${nq(pick(['wrong one. awkward.', 'lol. are you even looking?', 'so close. well, not really.']))}<div class="row">${btn('ok', 'Try again', 1)}${btn('look', 'Gather more intel')}${READ()}</div>`,
+      `<canvas id="scene" class="scene"></canvas><h2>Wrong call. It wasn’t the ${nm(d)}.</h2><p class="tip bad">“${m.alibi(d)}”</p>${nq(pick(['wrong one. awkward.', 'lol. are you even looking?', 'so close. well, not really.']))}<div class="row">${btn('ok', 'Try again', 1)}${btn('look', 'Gather more intel')}${READ()}</div>`,
       { wide: 1, close: false },
     );
     scene(d, 'cross');
@@ -112,62 +105,22 @@ function verdict(d, p) {
     };
     return;
   }
-  const r = proof(p);
-  if (r !== 'good') {
+  const weak = m.weak(p);
+  if (weak) {
     sfx.no();
-    return evidence(
-      d,
-      r === 'noWho'
-        ? '“That proves two devices share an address. Now show me which one stole it.”'
-        : r === 'noShare'
-          ? '“That tells me how it got its address. Now show me the address is causing trouble.”'
-          : '“Those two don’t connect. Try another pair.”',
-    );
+    return evidence(d, `“${weak}”`);
   }
   sfx.win();
   show(
-    `<canvas id="scene" class="scene"></canvas><h2>Confirmed: the ${nm(d)}</h2><p class="tip">Null typed .${n} into ${The(d)} by hand. That address already belonged to ${The(c.victim)}, so packets went to either one and both kept dropping out.</p>${nq('fine. but you still have to fix it.')}<div class="row">${btn('ok', 'Fix it', 1)}${READ()}</div>`,
+    `<canvas id="scene" class="scene"></canvas><h2>Confirmed: the ${nm(d)}</h2><p class="tip">${m.solved()}</p>${nq('fine. but you still have to fix it.')}<div class="row">${btn('ok', 'Fix it', 1)}${READ()}</div>`,
     { wide: 1, close: false },
   );
   scene(d, 'null');
-  $('#ok').onclick = fix;
+  $('#ok').onclick = m.fix;
 }
-function fix() {
-  const c = S.c,
-    n = dupe(),
-    o = others(),
-    spare = c.street.find((x) => !answers(x).length),
-    opts = mix([n, c.addr[o[0]], spare, 1, ...(pro() ? [300] : [])]);
-  show(
-    `${head(`Lock Null out of the ${nm(c.culprit)}`)}<p>Give it an address nobody else is using.</p><div class="row">${opts.map((x) => `<button class="num" data-f="${x}">${ip(x)}</button>`).join('')}</div><p class="tip" id="log" aria-live="polite">Pick carefully. A taken address just moves the problem.</p>${READ()}`,
-    { close: false },
-  );
-  devIcon($('#pic'), c.culprit, 'null');
-  panel.querySelectorAll('[data-f]').forEach(
-    (b) =>
-      (b.onclick = () => {
-        const x = +b.dataset.f,
-          l = $('#log');
-        if (x === spare) {
-          c.addr[c.culprit] = x;
-          S.fixed = true;
-          finish();
-        } else {
-          sfx.no();
-          l.classList.add('bad');
-          l.textContent =
-            x === 1
-              ? 'That is the router’s own address.'
-              : x === 300
-                ? 'Invalid. No part of an address goes above 255.'
-                : x === n
-                  ? 'That is the stolen address.'
-                  : `${cap(The(o[0]))} is already using that one.`;
-        }
-      }),
-  );
-}
-function finish() {
+/* the mission is won: pan to each repaired thing in turn, then the win card */
+function finish(...ids) {
+  S.fixed = true;
   sfx.up();
   down = {};
   packs = [];
@@ -176,10 +129,8 @@ function finish() {
   $('#hud').hidden = true;
   chatOn(false);
   mode = 'watch';
-  const v = STUFF[S.c.victim],
-    u = STUFF[S.c.culprit];
-  focus = { x: v.x, y: v.y + 60 };
-  const pop = (s) => {
+  const cheer = (s) => {
+    focus = { x: s.x, y: s.y + 60 };
     if (!still)
       for (let i = 0; i < 50; i++)
         bits.push({
@@ -191,40 +142,43 @@ function finish() {
           c: pick(['#f5a92f', '#ffd98a', '#7fd08a', '#6fe3ff']),
         });
   };
-  for (const id of [S.c.victim, S.c.culprit])
-    for (let i = 0; i < 3; i++)
-      packs.push({ d: Math.max(0, LEN[id] - 260 - i * 200), to: id, n: S.c.addr[id], meant: id });
-  pop(v);
-  setTimeout(
-    () => {
-      focus = { x: u.x, y: u.y + 60 };
-      pop(u);
-    },
-    still ? 0 : 2100,
-  );
-  setTimeout(win, still ? 100 : 4200);
+  ids.forEach((id, i) => {
+    if (LEN[id])
+      for (let k = 0; k < 3; k++)
+        packs.push({ d: Math.max(0, LEN[id] - 260 - k * 200), to: id, n: S.c.addr[id], meant: id });
+    if (i) setTimeout(() => cheer(STUFF[id]), still ? 0 : i * 2100);
+    else cheer(STUFF[id]);
+  });
+  setTimeout(win, still ? 100 : ids.length * 2100);
 }
-const patch = (on, p) =>
-  `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4l22 8v18c0 13-9 22-22 27C17 52 8 43 8 30V12z" fill="${on ? '#f5a92f' : '#2a3530'}" stroke="${on ? '#ffe3ae' : '#566459'}" stroke-width="3"/><path d="${p}" fill="none" stroke="${on ? '#1a1405' : '#566459'}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const PATCH = {
+  tick: 'M19 30l8 8 14-17',
+  plus: 'M30 18v22M19 29h22',
+  up: 'M18 34l12-12 12 12M18 43l12-12 12 12',
+};
+const patch = ([won, label, art]) =>
+  `<div class="${won ? '' : 'off'}"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4l22 8v18c0 13-9 22-22 27C17 52 8 43 8 30V12z" fill="${won ? '#f5a92f' : '#2a3530'}" stroke="${won ? '#ffe3ae' : '#566459'}" stroke-width="3"/><path d="${PATCH[art]}" fill="none" stroke="${won ? '#1a1405' : '#566459'}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>${won ? label : 'Missed: ' + label.toLowerCase()}</div>`;
 function win() {
   S.phase = 'won';
   const p = me(),
-    a = !S.wrong,
-    b = !S.hints,
-    was = rank(p.xp),
-    gain = 100 + (a ? 50 : 0) + (b ? 50 : 0) + (pro() ? 50 : 0);
+    old = record(p, S.mission),
+    card = mission().card(),
+    patches = [[true, card.patch, 'tick']];
+  if (mission().debrief) patches.push([!S.wrong, 'Clean call', 'plus'], [!S.hints, 'No hints', 'up']);
+  const was = rank(p.xp),
+    gain = 50 + 50 * patches.filter(([won]) => won).length + (pro() ? 50 : 0);
   p.xp += gain;
   const r = rank(p.xp),
-    rec = !p.best || S.time < p.best,
+    rec = !old.best || S.time < old.best,
+    best = rec ? Math.round(S.time) : old.best,
     nx = RANKS[r + 1];
-  if (rec) p.best = Math.round(S.time);
-  p.plays++;
+  p.done[S.mission] = { best, plays: old.plays + 1 };
   keep();
   sfx.win();
   show(
-    `<h2>Mission complete, ${esc(p.name)}</h2><div class="medals"><div>${patch(1, 'M19 30l8 8 14-17')}Network secured</div><div class="${a ? '' : 'off'}">${patch(a, 'M30 18v22M19 29h22')}${a ? 'Clean call' : 'Missed: clean call'}</div><div class="${b ? '' : 'off'}">${patch(b, 'M18 34l12-12 12 12M18 43l12-12 12 12')}${b ? 'No hints' : 'Missed: no hints'}</div></div><div class="row" style="justify-content:space-between"><b>${RANKS[r][1]}${r > was ? ' (promoted)' : ''}</b><span>+${gain} XP${nx ? `, ${nx[0] - p.xp} to ${nx[1]}` : ''}</span></div><div class="xp"><i style="width:${nx ? Math.round((100 * (p.xp - RANKS[r][0])) / (nx[0] - RANKS[r][0])) : 100}%"></i></div><p>Time ${mmss(S.time)}${rec ? ', your new best.' : `. Your best is ${mmss(p.best)}.`}</p><p class="tip"><b>What you just fixed:</b> an IP address conflict. ${pro() ? 'Two devices on one network held the same address, so replies could go to either. Engineers avoid it by letting the router assign addresses with DHCP, or by keeping manual ones out of the range it uses.' : 'Every device needs its own IP address. When two share one, packets go to the wrong place and both cut out.'}</p><p><b>Field mission:</b> with a parent, find the list of connected devices on your own router. Can you find the TV’s address?</p>${nq('you win this one. see you at level 5.')}<div class="row">${btn('ok', 'Next case', 1)}${btn('home', 'Back to base')}${READ()}</div>`,
+    `<h2>Mission complete, ${esc(p.name)}</h2><div class="medals">${patches.map(patch).join('')}</div><div class="row" style="justify-content:space-between"><b>${RANKS[r][1]}${r > was ? ' (promoted)' : ''}</b><span>+${gain} XP${nx ? `, ${nx[0] - p.xp} to ${nx[1]}` : ''}</span></div><div class="xp"><i style="width:${nx ? Math.round((100 * (p.xp - RANKS[r][0])) / (nx[0] - RANKS[r][0])) : 100}%"></i></div><p>Time ${mmss(S.time)}${rec ? ', your new best.' : `. Your best is ${mmss(best)}.`}</p><p class="tip">${card.learned}</p>${card.home ? `<p><b>Field mission:</b> ${card.home}</p>` : ''}${hacked() ? nq('you win this one. see you next time.') : ''}<div class="row">${btn('ok', hacked() ? 'Next case' : 'Play again', 1)}${btn('home', 'Back to base')}${READ()}</div>`,
     { close: false },
   );
-  $('#ok').onclick = begin;
+  $('#ok').onclick = () => begin(S.mission);
   $('#home').onclick = title;
 }

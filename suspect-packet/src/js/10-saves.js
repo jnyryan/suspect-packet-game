@@ -17,7 +17,8 @@ const RANKS = [
   [3000, 'Ghost'],
 ];
 const KEY = 'suspect-packet-null-v1',
-  blank = (name, color, gear, mode) => ({ name, color, gear, mode, xp: 0, best: 0, plays: 0 });
+  STOLEN = 'stolen', // older saves and games in progress name no mission: this was the only one
+  blank = (name, color, gear, mode) => ({ name, color, gear, mode, xp: 0, done: {} });
 let save = {
   slot: 0,
   sound: true,
@@ -27,7 +28,15 @@ let save = {
 };
 try {
   const d = JSON.parse(localStorage.getItem(KEY));
-  if (d && d.slots && d.slots.length === 2) save = d;
+  if (d && d.slots && d.slots.length === 2) {
+    for (const s of d.slots)
+      if (!s.done) {
+        s.done = s.best || s.plays ? { [STOLEN]: { best: s.best || 0, plays: s.plays || 0 } } : {};
+        delete s.best;
+        delete s.plays;
+      }
+    save = d;
+  }
 } catch (e) {}
 const keep = () => {
   try {
@@ -35,7 +44,8 @@ const keep = () => {
   } catch (e) {}
 };
 const me = () => save.slots[save.slot],
-  pro = () => me().mode === 'operator';
+  pro = () => me().mode === 'operator',
+  record = (slot, id) => slot.done[id] || { best: 0, plays: 0 }; // one player's best time and play count on one mission
 const rank = (xp) => {
   let i = 0;
   while (i < RANKS.length - 1 && xp >= RANKS[i + 1][0]) i++;

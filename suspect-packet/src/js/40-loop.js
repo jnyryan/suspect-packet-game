@@ -38,14 +38,15 @@ function step(dt) {
   if (nextPack < 0 && !out()) {
     nextPack = hub > t ? 1.1 : 0.5;
     if (S) {
-      const d = pick([...IDS, ...IDS, S.c.victim, S.c.victim, 'scanner', 'server', 'helm', 'ap', 'ap']),
+      const busy = hacked() ? [S.c.victim, S.c.victim] : [],
+        d = pick([...IDS, ...IDS, ...busy, 'scanner', 'server', 'helm', 'ap', 'ap'].filter(linked)),
         own = S.c.addr[d] === undefined,
         bot = rnd(5),
         n = own ? { scanner: TERM, server: 3, helm: 4, ap: 101 + bot }[d] : S.c.addr[d],
         to = S.fixed || own ? d : pick(answers(n)),
         way = route3(to);
       if (hub > t)
-        for (const k of [...IDS, 'scanner', 'server', 'helm', 'ap'])
+        for (const k of [...IDS, 'scanner', 'server', 'helm', 'ap'].filter(linked))
           packs.push({
             d: 0,
             path: [...UP, ...CABLE[k]],
@@ -96,6 +97,7 @@ function step(dt) {
     if (k.x < 150) crumbDir = 1;
   }
   if (mode === 'play' && S) {
+    mission().step?.(dt);
     let dx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0),
       dy = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0),
       sp = 285 * dt;
@@ -300,7 +302,7 @@ function lights(ox, oy) {
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.imageSmoothingEnabled = true;
   g.drawImage(lc, 0, 0, cv.width, cv.height);
-  if (S && !S.fixed && mode !== 'title') {
+  if (S && hacked() && !S.fixed && mode !== 'title') {
     const a = out() ? 0.1 : 0.05;
     g.fillStyle = `rgba(255,60,30,${still ? a * 0.5 : a * (0.5 + 0.5 * Math.sin(t * 3))})`;
     g.fillRect(0, 0, cv.width, cv.height);
@@ -346,7 +348,7 @@ function draw() {
         } else if (id === 'table') table(g, t);
         else {
           if (id !== 'breaker') C(g, 0, 2, s.hw + 10, '#0005', 0, INK, 12);
-          GEAR[id](g, t, { down: (down[id] || 0) > t || out(), off: out() });
+          GEAR[id](g, t, { down: (down[id] || 0) > t || out() || !linked(id), off: out() });
         }
       },
     });
@@ -419,11 +421,7 @@ function draw() {
       if ((off && id !== 'breaker' && id !== near) || (id === 'breaker' && !off)) continue;
       const lab = s.kind !== 'bot' || id === near;
       if (lab) pill(id === 'table' && ready() ? 'Call the debrief' : cap(s.name), s.x, y, id === near);
-      if (
-        off
-          ? id === 'breaker'
-          : (!S.seen[id] && id !== 'table' && s.kind !== 'spot') || (id === 'table' && ready() && !S.fixed)
-      ) {
+      if (off ? id === 'breaker' : id === 'table' ? ready() && !S.fixed : todoMark(id)) {
         const b = still ? 0 : Math.sin(t * 4 + s.x) * 4,
           yy = y - (lab ? 32 : 8) + b;
         P(g, `M${s.x} ${yy - 15}l14 15l-14 15l-14 -15z`, '#e5482f', 3);

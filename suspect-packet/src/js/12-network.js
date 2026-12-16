@@ -6,7 +6,6 @@ const DEV = {
     y: 195,
     hw: 66,
     room: 'rec deck',
-    cry: 'The wall screen keeps losing the star map. We are flying half blind.',
   },
   console: {
     name: 'games console',
@@ -14,7 +13,6 @@ const DEV = {
     y: 195,
     hw: 56,
     room: 'rec deck',
-    cry: 'The games console keeps dropping out. The night shift is not happy.',
   },
   laptop: {
     name: 'field laptop',
@@ -22,7 +20,6 @@ const DEV = {
     y: 975,
     hw: 62,
     room: 'barracks',
-    cry: 'The field laptop connects, drops, then connects again. We need it.',
   },
   fridge: {
     name: 'smart fridge',
@@ -30,7 +27,6 @@ const DEV = {
     y: 975,
     hw: 38,
     room: 'mess',
-    cry: 'The smart fridge keeps going offline. Yes, the fridge. Nobody is safe.',
   },
 };
 const IDS = Object.keys(DEV),
@@ -45,35 +41,16 @@ const MAC = {
     router: '02:52:54:00:00:01',
   },
   TERM = 2;
-function newCase(first) {
-  const [culprit, victim] = first ? ['console', 'tv'] : mix(IDS),
-    pool = first ? [20, 11, 12, 13, 14, 21] : mix(Array.from({ length: 20 }, (_, i) => i + 10)).slice(0, 6),
-    addr = {};
-  let i = 1;
-  addr[victim] = addr[culprit] = pool[0];
-  for (const d of IDS) if (addr[d] === undefined) addr[d] = pool[i++];
-  return { culprit, victim, addr, street: pool.slice().sort((a, b) => a - b) };
+/* a ship with nothing wrong: one address each and two spare. A mission with a fault brings its own */
+function healthy() {
+  const pool = mix(Array.from({ length: 20 }, (_, i) => i + 10)).slice(0, 6);
+  return { addr: Object.fromEntries(IDS.map((d, i) => [d, pool[i]])), street: pool.slice().sort((a, b) => a - b) };
 }
-const answers = (n) => IDS.filter((d) => S.c.addr[d] === n),
+const linked = (d) => !S?.off?.[d], // S.off holds whatever is unplugged or switched off
+  answers = (n) => IDS.filter((d) => S.c.addr[d] === n && linked(d)),
   others = () => IDS.filter((d) => d !== S.c.culprit && d !== S.c.victim),
   The = (d) => 'the ' + DEV[d].name,
-  dupe = () => S.c.addr[S.c.victim];
+  dupe = () => S.c.addr[S.c.victim],
+  hacked = () => !!S.c.culprit, // Null is about: red alert, and Null's remarks
+  byHand = (d) => d === S.c.culprit; // its address was typed in, so the router never logged it
 let S = null;
-const fresh = () => ({
-  phase: 'play',
-  c: newCase(save.slots.every((s) => s.plays === 0)),
-  clues: [],
-  seen: {},
-  tasks: { scan: false, plates: false },
-  term: [],
-  chat: [],
-  arp: false,
-  power: 'on',
-  dark: 0,
-  wrong: 0,
-  hints: 0,
-  time: 0,
-  x: 640,
-  y: 700,
-  fixed: false,
-});

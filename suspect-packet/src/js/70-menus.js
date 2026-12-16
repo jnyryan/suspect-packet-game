@@ -15,8 +15,11 @@ function title() {
 }
 function setup() {
   const p = me(),
-    set = $('#set');
-  set.innerHTML = `<div class="row" role="group" aria-label="Player">${save.slots.map((s, i) => `<button data-slot="${i}" aria-pressed="${i === save.slot}">${esc(s.name)}, ${RANKS[rank(s.xp)][1]}${s.best ? `, best ${mmss(s.best)}` : ''}</button>`).join('')}</div><div class="duo"><div><label for="nm">Callsign</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(p.name)}"></div><div>Helmet<div class="row">${GEARS.map((s, i) => `<button data-t="${i}" aria-pressed="${i === p.gear}">${s}</button>`).join('')}</div></div></div><div class="row">${COLORS.map((c, i) => `<button class="sw" data-c="${i}" aria-label="${c[0]} suit" aria-pressed="${i === p.color}" style="background:${c[1]}"></button>`).join('')}</div><div class="row"><button data-m="recruit" aria-pressed="${!pro()}">Recruit</button><button data-m="operator" aria-pressed="${pro()}">Operator</button><span style="flex:1 1 220px">${pro() ? 'Type the commands yourself. One more false lead, no hints.' : 'Command buttons and two hints to help you.'}</span></div><div class="row"><button id="play" class="go" style="font-size:21px;padding:12px 28px">Start mission: Stolen Address</button></div>`;
+    set = $('#set'),
+    all = Object.keys(MISSIONS),
+    now = MISSIONS[p.mission] ? p.mission : all[0],
+    best = (s) => record(s, now).best;
+  set.innerHTML = `<div class="row" role="group" aria-label="Player">${save.slots.map((s, i) => `<button data-slot="${i}" aria-pressed="${i === save.slot}">${esc(s.name)}, ${RANKS[rank(s.xp)][1]}${best(s) ? `, best ${mmss(best(s))}` : ''}</button>`).join('')}</div><div class="duo"><div><label for="nm">Callsign</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(p.name)}"></div><div>Helmet<div class="row">${GEARS.map((s, i) => `<button data-t="${i}" aria-pressed="${i === p.gear}">${s}</button>`).join('')}</div></div></div><div class="row">${COLORS.map((c, i) => `<button class="sw" data-c="${i}" aria-label="${c[0]} suit" aria-pressed="${i === p.color}" style="background:${c[1]}"></button>`).join('')}</div><div class="row"><button data-m="recruit" aria-pressed="${!pro()}">Recruit</button><button data-m="operator" aria-pressed="${pro()}">Operator</button><span style="flex:1 1 220px">${pro() ? 'Type the commands yourself. One more false lead, no hints.' : 'Command buttons and two hints to help you.'}</span></div>${all.length > 1 ? `<div class="row" role="group" aria-label="Mission">${all.map((id) => `<button data-mission="${id}" aria-pressed="${id === now}">${record(p, id).plays ? '✓ ' : ''}${MISSIONS[id].name}</button>`).join('')}</div>` : ''}<div class="row"><button id="play" class="go" style="font-size:21px;padding:12px 28px">Start mission: ${MISSIONS[now].name}</button></div>`;
   icon($('#hero'), (g, w, h) => {
     const q = g.createLinearGradient(0, 0, 0, h);
     q.addColorStop(0, '#16201d');
@@ -48,19 +51,20 @@ function setup() {
   on('t', (v) => (p.gear = +v));
   on('c', (v) => (p.color = +v));
   on('m', (v) => (p.mode = v));
+  on('mission', (v) => (p.mission = v));
   $('#nm').onchange = (e) => {
     p.name = e.target.value.trim() || 'Operator ' + (save.slot + 1);
     keep();
   };
-  $('#play').onclick = begin;
+  $('#play').onclick = () => begin(now);
 }
-function begin() {
+function begin(id) {
   const i = $('#nm');
   if (i) {
     me().name = i.value.trim() || me().name;
     keep();
   }
-  S = fresh();
+  S = fresh(id);
   focus = null;
   bits = [];
   packs = [];
@@ -70,17 +74,13 @@ function begin() {
   cam.y = S.y;
   pet = { x: S.x - 44, y: S.y - 96 };
   enter();
-  sfx.alarm();
-  show(
-    `${head('Network under attack')}<p class="tip">“${DEV[S.c.victim].cry} This is Null’s work. Find out what was changed.”</p><ul class="clues"><li><b>Move:</b> tap or click where you want to go, or use the arrow keys.</li><li><b>Inspect:</b> tap a device or squad member, or press E when you are close. Press E again to close it.</li><li><b>Solve it:</b> use the terminal and the switch, then call the debrief. Everything you find is saved in the Intel chat for you.</li></ul>${OK('Move out')}`,
-    { play: 1 },
-  );
-  botIcon($('#pic'), 'juno');
-  after = () => taunt('knock knock. i borrowed an address. good luck finding it :)');
-  $('#ok').onclick = shut;
+  mission().open();
 }
+const CONTROLS =
+  '<li><b>Move:</b> tap or click where you want to go, or use the arrow keys.</li><li><b>Inspect:</b> tap a device or squad member, or press E when you are close. Press E again to close it.</li>'; // for a mission's opening panel
 function enter() {
   $('#hud').hidden = false;
+  $('#mission').textContent = mission().name;
   unread = 0;
   chatOn(true);
   list();
@@ -90,7 +90,7 @@ function enter() {
 function menu() {
   const tg = (id, s, on) => `<button id="${id}" aria-pressed="${on}">${s}: ${on ? 'on' : 'off'}</button>`;
   show(
-    `<h2>Menu</h2><div class="row">${btn('ok', 'Keep playing', 1)}${btn('re', 'New case')}${btn('home', 'Back to base')}</div><div class="row">${tg('sound', 'Sound', save.sound)}${tg('timer', 'Show timer', save.timer)}${tg('read', 'Read aloud button', save.read)}</div><div class="row"><button data-m="recruit" aria-pressed="${!pro()}">Recruit</button><button data-m="operator" aria-pressed="${pro()}">Operator</button></div>`,
+    `<h2>Menu</h2><div class="row">${btn('ok', 'Keep playing', 1)}${btn('re', hacked() ? 'New case' : 'Start again')}${btn('home', 'Back to base')}</div><div class="row">${tg('sound', 'Sound', save.sound)}${tg('timer', 'Show timer', save.timer)}${tg('read', 'Read aloud button', save.read)}</div><div class="row"><button data-m="recruit" aria-pressed="${!pro()}">Recruit</button><button data-m="operator" aria-pressed="${pro()}">Operator</button></div>`,
   );
   $('#ok').onclick = shut;
   for (const k of ['sound', 'timer', 'read'])
@@ -108,6 +108,6 @@ function menu() {
         menu();
       }),
   );
-  $('#re').onclick = begin;
+  $('#re').onclick = () => begin(S.mission);
   $('#home').onclick = title;
 }

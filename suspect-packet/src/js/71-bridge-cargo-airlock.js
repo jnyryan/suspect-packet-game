@@ -1,12 +1,6 @@
 /* ---------- bridge, cargo bay, airlock ---------- */
 const ASK = [
-  [
-    'Status report',
-    () =>
-      S.fixed
-        ? 'All systems healthy. Good work.'
-        : 'The bridge, the cargo bay and the terminal are all healthy. The trouble is in one of four devices: the wall screen, the games console, the field laptop or the smart fridge.',
-  ],
+  ['Status report', () => mission().about?.('core')?.status || 'All systems healthy.'],
   [
     'What is an IP address?',
     () =>
@@ -54,7 +48,6 @@ function info(id, title, html, s, dy) {
   $('#ok').onclick = shut;
 }
 function extra(id) {
-  S.seen[id] = 1;
   if (id === 'core') vega();
   if (id === 'server')
     info(
@@ -160,7 +153,7 @@ function floatEnd() {
         'At this point I think you enjoy it.',
       ][Math.min(n, 4) - 1],
     );
-  if (n === 1) msg('null', 'even i would not press that.');
+  if (n === 1 && hacked()) msg('null', 'even i would not press that.');
 }
 function floatDraw() {
   // extra stars past the painted background, then whoever is drifting
