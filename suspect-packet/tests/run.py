@@ -433,13 +433,37 @@ def walk(g, touch):
 SIZES = {'laptop': (1280, 720), 'tablet': (1024, 768), 'upright': (820, 1180), 'pane': (665, 800), 'phone': (390, 780)}
 
 
+def drag(g, touch, plug, to):
+    """Pull a plug across with a finger or the mouse and let go at `to`: a socket, or (x, y) as parts of the picture."""
+    box = g.pg.evaluate("(r => [r.x, r.y, r.width, r.height])(document.querySelector('.wires').getBoundingClientRect())")
+    point = lambda x, y: (box[0] + x * box[2], box[1] + y * box[3])
+    y0 = {'power': 0.35, 'net': 0.75}[plug]
+    x1, y1 = {'net': (0.7, 0.35), 'power': (0.7, 0.75)}.get(to, to)
+    steps = [point(0.35 + (x1 - 0.35) * i / 8, y0 + (y1 - y0) * i / 8) for i in range(9)]
+    if touch:
+        finger = g.pg.context.new_cdp_session(g.pg)
+        send = lambda kind, *at: finger.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y} for x, y in at]})
+        send('touchStart', steps[0])
+        for q in steps[1:]:
+            send('touchMove', q)
+        send('touchEnd')
+    else:
+        g.pg.mouse.move(*steps[0])
+        g.pg.mouse.down()
+        for q in steps[1:]:
+            g.pg.mouse.move(*q)
+        g.pg.mouse.up()
+
+
 def cables(browser):
-    """However fast the plugs go in, the link light is only ever explained as the Ethernet cable's, and the panel stays the same height."""
+    """However fast the plugs go in, and whether they are dragged or tapped, the link light is only ever explained as the Ethernet
+    cable's, and the panel stays the same height."""
     size = itertools.cycle(['tablet', 'phone', 'upright', 'pane', 'laptop'])
+    way = itertools.cycle(['finger', 'mouse', 'taps'])
     for mode, (first, second), (wait, still) in itertools.product(
             ['recruit', 'operator'], [('net', 'power'), ('power', 'net')], [(0, False), (1400, False), (0, True)]):
-        z = next(size)
-        g = Game(browser, f'cables-{z}-{mode}-{first}-{"still" if still else "slow" if wait else "fast"}', *SIZES[z], False, mode,
+        z, how = next(size), next(way)
+        g = Game(browser, f'cables-{z}-{mode}-{first}-{"still" if still else "slow" if wait else "fast"}-{how}', *SIZES[z], how != 'mouse', mode,
                  mission='welcome', still=still, spy=SPY)
         g.use('laptop')
         g.pg.wait_for_selector('.lap')
@@ -448,9 +472,20 @@ def cables(browser):
         g.press('#look')
         box = lambda: g.pg.evaluate("['#panel', '#send'].map(q => document.querySelector(q).getBoundingClientRect()).map(r => [r.top, r.height])")
         before = box()
+        if how != 'taps':
+            g.wait(450)  # the tap that opened the panel does not count
+            drag(g, how == 'finger', first, (0.42, 0.5))
+            assert 'Drag each plug' in g.text('#log') and not any(g.state()['plugs'].values()), 'let go in mid-air: it springs back'
+            drag(g, how == 'finger', first, second)
+            assert re.search('does not fit|Wrong shape', g.text('#log')) and not any(g.state()['plugs'].values()), f'the wrong socket, {g.name}'
+            g.wait(wait)
         for k in (first, second):
-            g.press(f'[data-plug={k}]')
-            g.press(f'[data-hole={k}]')
+            if how == 'taps':
+                g.press(f'[data-plug={k}]')
+                g.press(f'[data-hole={k}]')
+            else:
+                drag(g, how == 'finger', k, k)
+            assert g.state()['plugs'][k] == 1, f'{k} is in, {g.name}'
             assert box() == before, f'the panel jumped, {g.name}'
             g.wait(wait)
         g.wait(1200)
@@ -528,9 +563,15 @@ def welcome(browser):
                 g.press(f'[data-{kind}={k}]')
             else:
                 at = g.pg.evaluate("(d => d.plug ? 'plug:' + d.plug : 'hole:' + d.hole)(document.activeElement.dataset)")
-                d = place.index(what) - place.index(at)
-                for _ in range(abs(d)):  # the arrow keys or Tab, either way along the row
-                    kb.press(('ArrowRight' if d > 0 else 'ArrowLeft') if first == 'net' else 'Tab' if d > 0 else 'Shift+Tab')
+                i, j = place.index(at), place.index(what)
+                if first == 'net':  # the arrow keys go the way they point: plugs on the left, sockets on the right
+                    if i // 2 != j // 2:
+                        kb.press('ArrowRight' if j > i else 'ArrowLeft')
+                    if i % 2 != j % 2:
+                        kb.press('ArrowDown' if j % 2 else 'ArrowUp')
+                else:
+                    for _ in range(abs(j - i)):
+                        kb.press('Tab' if j > i else 'Shift+Tab')
                 kb.press('Enter')
 
         second = {'net': 'power', 'power': 'net'}[first]
@@ -649,7 +690,8 @@ def quiet(browser):
         g.shot('half-way')
         assert g.mode() == 'play'
         g.use('laptop')
-        assert 'Round plug' not in g.text() and 'Square plug' in g.text() and 'Not connected' in g.text()
+        assert 'Round socket' not in g.text() and 'Square socket' in g.text() and 'Not connected' in g.text()
+        assert g.text('.wires').count('Plugged in') == 1
         g.wait(450)
         for s in ['[data-plug=net]', '[data-hole=net]', '#x']:
             g.press(s)  # closed before the light comes on

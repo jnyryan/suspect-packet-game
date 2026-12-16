@@ -448,26 +448,67 @@ h1 {
     transform: translate(4px, -16px) rotate(7deg);
   }
 }
-.plugs canvas {
-  width: 100%;
-  height: 150px;
-}
-.plugs button {
+/* the plug panel: one picture, with a see-through button over each plug and socket */
+.wires {
+  position: relative;
+  height: clamp(236px, 37vh, 300px);
   overflow: hidden;
-  padding: 6px 4px 10px;
-  font-size: 18px;
+  background: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: 10px;
 }
-.plugs button[aria-pressed='true'] {
-  background: #4a3a22;
-  color: var(--ink);
-  outline: 3px solid var(--amber);
+.wires canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-.plugs .used {
-  opacity: 0.5;
+.wires button {
+  position: absolute;
+  left: 0;
+  top: 30px;
+  width: 48%;
+  height: calc(50% - 15px);
+  padding: 0;
+  background: none;
+  border: 0;
 }
-.plugs .in {
-  background: #24452c;
-  border-color: var(--ok);
+.wires [data-plug] {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.wires [data-plug]:active {
+  cursor: grabbing;
+}
+.wires [data-hole] {
+  left: auto;
+  right: 0;
+  width: 40%;
+}
+.wires [data-plug='net'],
+.wires [data-hole='power'] {
+  top: calc(50% + 15px);
+}
+.wires button:active {
+  transform: none;
+}
+.wires button[aria-pressed='true'] {
+  background: none;
+}
+.wires button:focus-visible {
+  outline-offset: -4px;
+}
+.wires button.in {
+  cursor: default;
+}
+/* the picture draws these words itself */
+.wires span {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(50%);
 }
 /* the words and a hidden copy of the most there can be, in the same place: the box is big enough from the start */
 .words {
@@ -499,11 +540,8 @@ h1 {
   .status span {
     gap: 5px;
   }
-  .plugs canvas {
-    height: 100px;
-  }
   /* a short phone has to scroll, but never to find the button */
-  .plugs ~ .row {
+  .wires ~ .row {
     position: sticky;
     bottom: -16px;
     margin-bottom: -16px;

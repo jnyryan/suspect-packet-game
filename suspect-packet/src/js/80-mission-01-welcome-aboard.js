@@ -58,22 +58,21 @@
     P(g, 'M4 -16L-10 3H-1L-4 16L10 -3H1Z', '#f5a92f', 3 / s);
     g.restore();
   };
-  /* each plug is seen from a little above, so its end shows the shape that has to match */
+  /* each plug points right, and is seen from a little above so its end shows the shape that has to match. 0, 0 is the middle */
   const PLUG = {
     power(g) {
-      P(g, 'M0 50C0 84 8 80 8 120', null, 17);
-      P(g, 'M0 50C0 84 8 80 8 120', null, 9, '#6a756c');
+      g.rotate(Math.PI / 2); // drawn pointing up
       R(g, -21, -2, 42, 60, 9, '#4c5952');
       P(g, 'M-21 48H21', null, 3);
       P(g, 'M-15 -46V0H15V-46Z', STEEL);
       P(g, 'M-11 -40V-3', null, 5, '#ffffff77');
       C(g, 0, -46, 16, '#dfe6da', 4, INK, 11);
       C(g, 0, -46, 6.5, INK, 0, INK, 4.5);
-      bolt(g, 0, 25, 1.05);
+      g.rotate(-Math.PI / 2);
+      bolt(g, -24, 0, 1.05);
     },
     net(g) {
-      P(g, 'M0 50C0 84 -8 80 -8 120', null, 17);
-      P(g, 'M0 50C0 84 -8 80 -8 120', null, 9, HUE.laptop);
+      g.rotate(Math.PI / 2);
       P(g, 'M-15 36H15L10 66H-10Z', HUE.laptop);
       R(g, -29, -36, 58, 76, 4, '#dfe9dd');
       P(g, 'M-29 -36L-23 -58H23L29 -36Z', '#b9c6b6');
@@ -83,21 +82,58 @@
       P(g, 'M-24 -28V30', null, 4, '#ffffffaa');
     },
   };
-  /* the end of a plug that is pushed in: we see its back, and the cable hanging down */
+  const TIP = 58, // from the middle of a plug to its end
+    TAIL = 60; // and back to where its cable starts
+  /* a plug that is pushed in: we see its back. The cable is drawn between the two halves of this */
   const PUSHED = {
+    power: [
+      (g) => {
+        C(g, 0, 0, 22, '#6a756c', 3.5);
+      },
+      (g) => {
+        C(g, 0, 0, 15, '#2f3a35', 3);
+        bolt(g, 0, 0, 0.75);
+      },
+    ],
+    net: [
+      (g) => R(g, -27, -25, 54, 46, 4, '#dfe9dd'),
+      (g) => {
+        R(g, -14, -13, 28, 28, 5, HUE.laptop);
+        P(g, 'M-9 -4H9M-9 5H9', null, 2.5, '#0006');
+      },
+    ],
+  };
+  /* where each cable comes from: a plate on the ship's wall that says what it brings */
+  const PLATE = {
     power(g) {
-      P(g, 'M0 6C0 60 8 60 8 110', null, 17);
-      P(g, 'M0 6C0 60 8 60 8 110', null, 9, '#6a756c');
-      C(g, 0, 0, 25, '#4c5952');
-      C(g, 0, 0, 17, null, 2.5, '#0005');
-      bolt(g, 0, 0, 0.85);
+      R(g, -31, -34, 62, 68, 9, '#f5a92f');
+      R(g, -23, -26, 46, 52, 6, '#17130b', 3);
+      bolt(g, 0, 0, 1.45);
+      R(g, 25, -11, 17, 22, 5, '#4c5952');
     },
     net(g) {
-      R(g, -27, -25, 54, 46, 4, '#dfe9dd');
-      P(g, 'M0 6C0 60 -8 60 -8 110', null, 17);
-      P(g, 'M0 6C0 60 -8 60 -8 110', null, 9, HUE.laptop);
-      R(g, -14, -13, 28, 30, 5, HUE.laptop);
-      P(g, 'M-9 -4H9M-9 5H9', null, 2.5, '#0006');
+      R(g, -31, -34, 62, 68, 9, HUE.laptop);
+      R(g, -23, -26, 46, 52, 6, '#17130b', 3);
+      envelope(g, 0, 0, 1.25, '#fff6e0');
+      R(g, 25, -11, 17, 22, 5, '#4c5952');
+    },
+  };
+  /* power is thick and black with a yellow stripe. Ethernet is the same green as on the deck */
+  const WIRE = {
+    power(g, d, on) {
+      P(g, d, null, 17);
+      P(g, d, null, 10, '#46524c');
+      g.save();
+      g.lineCap = 'butt';
+      g.setLineDash([9, 11]);
+      if (on && !still) g.lineDashOffset = -t * 45; // electricity, on its way to the battery
+      P(g, d, null, 4, '#f5a92f');
+      g.restore();
+    },
+    net(g, d) {
+      P(g, d, null, 15);
+      P(g, d, null, 8.5, HUE.laptop);
+      P(g, d, null, 2.5, '#ffffff66');
     },
   };
   const HOLE = {
@@ -153,9 +189,8 @@
     fn(g, w, h);
   }
   const NAME = {
-    plug: { power: 'Round plug', net: 'Square plug' },
+    plug: { power: 'Power cable', net: 'Ethernet cable' },
     hole: { power: 'Round socket', net: 'Square socket' },
-    fitted: { power: 'Power cable', net: 'Ethernet cable' },
   };
   /* what a cable does. `alone` is true while the other one is not in yet, `lit` once the link light is on */
   const about = (k, alone, lit) =>
@@ -195,10 +230,11 @@
       ['hole', 'power'],
     ];
     show(
-      `<h2 style="padding-right:54px">Two plugs, two sockets</h2><div class="status" id="status"></div><div class="cards four plugs">${cards.map(([a, k]) => `<button data-${a}="${k}" aria-pressed="false"><canvas></canvas><span></span></button>`).join('')}</div><div class="tip words"><div id="log" aria-live="polite"></div><div class="most" aria-hidden="true">${words(CABLES, true)}</div></div><div class="row">${btn('send', 'Send hello', 1)}${READ()}</div>`,
+      `<h2 style="padding-right:54px">Two plugs, two sockets</h2><div class="status" id="status"></div><div class="wires"><canvas aria-hidden="true"></canvas>${cards.map(([a, k]) => `<button data-${a}="${k}" aria-pressed="false"><span></span></button>`).join('')}</div><div class="tip words"><div id="log" aria-live="polite"></div><div class="most" aria-hidden="true">${words(CABLES, true)}</div></div><div class="row">${btn('send', 'Send hello', 1)}${READ()}</div>`,
       { wide: 1 },
     );
     const at = (a, k) => panel.querySelector(`[data-${a}="${k}"]`),
+      label = (a, k) => (a === 'hole' && S.plugs[k] ? '✓ Plugged in' : NAME[a][k]),
       log = $('#log');
     $('#send').onclick = send;
 
@@ -209,16 +245,16 @@
           inn = S.plugs[k];
         b.setAttribute('aria-pressed', part[a] === k);
         b.setAttribute('aria-disabled', !!inn);
-        b.className = inn ? (a === 'plug' ? 'used' : 'in') : '';
-        b.querySelector('span').textContent = !inn ? NAME[a][k] : a === 'plug' ? 'Plugged in' : NAME.fitted[k];
+        b.className = inn ? 'in' : '';
+        b.querySelector('span').textContent = label(a, k);
       }
       log.innerHTML =
-        bump ||
+        (bump && `<p>${bump}</p>`) ||
         words(order, lit) ||
-        both('Tap a plug, then the socket it fits.', 'Match each plug to its socket. Go by the shape.');
+        `<p>${both('Drag each plug across to the socket it fits.', 'Drag each plug across to its socket. Go by the shape.')}</p>`;
       $('#send').disabled = !allIn() || !lit;
     }
-    function choose(a, k) {
+    function choose(a, k, dropped) {
       if (S.plugs[k]) return;
       part[a] = k;
       sfx.key();
@@ -227,11 +263,12 @@
         part.hole = null;
         if (plug === hole) {
           part.plug = null;
-          plugIn(plug);
+          plugIn(plug, dropped);
         } else {
           since.bump = t;
           since.which = hole;
-          tone(95, 0.16, 0.12, 'sine', 0.3, 60); // a soft thud
+          since.plug = plug;
+          tone(95, 0.16, still || dropped ? 0.03 : 0.2, 'sine', 0.3, 60); // a soft thud
           bump = both(
             'That does not fit. Look at the shapes.',
             'Wrong shape. Round goes to round, square goes to square.',
@@ -240,12 +277,12 @@
       }
       paint();
     }
-    function plugIn(k) {
+    function plugIn(k, dropped) {
       S.plugs[k] = 1;
       order.push(k);
       bump = '';
       since[k] = t;
-      const click = still ? 0 : 0.16;
+      const click = still ? 0 : dropped ? 0.07 : 0.26; // it still has to fly across if it was only tapped
       tone(1900, 0.03, click, 'square', 0.07);
       tone(950, 0.05, click + 0.045, 'square', 0.08);
       if (k === 'power') tone(110, 0.5, click + 0.1, 'triangle', 0.1, 220);
@@ -275,18 +312,180 @@
       if (k) at('plug', k).focus({ preventScroll: true });
       else if (lit) $('#send').focus({ preventScroll: true });
     }
-    for (const [a, k] of cards) at(a, k).onclick = () => choose(a, k);
-    panel.querySelector('.plugs').onkeydown = (e) => {
+    /* drag a plug to a socket. Or tap one and then the other, which is also how the keyboard does it */
+    const box = panel.querySelector('.wires'),
+      cv2 = box.querySelector('canvas');
+    let drag = null, // { k, id, x, y, moved }
+      dropped = -Infinity;
+    const spot = (e) => {
+      const r = box.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    /* anywhere on a socket's half of the laptop will do */
+    const under = (p) =>
+      p.x + p.lead > box.clientWidth * 0.56 && p.x < box.clientWidth + 40 && p.y > -30 && p.y < box.clientHeight + 30
+        ? p.y < box.clientHeight / 2 + 15 // the headings take 30
+          ? 'net'
+          : 'power'
+        : null;
+    for (const [a, k] of cards) {
+      const b = at(a, k);
+      b.onclick = () => performance.now() - dropped > 150 && choose(a, k); // not the click that ends a drag
+      if (a === 'hole') continue;
+      b.onpointerdown = (e) => {
+        if (S.plugs[k] || drag || e.button) return;
+        drag = { k, id: e.pointerId, lead: e.pointerType === 'mouse' ? 0 : 34, from: spot(e), ...spot(e) }; // a finger must not cover the plug
+        try {
+          b.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      };
+      b.onpointermove = (e) => {
+        if (drag?.id !== e.pointerId) return;
+        Object.assign(drag, spot(e));
+        if (drag.moved || Math.hypot(drag.x - drag.from.x, drag.y - drag.from.y) < 7) return;
+        drag.moved = 1;
+        part.plug = k;
+        bump = '';
+        sfx.key();
+        paint();
+      };
+      b.onpointerup = (e) => {
+        if (drag?.id !== e.pointerId) return;
+        const d = drag,
+          hole = d.moved && under(d);
+        drag = null;
+        if (d.moved) dropped = performance.now();
+        if (hole) choose('hole', hole, 1);
+      };
+      b.onpointercancel = () => (drag = null);
+    }
+    box.onkeydown = (e) => {
       const i = cards.findIndex(([a, k]) => at(a, k) === document.activeElement),
-        d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-      if (i < 0 || !d) return;
+        to = { ArrowRight: i % 2 ? 3 : 2, ArrowLeft: i % 2, ArrowDown: i | 1, ArrowUp: i & 2 }[e.key]; // two on the left, two on the right
+      if (i < 0 || to === undefined) return;
       e.preventDefault();
-      at(...cards[(i + d + 4) % 4]).focus({ preventScroll: true });
+      at(...cards[to]).focus({ preventScroll: true });
     };
     paint();
     keysFor(`[data-plug=${S.plugs.power ? 'net' : 'power'}]`);
 
     const ease = (from, secs) => (still ? 1 : Math.max(0, Math.min(1, (t - from) / secs)));
+    const pos = {}; // where each plug is now. It is always on its way to somewhere
+    function scene(g, w, h, secs) {
+      const s = Math.max(0.7, Math.min(1.15, w / 560, h / 250)),
+        top = 30, // room for the two headings
+        row = (h - top) / 2,
+        y = {
+          plug: { power: top + row * 0.38, net: top + row * 1.38 },
+          hole: { net: top + row * 0.38, power: top + row * 1.38 },
+        },
+        wall = 88 * s,
+        keys = w > 480 ? 62 * s : 0, // room to see a bit of the keyboard
+        hx = w - keys - 96 * s,
+        face = hx - 62 * s,
+        held = part.plug && !S.plugs[part.plug] && part.plug,
+        over = drag?.moved && under(drag),
+        draw = (x, y, f) => {
+          g.save();
+          g.translate(x, y);
+          g.scale(s, s);
+          f(g);
+          g.restore();
+        };
+      // the ship's wall
+      R(g, -10, -10, wall + 10, h + 20, 0, '#3a4641', 4);
+      P(g, `M${wall - 7} 0V${h}`, null, 3, '#ffffff1c');
+      T(g, 'Ship', wall / 2, 18, 15, '#b9c6b6');
+      // the laptop: its side, with the sockets in, and the edge of its keys
+      R(g, face, 4, w - face + 30, h - 8, 16, '#59665f', 5);
+      if (keys) {
+        P(g, `M${w - keys} 6H${w + 9}V${h - 6}H${w - keys}Z`, '#75837b', 4);
+        for (let i = 0; i < 12; i++)
+          R(
+            g,
+            w - keys + 13 * s + (i % 2) * 27 * s,
+            18 + ((i >> 1) * (h - 30)) / 6,
+            21 * s,
+            (h - 30) / 6 - 7,
+            4,
+            '#232c28',
+            2.5,
+          );
+      }
+      P(g, `M${face + 16} 12H${w}`, null, 4, '#ffffff22');
+      T(g, 'Your laptop', (face + w - keys) / 2, 23, 15, '#e6ece2');
+      for (const k of CABLES) {
+        const open = !S.plugs[k],
+          yy = y.hole[k];
+        draw(hx, yy, (g) => {
+          if (held && open) {
+            const a = over === k ? 1 : still ? 0.6 : 0.45 + 0.3 * Math.sin(t * 5);
+            R(g, -48, -44, 96, 88, 14, over === k ? '#f5a92f33' : null, over === k ? 6 : 4, `rgba(255,196,92,${a})`);
+          }
+          HOLE[k](g);
+          if (k === 'net') light(g, 64, -20, lit ? ease(since.lit ?? -9, 0.25) : 0, t);
+        });
+      }
+      /* the names go over the wires, but under the plug that is held. The buttons carry the same words for screen readers */
+      const names = () => {
+        for (const [a, k] of cards) {
+          const inn = S.plugs[k],
+            size = keys ? 17 : 14.5,
+            x = a === 'plug' ? wall + 94 * s : keys ? hx + 8 * s : (face + w) / 2,
+            yy = y[a][k] + 46 * s + 11,
+            text = label(a, k);
+          if (a === 'plug') {
+            g.font = '600 ' + size + 'px "Chakra Petch","Trebuchet MS",sans-serif';
+            const wide = g.measureText(text).width + 14;
+            R(g, x - wide / 2, yy - 13, wide, 25, 7, '#0c1210', 0);
+          }
+          T(g, text, x, yy, size, a === 'hole' && inn ? '#8ff0a0' : a === 'plug' && k === held ? '#ffd257' : '#eef2e6');
+        }
+      };
+      // plugs and wires: the one being held goes on top
+      for (const k of [...CABLES].sort((a, b) => (a === held) - (b === held))) {
+        if (k === held) names();
+        const yy = y.plug[k],
+          rest = { x: Math.max(w * 0.43, wall + (30 + TIP + TAIL) * s) - TIP * s, y: yy },
+          near = (hole) => ({ x: hx - (TIP + 8) * s, y: y.hole[hole] }),
+          bumping = since.plug === k && t - since.bump < (still ? 0 : 0.42),
+          to = S.plugs[k]
+            ? { x: hx - TIP * 0.6 * s, y: y.hole[k] }
+            : drag?.moved && drag.k === k
+              ? {
+                  x: Math.max(wall + 20 * s, Math.min(near('net').x, drag.x + drag.lead)), // its head stops at the socket
+                  y:
+                    over && !S.plugs[over]
+                      ? y.hole[over] + (drag.y - y.hole[over]) * 0.25
+                      : Math.max(30, Math.min(h - 30, drag.y)),
+                }
+              : bumping
+                ? near(since.which)
+                : rest;
+        const q = (pos[k] ??= { ...to }),
+          e = still ? 1 : 1 - Math.exp(-secs * (drag?.k === k ? 40 : S.plugs[k] || bumping ? 18 : 11));
+        q.x += (to.x - q.x) * e;
+        q.y += (to.y - q.y) * e;
+        const home = S.plugs[k] && (still || Math.hypot(to.x - q.x, to.y - q.y) < 5 || t - (since[k] ?? -9) > 0.5),
+          idle = !S.plugs[k] && !drag && !bumping && !still,
+          // a little pull to the right, to say which way they go. The one that is picked bobs instead
+          dx = idle && held !== k ? Math.max(0, Math.sin(t * 2.2 + (k === 'net' ? 2 : 0))) ** 3 * 9 * s : 0,
+          dy = idle && held === k ? Math.sin(t * 5) * 4 * s : 0,
+          [ax, ay] = [wall - 4 * s, yy],
+          [bx, by] = home ? [hx, y.hole[k]] : [q.x + dx - TAIL * s, q.y + dy],
+          slack = Math.max(10, Math.min(44, (w * 0.62 - Math.hypot(bx - ax, by - ay)) * 0.3)) * s,
+          reach = Math.max(72 * s, (bx - ax) * 0.4), // when it hangs slack, this makes a loop
+          d = home
+            ? `M${ax} ${ay}C${ax + reach} ${ay + slack} ${bx - reach * 0.7} ${by + 64 * s} ${bx} ${by}`
+            : `M${ax} ${ay}C${ax + reach} ${ay + slack} ${bx - reach} ${by + slack} ${bx} ${by}`;
+        if (home) draw(bx, by, PUSHED[k][0]);
+        WIRE[k](g, d, home);
+        draw(wall / 2 - 2 * s, yy, PLATE[k]);
+        if (home) draw(bx, by, PUSHED[k][1]);
+        else draw(q.x + dx, q.y + dy, PLUG[k]);
+      }
+      if (!held) names();
+    }
     let before = t;
     (function animate() {
       if (!log.isConnected || shade.hidden) return;
@@ -297,37 +496,7 @@
         S.charge = Math.min(100, S.charge + secs * 1.5);
         if (Math.floor(S.charge) !== was) $('#status').innerHTML = battery() + link(lit);
       }
-      for (const [a, k] of cards)
-        redraw(at(a, k).querySelector('canvas'), (g, w, h) => {
-          const s = Math.min(w / 150, h / 150),
-            p = S.plugs[k] ? ease(since[k] ?? -9, 0.16) : 0;
-          g.translate(w / 2, h / 2);
-          g.scale(s, s);
-          if (a === 'plug') {
-            if (S.plugs[k]) return P(g, 'M-26 2L-8 22L30 -22', null, 12, '#7fd08a');
-            g.translate(0, part.plug === k && !still ? Math.sin(t * 5) * 4 - 4 : 0);
-            PLUG[k](g);
-            return;
-          }
-          R(g, -90, -62, 180, 124, 0, '#59665f', 5); // the edge of the laptop
-          P(g, 'M-90 -52H90', null, 4, '#ffffff22');
-          g.save();
-          if (k === 'net') g.translate(-16, 0); // room for the light
-          HOLE[k](g);
-          if (p === 1) PUSHED[k](g);
-          else if (p || since.which === k) {
-            // sliding in, or stopping short because it is the wrong shape
-            const b = since.which === k && !p ? (t - since.bump) / 0.45 : p;
-            if (b < 1 && !(still && !p)) {
-              g.save();
-              g.translate(0, p ? 120 - p * 80 : 120 - Math.sin(b * Math.PI) * 62);
-              PLUG[p ? k : CABLES.find((c) => c !== k)](g);
-              g.restore();
-            }
-          }
-          g.restore();
-          if (k === 'net') light(g, 46, -20, lit ? ease(since.lit ?? -9, 0.25) : 0, t);
-        });
+      redraw(cv2, (g, w, h) => scene(g, w, h, secs));
       requestAnimationFrame(animate);
     })();
   }
