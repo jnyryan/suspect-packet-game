@@ -5,14 +5,18 @@
     python3 tests/run.py doors                          # one check by name
 Screenshots go to tests/shots/ so you can look at the result too.
 """
+import json
 import re
 import sys
+import tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = (ROOT / 'dist' / 'index.html')
 SHOTS = ROOT / 'tests' / 'shots'
+KEY = 'suspect-packet-null-v1'
+# the first shape a save had: one best time and one play count, from when Stolen Address was the only mission
 SAVE = """localStorage.setItem('suspect-packet-null-v1', JSON.stringify({slot:0, sound:false, timer:true, read:false,
   slots:[{name:'Raven',color:3,gear:3,mode:'%s',xp:250,best:400,plays:2},{name:'Bo',color:4,gear:2,mode:'recruit',xp:0,best:0,plays:0}]}))"""
 
@@ -20,18 +24,26 @@ SAVE = """localStorage.setItem('suspect-packet-null-v1', JSON.stringify({slot:0,
 class Game:
     """A browser page with the game running, plus the few moves the checks need."""
 
-    def __init__(self, browser, name, w=1280, h=760, touch=False, mode='recruit', random_case=False):
+    def __init__(self, browser, name, w=1280, h=760, touch=False, mode='recruit', random_case=False, page=PAGE, start=True):
         self.name, self.errors = name, []
         self.pg = browser.new_context(viewport={'width': w, 'height': h}, has_touch=touch).new_page()
         self.pg.on('pageerror', lambda e: self.errors.append(str(e)))
-        self.pg.goto(PAGE.as_uri(), wait_until='commit')
+        self.pg.goto(page.as_uri(), wait_until='commit')
         self.pg.wait_for_selector('#play')
         if random_case:  # a returning player gets a random culprit instead of the fixed first case
-            self.pg.evaluate(SAVE % mode)
-            self.pg.reload(wait_until='commit')
-            self.pg.wait_for_selector('#play')
+            self.load(SAVE % mode)
         self.press = (lambda s: self.pg.tap(s, timeout=5000)) if touch else (lambda s: self.pg.click(s, timeout=5000))
-        self.press(f'[data-m={mode}]')
+        if start:
+            self.press(f'[data-m={mode}]')
+            self.start()
+
+    def load(self, js):
+        """Change the save, then open the game again."""
+        self.pg.evaluate(js)
+        self.pg.reload(wait_until='commit')
+        self.pg.wait_for_selector('#play')
+
+    def start(self):
         self.press('#play')
         self.press('#ok')
         self.wait(200)
@@ -40,6 +52,7 @@ class Game:
     def state(self): return self.pg.evaluate('suspectPacket.state')
     def mode(self): return self.pg.evaluate('suspectPacket.mode')
     def text(self, s='#panel'): return self.pg.inner_text(s)
+    def saved(self): return json.loads(self.pg.evaluate(f"localStorage.getItem('{KEY}')"))
 
     def shot(self, n):
         SHOTS.mkdir(exist_ok=True)
@@ -65,7 +78,7 @@ class Game:
 
 
 def playthrough(browser):
-    """The whole of Level 4, with wrong turns, at four screen sizes."""
+    """The whole of Stolen Address, with wrong turns, at four screen sizes."""
     for name, w, h, touch, mode, rnd in [('laptop', 1280, 720, False, 'recruit', False), ('tablet', 1024, 768, True, 'operator', True),
                                          ('pane', 665, 800, False, 'recruit', False), ('phone', 390, 780, True, 'recruit', True)]:
         g = Game(browser, name, w, h, touch, mode, rnd)
@@ -213,7 +226,129 @@ def keyboard(browser):
         assert f.evaluate('suspectPacket.mode') == want
 
 
-CHECKS = {c.__name__: c for c in (playthrough, doors, network, keyboard)}
+def saves(browser):
+    """An old save keeps everything, with its best time and plays under Stolen Address. An old game in progress carries on."""
+    g = Game(browser, 'saves', start=False)
+    g.load(SAVE % 'operator')
+    g.shot('title')
+    assert 'Raven, Rookie, best 6:40' in g.text('#set') and 'Bo, Rookie' in g.text('#set')
+    assert 'Start mission: Stolen Address' in g.text('#play')
+    assert not g.pg.query_selector('[data-mission]'), 'with one mission there is nothing to pick'
+    g.start()
+    s = g.saved()
+    assert s == {'slot': 0, 'sound': False, 'timer': True, 'read': False, 'slots': [
+        {'name': 'Raven', 'color': 3, 'gear': 3, 'mode': 'operator', 'xp': 250, 'done': {'stolen': {'best': 400, 'plays': 2}}},
+        {'name': 'Bo', 'color': 4, 'gear': 2, 'mode': 'recruit', 'xp': 0, 'done': {}}]}, s
+    g.done()
+
+    # a game from before missions, handed over by the page that held it: no mission, no list of unplugged devices
+    old = g.state()
+    del old['mission'], old['off']
+    old['tasks']['scan'], old['clues'] = True, ['scan']
+    pg = browser.new_page(viewport={'width': 1280, 'height': 760})
+    pg.on('pageerror', lambda e: g.errors.append(str(e)))
+    pg.add_init_script('window.claude = {hot: {data: ' + json.dumps({'S': old, 'slot': 1}) + '}}')
+    pg.goto(PAGE.as_uri(), wait_until='commit')
+    pg.wait_for_selector('#list li')
+    now = pg.evaluate('suspectPacket.state')
+    assert now['mission'] == 'stolen' and now['c'] == old['c'] and pg.evaluate('suspectPacket.mode') == 'play'
+    assert 'Stolen Address' in pg.inner_text('#job') and pg.locator('#list li.done').count() == 1
+    pg.wait_for_timeout(1500)
+    g.done()
+
+
+def missions(browser):
+    """A second mission, which only this check adds: pick it, its own to-do list, win it, its own best time."""
+    html, extra, spot = PAGE.read_text(), (ROOT / 'tests' / 'loose-cable.js').read_text(), '/* ---------- input ---------- */'
+    assert 'Loose Cable' not in html and html.count(spot) == 1
+    page = Path(tempfile.mkdtemp()) / 'index.html'
+    page.write_text(html.replace(spot, extra + spot))
+    first = {'culprit': 'console', 'victim': 'tv'}
+    case = lambda: {k: g.state()['c'].get(k) for k in first}
+
+    for name, w, h, touch, mode in [('laptop', 1280, 720, False, 'recruit'), ('tablet', 1024, 768, True, 'operator'),
+                                    ('pane', 665, 800, False, 'recruit'), ('phone', 390, 780, True, 'recruit')]:
+        g = Game(browser, 'missions-' + name, w, h, touch, mode, page=page, start=False)
+        g.press(f'[data-m={mode}]')
+        if touch:
+            g.press('[data-mission=loose]')
+        else:  # by keyboard alone: tab to the mission, choose it, tab on to start
+            g.pg.focus('[data-mission=stolen]')
+            for k in ['Tab', 'Enter']:
+                g.pg.keyboard.press(k)
+        assert g.pg.get_attribute('[data-mission=loose]', 'aria-pressed') == 'true'
+        g.shot('title')
+        assert 'Loose Cable' in g.text('#play')
+        assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
+        if touch:
+            g.press('#play')
+        else:
+            g.pg.keyboard.press('Tab')
+            g.pg.keyboard.press('Enter')
+        g.wait(450)
+        g.press('#ok')
+        g.wait(200)
+        s = g.state()
+        assert s['mission'] == 'loose' and s['x'] == 2490 and 'culprit' not in s['c']
+        assert g.text('#job').split('\n')[0] == 'Loose Cable' and g.text('#list') == 'Plug in the smart fridge'
+        assert 'clue' not in g.text('#count')
+        g.shot('play')
+
+        if name == 'laptop':  # nothing on the ship may expect a culprit, a debrief or a clue
+            for t in ['tv', 'router', 'book', 'plates', 'table', 'juno', 'spool', 'latch', 'core', 'server', 'ap', 'chair', 'bots', 'airlock']:
+                g.use(t)
+                assert g.mode() == 'panel', t
+                assert not re.search('undefined|Null|Saved to Intel', g.text().replace('Who is Null?', '')), (t, g.text())
+                g.close()
+            g.use('scanner')
+            for c in ['arp-scan', f"ping .{s['c']['addr']['fridge']}", f"flag .{s['c']['addr']['tv']}"]:
+                g.pg.fill('#in', c)
+                g.pg.press('#in', 'Enter')
+            out = g.text('#out')
+            assert '12 devices answered' in out and 'no answer' in out and 'DUP' not in out and 'undefined' not in out, out
+            g.close()
+            g.use('modem')
+            g.press('#plug')
+            g.wait(4000)  # packets keep moving with a device unplugged and no victim
+            assert g.state()['steps'] > 50, 'a mission can act on every frame'
+            assert 'Null' not in g.text('#feed'), 'Null stays out of a mission with no culprit'
+            g.press('#bMenu')
+            g.press('#re')
+            g.press('#ok')
+            assert g.state()['mission'] == 'loose', 'starting again keeps the mission'
+
+        g.wait(800)  # long enough for a best time that does not round to zero
+        g.use('fridge')
+        g.press('#fit')
+        g.pg.wait_for_selector('.medals', timeout=9000)
+        g.shot('win')
+        assert 'Cable connected' in g.text() and 'Missed' not in g.text() and 'null' not in g.text().lower()
+        me = g.saved()['slots'][0]
+        assert list(me['done']) == ['loose'] and me['done']['loose']['plays'] == 1 and me['xp'] == (150 if mode == 'operator' else 100)
+
+        g.press('#home')
+        assert '✓ Loose Cable' in g.text('#set') and 'best' in g.text('[data-slot="0"]')
+        g.press('[data-mission=stolen]')
+        assert 'best' not in g.text('[data-slot="0"]'), 'a best time belongs to one mission'
+        for _ in range(2):  # playing another mission does not use up the fixed first case
+            g.start()
+            assert case() == first
+            g.press('#bMenu')
+            g.press('#home')
+        g.done()
+
+    g.load(SAVE % 'recruit')
+    cases = []
+    for _ in range(6):
+        g.start()
+        cases.append(case())
+        g.press('#bMenu')
+        g.press('#home')
+    assert any(c != first for c in cases), 'after a win the case is random'
+    g.done()
+
+
+CHECKS = {c.__name__: c for c in (playthrough, doors, network, keyboard, saves, missions)}
 
 if __name__ == '__main__':
     failed = 0
