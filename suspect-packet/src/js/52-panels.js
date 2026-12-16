@@ -20,7 +20,7 @@ function show(html, o = {}) {
   if (r) r.onclick = read;
   panel.focus({ preventScroll: true });
 }
-let tapped = 0;
+let tapped = -Infinity; // not 0, or clicks in the first 400 ms after loading are ignored too
 panel.addEventListener(
   'click',
   (e) => {
