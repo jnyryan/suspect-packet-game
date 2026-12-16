@@ -329,7 +329,7 @@ function draw() {
     tf = () => g.setTransform(k, 0, 0, k, ox * k, oy * k);
   tf();
   g.drawImage(bg, -M, -M, W + 2 * M, H + 2 * M);
-  if (taught('sides')) signs(g);
+  signs(g);
   if (S && mission().shuttle) shuttle(g);
   if (S && S.wan !== false && !out()) {
     g.setLineDash([10, 12]);

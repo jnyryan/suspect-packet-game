@@ -215,9 +215,11 @@ function paintShip() {
 }
 /* words on the floor that some levels have not taught yet, so they are not painted in */
 function signs(g) {
-  T(g, 'LAN: everything inside the ship', 800, 444, 22, '#f5a92fcc');
-  T(g, 'WAN: everything outside', 1090, -34, 22, '#5cc8f2dd');
-  T(g, 'Relay to Earth', 1330, -64, 17, '#cfe9f5cc');
+  if (taught('sides')) {
+    T(g, 'LAN: everything inside the ship', 800, 444, 22, '#f5a92fcc');
+    T(g, 'WAN: everything outside', 1090, -34, 22, '#5cc8f2dd');
+  }
+  if (taught('relay')) T(g, 'Relay to Earth', 1330, -64, 17, '#cfe9f5cc');
 }
 const crate = (g, x, y, w, h, c) => {
   R(g, x, y - h, w, h, 4, c);
