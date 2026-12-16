@@ -24,7 +24,7 @@ window.suspectPacket = {
     return mode;
   },
   things: STUFF,
-  toScreen: (x, y) => [(x - cam.x) * sc + vw / 2, (y - cam.y) * sc + vh / 2],
+  toScreen,
 };
 if (window.claude?.hot?.ready) window.claude.hot.ready(start);
 else start(window.claude?.hot?.data ?? {});

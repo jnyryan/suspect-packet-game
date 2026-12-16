@@ -1,6 +1,29 @@
 /* ---------- missions: CLAUDE.md lists what one can define ---------- */
 const MISSIONS = {}, // filled in by the 80-mission files, and shown on the title screen in that order
   mission = () => MISSIONS[S.mission];
+/* The level that teaches each thing, from docs/levels.md. Until then the ship draws it but never names it */
+const TAUGHT = {
+  tv: 2, // plain things, but level 1 is about one laptop
+  console: 2,
+  fridge: 2,
+  router: 3,
+  modem: 3,
+  ap: 3,
+  table: 4, // where debriefs happen
+  plates: 5,
+  scanner: 7,
+  server: 7,
+  book: 8,
+  sides: 3, // the words LAN and WAN
+  wifi: 3,
+  address: 7, // IP addresses, and the numbers on packets
+  packet: 7, // before this they are messages, drawn as envelopes
+  null: 7,
+  mac: 8,
+  setby: 8,
+  yesterday: 2, // not a word: level 1 is the player's first day
+};
+const taught = (k) => !S || (mission().level || 99) >= (TAUGHT[k] || 0);
 const fresh = (id) => ({
   mission: id,
   phase: 'play',

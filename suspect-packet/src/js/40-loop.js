@@ -35,7 +35,7 @@ function step(dt) {
     if (out()) S.dark += dt;
   }
   nextPack -= dt;
-  if (nextPack < 0 && !out()) {
+  if (nextPack < 0 && !out() && !mail) {
     nextPack = hub > t ? 1.1 : 0.5;
     if (S) {
       const busy = hacked() ? [S.c.victim, S.c.victim] : [],
@@ -83,6 +83,7 @@ function step(dt) {
   for (const a of air) a.a += dt * 1.5;
   air = air.filter((a) => a.a < 1);
   if (mode === 'float') floatStep(dt);
+  if (mail) mailStep(dt);
   for (const b of bits) {
     b.x += b.vx * dt;
     b.y += b.vy * dt;
@@ -160,7 +161,16 @@ function step(dt) {
     pet.x += (S.x - dir * 44 - pet.x) * e;
     pet.y += (S.y - 96 - pet.y) * e;
   }
-  const want = !S || mode === 'title' ? 0.4 : mode === 'float' ? 0.08 : S.fixed ? 0.06 : out() ? 0.965 : 0.3;
+  const want =
+    !S || mode === 'title'
+      ? 0.4
+      : mode === 'float'
+        ? 0.08
+        : S.fixed || mail
+          ? 0.06
+          : out()
+            ? 0.965
+            : (mission().night ?? 0.3);
   night += (want - night) * (still ? 1 : 1 - Math.exp(-dt * (out() ? 14 : 3)));
   const fx = focus ? focus.x : S && mode !== 'title' ? S.x : W / 2,
     fy = focus ? focus.y : S && mode !== 'title' ? S.y - 30 : H / 2,
@@ -170,8 +180,7 @@ function step(dt) {
     cam.y += (fy - cam.y) * e;
     return;
   }
-  cam.x +=
-    (hold(fx, vw / sc, W, chat.hidden || vw <= 620 || chat.classList.contains('shut') ? 0 : 340 / sc) - cam.x) * e;
+  cam.x += (hold(fx, vw / sc, W + (S && mission().shuttle ? 200 : 0), chatPad() / sc) - cam.x) * e;
   cam.y +=
     (hold(
       fy,
@@ -194,6 +203,7 @@ function turn(a, b) {
   while (d < -Math.PI) d += 2 * Math.PI;
   ang += d * 0.2;
 }
+const chatPad = () => (chat.hidden || vw <= 620 || chat.classList.contains('shut') ? 0 : 340); // how much of the right-hand side the chat covers
 const hold = (v, view, max, pad = 0, head = 0) => {
   const lo = view / 2 - 60 - head,
     hi = max + 60 + pad - view / 2;
@@ -298,6 +308,7 @@ function lights(ox, oy) {
       const [x, y] = along(p.path || p.to, p.d);
       glow(x, y, 60, 0.7);
     }
+    if (mail) glow(...along(mail.path, mail.d), 190, 0.9);
   } else glow(STUFF.breaker.x, STUFF.breaker.y - 44, 95, 0.5 + 0.35 * Math.sin(t * 6));
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.imageSmoothingEnabled = true;
@@ -318,6 +329,8 @@ function draw() {
     tf = () => g.setTransform(k, 0, 0, k, ox * k, oy * k);
   tf();
   g.drawImage(bg, -M, -M, W + 2 * M, H + 2 * M);
+  if (taught('sides')) signs(g);
+  if (S && mission().shuttle) shuttle(g);
   if (S && S.wan !== false && !out()) {
     g.setLineDash([10, 12]);
     g.lineDashOffset = still ? 0 : t * 40;
@@ -331,8 +344,11 @@ function draw() {
       g.globalCompositeOperation = 'lighter';
       C(g, x, y, 20, w ? '#2aa8ff3a' : '#ff9b2a3a', 0);
       g.globalCompositeOperation = 'source-over';
-      P(g, `M${x - 15} ${y}l6 -9h18l6 9l-6 9h-18z`, w ? '#5cc8f2' : p.copy ? '#8b9a92' : '#f5a92f', 3);
-      T(g, w ? 'WAN' : p.n, x, y + 1, w ? 11 : 13, '#1a1405');
+      const hue = w ? '#5cc8f2' : p.copy ? '#8b9a92' : '#f5a92f';
+      if (taught('packet')) {
+        P(g, `M${x - 15} ${y}l6 -9h18l6 9l-6 9h-18z`, hue, 3);
+        T(g, w ? 'WAN' : p.n, x, y + 1, w ? 11 : 13, '#1a1405');
+      } else envelope(g, x, y, 1, hue);
     }
   const L = DECOR.map((d) => ({ y: d.y, f: () => d.d(g) }));
   for (const id in STUFF) {
@@ -344,11 +360,20 @@ function draw() {
         if (id === near && mode === 'play') C(g, 0, 0, (s.hw || 36) + 22, '#f5a92f44', 3, '#ffd257', 22);
         if (s.kind === 'bot') {
           if (id === 'crumb' && crumbDir < 0) g.scale(-1, 1);
+          if (said?.id === id && !still)
+            g.translate(0, -Math.abs(Math.sin((t - said.at) * 7)) * 16 * Math.max(0, 1 - (t - said.at) / 1.3));
           crew(g, id, t);
         } else if (id === 'table') table(g, t);
         else {
           if (id !== 'breaker') C(g, 0, 2, s.hw + 10, '#0005', 0, INK, 12);
-          GEAR[id](g, t, { down: (down[id] || 0) > t || out() || !linked(id), off: out() });
+          const alone = id === 'laptop' && !linked(id) && !out(); // a laptop has a battery, so it stays awake unplugged
+          GEAR[id](g, t, {
+            down: (down[id] || 0) > t || out() || (!linked(id) && !alone),
+            off: out(),
+            alone,
+            gone: S?.carry === id,
+            plugs: id === 'laptop' && S?.plugs,
+          });
         }
       },
     });
@@ -368,7 +393,7 @@ function draw() {
         y: S.y,
         f() {
           g.translate(S.x, S.y);
-          operator(g, { t, color: COLORS[me().color][1], gear: me().gear, dir, move: moving });
+          operator(g, { t, color: COLORS[me().color][1], gear: me().gear, dir, move: moving, carry: S.carry });
         },
       },
       {
@@ -379,6 +404,7 @@ function draw() {
         },
       },
     );
+  if (mail) mailDraw(L);
   L.sort((a, b) => a.y - b.y);
   for (const o of L) {
     g.save();
@@ -419,8 +445,9 @@ function draw() {
         off = out();
       if (mode === 'float') break;
       if ((off && id !== 'breaker' && id !== near) || (id === 'breaker' && !off)) continue;
-      const lab = s.kind !== 'bot' || id === near;
-      if (lab) pill(id === 'table' && ready() ? 'Call the debrief' : cap(s.name), s.x, y, id === near);
+      const name = taught(id) && (mission().label?.(id) || cap(s.name)),
+        lab = name && (s.kind !== 'bot' || id === near);
+      if (lab) pill(id === 'table' && ready() ? 'Call the debrief' : name, s.x, y, id === near);
       if (off ? id === 'breaker' : id === 'table' ? ready() && !S.fixed : todoMark(id)) {
         const b = still ? 0 : Math.sin(t * 4 + s.x) * 4,
           yy = y - (lab ? 32 : 8) + b;
@@ -434,6 +461,8 @@ function draw() {
     g.fillRect(b.x, b.y, 9, 4);
   }
   g.globalAlpha = 1;
+  if (said) bubble(STUFF[said.id].x, STUFF[said.id].y - TALL[said.id] - 8, said.lines);
+  guide();
 }
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000 || 0);

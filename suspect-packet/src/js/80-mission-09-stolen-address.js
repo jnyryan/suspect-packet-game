@@ -51,6 +51,7 @@
   }
   MISSIONS[STOLEN] = {
     name: 'Stolen Address',
+    level: 9,
     state: () => ({
       c: newCase(save.slots.every((s) => !record(s, STOLEN).plays)), // the first ever case is always the same
       tasks: { scan: false, plates: false },

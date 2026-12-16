@@ -9,6 +9,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (typing) return;
+  if (mail && !e.repeat) skipMail();
   if (mode !== 'play') return;
   if (k.startsWith('Arrow') || k === ' ') e.preventDefault();
   keys[k] = 1;
@@ -80,6 +81,7 @@ cv.addEventListener('pointerdown', (e) => {
     return;
   }
   wake();
+  if (mail) skipMail();
   if (mode !== 'play') return;
   held = e.pointerId;
   try {

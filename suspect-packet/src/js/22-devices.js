@@ -24,6 +24,32 @@ function face(g, x, y, t, mood) {
   led(g, x - 12, y, 15, 6, c, mood === 'cross' ? 0.3 : 0);
   led(g, x + 12, y, 15, 6, c, mood === 'cross' ? -0.3 : 0);
 }
+/* the laptop without its desk: on the desk, or in somebody's arms */
+function laptop(g, t, o) {
+  R(g, -32, -92, 64, 42, 6, '#2b3531');
+  R(g, -26, -86, 52, 30, 2, o.down ? '#8c86a5' : '#123024', 0);
+  if (o.down) P(g, 'M-8 -79L8 -63M8 -79L-8 -63', null, 4, '#ee4f4f');
+  else if (o.alone) {
+    // on its battery, with nothing joining it to the ship
+    R(g, -15, -78, 27, 14, 2, null, 2.5, '#8ff0a0');
+    R(g, 13, -74, 3, 6, 1, '#8ff0a0', 0);
+    R(g, -12, -75, 5, 8, 0, '#f5a92f', 0);
+  } else if (!o.face) P(g, 'M-18 -78H10M-18 -71H16M-18 -64H2', null, 3, '#8ff0a0');
+  R(g, -38, -52, 76, 7, 3, '#a4b0a8', 3);
+}
+/* what operator() can hold in both hands: draw it standing on 0, 0 */
+const CARRY = {
+  laptop(g, t) {
+    g.save();
+    g.translate(0, 32);
+    g.scale(0.8, 0.8);
+    laptop(g, t, { alone: 1 });
+    g.restore();
+    P(g, 'M-29 -9H29L37 9H-37Z', '#a4b0a8', 3.5); // the keys, tipped towards us
+    P(g, 'M-22 -4H22M-24 1H24', null, 2.5, '#3f4b45');
+    P(g, 'M-7 6H7', null, 2.5, '#6a756c');
+  },
+};
 const GEAR = {
   tv(g, t, o) {
     R(g, -70, -26, 140, 26, 5, '#4a5348');
@@ -63,11 +89,17 @@ const GEAR = {
   laptop(g, t, o) {
     R(g, -64, -46, 128, 12, 4, '#6a756c');
     P(g, 'M-52 -34V0M52 -34V0', null, 8);
-    R(g, -32, -92, 64, 42, 6, '#2b3531');
-    R(g, -26, -86, 52, 30, 2, o.down ? '#8c86a5' : '#123024', 0);
-    if (o.down) P(g, 'M-8 -79L8 -63M8 -79L-8 -63', null, 4, '#ee4f4f');
-    else if (!o.face) P(g, 'M-18 -78H10M-18 -71H16M-18 -64H2', null, 3, '#8ff0a0');
-    R(g, -38, -52, 76, 7, 3, '#a4b0a8', 3);
+    if (o.plugs && !o.plugs.power) {
+      P(g, 'M-58 -36C-66 -64 -44 -78 -44 -60', null, 8);
+      P(g, 'M-58 -36C-66 -64 -44 -78 -44 -60', null, 3.5, '#6a756c');
+      R(g, -49, -62, 10, 12, 3, STEEL, 3);
+    }
+    if (o.plugs && !o.plugs.net) {
+      P(g, 'M30 -44C24 -84 58 -88 56 -70', null, 8);
+      P(g, 'M30 -44C24 -84 58 -88 56 -70', null, 3.5, HUE.laptop);
+      R(g, 49, -72, 14, 14, 1, '#dfe9dd', 3);
+    }
+    if (!o.gone) laptop(g, t, o);
     C(g, 48, -53, 7, '#e5482f', 3, INK, 7);
     if (o.face) face(g, 0, -74, t, o.face);
   },
@@ -128,7 +160,7 @@ const GEAR = {
   plates(g, t, o) {
     R(g, -66, -64, 132, 64, 6, '#3c4742');
     R(g, -58, -57, 116, 20, 3, '#141b19', 2.5);
-    T(g, 'SWITCH', 0, -46.5, 15, '#f5a92f');
+    if (taught('plates')) T(g, 'SWITCH', 0, -46.5, 15, '#f5a92f');
     const ks = ['up', 'console', 'tv', 'laptop', 'scanner', 'fridge', 'ap', 'helm', 'server', 'book'];
     ks.forEach((k, i) => {
       const x = -55 + i * 11;

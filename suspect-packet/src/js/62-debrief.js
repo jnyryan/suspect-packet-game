@@ -171,14 +171,22 @@ function win() {
   const r = rank(p.xp),
     rec = !old.best || S.time < old.best,
     best = rec ? Math.round(S.time) : old.best,
-    nx = RANKS[r + 1];
+    nx = RANKS[r + 1],
+    all = Object.keys(MISSIONS),
+    next = all[all.indexOf(S.mission) + 1];
   p.done[S.mission] = { best, plays: old.plays + 1 };
   keep();
   sfx.win();
   show(
-    `<h2>Mission complete, ${esc(p.name)}</h2><div class="medals">${patches.map(patch).join('')}</div><div class="row" style="justify-content:space-between"><b>${RANKS[r][1]}${r > was ? ' (promoted)' : ''}</b><span>+${gain} XP${nx ? `, ${nx[0] - p.xp} to ${nx[1]}` : ''}</span></div><div class="xp"><i style="width:${nx ? Math.round((100 * (p.xp - RANKS[r][0])) / (nx[0] - RANKS[r][0])) : 100}%"></i></div><p>Time ${mmss(S.time)}${rec ? ', your new best.' : `. Your best is ${mmss(best)}.`}</p><p class="tip">${card.learned}</p>${card.home ? `<p><b>Field mission:</b> ${card.home}</p>` : ''}${hacked() ? nq('you win this one. see you next time.') : ''}<div class="row">${btn('ok', hacked() ? 'Next case' : 'Play again', 1)}${btn('home', 'Back to base')}${READ()}</div>`,
+    `<h2>Mission complete, ${esc(p.name)}</h2><div class="medals">${patches.map(patch).join('')}</div><div class="row" style="justify-content:space-between"><b>${RANKS[r][1]}${r > was ? ' (promoted)' : ''}</b><span>+${gain} XP${nx ? `, ${nx[0] - p.xp} to ${nx[1]}` : ''}</span></div><div class="xp"><i style="width:${nx ? Math.round((100 * (p.xp - RANKS[r][0])) / (nx[0] - RANKS[r][0])) : 100}%"></i></div><p>Time ${mmss(S.time)}${rec ? ', your new best.' : `. Your best is ${mmss(best)}.`}</p><p class="tip">${card.learned}</p>${card.own && pro() ? `<p><b>Own up:</b> ${card.own}</p>` : ''}${card.home ? `<p><b>Field mission:</b> ${card.home}</p>` : ''}${hacked() ? nq('you win this one. see you next time.') : ''}<div class="row">${btn('ok', next ? 'Next mission' : hacked() ? 'Next case' : 'Play again', 1)}${btn('home', 'Back to base')}${READ()}</div>`,
     { close: false },
   );
-  $('#ok').onclick = () => begin(S.mission);
+  $('#ok').onclick = () => {
+    if (next) {
+      p.mission = next; // so the title screen offers it next time too
+      keep();
+    }
+    begin(next || S.mission);
+  };
   $('#home').onclick = title;
 }

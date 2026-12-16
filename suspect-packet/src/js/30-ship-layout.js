@@ -70,6 +70,7 @@ const STUFF = {
   beacon: { name: 'Beacon', x: 690, y: 1085, kind: 'bot' },
   crumb: { name: 'Crumb', x: 260, y: 715, kind: 'bot' },
 };
+const HOME = Object.fromEntries(Object.keys(CREW).map((k) => [k, [STUFF[k].x, STUFF[k].y]])); // where the squad stand, unless a mission's places says otherwise
 const SOLID = [
   [230, 352, 82, 26],
   [160, 1118, 86, 50],

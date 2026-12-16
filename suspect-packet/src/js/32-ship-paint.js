@@ -10,11 +10,12 @@ let vw = 0,
   bk = 1;
 const cam = { x: W / 2, y: H / 2 },
   M = 180;
+const fit = () => (sc = Math.max(0.6, Math.min(1.5, Math.min(vw / 1050, vh / 640))));
 function size() {
   vw = innerWidth || 800;
   vh = innerHeight || 600;
   dpr = Math.min(devicePixelRatio || 1, 2);
-  sc = Math.max(0.6, Math.min(1.5, Math.min(vw / 1050, vh / 640)));
+  fit();
   cv.width = vw * dpr;
   cv.height = vh * dpr;
   lc.width = Math.ceil(vw / 4);
@@ -202,8 +203,6 @@ function paintShip() {
     line(c, 13, INK);
     line(c, 7, '#5cc8f2');
   }
-  T(g, 'LAN: everything inside the ship', 800, 444, 22, '#f5a92fcc');
-  T(g, 'WAN: everything outside', 1090, -34, 22, '#5cc8f2dd');
   // the dish on the hull
   R(g, 838, -6, 60, 20, 4, '#4c5952');
   P(g, 'M868 -6V-26', null, 9);
@@ -213,6 +212,11 @@ function paintShip() {
   R(g, 1318, -112, 24, 28, 4, '#c9d3c4');
   R(g, 1276, -106, 36, 16, 2, '#2f5f8c', 3);
   R(g, 1348, -106, 36, 16, 2, '#2f5f8c', 3);
+}
+/* words on the floor that some levels have not taught yet, so they are not painted in */
+function signs(g) {
+  T(g, 'LAN: everything inside the ship', 800, 444, 22, '#f5a92fcc');
+  T(g, 'WAN: everything outside', 1090, -34, 22, '#5cc8f2dd');
   T(g, 'Relay to Earth', 1330, -64, 17, '#cfe9f5cc');
 }
 const crate = (g, x, y, w, h, c) => {
