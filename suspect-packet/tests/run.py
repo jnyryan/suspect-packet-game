@@ -548,8 +548,10 @@ def quiet(browser):
         g.pg.fill('#nm', 'R&D <b>Bo')  # a name the page must not read as HTML
         g.press(f'[data-m={mode}]')
         g.start()
-        g.wait(8600)
-        assert 'Tap the floor' in g.text('#feed'), 'Pip helps somebody who is stuck'
+        # wait for Pip, not for the clock: the game runs slow when the computer is busy
+        tip = lambda words: g.pg.wait_for_function("w => document.querySelector('#feed').innerText.includes(w)", arg=words, timeout=90000)
+        tip('Tap the floor')
+        assert 8 < g.pg.evaluate('suspectPacket.state.walk') < 12, 'Pip helps somebody who is stuck'
         for t in ['tv', 'console', 'fridge', 'router', 'modem', 'plates', 'book', 'server', 'scanner', 'ap', 'table']:
             g.use(t)
             assert g.mode() == 'play' and 'another day' in g.text('#feed'), t
@@ -580,8 +582,8 @@ def quiet(browser):
             g.press(f'[data-q="{i}"]')
         g.wait(450)
         g.close()
-        g.wait(40000 - 1000 * min(39, g.pg.evaluate('suspectPacket.state.walk')))
-        assert 'orange arrow' in g.text('#feed')
+        tip('orange arrow')
+        assert g.pg.evaluate('suspectPacket.state.walk') > 40, 'only for somebody who is lost'
         g.press('#bMenu')
         g.wait(450)
         g.press('#ok')
