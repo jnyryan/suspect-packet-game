@@ -24,18 +24,25 @@ function operator(g, o) {
   R(g, 0 - s, -9, 20, 10, 4, DARK, 3.5);
   g.translate(0, b);
   R(g, -30, -67, 14, 32, 6, DARK, 3.5); // pack
-  P(g, `M-19 -60L${-27 - s * 0.4} -38`, null, 12);
-  P(g, `M-19 -60L${-27 - s * 0.4} -38`, null, 6, c);
+  if (!o.carry) {
+    P(g, `M-19 -60L${-27 - s * 0.4} -38`, null, 12);
+    P(g, `M-19 -60L${-27 - s * 0.4} -38`, null, 6, c);
+  }
   P(g, 'M-21 -68H21L17 -28H-17Z', c, 4);
   P(g, 'M10 -66H19L16 -30H4z', '#0003', 0);
   R(g, -13, -62, 28, 20, 4, DARK, 3);
   R(g, -9, -57, 9, 5, 2, '#f5a92f', 0);
   R(g, 3, -57, 8, 10, 2, STEEL, 0);
   R(g, -18, -37, 36, 7, 2, DARK, 2.5);
-  P(g, `M20 -60L${29 + s * 0.4} -40`, null, 12);
-  P(g, `M20 -60L${29 + s * 0.4} -40`, null, 6, c);
+  if (o.carry) {
+    P(g, 'M-17 -58L-29 -32M21 -58L43 -32', null, 12);
+    P(g, 'M-17 -58L-29 -32M21 -58L43 -32', null, 6, c);
+  } else {
+    P(g, `M20 -60L${29 + s * 0.4} -40`, null, 12);
+    P(g, `M20 -60L${29 + s * 0.4} -40`, null, 6, c);
+  }
   C(g, 19, -62, 9, c, 3.5);
-  C(g, 29 + s * 0.4, -38, 5.5, DARK, 3);
+  if (!o.carry) C(g, 29 + s * 0.4, -38, 5.5, DARK, 3);
   const k = o.gear || 0;
   if (k === 2) P(g, 'M-25 -66Q-31 -112 2 -116Q30 -110 24 -66Z', c, 4);
   R(g, -19, -106, 41, 42, 15, k === 2 ? DARK : '#4c5952', 4);
@@ -49,6 +56,14 @@ function operator(g, o) {
   led(g, 9, -86, 26, 7, '#6fe3ff');
   P(g, 'M-14 -74H8', null, 3, c);
   C(g, -13, -85, 5, c, 3);
+  if (o.carry) {
+    g.save();
+    g.translate(7, -32);
+    CARRY[o.carry](g, t);
+    g.restore();
+    C(g, -27, -28, 6, DARK, 3);
+    C(g, 41, -28, 6, DARK, 3);
+  }
   g.restore();
 }
 function drone(g, o) {

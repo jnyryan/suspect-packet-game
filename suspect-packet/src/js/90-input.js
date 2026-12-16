@@ -1,14 +1,19 @@
 /* ---------- input ---------- */
+panel.addEventListener('pointerdown', () => (steering = false));
 const K = (e) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
 addEventListener('keydown', (e) => {
   const k = K(e),
     typing = e.target.tagName === 'INPUT';
-  if (!shade.hidden && canClose && !e.repeat && (k === 'Escape' || (k === 'e' && !typing))) {
+  if (!shade.hidden && (k === 'Tab' || k.startsWith('Arrow'))) steering = true;
+  // Space closes a panel, as E does, unless the player has moved the keyboard onto a button: then it presses that
+  const space = k === ' ' && !(steering && e.target.closest('button, #out'));
+  if (!shade.hidden && canClose && (k === 'Escape' || ((k === 'e' || space) && !typing))) {
     e.preventDefault();
-    shut();
+    if (!e.repeat) shut(); // the key that opened it may still be down
     return;
   }
   if (typing) return;
+  if (mail && !e.repeat) skipMail();
   if (mode !== 'play') return;
   if (k.startsWith('Arrow') || k === ' ') e.preventDefault();
   keys[k] = 1;
@@ -80,7 +85,13 @@ cv.addEventListener('pointerdown', (e) => {
     return;
   }
   wake();
+  if (mail) skipMail();
   if (mode !== 'play') return;
+  if (offered(e)) {
+    tapped = performance.now();
+    use(near);
+    return;
+  }
   held = e.pointerId;
   try {
     cv.setPointerCapture(e.pointerId);

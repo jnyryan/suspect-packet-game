@@ -1,0 +1,235 @@
+/* ---------- pointing things out: what is in reach, the arrow, one message to watch, and a speech bubble ---------- */
+const toScreen = (x, y) => [(x - cam.x) * sc + vw / 2, (y - cam.y) * sc + vh / 2];
+/* What you can do with the thing in reach, right over the thing: the key to press, or a dot to tap, and what it does.
+   The words are the action button's, and it can be pressed in the same way */
+const fingers = matchMedia('(hover: none)');
+let hint = null; // { id, at, box }, where box is its place on the screen
+function offer() {
+  if (!S || mode !== 'play' || !near) {
+    hint = null;
+    return;
+  }
+  if (hint?.id !== near) hint = { id: near, at: t };
+  const text = $('#use').textContent,
+    s = STUFF[near],
+    wide = s.wide || 0,
+    [sx, sy] = toScreen(Math.max(s.x - wide, Math.min(s.x + wide, S.x)), s.y - TALL[near]), // the part nearest the player
+    h = 46;
+  g.save();
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.font = '600 19px "Chakra Petch","Trebuchet MS",sans-serif';
+  const w = g.measureText(text).width + 64,
+    x = Math.max(w / 2 + 8, Math.min(vw - w / 2 - 8, sx));
+  // over it, or across it if the player walks behind it: above the killbots is the way to the mess, and it must stay free to tap
+  let y = s.ay < 0 ? sy + TALL[near] * sc - h + 10 : Math.max(8, sy - h - 6);
+  for (const q of ['#job', '#chat']) {
+    const b = $(q).getBoundingClientRect();
+    if (b.width && x - w / 2 < b.right + 4 && x + w / 2 > b.left - 4 && y < b.bottom + 6 && y + h > b.top)
+      y = b.bottom + 8;
+  }
+  hint.box = [x - w / 2, y, w, h];
+  const q = still ? 0 : Math.min(1, (t - hint.at) / 0.3) - 1, // it pops up a little too big, then settles
+    pop = 1 + 2.7 * q ** 3 + 1.7 * q ** 2;
+  g.translate(x, y + h + (still ? 0 : Math.sin(t * 3.5) * 3));
+  g.scale(pop, pop);
+  if (y < sy - h) P(g, 'M-12 -4L0 11L12 -4Z', '#f5a92f', 4);
+  R(g, -w / 2, -h, w, h, 11, '#f5a92f', 4);
+  if (y < sy - h) P(g, 'M-10 -5L0 8L10 -5Z', '#f5a92f', 0);
+  const kx = -w / 2 + 26;
+  if (fingers.matches) {
+    const a = still ? 0.5 : (t * 1.1) % 1;
+    C(g, kx, -h / 2, 6 + a * 9, null, 2.5, `rgba(26,20,5,${1 - a})`);
+    C(g, kx, -h / 2, 6.5, '#1a1405', 0);
+  } else {
+    R(g, kx - 14, -h / 2 - 14, 28, 28, 6, '#fff6e0', 3);
+    T(g, 'E', kx, -h / 2 + 1, 18, '#1a1405');
+  }
+  T(g, text, kx + 22 + (w - 64) / 2, -h / 2 + 1, 19, '#1a1405');
+  g.restore();
+}
+const offered = (e) => {
+  const b = hint?.box;
+  return b && e.clientX > b[0] && e.clientX < b[0] + b[2] && e.clientY > b[1] && e.clientY < b[1] + b[3];
+};
+const ARROW = 'M-30 -11H2V-27L34 0L2 27V11H-30Z';
+let way = null, // which way the arrow points, in radians
+  wayAt = 0;
+/* mission().guide() names the next place to go. An arrow hangs over it when it is in view. Until then one at the edge of the
+   screen points along the way there, round the walls, not straight through them */
+function guide() {
+  const id = S && mode === 'play' && mission().guide?.();
+  if (!id || id === near) {
+    way = null; // there already, and offer() says what to do
+    return;
+  }
+  const s = STUFF[id],
+    boxes = ['#job', '#chat', '#use'].map((q) => $(q).getBoundingClientRect()).filter((b) => b.width),
+    bare = (x, y, m) =>
+      x > m &&
+      x < vw - m &&
+      y > m &&
+      y < vh - m &&
+      !boxes.some((b) => x > b.left - m && x < b.right + m && y > b.top - m && y < b.bottom + m),
+    put = (x, y, a, size) => {
+      const b = still ? 0 : Math.sin(t * 5) * 5;
+      g.save();
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.translate(x + Math.cos(a) * b, y + Math.sin(a) * b);
+      g.rotate(a);
+      g.scale(size, size);
+      P(g, ARROW, '#f5a92f', 10, '#0c1210');
+      P(g, ARROW, '#f5a92f', 3, '#ffe3ae');
+      g.restore();
+    },
+    [gx, gy] = toScreen(s.x, s.y - TALL[id] - 62);
+  if (bare(gx, gy, 24)) {
+    way = null;
+    put(gx, gy, Math.PI / 2, Math.max(0.8, sc));
+    return;
+  }
+  if (way === null || t > wayAt) {
+    wayAt = t + 0.2;
+    const p = route(s.x, s.y + (s.ay || 36)),
+      q = p.find((c) => Math.hypot(c.x - S.x, c.y - S.y) > 60) || s,
+      to = Math.atan2(q.y - S.y, q.x - S.x);
+    way = way === null ? to : way + Math.atan2(Math.sin(to - way), Math.cos(to - way)) * (still ? 1 : 0.5);
+  }
+  const [x, y] = toScreen(S.x, S.y - 50),
+    a = Math.cos(way),
+    b = Math.sin(way);
+  let d = 90;
+  while (d < 2000 && bare(x + a * (d + 8), y + b * (d + 8), 46)) d += 8;
+  put(x + a * d, y + b * d, way, 1);
+}
+/* a message before anybody has said "packet" */
+function envelope(g, x, y, s, hue) {
+  g.save();
+  g.translate(x, y);
+  g.scale(s, s);
+  R(g, -14, -10, 28, 20, 3, hue, 3);
+  P(g, 'M-12 -8L0 3L12 -8', null, 2.5);
+  g.restore();
+}
+/* One message along `path` (points, as in CABLE) with the camera behind it, then landed(). A tap or a key skips to the end.
+   With reduced motion the whole route is shown at once, standing still */
+const MAIL_SPEED = 680,
+  MAIL_WAIT = 0.9,
+  TUNE = [392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093];
+let mail = null;
+function follow(path, landed) {
+  mode = 'watch';
+  near = null;
+  useBtn();
+  packs = [];
+  mail = { path, landed, len: span(path), d: 0, at: t, wait: still ? 1 : MAIL_WAIT, bend: 0 };
+  focus = { x: path[0][0], y: path[0][1] - 40 };
+  tone(660, 0.12, 0.1, 'triangle', 0.1, 990);
+  if (still) {
+    sc = Math.min((vw - chatPad()) / (W + 40), (vh - 200) / (H - 40));
+    focus = { x: W / 2, y: H / 2 };
+  }
+}
+function mailStep(dt) {
+  const m = mail;
+  if (m.done) return;
+  if (m.wait > 0) {
+    m.wait -= dt;
+    if (m.wait > 0) return;
+    if (still) return mailLand();
+    tone(330, 0.25, 0, 'triangle', 0.12, 990);
+  }
+  m.d += MAIL_SPEED * dt;
+  let n = 0;
+  for (let i = 1, d = m.d; i < m.path.length; i++) {
+    d -= Math.hypot(m.path[i][0] - m.path[i - 1][0], m.path[i][1] - m.path[i - 1][1]);
+    if (d > 0) n++;
+  }
+  if (n > m.bend) tone(TUNE[(m.bend = n) - 1] || 2093, 0.3, 0, 'triangle', 0.1);
+  if (m.d >= m.len) return mailLand();
+  const [x, y] = along(m.path, Math.min(m.len, m.d + 110)); // look a little ahead
+  focus = { x, y };
+}
+function mailLand() {
+  const m = mail,
+    [x, y] = m.path[m.path.length - 1];
+  m.done = t;
+  m.d = m.len;
+  if (still) fit();
+  focus = { x, y };
+  puffs.push({ x, y: y - 60, a: 0 });
+  [784, 1047, 1319].forEach((f, i) => tone(f, 0.5, i * 0.09, 'triangle', 0.12));
+  m.landed();
+}
+function skipMail() {
+  if (mail.done || t - mail.at < 0.4) return; // not the press that sent it
+  mailLand();
+  cam.x = focus.x;
+  cam.y = focus.y;
+}
+function mailDraw(L) {
+  const m = mail,
+    old = m.done && !still ? Math.max(0, 1 - (t - m.done)) : 1,
+    end = still ? m.len : m.d;
+  if (!old) return;
+  g.save();
+  g.globalAlpha = old;
+  if (still) g.setLineDash([2, 26]);
+  g.beginPath();
+  g.moveTo(...m.path[0]);
+  for (let i = 1, d = end; i < m.path.length && d > 0; i++) {
+    const [a, b] = m.path[i - 1],
+      [c, e] = m.path[i],
+      l = Math.hypot(c - a, e - b),
+      k = Math.min(1, d / l);
+    g.lineTo(a + (c - a) * k, b + (e - b) * k);
+    d -= l;
+  }
+  g.lineWidth = still ? 20 : 7;
+  g.strokeStyle = '#ffe9bd';
+  g.stroke();
+  g.restore();
+  if (m.done) return;
+  // it pops up over where it starts, then drops in and sets off
+  const up = still ? 0 : Math.max(0, Math.min(1, m.wait * 4)),
+    [x, y0] = along(m.path, end),
+    y = y0 - up * 200,
+    s = still ? 3.4 : Math.min(1, (MAIL_WAIT - m.wait) * 5) * 1.75;
+  L.push({
+    y: m.wait > 0 || y < 204 ? y : 1e4, // on top of everything, except inside the thing it starts from and the box in the server bay
+    f() {
+      if (!still) {
+        g.globalCompositeOperation = 'lighter';
+        for (let i = m.d ? 9 : 0; i; i--)
+          C(g, ...along(m.path, Math.max(0, m.d - i * 15)), 22 - i * 1.6, `rgba(255,190,90,${0.2 - i * 0.018})`, 0);
+        C(g, x, y, 44, '#ffce7a44', 0);
+        g.globalCompositeOperation = 'source-over';
+      }
+      envelope(g, x, y, s, '#fff6e0');
+    },
+  });
+}
+/* somebody says something out loud on the ship, as well as in the chat: one line of the bubble per sentence */
+let said = null;
+function say(id, ...lines) {
+  said = { id, lines, at: t };
+  if (mode === 'watch') focus = { x: STUFF[id].x + chatPad() / 2 / sc, y: STUFF[id].y - 130 }; // clear of the chat window
+  msg(id, lines.join(' '));
+}
+/* give the camera back to the player, with the message and the bubble gone */
+function settle() {
+  focus = said = mail = null;
+}
+function bubble(x, y, lines) {
+  g.font = '600 22px "Chakra Petch","Trebuchet MS",sans-serif';
+  const w = Math.max(...lines.map((s) => g.measureText(s).width)) + 36,
+    h = lines.length * 28 + 18;
+  g.save();
+  g.translate(x, y);
+  g.scale(Math.max(1, 0.85 / sc), Math.max(1, 0.85 / sc)); // readable on a phone
+  g.translate(0, -h / 2 - 14);
+  P(g, `M-14 ${h / 2 - 3}L2 ${h / 2 + 16}L16 ${h / 2 - 3}z`, '#eef2e6', 4);
+  R(g, -w / 2, -h / 2, w, h, 12, '#eef2e6', 4);
+  R(g, -14, h / 2 - 8, 30, 6, 0, '#eef2e6', 0);
+  lines.forEach((s, i) => T(g, s, 0, -h / 2 + 24 + i * 28, 22, '#17130b'));
+  g.restore();
+}

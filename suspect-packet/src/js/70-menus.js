@@ -2,7 +2,7 @@
 function title() {
   mode = 'title';
   S = null;
-  focus = null;
+  settle();
   bits = [];
   packs = [];
   $('#hud').hidden = true;
@@ -19,7 +19,7 @@ function setup() {
     all = Object.keys(MISSIONS),
     now = MISSIONS[p.mission] ? p.mission : all[0],
     best = (s) => record(s, now).best;
-  set.innerHTML = `<div class="row" role="group" aria-label="Player">${save.slots.map((s, i) => `<button data-slot="${i}" aria-pressed="${i === save.slot}">${esc(s.name)}, ${RANKS[rank(s.xp)][1]}${best(s) ? `, best ${mmss(best(s))}` : ''}</button>`).join('')}</div><div class="duo"><div><label for="nm">Callsign</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(p.name)}"></div><div>Helmet<div class="row">${GEARS.map((s, i) => `<button data-t="${i}" aria-pressed="${i === p.gear}">${s}</button>`).join('')}</div></div></div><div class="row">${COLORS.map((c, i) => `<button class="sw" data-c="${i}" aria-label="${c[0]} suit" aria-pressed="${i === p.color}" style="background:${c[1]}"></button>`).join('')}</div><div class="row"><button data-m="recruit" aria-pressed="${!pro()}">Recruit</button><button data-m="operator" aria-pressed="${pro()}">Operator</button><span style="flex:1 1 220px">${pro() ? 'Type the commands yourself. One more false lead, no hints.' : 'Command buttons and two hints to help you.'}</span></div>${all.length > 1 ? `<div class="row" role="group" aria-label="Mission">${all.map((id) => `<button data-mission="${id}" aria-pressed="${id === now}">${record(p, id).plays ? '✓ ' : ''}${MISSIONS[id].name}</button>`).join('')}</div>` : ''}<div class="row"><button id="play" class="go" style="font-size:21px;padding:12px 28px">Start mission: ${MISSIONS[now].name}</button></div>`;
+  set.innerHTML = `<div class="row" role="group" aria-label="Player">${save.slots.map((s, i) => `<button data-slot="${i}" aria-pressed="${i === save.slot}">${esc(s.name)}, ${RANKS[rank(s.xp)][1]}${best(s) ? `, best ${mmss(best(s))}` : ''}</button>`).join('')}</div><div class="duo"><div><label for="nm">Callsign</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(p.name)}"></div><div>Helmet<div class="row">${GEARS.map((s, i) => `<button data-t="${i}" aria-pressed="${i === p.gear}">${s}</button>`).join('')}</div></div></div><div class="row">${COLORS.map((c, i) => `<button class="sw" data-c="${i}" aria-label="${c[0]} suit" aria-pressed="${i === p.color}" style="background:${c[1]}"></button>`).join('')}</div><div class="row"><button data-m="recruit" aria-pressed="${!pro()}">Recruit</button><button data-m="operator" aria-pressed="${pro()}">Operator</button><span style="flex:1 1 220px">${MISSIONS[now].guide ? (pro() ? 'The same job, with more detail.' : 'Short words, one step at a time.') : pro() ? 'Type the commands yourself. One more false lead, no hints.' : 'Command buttons and two hints to help you.'}</span></div>${all.length > 1 ? `<div class="row" role="group" aria-label="Mission">${all.map((id) => `<button data-mission="${id}" aria-pressed="${id === now}">${record(p, id).plays ? '✓ ' : ''}${MISSIONS[id].name}</button>`).join('')}</div>` : ''}<div class="row"><button id="play" class="go" style="font-size:21px;padding:12px 28px">Start mission: ${MISSIONS[now].name}</button></div>`;
   icon($('#hero'), (g, w, h) => {
     const q = g.createLinearGradient(0, 0, 0, h);
     q.addColorStop(0, '#16201d');
@@ -65,20 +65,23 @@ function begin(id) {
     keep();
   }
   S = fresh(id);
-  focus = null;
+  settle();
   bits = [];
   packs = [];
   down = {};
   after = null;
   cam.x = S.x;
   cam.y = S.y;
-  pet = { x: S.x - 44, y: S.y - 96 };
+  dir = S.dir || 1;
+  ang = dir < 0 ? Math.PI : 0;
+  pet = { x: S.x - dir * 44, y: S.y - 96 };
   enter();
   mission().open();
 }
 const CONTROLS =
-  '<li><b>Move:</b> tap or click where you want to go, or use the arrow keys.</li><li><b>Inspect:</b> tap a device or squad member, or press E when you are close. Press E again to close it.</li>'; // for a mission's opening panel
+  '<li><b>Move:</b> tap or click where you want to go, or use the arrow keys.</li><li><b>Inspect:</b> tap a device or squad member, or press E or Space when you are close. Press it again to close.</li>'; // for a mission's opening panel
 function enter() {
+  for (const k in CREW) [STUFF[k].x, STUFF[k].y] = mission().places?.[k] || HOME[k];
   $('#hud').hidden = false;
   $('#mission').textContent = mission().name;
   unread = 0;

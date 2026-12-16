@@ -1,36 +1,42 @@
 /* ---------- bridge, cargo bay, airlock ---------- */
+/* what you can ask Vega: question, answer, and the word it needs if a level has to teach that first */
 const ASK = [
   ['Status report', () => mission().about?.('core')?.status || 'All systems healthy.'],
   [
     'What is an IP address?',
     () =>
       'A number that tells the network where to find a device. Mine is 192.168.1.3. No two devices here should ever have the same one.',
+    'address',
   ],
   [
     'What is a packet?',
     () =>
       'A small piece of a message with an address on the front. Everything I say travels as packets. The orange tags on the floor cables are packets moving.',
+    'packet',
   ],
   [
     'LAN or WAN?',
     () =>
       'LAN is the network inside the hull. It is ours. WAN is everything outside, all the way to Earth. The router stands at the border, and the modem is the translator.',
+    'sides',
   ],
-  ['Who is Null?', () => 'Unknown. Null types in lower case and thinks turning the lights off is clever.'],
-  ['Can I keep a killbot?', () => 'No. You asked yesterday as well.'],
+  ['Who is Null?', () => 'Unknown. Null types in lower case and thinks turning the lights off is clever.', 'null'],
+  ['Can I keep a killbot?', () => 'No. You asked yesterday as well.', 'yesterday'],
   ['Should I press the airlock button?', () => 'I advise against it. I have calculated that you will do it anyway.'],
 ];
 function vega(i) {
-  const line =
-    i === undefined
-      ? 'I am Vega, the ship’s AI. I run on the server behind you, and I am on the network like everything else. What do you need?'
-      : ASK[i][1]();
+  const asks = [...ASK.filter((a) => !a[2] || taught(a[2])), ...(mission().asks || [])],
+    line =
+      i === undefined
+        ? mission().crew?.().core ||
+          'I am Vega, the ship’s AI. I run on the server behind you, and I am on the network like everything else. What do you need?'
+        : asks[i][1]();
   if (i !== undefined) {
-    msg('you', ASK[i][0]);
+    msg('you', asks[i][0]);
     msg('core', line);
   }
   show(
-    `${head('Vega, the ship AI')}<p class="tip">“${line}”</p><div class="row">${ASK.map((a, k) => `<button data-q="${k}">${a[0]}</button>`).join('')}</div>${OK()}`,
+    `${head('Vega, the ship AI')}<p class="tip">“${esc(line)}”</p><div class="row">${asks.map((a, k) => `<button data-q="${k}">${a[0]}</button>`).join('')}</div>${OK()}`,
   );
   gearPic('core', 0.72, 60);
   $('#ok').onclick = shut;
@@ -53,9 +59,8 @@ function extra(id) {
     info(
       id,
       'AI server',
-      '<dl class="facts"><dt>Runs</dt><dd>Vega, the ship AI</dd><dt>IP address</dt><dd class="num">' +
-        ipH(3) +
-        '</dd><dt>Status</dt><dd>Stable all day</dd></dl><p class="tip">A server is a computer that answers requests from other devices. When you talk to Vega, your question travels down a cable to this rack and the answer comes back.</p>',
+      `<dl class="facts">${fact('Runs', 'Vega, the ship AI')}${fact('IP address', ipH(3), 'address', 'num')}${fact('Status', 'Stable all day')}</dl>` +
+        '<p class="tip">A server is a computer that answers requests from other devices. When you talk to Vega, your question travels down a cable to this rack and the answer comes back.</p>',
       0.64,
       50,
     );
@@ -67,15 +72,14 @@ function extra(id) {
     info(
       id,
       'Wi-Fi access point',
-      '<dl class="facts"><dt>IP address</dt><dd class="num">' +
-        ipH(5) +
-        '</dd><dt>Connected</dt><dd>5 killbots, by radio</dd></dl><p class="tip">This box turns packets from the cable into radio waves, and back again. That is how the killbots stay on the network with no wires.</p>',
+      `<dl class="facts">${fact('IP address', ipH(5), 'address', 'num')}${fact('Connected', '5 killbots, by radio')}</dl>` +
+        `<p class="tip">This box turns ${taught('packet') ? 'packets' : 'messages'} from the cable into radio waves, and back again. That is how the killbots stay on the network with no wires.</p>`,
       0.95,
       44,
     );
   if (id === 'bots') {
     show(
-      `${head('Killbots')}<dl class="facts"><dt>Status</dt><dd>Standby, ready to deploy</dd><dt>Connection</dt><dd>Wi-Fi only</dd><dt>IP addresses</dt><dd>192.168.1.101 to .105</dd></dl><p class="tip">${pick(['Killbot 3 would like to know if it is lunchtime.', 'Killbot 1 has been practising looking scary. Please say something nice.', 'Killbot 5 is asleep. Do not wake killbot 5.'])}</p><div class="row">${btn('dep', 'Deploy killbots')}</div>${OK()}`,
+      `${head('Killbots')}<dl class="facts">${fact('Status', 'Standby, ready to deploy')}${fact('Connection', 'Wi-Fi only', 'wifi')}${fact('IP addresses', '192.168.1.101 to .105', 'address')}</dl><p class="tip">${pick(['Killbot 3 would like to know if it is lunchtime.', 'Killbot 1 has been practising looking scary. Please say something nice.', 'Killbot 5 is asleep. Do not wake killbot 5.'])}</p><div class="row">${btn('dep', 'Deploy killbots')}</div>${OK()}`,
     );
     icon($('#pic'), (g, w, h) => {
       g.translate(w / 2, h * 0.94);
@@ -90,7 +94,9 @@ function extra(id) {
       $('#dep').disabled = true;
     };
   }
-  if (id === 'airlock') {
+  if (id === 'airlock' && mission().shuttle) {
+    info(id, 'Airlock', '<p class="tip">Locked. The shuttle is parked right outside.</p>', 1.1, 48);
+  } else if (id === 'airlock') {
     show(
       `${head('Airlock')}<p>There is a big red button. Under it, a sign says <b>do not press</b>.</p><div class="row">${btn('me', 'Press it')}${btn('pip', 'Send Pip first')}</div>${OK('Walk away')}`,
     );
@@ -156,11 +162,6 @@ function floatEnd() {
   if (n === 1 && hacked()) msg('null', 'even i would not press that.');
 }
 function floatDraw() {
-  // extra stars past the painted background, then whoever is drifting
-  let s = 11;
-  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 170; i++)
-    C(g, W + M + r() * 1300, -900 + r() * 2500, r() * 2 + 0.5, r() > 0.8 ? '#ffce8a' : '#b9cfd0', 0);
   if (F.a > 0.4) {
     g.globalAlpha = Math.max(0, 0.5 - (F.a - 0.4) * 0.4);
     for (let i = 0; i < 7; i++)

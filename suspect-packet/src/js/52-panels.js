@@ -2,8 +2,10 @@
 const shade = $('#shade'),
   panel = $('#panel');
 let canClose = true,
+  steering = false, // the player is moving between a panel's buttons with Tab or the arrow keys
   after = null;
 function show(html, o = {}) {
+  if (mode !== 'panel') steering = false;
   mode = mode === 'title' && !o.play ? 'title' : 'panel';
   keys = {};
   path_ = [];
@@ -65,10 +67,13 @@ const SAVED = () => (mission().clue ? '<p class="saved">Saved to Intel</p>' : ''
   head = (s) => `<div class="top"><canvas id="pic"></canvas><h2>${s}</h2></div>`;
 function talk(id, line, note) {
   if (!S.chat.some((m) => m.text === line)) msg(id, line);
-  show(`${head(STUFF[id].name)}<p class="tip">“${line}”</p>${note ? `<p>${note}</p>` : ''}${OK()}`);
+  show(`${head(STUFF[id].name)}<p class="tip">“${esc(line)}”</p>${note ? `<p>${note}</p>` : ''}${OK()}`);
   botIcon($('#pic'), id);
   $('#ok').onclick = shut;
 }
+/* one row of a .facts list, left out if this level has not taught the word yet */
+const fact = (name, value, word, cls) =>
+  !word || taught(word) ? `<dt>${name}</dt><dd${cls ? ` class="${cls}"` : ''}>${value}</dd>` : '';
 const gearPic = (k, s, dy) =>
   icon($('#pic'), (g, w, h) => {
     g.translate(w / 2, h * 0.5 + (dy * w) / 112);
@@ -110,6 +115,10 @@ function use(id) {
     list();
     return;
   }
+  if (!taught(id)) {
+    later();
+    return;
+  }
   if (id === 'modem') {
     modem();
     return;
@@ -122,7 +131,7 @@ function use(id) {
   if (s.kind === 'dev') {
     learn('d:' + id);
     show(
-      `${head(cap(s.name))}<dl class="facts"><dt>Status</dt><dd>${linked(id) ? status || 'Stable all day' : 'Not connected'}</dd><dt>IP address</dt><dd class="num">${linked(id) ? ipH(c.addr[id]) : 'None'}</dd>${linked(id) ? `<dt>Set by</dt><dd>${!byHand(id) ? 'The router, automatically' : pro() ? 'Manual entry' : 'Someone, by hand'}</dd>` : ''}${pro() ? `<dt>MAC address</dt><dd>${MAC[id]}</dd>` : ''}</dl><p class="tip">${tip || (pro() ? 'No two devices on one network should have the same IP address.' : 'An IP address is how the network finds a device. On this ship they all start 192.168.1, so the last number is the one that matters.')}</p>${SAVED()}${OK()}`,
+      `${head(cap(s.name))}<dl class="facts">${fact('Status', linked(id) ? status || 'Stable all day' : 'Not connected')}${fact('IP address', linked(id) ? ipH(c.addr[id]) : 'None', 'address', 'num')}${linked(id) ? fact('Set by', !byHand(id) ? 'The router, automatically' : pro() ? 'Manual entry' : 'Someone, by hand', 'setby') : ''}${pro() ? fact('MAC address', MAC[id], 'mac') : ''}</dl>${tip || taught('address') ? `<p class="tip">${tip || (pro() ? 'No two devices on one network should have the same IP address.' : 'An IP address is how the network finds a device. On this ship they all start 192.168.1, so the last number is the one that matters.')}</p>` : ''}${SAVED()}${OK()}`,
     );
     devIcon($('#pic'), id);
     $('#ok').onclick = shut;

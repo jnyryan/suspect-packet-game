@@ -9,9 +9,18 @@ function msg(who, text, clue) {
   S.chat.push({ who, text, clue: clue ? 1 : 0 });
   if (chat.classList.contains('shut')) unread++;
   paintChat();
+  flash();
+}
+function flash() {
   chat.classList.remove('new');
   void chat.offsetWidth;
   chat.classList.add('new');
+}
+/* the answer to anything this level has not taught yet */
+function later() {
+  const line = 'That is a job for another day.';
+  if (S.chat[S.chat.length - 1]?.text === line) flash();
+  else msg('pip', line);
 }
 function paintChat() {
   if (!S) return;
