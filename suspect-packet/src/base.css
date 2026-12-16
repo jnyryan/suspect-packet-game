@@ -1,0 +1,94 @@
+/* One palette in both themes: a patrol ship at night. Gunmetal, olive, amber; pink belongs to Null alone. */
+:root {
+  color-scheme: dark;
+  --ink: #eef2e6;
+  --panel: #1c2421;
+  --deep: #111715;
+  --line: #566459;
+  --amber: #f5a92f;
+  --olive: #7d8f4e;
+  --red: #e5482f;
+  --null: #ff4f8b;
+  --quiet: #a9b6a8;
+  --ok: #7fd08a;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: #0a0f10;
+  color: var(--ink);
+  font:
+    500 18px/1.42 Barlow,
+    system-ui,
+    sans-serif;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+button,
+.num {
+  font-family: 'Chakra Petch', 'Trebuchet MS', sans-serif;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: 29px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+button {
+  font-size: 17px;
+  font-weight: 600;
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 2px solid var(--line);
+  border-radius: 9px;
+  background: #2a3530;
+  color: var(--ink);
+  cursor: pointer;
+}
+button:hover {
+  border-color: var(--amber);
+}
+button:active {
+  transform: translateY(2px);
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button.go,
+button[aria-pressed='true'] {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #1a1405;
+}
+:focus-visible {
+  outline: 3px solid #8fd3ff;
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,368 @@
+#shade {
+  position: fixed;
+  inset: 0;
+  background: #050908b0;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+#panel {
+  position: relative;
+  width: min(680px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  touch-action: pan-y;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 24px 24px 22px;
+}
+#panel::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 8px;
+  background: repeating-linear-gradient(115deg, var(--amber) 0 18px, #14100a 18px 36px);
+}
+#panel > * + * {
+  margin-top: 14px;
+}
+#panel.wide {
+  width: min(880px, 100%);
+}
+.top {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding-right: 54px;
+}
+.top canvas {
+  flex: none;
+  width: 112px;
+  height: 112px;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  background: #33403a;
+}
+#x {
+  position: absolute;
+  right: 14px;
+  top: 20px;
+  margin: 0;
+  width: 48px;
+  padding: 0;
+  font-size: 25px;
+  line-height: 1;
+  z-index: 1;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: 8px 18px;
+  background: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 18px;
+}
+.facts dt {
+  color: var(--quiet);
+}
+.facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+.num {
+  font-weight: 600;
+  font-size: 21px;
+}
+.num i {
+  font-style: normal;
+  background: var(--amber);
+  color: #1a1405;
+  border-radius: 5px;
+  padding: 0 6px;
+}
+#clock {
+  font-size: 18px;
+  color: var(--amber);
+}
+.tip {
+  background: #2d3a33;
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+.bad {
+  background: #57251c;
+}
+.ok {
+  background: #24452c;
+}
+.nq {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: #2a1420;
+  border: 2px solid var(--null);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font:
+    500 17px/1.35 'JetBrains Mono',
+    ui-monospace,
+    monospace;
+  color: #ffd3e2;
+}
+#out {
+  height: min(290px, 38vh);
+  overflow-y: auto;
+  touch-action: pan-y;
+  background: #0a100d;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font:
+    500 16px/1.45 'JetBrains Mono',
+    ui-monospace,
+    monospace;
+  color: #b9e6a8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#out .c {
+  color: #fff;
+}
+#out .e {
+  color: #ff9c86;
+}
+#out .h {
+  color: var(--amber);
+}
+#out .g {
+  color: #8ff0a0;
+  font-weight: 700;
+}
+#cmd {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#cmd label {
+  font:
+    700 18px 'JetBrains Mono',
+    monospace;
+  color: var(--amber);
+}
+#in {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  flex: 1;
+}
+.pkt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--amber);
+  color: #1a1405;
+  border-radius: 10px;
+  padding: 12px 18px;
+}
+.pkt .num {
+  font-size: 30px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.cards.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.cards button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  line-height: 1.15;
+  font-size: 16px;
+}
+.cards canvas {
+  width: 84px;
+  height: 84px;
+  max-width: 100%;
+}
+.cards .hit {
+  background: #24452c;
+  border-color: var(--ok);
+}
+.cards .clash {
+  background: #57251c;
+  border-color: var(--red);
+  animation: jolt 0.3s steps(3);
+}
+.clues {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+@media (min-width: 760px) {
+  .wide .clues {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.clues button,
+.clues li {
+  text-align: left;
+  font:
+    500 17px/1.35 Barlow,
+    sans-serif;
+  background: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 14px;
+  list-style: none;
+  color: var(--ink);
+}
+.clues button[aria-pressed='true'] {
+  background: var(--amber);
+  color: #1a1405;
+  border-color: var(--amber);
+}
+.scene {
+  display: block;
+  width: 100%;
+  height: 150px;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  background: #26312d;
+}
+.medals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.medals div {
+  text-align: center;
+  background: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 6px;
+  line-height: 1.2;
+  font-size: 16px;
+}
+.medals svg {
+  width: 58px;
+  height: 58px;
+  display: block;
+  margin: 0 auto 4px;
+}
+.medals .off {
+  color: var(--quiet);
+}
+.xp {
+  height: 16px;
+  border-radius: 8px;
+  background: var(--deep);
+  border: 2px solid var(--line);
+  overflow: hidden;
+}
+.xp i {
+  display: block;
+  height: 100%;
+  background: var(--amber);
+}
+.sw {
+  width: 48px;
+  padding: 0;
+}
+.sw[aria-pressed='true'] {
+  outline: 4px solid var(--amber);
+  outline-offset: 2px;
+}
+input {
+  font:
+    700 18px Barlow,
+    sans-serif;
+  color: var(--ink);
+  background: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 14px;
+  width: 100%;
+  min-height: 48px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+h1 {
+  font-size: clamp(36px, 6.5vw, 54px);
+  line-height: 0.98;
+  font-weight: 700;
+}
+.home {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+}
+.home > canvas {
+  width: 230px;
+  height: 220px;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+}
+.home > div > * + * {
+  margin-top: 10px;
+}
+#set > * + * {
+  margin-top: 13px;
+}
+.duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 14px;
+}
+.duo button {
+  padding: 6px 12px;
+  font-size: 16px;
+}
+@media (max-width: 620px) {
+  #panel {
+    padding: 20px 14px 16px;
+  }
+  h2 {
+    font-size: 24px;
+  }
+  .home,
+  .duo {
+    grid-template-columns: 1fr;
+  }
+  .home > canvas {
+    width: 100%;
+    height: 130px;
+  }
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cards.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .top canvas {
+    width: 80px;
+    height: 80px;
+  }
+  .top {
+    gap: 12px;
+  }
+  .pkt .num {
+    font-size: 24px;
+  }
+}

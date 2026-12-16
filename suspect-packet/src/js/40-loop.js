@@ -1,0 +1,446 @@
+/* ---------- moving parts ---------- */
+let t = 0,
+  last = 0,
+  mode = 'title',
+  keys = {},
+  path_ = [],
+  goal = null,
+  near = null,
+  dir = 1,
+  ang = 0,
+  moving = 0,
+  packs = [],
+  puffs = [],
+  nextPack = 0,
+  down = {},
+  focus = null,
+  bits = [],
+  held = null,
+  crumbDir = 1,
+  night = 0.32,
+  pet = { x: 600, y: 640 },
+  sec = -1,
+  chatH = 0,
+  air = [],
+  lit = {};
+const out = () => S && S.power === 'off';
+function step(dt) {
+  t += dt;
+  if (S && S.phase === 'play' && !S.fixed && (mode === 'play' || mode === 'panel') && S.go) {
+    S.time += dt;
+    if (save.timer && Math.floor(S.time) !== sec) {
+      sec = Math.floor(S.time);
+      $('#clock').textContent = mmss(S.time);
+    }
+    if (out()) S.dark += dt;
+  }
+  nextPack -= dt;
+  if (nextPack < 0 && !out()) {
+    nextPack = hub > t ? 1.1 : 0.5;
+    if (S) {
+      const d = pick([...IDS, ...IDS, S.c.victim, S.c.victim, 'scanner', 'server', 'helm', 'ap', 'ap']),
+        own = S.c.addr[d] === undefined,
+        bot = rnd(5),
+        n = own ? { scanner: TERM, server: 3, helm: 4, ap: 101 + bot }[d] : S.c.addr[d],
+        to = S.fixed || own ? d : pick(answers(n)),
+        way = route3(to);
+      if (hub > t)
+        for (const k of [...IDS, 'scanner', 'server', 'helm', 'ap'])
+          packs.push({
+            d: 0,
+            path: [...UP, ...CABLE[k]],
+            gate: 0,
+            sw: span(UP),
+            to: k,
+            lost: false,
+            copy: k !== to,
+            n,
+            meant: k,
+            bot,
+          });
+      else packs.push({ d: 0, ...way, to, lost: to !== d, n, meant: d, bot });
+    }
+  }
+  if (!out())
+    for (const p of packs) {
+      p.d += dt * (p.gate && p.d < p.gate ? 300 : 360);
+      if (p.sw && p.d >= p.sw && !p.lit) {
+        p.lit = 1;
+        lit[p.to] = t + 0.35;
+      }
+      if (p.d >= (p.path ? p.len || (p.len = span(p.path)) : LEN[p.to])) {
+        p.end = 1;
+        const c = STUFF[p.to];
+        if (p.to === 'ap' && !p.copy) air.push({ a: 0, b: p.bot });
+        puffs.push({ x: c.x, y: c.y - 70, a: 0, bad: p.lost, no: p.copy });
+        if (p.lost) down[p.meant] = t + 1.1;
+      }
+    }
+  packs = packs.filter((p) => !p.end);
+  for (const p of puffs) p.a += dt * 1.5;
+  puffs = puffs.filter((p) => p.a < 1);
+  for (const a of air) a.a += dt * 1.5;
+  air = air.filter((a) => a.a < 1);
+  if (mode === 'float') floatStep(dt);
+  for (const b of bits) {
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.vy += 420 * dt;
+    b.a -= dt * 0.5;
+  }
+  bits = bits.filter((b) => b.a > 0);
+  const k = STUFF.crumb;
+  if (!still && !out() && goal !== 'crumb' && near !== 'crumb') {
+    k.x += crumbDir * 46 * dt;
+    if (k.x > 560) crumbDir = -1;
+    if (k.x < 150) crumbDir = 1;
+  }
+  if (mode === 'play' && S) {
+    let dx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0),
+      dy = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0),
+      sp = 285 * dt;
+    moving = 0;
+    if (dx || dy) {
+      path_ = [];
+      goal = null;
+      const l = Math.hypot(dx, dy);
+      turn(dx, dy);
+      go((dx / l) * sp, (dy / l) * sp);
+    } else
+      while (path_.length && sp > 0) {
+        const p = path_[0],
+          l = Math.hypot(p.x - S.x, p.y - S.y);
+        if (l <= sp) {
+          S.x = p.x;
+          S.y = p.y;
+          sp -= l;
+          path_.shift();
+          moving = 1;
+        } else {
+          const a = (p.x - S.x) / l,
+            b = (p.y - S.y) / l;
+          S.x += a * sp;
+          S.y += b * sp;
+          turn(a, b);
+          moving = 1;
+          sp = 0;
+        }
+      }
+    let bd = 105,
+      nn = null;
+    for (const id in STUFF) {
+      const s = STUFF[id],
+        dd =
+          Math.hypot(
+            Math.max(0, Math.abs(s.x - S.x) - (s.wide || 0)),
+            (s.y + (s.kind === 'bot' ? 0 : s.ay || 30) - S.y) * 1.15,
+          ) - (id === 'table' ? 45 : 0);
+      if (dd < bd && !(id === 'breaker' && !out())) {
+        bd = dd;
+        nn = id;
+      }
+    }
+    if (goal && !path_.length) {
+      const a = goal;
+      goal = null;
+      if (Math.hypot(Math.max(0, Math.abs(STUFF[a].x - S.x) - (STUFF[a].wide || 0)), STUFF[a].y - S.y) < 190) {
+        near = a;
+        use(a);
+      }
+    }
+    if (nn !== near) {
+      near = nn;
+      useBtn();
+    }
+  } else moving = 0;
+  if (S) {
+    const e = still ? 1 : 1 - Math.exp(-dt * 4);
+    pet.x += (S.x - dir * 44 - pet.x) * e;
+    pet.y += (S.y - 96 - pet.y) * e;
+  }
+  const want = !S || mode === 'title' ? 0.4 : mode === 'float' ? 0.08 : S.fixed ? 0.06 : out() ? 0.965 : 0.3;
+  night += (want - night) * (still ? 1 : 1 - Math.exp(-dt * (out() ? 14 : 3)));
+  const fx = focus ? focus.x : S && mode !== 'title' ? S.x : W / 2,
+    fy = focus ? focus.y : S && mode !== 'title' ? S.y - 30 : H / 2,
+    e = still ? 1 : 1 - Math.exp(-dt * 5);
+  if (mode === 'float') {
+    cam.x += (fx - cam.x) * e;
+    cam.y += (fy - cam.y) * e;
+    return;
+  }
+  cam.x +=
+    (hold(fx, vw / sc, W, chat.hidden || vw <= 620 || chat.classList.contains('shut') ? 0 : 340 / sc) - cam.x) * e;
+  cam.y +=
+    (hold(
+      fy,
+      vh / sc,
+      H,
+      vw <= 620 && !chat.hidden ? (chatH + 100) / sc : 0,
+      S && mode !== 'title'
+        ? (vw > 620 && vw < 1100 && !chat.hidden && !chat.classList.contains('shut')
+            ? Math.max(130, chatH + 14)
+            : 130) / sc
+        : 0,
+    ) -
+      cam.y) *
+    e;
+}
+function turn(a, b) {
+  if (Math.abs(a) > 0.2) dir = Math.sign(a);
+  let d = Math.atan2(b, a) - ang;
+  while (d > Math.PI) d -= 2 * Math.PI;
+  while (d < -Math.PI) d += 2 * Math.PI;
+  ang += d * 0.2;
+}
+const hold = (v, view, max, pad = 0, head = 0) => {
+  const lo = view / 2 - 60 - head,
+    hi = max + 60 + pad - view / 2;
+  return hi < lo ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v));
+}; // pad: room for the chat window
+const slip = (ok, v) => {
+  for (let d = 4; d <= 44; d += 4) for (const s of [1, -1]) if (ok(s * d)) return s * Math.min(d, v);
+  return 0;
+}; // slide round a door frame instead of sticking to it
+function go(a, b) {
+  const x = S.x,
+    y = S.y,
+    v = Math.hypot(a, b);
+  if (free(x + a, y)) S.x += a;
+  else if (a && Math.abs(b) < 0.1) {
+    const m = slip((d) => free(x, y + d) && free(x + a, y + d), v);
+    if (free(x, y + m)) S.y += m;
+  }
+  if (free(S.x, S.y + b)) S.y += b;
+  else if (b && Math.abs(a) < 0.1) {
+    const m = slip((d) => free(S.x + d, y) && free(S.x + d, y + b), v);
+    if (free(S.x + m, y)) S.x += m;
+  }
+  if (S.x !== x || S.y !== y) moving = 1;
+}
+function pill(s, x, y, hot) {
+  g.font = '600 16px "Chakra Petch","Trebuchet MS",sans-serif';
+  const w = g.measureText(s).width + 20;
+  R(g, x - w / 2, y - 13, w, 26, 5, hot ? '#f5a92f' : '#141b19ee', 2, hot ? INK : '#7c8b80');
+  T(g, s, x, y + 1, 16, hot ? '#1a1405' : '#eef2e6');
+}
+const TALL = {
+  tv: 126,
+  console: 80,
+  laptop: 112,
+  fridge: 152,
+  router: 164,
+  book: 118,
+  scanner: 114,
+  plates: 92,
+  table: 92,
+  juno: 142,
+  spool: 112,
+  ledger: 132,
+  latch: 128,
+  beacon: 152,
+  crumb: 90,
+  breaker: 88,
+  modem: 96,
+  server: 160,
+  core: 132,
+  helm: 66,
+  chair: 92,
+  ap: 104,
+  bots: 146,
+  airlock: 80,
+};
+function glow(x, y, r, a) {
+  const q = lg.createRadialGradient(x, y, 0, x, y, r);
+  q.addColorStop(0, `rgba(0,0,0,${a})`);
+  q.addColorStop(0.55, `rgba(0,0,0,${a * 0.6})`);
+  q.addColorStop(1, 'rgba(0,0,0,0)');
+  lg.fillStyle = q;
+  lg.beginPath();
+  lg.arc(x, y, r, 0, 7);
+  lg.fill();
+}
+function lights(ox, oy) {
+  // darkness with pools of light cut out of it, painted at quarter size
+  if (night < 0.08) return;
+  const k = sc / 4;
+  lg.setTransform(1, 0, 0, 1, 0, 0);
+  lg.globalCompositeOperation = 'source-over';
+  lg.clearRect(0, 0, lc.width, lc.height);
+  lg.fillStyle = `rgba(3,8,10,${night})`;
+  lg.fillRect(0, 0, lc.width, lc.height);
+  lg.globalCompositeOperation = 'destination-out';
+  lg.setTransform(k, 0, 0, k, ox * k, oy * k);
+  if (S && mode !== 'title') {
+    glow(S.x, S.y - 40, out() ? 125 : 230, 0.95);
+    const R_ = out() ? 430 : 330,
+      q = lg.createRadialGradient(S.x, S.y - 40, 20, S.x, S.y - 40, R_);
+    q.addColorStop(0, 'rgba(0,0,0,.95)');
+    q.addColorStop(0.6, 'rgba(0,0,0,.7)');
+    q.addColorStop(1, 'rgba(0,0,0,0)');
+    lg.fillStyle = q;
+    lg.beginPath();
+    lg.moveTo(S.x, S.y - 40);
+    lg.arc(S.x, S.y - 40, R_, ang - 0.42, ang + 0.42);
+    lg.fill();
+  }
+  if (!out()) {
+    for (const id in STUFF)
+      if (id !== 'breaker')
+        glow(
+          STUFF[id].x,
+          STUFF[id].y - 50,
+          id === 'table' ? 230 : id === 'bots' ? 300 : id === 'helm' ? 220 : 150,
+          0.75,
+        );
+    for (const p of packs) {
+      const [x, y] = along(p.path || p.to, p.d);
+      glow(x, y, 60, 0.7);
+    }
+  } else glow(STUFF.breaker.x, STUFF.breaker.y - 44, 95, 0.5 + 0.35 * Math.sin(t * 6));
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.imageSmoothingEnabled = true;
+  g.drawImage(lc, 0, 0, cv.width, cv.height);
+  if (S && !S.fixed && mode !== 'title') {
+    const a = out() ? 0.1 : 0.05;
+    g.fillStyle = `rgba(255,60,30,${still ? a * 0.5 : a * (0.5 + 0.5 * Math.sin(t * 3))})`;
+    g.fillRect(0, 0, cv.width, cv.height);
+  }
+}
+function draw() {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = '#0a0f10';
+  g.fillRect(0, 0, cv.width, cv.height);
+  const k = sc * dpr,
+    ox = vw / 2 / sc - cam.x,
+    oy = vh / 2 / sc - cam.y,
+    tf = () => g.setTransform(k, 0, 0, k, ox * k, oy * k);
+  tf();
+  g.drawImage(bg, -M, -M, W + 2 * M, H + 2 * M);
+  if (S && S.wan !== false && !out()) {
+    g.setLineDash([10, 12]);
+    g.lineDashOffset = still ? 0 : t * 40;
+    P(g, 'M893 -61L1318 -96', null, 3, '#5cc8f288');
+    g.setLineDash([]);
+  }
+  if (!out())
+    for (const p of packs) {
+      const [x, y] = along(p.path || p.to, p.d),
+        w = p.gate && p.d < p.gate;
+      g.globalCompositeOperation = 'lighter';
+      C(g, x, y, 20, w ? '#2aa8ff3a' : '#ff9b2a3a', 0);
+      g.globalCompositeOperation = 'source-over';
+      P(g, `M${x - 15} ${y}l6 -9h18l6 9l-6 9h-18z`, w ? '#5cc8f2' : p.copy ? '#8b9a92' : '#f5a92f', 3);
+      T(g, w ? 'WAN' : p.n, x, y + 1, w ? 11 : 13, '#1a1405');
+    }
+  const L = DECOR.map((d) => ({ y: d.y, f: () => d.d(g) }));
+  for (const id in STUFF) {
+    const s = STUFF[id];
+    L.push({
+      y: s.y,
+      f() {
+        g.translate(s.x, s.y);
+        if (id === near && mode === 'play') C(g, 0, 0, (s.hw || 36) + 22, '#f5a92f44', 3, '#ffd257', 22);
+        if (s.kind === 'bot') {
+          if (id === 'crumb' && crumbDir < 0) g.scale(-1, 1);
+          crew(g, id, t);
+        } else if (id === 'table') table(g, t);
+        else {
+          if (id !== 'breaker') C(g, 0, 2, s.hw + 10, '#0005', 0, INK, 12);
+          GEAR[id](g, t, { down: (down[id] || 0) > t || out(), off: out() });
+        }
+      },
+    });
+  }
+  if (S && mode === 'float') {
+    if (F.who === 'pip')
+      L.push({
+        y: S.y,
+        f() {
+          g.translate(S.x, S.y);
+          operator(g, { t, color: COLORS[me().color][1], gear: me().gear, dir: 1 });
+        },
+      });
+  } else if (S && mode !== 'title')
+    L.push(
+      {
+        y: S.y,
+        f() {
+          g.translate(S.x, S.y);
+          operator(g, { t, color: COLORS[me().color][1], gear: me().gear, dir, move: moving });
+        },
+      },
+      {
+        y: S.y + 1,
+        f() {
+          g.translate(pet.x, pet.y + (still ? 0 : Math.sin(t * 3) * 4));
+          drone(g, { t, color: COLORS[me().color][1], dir, near: near && !S.seen[near] });
+        },
+      },
+    );
+  L.sort((a, b) => a.y - b.y);
+  for (const o of L) {
+    g.save();
+    o.f();
+    g.restore();
+  }
+  for (const p of puffs) {
+    g.globalAlpha = 1 - p.a;
+    C(g, p.x, p.y, 16 + p.a * 34, null, 5, p.bad ? '#ff4b33' : p.no ? '#8b9a92' : '#7fd08a');
+    if (p.no) T(g, 'not mine', p.x, p.y - p.a * 20, 18, '#dfe6da');
+    if (p.bad) T(g, '!', p.x, p.y - p.a * 20, 36, '#ff4b33');
+    g.globalAlpha = 1;
+  }
+  for (const a of air) {
+    const x0 = 1960,
+      y0 = 865,
+      x1 = 2000 + BOTS[a.b],
+      y1 = 1050,
+      x = x0 + (x1 - x0) * a.a,
+      y = y0 + (y1 - y0) * a.a;
+    g.globalAlpha = 1 - a.a * 0.5;
+    C(g, x0, y0, 20 + a.a * 190, null, 3, '#6fe3ff');
+    C(g, x, y, 8, '#6fe3ff', 3);
+    g.globalAlpha = 1;
+  }
+  if (mode === 'float') floatDraw();
+  lights(ox, oy);
+  tf();
+  if (out())
+    for (const b of BOTS) {
+      const x = 2000 + b + (still ? 0 : Math.sin(t * 1.6 + b * 0.007) * 11);
+      led(g, x, 1058, 12, 6, '#ff3b20');
+    }
+  if (S && mode !== 'title')
+    for (const id in STUFF) {
+      const s = STUFF[id],
+        y = s.y - TALL[id] - 10,
+        off = out();
+      if (mode === 'float') break;
+      if ((off && id !== 'breaker' && id !== near) || (id === 'breaker' && !off)) continue;
+      const lab = s.kind !== 'bot' || id === near;
+      if (lab) pill(id === 'table' && ready() ? 'Call the debrief' : cap(s.name), s.x, y, id === near);
+      if (
+        off
+          ? id === 'breaker'
+          : (!S.seen[id] && id !== 'table' && s.kind !== 'spot') || (id === 'table' && ready() && !S.fixed)
+      ) {
+        const b = still ? 0 : Math.sin(t * 4 + s.x) * 4,
+          yy = y - (lab ? 32 : 8) + b;
+        P(g, `M${s.x} ${yy - 15}l14 15l-14 15l-14 -15z`, '#e5482f', 3);
+        T(g, '!', s.x, yy + 1, 19, '#fff');
+      }
+    }
+  for (const b of bits) {
+    g.globalAlpha = Math.min(1, b.a * 2);
+    g.fillStyle = b.c;
+    g.fillRect(b.x, b.y, 9, 4);
+  }
+  g.globalAlpha = 1;
+}
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0);
+  last = now;
+  step(dt);
+  draw();
+  requestAnimationFrame(frame);
+}

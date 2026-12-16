@@ -1,0 +1,40 @@
+# Null Signal
+
+A darker version of the game for tweens. Same mystery and networking as the classic level, with new art, writing and tools.
+
+## The mission: Stolen Address
+
+1. Inspect four devices. Two of them keep cutting out.
+2. Use the terminal: `arp-scan`, `ping`, then `flag` the address that answers twice.
+3. Null cuts the power after the first task. Find the breaker by torchlight.
+4. Sort packets at the switch until two devices fight over the same address.
+5. Call the debrief, name the hijacked device and prove it with two clues: one showing the address is shared, one showing who took it.
+6. Give that device a free address.
+
+The first case on a device is always the games console stealing the wall screen's address. After that it is random.
+
+## Teaching ideas built into the ship
+
+- **LAN and WAN:** inside the hull is the LAN, outside is the WAN. The modem translates between them. Unplug it and the LAN keeps working.
+- **Switch or hub:** every device has its own cable into the switch. "What if it was a hub?" copies every packet down every cable.
+- **Wi-Fi:** the killbots have no cables and reach the network through an access point.
+- **Latency:** `ping earth` is far slower than anything on board.
+
+## Simplifications
+
+- The switch sorts by IP address here. A real switch uses the MAC address. Operator mode says so.
+- `flag` is not a real command. `ping` and `arp-scan` are real, with simplified output.
+- Vega's answers are scripted, not a live AI.
+
+## Not tested yet
+
+- A real tablet, including whether the on-screen keyboard covers the terminal.
+- Sound effects and read aloud, by ear.
+
+## Ideas, not yet built
+
+- **Full Bars, No Internet** (Level 8): Wi-Fi is fine but nothing loads. Test one hop at a time to find the fault beyond the modem. Most of the pieces exist.
+- **Clogged link:** a giant game update fills the link to Earth, and the player decides what goes first. Teaches broadband.
+- **Radio Silence:** Null jams the Wi-Fi and the killbots freeze. Choose Bluetooth (short range), Zigbee (each bot passes messages on) or LoRa (very long range, tiny messages) for each job.
+- **Bridge:** long-range radio, sensor station with a live traffic map, red alert switch.
+- **Saboteur mode:** one player hides a fault and the other finds it.

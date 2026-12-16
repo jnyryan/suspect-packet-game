@@ -1,0 +1,92 @@
+/* ---------- intel chat: clues, squad lines and Null all land here ---------- */
+const chat = $('#chat'),
+  feed = $('#feed'),
+  WHO = { pip: 'Pip, clue saved', null: 'Null', you: 'You' };
+let drawn = 0,
+  drawnFor = null,
+  unread = 0;
+function msg(who, text, clue) {
+  S.chat.push({ who, text, clue: clue ? 1 : 0 });
+  if (chat.classList.contains('shut')) unread++;
+  paintChat();
+  chat.classList.remove('new');
+  void chat.offsetWidth;
+  chat.classList.add('new');
+}
+function paintChat() {
+  if (!S) return;
+  S.chat = S.chat || [];
+  if (drawnFor !== S) {
+    drawnFor = S;
+    drawn = 0;
+    feed.replaceChildren();
+  }
+  for (; drawn < S.chat.length; drawn++) {
+    const m = S.chat[drawn],
+      e = document.createElement('div'),
+      c = document.createElement('canvas'),
+      b = document.createElement('div'),
+      n = document.createElement('b');
+    e.className = 'msg' + (m.clue ? ' clue' : m.who === 'null' ? ' null' : m.who === 'you' ? ' you' : '');
+    n.textContent = m.who === 'pip' && !m.clue ? 'Pip' : WHO[m.who] || cap(STUFF[m.who].name);
+    b.append(n, m.text);
+    e.append(c, b);
+    feed.append(e);
+    if (CREW[m.who]) botIcon(c, m.who);
+    else if (m.who === 'core' || m.who === 'bots')
+      icon(c, (g, w, h) => {
+        g.translate(w / 2, h * (m.who === 'core' ? 1.3 : 1.5));
+        g.scale(w / 90, w / 90);
+        m.who === 'core' ? GEAR.core(g, 1, {}) : killbot(g, 0, { n: 3 });
+      });
+    else
+      icon(c, (g, w, h) => {
+        g.translate(w / 2, h / 2);
+        g.scale(w / 84, w / 84);
+        if (m.who === 'null') mask(g, 0, 0, 30);
+        else if (m.who === 'pip') {
+          g.translate(0, 2);
+          drone(g, { t: 0.02, color: COLORS[me().color][1] });
+        } else {
+          g.translate(0, 118);
+          g.scale(1.35, 1.35);
+          operator(g, { t: 0.2, color: COLORS[me().color][1], gear: me().gear, dir: 1 });
+        }
+      });
+  }
+  const k = S.clues.length;
+  $('#count').textContent =
+    (unread ? `${unread} new, ` : '') +
+    `${k} ${k === 1 ? 'clue' : 'clues'}, ${chat.classList.contains('shut') ? 'show' : 'hide'}`;
+  $('#ask').hidden = pro() || S.hints >= 2 || !k || S.fixed;
+  feed.scrollTop = feed.scrollHeight;
+  chatH = chat.offsetHeight;
+}
+function fold(to) {
+  const shut_ = to === undefined ? !chat.classList.contains('shut') : to;
+  chat.classList.toggle('shut', shut_);
+  $('#fold').setAttribute('aria-expanded', !shut_);
+  if (!shut_) unread = 0;
+  document.body.classList.toggle('chatty', !shut_ && !chat.hidden);
+  paintChat();
+}
+function chatOn(on) {
+  chat.hidden = !on;
+  document.body.classList.toggle('chatty', on && !chat.classList.contains('shut'));
+  if (on) paintChat();
+}
+$('#fold').onclick = () => {
+  fold();
+  if (mode === 'play') cv.focus({ preventScroll: true });
+};
+$('#ask').onclick = () => {
+  const h = [
+    'Two devices are cutting out, not one. Compare their addresses.',
+    `The lease log says who .${dupe()} belongs to. Who is using it without being in the log?`,
+  ][S.hints];
+  msg('you', S.hints ? 'Anything else?' : 'Any ideas, Pip?');
+  S.hints++;
+  msg('pip', h);
+  if (mode === 'play') cv.focus({ preventScroll: true });
+};
+const nq = (s) => `<div class="nq">${NULL}<p>${s}</p></div>`;
