@@ -362,8 +362,8 @@
     open() {
       show(
         `${head(`Welcome aboard, ${esc(me().name)}`)}<p class="tip">“${both(
-          'Your bunk is in the barracks. Put that laptop on the desk, then send me a hello. I’ll be at the helm.',
-          'Your bunk is in the barracks, at the far left. Set that laptop up and send me a hello over the ship’s network. I’ll be at the helm.',
+          'I’m Juno. Your bunk is in the barracks. Put that laptop on the desk, then send me a hello. I’ll be at the helm.',
+          'I’m Juno. Your bunk is in the barracks, at the far left. Set that laptop up and send me a hello over the ship’s network. I’ll be at the helm.',
         )}”</p><ul class="clues">${CONTROLS}</ul>${OK('Let’s go')}`,
         { play: 1 },
       );

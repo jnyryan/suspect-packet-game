@@ -443,14 +443,15 @@ def welcome(browser):
         g.press(f'[data-m={mode}]')
         if touch:
             g.press('#play')
-            g.wait(300)
-            g.shot('1-opening')
-            g.press('#ok')
         else:
             g.pg.focus('#play')
             kb.press('Enter')
-            g.wait(300)
-            g.shot('1-opening')
+        g.wait(300)
+        g.shot('1-opening')
+        assert 'Juno' in g.text(), 'the opening panel says who is speaking'
+        if touch:
+            g.press('#ok')
+        else:
             kb.press('e')
         g.wait(700)
         g.shot('2-airlock')
