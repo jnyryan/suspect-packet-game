@@ -11,14 +11,17 @@ function offer() {
   }
   if (hint?.id !== near) hint = { id: near, at: t };
   const text = $('#use').textContent,
-    [sx, sy] = toScreen(STUFF[near].x, STUFF[near].y - TALL[near]),
+    s = STUFF[near],
+    wide = s.wide || 0,
+    [sx, sy] = toScreen(Math.max(s.x - wide, Math.min(s.x + wide, S.x)), s.y - TALL[near]), // the part nearest the player
     h = 46;
   g.save();
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.font = '600 19px "Chakra Petch","Trebuchet MS",sans-serif';
   const w = g.measureText(text).width + 64,
     x = Math.max(w / 2 + 8, Math.min(vw - w / 2 - 8, sx));
-  let y = Math.max(8, sy - h - 6);
+  // over it, or across it if the player walks behind it: above the killbots is the way to the mess, and it must stay free to tap
+  let y = s.ay < 0 ? sy + TALL[near] * sc - h + 10 : Math.max(8, sy - h - 6);
   for (const q of ['#job', '#chat']) {
     const b = $(q).getBoundingClientRect();
     if (b.width && x - w / 2 < b.right + 4 && x + w / 2 > b.left - 4 && y < b.bottom + 6 && y + h > b.top)

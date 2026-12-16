@@ -283,6 +283,8 @@ def prompts(browser):
             assert box(), f'no prompt at {thing}, {g.name}'
             x, y, wide, high = box()
             assert x >= 0 and y >= 0 and x + wide <= w and y + high <= h, f'the prompt at {thing} is cut off, {g.name}'
+            feet = g.pg.evaluate('suspectPacket.toScreen(suspectPacket.state.x, suspectPacket.state.y)')[1]
+            assert not y - 4 < feet < y + high + 4, f'the prompt at {thing} covers the floor to the left and right, {g.name}'
             for q in ['#job', '#chat', '#use']:
                 b = g.pg.query_selector(q).bounding_box()
                 assert not b or x + wide <= b['x'] or x >= b['x'] + b['width'] or y + high <= b['y'] or y >= b['y'] + b['height'], \
