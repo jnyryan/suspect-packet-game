@@ -14,7 +14,7 @@ Level 9, Stolen Address, is the only one built so far.
 | 3 | No Strings | Wi-Fi is radio, and it is not the internet | Nothing. You get a tablet | |
 | | **First mysteries: one clue proves it** | | | |
 | 4 | Plug It In | Find a fault by swapping one part at a time | The smart fridge is cut off | A broken cable that looks fine |
-| 5 | The Sorting Room | The switch, which sorts messages. Ask what the broken things share | The rec deck goes quiet all at once | A small switch with no power |
+| 5 | The Sorting Room | The switch, which sorts messages. Ask what the broken things share. What LAN and WAN mean on a home box | The rec deck goes quiet all at once | A small switch with no power |
 | 6 | Popcorn Problem | Other things can drown out Wi-Fi | The killbots freeze when somebody makes popcorn | The microwave |
 | | **Addresses and the terminal: two clues prove it** | | | |
 | 7 | House Numbers | Every device has a number, and you can call it | The star map goes to the wrong screen | Two swapped lines in the label list |
@@ -57,9 +57,10 @@ The ship is covered in words: labels, floor text, numbers on packets, Vega's que
 
 | On the ship | First shown | Before that |
 | --- | --- | --- |
-| `router` and `modem` labels, blue and orange floor text (LAN, WAN) | Level 3 (the words are taught on the shuttle in 2) | Drawn, but no label |
+| `router` and `modem` labels | Level 3 (the words are taught on the shuttle in 2) | Drawn, but no label |
 | `ap` label | Level 3 | No label |
 | `plates` (switch) label | Level 5 | No label |
+| Orange and blue floor text (LAN, WAN), and “WAN” on envelopes from outside | Level 5, once the reveal has explained them | Left out. The cables keep their colours |
 | `scanner` (terminal) label, numbers on packets | Level 7 | Messages are drawn as plain envelopes |
 | `book` (lease log) label | Level 8 | No label |
 | Rows that show an IP address (`server`, `ap`, `bots`) | Level 7 | Row left out |
@@ -105,8 +106,6 @@ Null writes in lower case, is cheeky, and is never nasty to the player. The titl
 | router | Joins your own devices together and passes messages in and out | 2 |
 | modem | Turns the line from outside into messages a cable can carry | 2 |
 | internet | Everything outside, joined together. “Earth” in the game | 2 |
-| LAN | Your own side | 2 |
-| WAN | The outside | 2 |
 | Wi-Fi | Messages carried by radio | 3 |
 | access point | The box that joins Wi-Fi to the cables | 3 |
 | signal, bars | How well the radio gets through | 3 |
@@ -115,6 +114,8 @@ Null writes in lower case, is cheeky, and is never nasty to the player. The titl
 | hardware | The parts you can touch | 4 |
 | switch | The sorting room. Sends each message down one cable only | 5 |
 | hub | An older box that copies every message to every cable | 5 |
+| LAN | Your own side. On a home box, the sockets marked LAN are the switch | 5 |
+| WAN | The outside | 5 |
 | interference (noise) | Other things making a racket on the same radio | 6 |
 | 2.4 GHz and 5 GHz | Two sets of radio channels Wi-Fi can use | 6, O |
 | setting | Something you change by typing, not by touching | 7 |
@@ -154,11 +155,10 @@ I checked every panel, command and crew line the built level can show (`src/js/`
 | The router's second address, 203.0.113.7 | Both | Level 7's router panel should say “The router has two numbers, one for each side.” |
 | “Server bay”, a room name on the floor from level 1 | Both | Leave it. It is a name, and level 7 explains servers |
 
-A few lines in it also stop being true once there are other levels:
+Two things in it also stop being true once there are other levels:
 
 | Where | Now | Should be |
 | --- | --- | --- |
-| Win card (`62-debrief.js`) | “see you at level 5” | No level number |
 | Switch panel, Operator (`61-switch.js`) | MAC addresses come “in a later level” | “You met those in level 8” |
 | `arp-scan`, lease log, access point panel | 13 devices, .101 to .105, “5 killbots” | 14 devices, .101 to .106, “5 killbots and Pip” (see level 3) |
 
@@ -283,7 +283,7 @@ Then the win card.
 
 # Level 2: Two Boxes
 
-**Teaches:** router, modem, internet, and the labels LAN and WAN. Also: change one thing, then test.
+**Teaches:** router, modem, internet. Also: change one thing, then test.
 **Length:** about 5 minutes. **Place:** the shuttle. **File:** `80-mission-02-two-boxes.js`.
 
 The shuttle that brought the player has a small network of its own, set up like one in a house. Spool wants it tested before it leaves tonight.
@@ -316,12 +316,11 @@ It has to be the shuttle and not the ship. On the ship the router and the switch
 
 ### Step 1. Look at the two boxes
 
-**Panel: Router.** Facts, both modes: “LAN 1: pilot computer. LAN 2: cargo computer. WAN: modem.”
+**Panel: Router.** The sockets have plain labels. Facts, both modes: “On board 1: pilot computer. On board 2: cargo computer. Outside: modem.”
 
 | Recruit | Operator |
 | --- | --- |
-| This is the **router**. Both computers plug in here, and it passes messages between them. A message for Earth goes on to the modem. | This is the **router**. Everything on board plugs into the sockets marked LAN. The one marked WAN leads outside. The router works out which way each message needs to go. |
-| **LAN** is your own side. **WAN** is the outside. | **LAN** is short for local area network, your own side. **WAN** is wide area network, everything outside. |
+| This is the **router**. Both computers plug in here, and it passes messages between them. A message for Earth goes on to the modem. | This is the **router**. Both computers plug into the sockets marked On board. The one marked Outside leads to the modem. The router works out which way each message needs to go. |
 
 **Panel: Modem.** Facts, both modes: “Power: on. Line to Earth: on.”
 
@@ -336,7 +335,7 @@ It has to be the shuttle and not the ship. On the ship the router and the switch
 
 | | Recruit | Operator |
 | --- | --- | --- |
-| Cargo computer | It arrived! Into the router, and out to the other computer. | Delivered. In through one LAN socket and out of another. The modem was not involved. |
+| Cargo computer | It arrived! Into the router, and out to the other computer. | Delivered. In through one On board socket and out of the other. The modem was not involved. |
 | Earth | It arrived! Router, then modem, then Earth. | Delivered. Router, then modem, then the line to Earth. |
 
 When both are sent, a small chart appears in the panel with its first row filled in. It stays until the end of the level.
@@ -425,9 +424,9 @@ Only Spool is here.
 | | Recruit | Operator |
 | --- | --- | --- |
 | Patch | Two boxes | Two boxes |
-| What you learned | The **router** joins your own devices together and passes messages in and out. The **modem** turns the line from outside into messages a cable can carry. In many homes, one box does both jobs. | The **router** joins your own devices (the **LAN**) and decides what goes outside (the **WAN**). The **modem** translates for the outside line. In many homes one box does both jobs. |
+| What you learned | The **router** joins your own devices together and passes messages in and out. The **modem** joins them to the line outside, and so to the **internet**. In many homes, one box does both jobs. | The **router** joins your own devices together and decides which messages go outside. The **modem** translates for the outside line, which leads to the **internet**. In many homes one box does both jobs. |
 | Own up | | A home router has more than one machine inside it, and only one of them is really a router. Level 5 takes it apart. |
-| Field mission | With a parent, find where the internet comes into your home. One box or two? Any sockets marked LAN, WAN or Internet? Look, but do not unplug: someone may be using it. | Same |
+| Field mission | With a parent, find where the internet comes into your home. Is it one box or two? Look, but do not unplug: someone may be using it. | Same |
 
 ### To build
 
@@ -435,8 +434,8 @@ Only Spool is here.
 | --- | --- |
 | `GEAR.modem` for the modem drawing | **The shuttle**, one room beyond the airlock (see below) |
 | Crew drawing for Spool, talk panel | `STUFF` entries for this level: pilot computer, router box, modem, cargo computer. Two computers and a small home-style router box to draw |
-| `S.off` in the missions draft, for things turned off | Four short cables, and a beam from the shuttle roof |
-| The one-message camera from level 1 | Panels for the router and modem written for this level. The ship's own (`52-panels.js`, `72-modem-hub.js`) use "packet", which is level 7 |
+| `S.off`, for things turned off or unplugged | Four short cables, and a beam from the shuttle roof |
+| The one-message camera from level 1 | Panels for the router and modem written for this level. The ship's own (`52-panels.js`, `72-modem-hub.js`) use LAN and WAN, which are level 5, and "packet", which is level 7 |
 | | The guess question, the results chart and the three calls. Level 3 reuses the guess question |
 
 **The shuttle room.** The agreed idea works: one more room past the airlock, on the same map. Because its door stays shut in both levels that show it, it needs no new doorway.
@@ -457,7 +456,7 @@ Only Spool is here.
 
 - Start on the ops deck (640, 700). Beacon is in the cargo bay (1840, 1010), near the access point. Crumb is in the barracks (300, 1050), sitting with the player's laptop. Everyone else is in their usual place.
 - The shuttle has gone, so the airlock button works. No red alert.
-- Labelled from this level on: router, modem, access point, and the LAN and WAN floor text.
+- Labelled from this level on: router, modem and access point.
 
 **Opening panel** (Beacon's picture)
 
@@ -594,7 +593,7 @@ Plugging the modem back in ends the level. Beacon takes the tablet back, turns i
 | Pip: `drone()` | **The signal meter** on the HUD, and the T key. Levels 6 and 11 use it again |
 | Unplugging the modem: `S.wan = false`, and `GEAR.modem` already shows it | Network list, password buttons and password box |
 | Rings from the access point: `air` in `40-loop.js` | `air` only goes to the killbots. It needs to reach the player, wherever they are |
-| The guess question from level 2 | Modem text for this level. The built one says "packet", and Null answers |
+| The guess question from level 2 | Modem text for this level. The built one says LAN, WAN and "packet", and so does what Vega says when it is unplugged |
 | `route()` path drawing and Crumb's patrol | The cable or Wi-Fi cards |
 
 **Signal strength.** `100 − 0.035 × distance to the access point − 6 × walls`. Walls: cargo bay 0; airlock, bridge and mess 1; ops deck, server bay and barracks 2; rec deck 3. Four bars from 75, three from 50, two from 30, one from 8. Worked out on the real map that gives 99 beside the access point, 47 at the ops table, 44 at the modem, 26 at the desk and 17 at the wall screen.
@@ -626,7 +625,7 @@ Each of these has a debrief, as Stolen Address does, but levels 4 to 6 need only
 
 ## Level 5: The Sorting Room
 
-**New:** the switch, and asking what the broken things share. **Place:** the rec deck and the server bay. **Crew:** Spool and Latch.
+**New:** the switch, and asking what the broken things share. At the very end, the labels LAN and WAN. **Place:** the rec deck and the server bay. **Crew:** Spool and Latch.
 
 - **Symptom.** It is games night, and the whole rec deck goes quiet at the same moment: wall screen, games console, and the field laptop somebody borrowed. Every other room is fine.
 - **Suspects.** The games console, the main switch in the server bay, the small switch on the rec deck.
@@ -635,11 +634,15 @@ Each of these has a debrief, as Stolen Address does, but levels 4 to 6 need only
 - **False lead.** Latch blames the console, because it was the loudest. Operators also hear that all three devices use the router. So does everything that still works, and that rules it out.
 - **Main puzzle.** First, be the main switch: sort messages down the right cable by the name on the front. This is the existing game in `61-switch.js` with names instead of numbers. Then “What do they share?”: pick from same room, same switch, same router, same kind of cable. The answer has to be shared by every broken device and by no working one. “Same room” is the trap: Pip is in that room too, on the Wi-Fi, and Pip is fine.
 - **Tool.** Following cables by eye. “What if it was a hub?” moves here as an optional extra, with its text reworded to avoid addresses.
-- **The reveal.** On the win card a home internet box opens up: a router, a switch and an access point in one case, often with the modem too. “Your one box at home is all of these. The ship keeps them apart so you can see them.”
-- **Own up.** Our switch sorts by name. A real one uses a name each device is given in the factory, which comes in level 8.
-- **To build.** As drawn, every device runs to one switch, so no fault could silence a single room. For this level only, Spool has put a small second switch on the rec deck for games night. Each device still has its own cable into it, so the rule about shared lines holds. The one cable between the two switches is how real networks do it.
+- **The reveal.** After the fix and before the win card, Spool opens up a home internet box: a router, a switch and an access point in one case, often with the modem too. “Your one box at home is all of these. The ship keeps them apart so you can see them.”
+- **LAN and WAN.** Spool then turns the box round to show the sockets. The ones marked LAN are the switch, so the new label lands on the thing the child has just learned.
+  - Recruit: “These sockets are the switch. They say **LAN**. That means your own side. This one says **WAN**. That means outside.”
+  - Operator: “The sockets marked **LAN**, local area network, are the switch. That is your own side, and your Wi-Fi is part of it too. The one marked **WAN**, wide area network, leads outside.”
+  - When the panel closes, the ship's floor text appears for the first time: orange for LAN, blue for WAN. Then the win card, which is about the switch and gives LAN and WAN one sentence.
+- **Own up.** Our switch sorts by name. A real one uses a name each device is given in the factory, which comes in level 8. Home boxes are not all labelled the same: some just number the LAN sockets, and some say Internet instead of WAN.
+- **To build.** As drawn, every device runs to one switch, so no fault could silence a single room. For this level only, Spool has put a small second switch on the rec deck for games night. Each device still has its own cable into it, so the rule about shared lines holds. The one cable between the two switches is how real networks do it. The reveal needs a drawing of a home box, open and from the back.
 - **On replay.** Which room has the small switch, and whether the fault is its power or the cable between the switches.
-- **Field mission.** With a parent, count the sockets on the back of your internet box. How many are in use?
+- **Field mission.** With a parent, look at the sockets on the back of your internet box. Can you find LAN, and WAN or Internet? How many are in use? Look, but do not unplug.
 
 ## Level 6: Popcorn Problem
 
@@ -766,14 +769,14 @@ Stolen Address has nearly the same field mission. Once level 8 is built, change 
 
 # Notes for whoever builds these
 
-**Names.** Field names such as `open`, `todo`, `crew`, `about` and `card` come from the missions work on branch `claude/missions-a07ab0`, which was still being written on 16 December 2026. If they differ, `CLAUDE.md` is right and this is out of date.
+**Names.** Field names such as `open`, `todo`, `crew`, `about` and `card` are explained in `CLAUDE.md`, under "Adding a mission". If the two differ, `CLAUDE.md` is right and this is out of date.
 
 **Things several levels need that the built game does not do:**
 
 - Text in the shared panels that depends on the level, so no word appears early. This includes Vega's questions.
 - A different set of terminal commands for each level: `help` and `ping` in 7, `arp-scan` from 8, `flag` in 9 only.
 - A debrief that accepts one clue (levels 4 to 6), and suspects that are not devices (a cable, a setting, a list).
-- Null's remarks in the debrief only when Null is in the case. Not in 4, 5, 6 or 12.
+- A culprit without Null, for levels 4, 5, 6 and 12. Today any `S.c.culprit` brings the red alert and Null's remarks, and the debrief always has Null in it.
 
 **Where this differs from the outlines that were agreed, and why:**
 
@@ -782,10 +785,11 @@ Stolen Address has nearly the same field mission. Once level 8 is built, change 
 | 1 | Juno is at the helm, not just "on the ship" | A message has to arrive at a device that is on the network |
 | 1 | The laptop starts on a low battery | With no power it could not say “Not connected” |
 | 1 | The walk is about 9 seconds, not 11 | Measured on the shortest route |
-| 2 | Internet, LAN and WAN are taught here | Stolen Address uses LAN and WAN on the floor, the router, the modem and the terminal. They are printed on the sockets of real routers, so this is where a child meets them |
+| 2 | “Internet” is taught here | It is what the modem leads to, and level 3 needs the word to say that Wi-Fi is not the internet |
 | 2 | “One computer's cable” is a third answer | With only two boxes to pick from, half the guesses would be right |
 | 2 | The shuttle is sealed off, and only there in levels 1 and 2 | No new doorway to build, and the airlock joke needs the space |
 | 5 | A small second switch, for this level only | With one switch, no fault could silence a single room |
+| 5 | LAN and WAN are taught here, in the reveal | Stolen Address uses both. They are printed on many home boxes, and the LAN sockets are the switch, so the two belong together. Level 2 already has three new words |
 | 6 | The access point starts in the mess | So placing it correctly puts the ship back as later levels expect |
 | 8 | `arp-scan` and MAC addresses arrive here | It is the natural way to spot tickets nobody is using, and level 9 needs both |
 
@@ -795,7 +799,6 @@ Looked up for this plan: microwave ovens and 2.4 GHz Wi-Fi ([University of Texas
 
 Level lengths are guesses until a child plays them.
 
-## Open questions
+## Open question
 
-1. **LAN and WAN in level 2.** Are you happy with them there? They add two labels to a level that was meant to have two new words. The other choice is to take them out of Stolen Address and leave them for the office levels.
-2. **Who is Null?** The finale works with Null unexplained. If you want an answer, it needs deciding before level 7 is written, so the hints can point at it.
+**Who is Null?** The finale works with Null unexplained. If you want an answer, it needs deciding before level 7 is written, so the hints can point at it.

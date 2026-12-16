@@ -25,7 +25,9 @@ then open `http://<this computer's address>:8000` on the tablet.
     pip install playwright && playwright install chromium
     python3 build.py && python3 tests/run.py
 
-This plays the whole level at four screen sizes, walks through every door and checks the modem, airlock and keyboard. It takes a few minutes. Screenshots land in `tests/shots/`.
+This plays all of Stolen Address at four screen sizes and walks through every door. It also checks the modem, the airlock, the keyboard, that old saves still load, and that a second mission can be added. It takes a few minutes. Screenshots land in `tests/shots/`.
+
+To run just one check, name it: `playthrough`, `doors`, `network`, `keyboard`, `saves` or `missions`. For example, `python3 tests/run.py doors`.
 
 ## Docs
 
