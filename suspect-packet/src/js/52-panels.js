@@ -2,8 +2,10 @@
 const shade = $('#shade'),
   panel = $('#panel');
 let canClose = true,
+  steering = false, // the player is moving between a panel's buttons with Tab or the arrow keys
   after = null;
 function show(html, o = {}) {
+  if (mode !== 'panel') steering = false;
   mode = mode === 'title' && !o.play ? 'title' : 'panel';
   keys = {};
   path_ = [];

@@ -5,7 +5,7 @@ Browser game teaching networking to a 9-to-10-year-old (Recruit mode) and a 12-y
 ## Commands
 
 - Build: `python3 build.py` writes `dist/index.html`
-- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, doors, network, keyboard, saves, missions). Build first.
+- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, doors, network, keyboard, prompts, saves, missions). Build first.
 - Format: `npx prettier@3.6.2 --print-width 120 --single-quote --write src/js/*.js src/*.css tests/*.js`
 
 Edit `src/`, never `dist/`. Leave `classic/` alone unless asked.
@@ -54,7 +54,7 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 | `crew()` | What each squad member says, by id. `core` is Vega's greeting |
 | `asks` | More questions for Vega, as `[question, () => answer]` |
 | `places` | Where squad members stand on this level, as `{ juno: [x, y] }` |
-| `label(id)`, `action(id)` | Another name over a thing, and another word on its button. Return nothing to keep the usual one |
+| `label(id)`, `action(id)` | Another name over a thing, and another word on its button and on the prompt that pops up over it when it is in reach. Return nothing to keep the usual one |
 | `guide()` | The id of the next place to go. An orange arrow points the way there, and the to-do list shows only finished lines and the current one |
 | `shuttle` | True to park the shuttle outside and lock the airlock |
 | `night` | How dark the ship is, from 0 to 1. Usually 0.3 |

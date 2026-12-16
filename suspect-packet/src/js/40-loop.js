@@ -447,8 +447,10 @@ function draw() {
       if (mode === 'float') break;
       if ((off && id !== 'breaker' && id !== near) || (id === 'breaker' && !off)) continue;
       const name = taught(id) && (mission().label?.(id) || cap(s.name)),
-        lab = name && (s.kind !== 'bot' || id === near);
+        here = id === near && mode === 'play', // offer() has this one
+        lab = name && !here && (s.kind !== 'bot' || id === near);
       if (lab) pill(id === 'table' && ready() ? 'Call the debrief' : name, s.x, y, id === near);
+      if (here) continue;
       if (off ? id === 'breaker' : id === 'table' ? ready() && !S.fixed : todoMark(id)) {
         const b = still ? 0 : Math.sin(t * 4 + s.x) * 4,
           yy = y - (lab ? 32 : 8) + b;
@@ -464,6 +466,7 @@ function draw() {
   g.globalAlpha = 1;
   if (said) bubble(STUFF[said.id].x, STUFF[said.id].y - TALL[said.id] - 8, said.lines);
   guide();
+  offer();
 }
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000 || 0);

@@ -197,7 +197,7 @@ def network(browser):
 
 
 def keyboard(browser):
-    """In a frame, the arrow keys must come back after clicking somewhere else on the page. E closes what E opened."""
+    """In a frame, the arrow keys must come back after clicking somewhere else on the page. E closes what E opened, and so does Space."""
     html = PAGE.read_text()
     host = ('<body style="margin:0"><textarea id="chat" style="width:280px;height:600px;float:left"></textarea><iframe '
             'sandbox="allow-scripts allow-same-origin" src="http://game.test/" style="width:900px;height:700px;border:0"></iframe>')
@@ -228,10 +228,72 @@ def keyboard(browser):
     assert moved(), 'arrow keys did not come back after clicking the ship'
     f.evaluate('suspectPacket.state.x = 230; suspectPacket.state.y = 235')
     pg.wait_for_timeout(300)
-    for want in ['panel', 'play']:
-        pg.keyboard.press('e')
-        pg.wait_for_timeout(150)
-        assert f.evaluate('suspectPacket.mode') == want
+    for key in ['e', 'Space']:
+        for want in ['panel', 'play']:
+            pg.keyboard.press(key)
+            pg.wait_for_timeout(150)
+            assert f.evaluate('suspectPacket.mode') == want, f'{key} should lead to {want}'
+    pg.close()
+
+    g = Game(browser, 'keyboard', mission='welcome')
+    key = lambda k: (g.pg.keyboard.press(k), g.wait(150))
+    g.use('laptop')
+    g.pg.wait_for_selector('.lap')
+    for want in ['play', 'panel', 'play', 'panel']:  # "Send hello" is ready for Enter here, but Space still does what E does
+        key('Space')
+        assert g.mode() == want, f'Space should lead to {want}'
+    key('Tab')
+    key('Shift+Tab')
+    key('Space')
+    assert g.mode() == 'panel' and 'Look behind the desk' in g.text(), 'Space presses a button the player has moved to'
+    g.wait(450)
+    g.press('#look')
+    g.press('[data-plug=net]')
+    key('Space')
+    assert g.mode() == 'play', 'after a click, Space closes the panel instead of pressing the same button again'
+    latch = g.pg.evaluate('suspectPacket.things.latch')
+    g.put(latch['x'], latch['y'] + 10)
+    g.wait(300)
+    g.pg.keyboard.down('Space')
+    for _ in range(5):  # held down, it opens the panel and leaves it open
+        g.pg.keyboard.down('Space')
+        g.wait(40)
+    g.pg.keyboard.up('Space')
+    assert g.mode() == 'panel'
+    g.done()
+
+
+def prompts(browser):
+    """Whatever is in reach has a prompt over it that says what you can do. It stays clear of the boxes, and can be pressed."""
+    for (name, (w, h)), mission in zip(SIZES.items(), itertools.cycle(['stolen', 'welcome'])):
+        touch = name != 'laptop'
+        g = Game(browser, f'prompts-{name}-{mission}', w, h, touch, mission=mission)
+        box = lambda: g.pg.evaluate('suspectPacket.hint?.box')
+
+        def stand_by(thing):
+            t = g.pg.evaluate(f'suspectPacket.things.{thing}')  # asked for each time, because Crumb wanders about
+            g.put(t['x'], t['y'] + (t.get('ay') or (10 if t['kind'] == 'bot' else 40)))
+            g.wait(800)  # the view has to catch up
+
+        assert not box(), 'nothing is in reach at the start'
+        for thing in g.pg.evaluate('Object.keys(suspectPacket.things)'):
+            if thing == 'breaker':  # only in a blackout
+                continue
+            stand_by(thing)
+            assert box(), f'no prompt at {thing}, {g.name}'
+            x, y, wide, high = box()
+            assert x >= 0 and y >= 0 and x + wide <= w and y + high <= h, f'the prompt at {thing} is cut off, {g.name}'
+            for q in ['#job', '#chat', '#use']:
+                b = g.pg.query_selector(q).bounding_box()
+                assert not b or x + wide <= b['x'] or x >= b['x'] + b['width'] or y + high <= b['y'] or y >= b['y'] + b['height'], \
+                    f'the prompt at {thing} is over {q}, {g.name}'
+        stand_by('latch')
+        g.shot('latch')
+        x, y, wide, high = box()
+        (g.pg.touchscreen.tap if touch else g.pg.mouse.click)(x + wide / 2, y + high / 2)
+        g.wait(150)
+        assert g.mode() == 'panel' and 'Latch' in g.text() and not box(), f'the prompt can be pressed, {g.name}'
+        g.done()
 
 
 def saves(browser):
@@ -711,7 +773,7 @@ def quiet(browser):
         g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, doors, network, keyboard, saves, missions)}
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, doors, network, keyboard, prompts, saves, missions)}
 
 if __name__ == '__main__':
     failed = 0

@@ -1,5 +1,53 @@
-/* ---------- help for guided missions: the arrow, one message to watch, and a speech bubble ---------- */
+/* ---------- pointing things out: what is in reach, the arrow, one message to watch, and a speech bubble ---------- */
 const toScreen = (x, y) => [(x - cam.x) * sc + vw / 2, (y - cam.y) * sc + vh / 2];
+/* What you can do with the thing in reach, right over the thing: the key to press, or a dot to tap, and what it does.
+   The words are the action button's, and it can be pressed in the same way */
+const fingers = matchMedia('(hover: none)');
+let hint = null; // { id, at, box }, where box is its place on the screen
+function offer() {
+  if (!S || mode !== 'play' || !near) {
+    hint = null;
+    return;
+  }
+  if (hint?.id !== near) hint = { id: near, at: t };
+  const text = $('#use').textContent,
+    [sx, sy] = toScreen(STUFF[near].x, STUFF[near].y - TALL[near]),
+    h = 46;
+  g.save();
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.font = '600 19px "Chakra Petch","Trebuchet MS",sans-serif';
+  const w = g.measureText(text).width + 64,
+    x = Math.max(w / 2 + 8, Math.min(vw - w / 2 - 8, sx));
+  let y = Math.max(8, sy - h - 6);
+  for (const q of ['#job', '#chat']) {
+    const b = $(q).getBoundingClientRect();
+    if (b.width && x - w / 2 < b.right + 4 && x + w / 2 > b.left - 4 && y < b.bottom + 6 && y + h > b.top)
+      y = b.bottom + 8;
+  }
+  hint.box = [x - w / 2, y, w, h];
+  const q = still ? 0 : Math.min(1, (t - hint.at) / 0.3) - 1, // it pops up a little too big, then settles
+    pop = 1 + 2.7 * q ** 3 + 1.7 * q ** 2;
+  g.translate(x, y + h + (still ? 0 : Math.sin(t * 3.5) * 3));
+  g.scale(pop, pop);
+  if (y < sy - h) P(g, 'M-12 -4L0 11L12 -4Z', '#f5a92f', 4);
+  R(g, -w / 2, -h, w, h, 11, '#f5a92f', 4);
+  if (y < sy - h) P(g, 'M-10 -5L0 8L10 -5Z', '#f5a92f', 0);
+  const kx = -w / 2 + 26;
+  if (fingers.matches) {
+    const a = still ? 0.5 : (t * 1.1) % 1;
+    C(g, kx, -h / 2, 6 + a * 9, null, 2.5, `rgba(26,20,5,${1 - a})`);
+    C(g, kx, -h / 2, 6.5, '#1a1405', 0);
+  } else {
+    R(g, kx - 14, -h / 2 - 14, 28, 28, 6, '#fff6e0', 3);
+    T(g, 'E', kx, -h / 2 + 1, 18, '#1a1405');
+  }
+  T(g, text, kx + 22 + (w - 64) / 2, -h / 2 + 1, 19, '#1a1405');
+  g.restore();
+}
+const offered = (e) => {
+  const b = hint?.box;
+  return b && e.clientX > b[0] && e.clientX < b[0] + b[2] && e.clientY > b[1] && e.clientY < b[1] + b[3];
+};
 const ARROW = 'M-30 -11H2V-27L34 0L2 27V11H-30Z';
 let way = null, // which way the arrow points, in radians
   wayAt = 0;
@@ -7,8 +55,8 @@ let way = null, // which way the arrow points, in radians
    screen points along the way there, round the walls, not straight through them */
 function guide() {
   const id = S && mode === 'play' && mission().guide?.();
-  if (!id) {
-    way = null;
+  if (!id || id === near) {
+    way = null; // there already, and offer() says what to do
     return;
   }
   const s = STUFF[id],

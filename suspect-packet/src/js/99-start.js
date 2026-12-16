@@ -23,6 +23,9 @@ window.suspectPacket = {
   get mode() {
     return mode;
   },
+  get hint() {
+    return hint;
+  },
   things: STUFF,
   toScreen,
 };
