@@ -367,3 +367,126 @@ h1 {
     font-size: 24px;
   }
 }
+.lap {
+  max-width: 460px;
+  margin-left: auto;
+  margin-right: auto;
+  background: #0f2a1e;
+  border: 14px solid #2b3531;
+  border-bottom-width: 18px;
+  border-radius: 16px 16px 6px 6px;
+  box-shadow: 0 0 0 4px var(--deep);
+  position: relative;
+  margin-bottom: 34px;
+}
+.lap::after {
+  content: '';
+  position: absolute;
+  left: -38px;
+  right: -38px;
+  bottom: -38px;
+  height: 20px;
+  background: #a4b0a8;
+  border: 4px solid var(--deep);
+  border-radius: 4px 4px 14px 14px;
+}
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 6px 12px;
+  background: var(--deep);
+  border-radius: 8px;
+  font:
+    600 17px/1.3 'Chakra Petch',
+    sans-serif;
+  align-items: center;
+}
+.lap .status {
+  border-radius: 0;
+}
+.status span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.status svg {
+  width: 40px;
+  height: 21px;
+}
+.status .not {
+  color: #ff9c86;
+}
+.status .yes {
+  color: #8ff0a0;
+}
+.lap.stuck .not {
+  animation: jolt 0.35s steps(3);
+}
+.mail {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 20px 22px;
+  font-size: 20px;
+}
+.mail svg {
+  flex: none;
+  width: 84px;
+}
+.mail b {
+  font-size: 28px;
+}
+.lap.stuck .mail svg {
+  animation: bounce 0.7s;
+}
+@keyframes bounce {
+  40%,
+  55% {
+    transform: translate(4px, -16px) rotate(7deg);
+  }
+}
+.plugs canvas {
+  width: 100%;
+  height: 150px;
+}
+.plugs button {
+  overflow: hidden;
+  padding: 6px 4px 10px;
+  font-size: 18px;
+}
+.plugs button[aria-pressed='true'] {
+  background: #4a3a22;
+  color: var(--ink);
+  outline: 3px solid var(--amber);
+}
+.plugs .used {
+  opacity: 0.5;
+}
+.plugs .in {
+  background: #24452c;
+  border-color: var(--ok);
+}
+.plugs + .tip {
+  min-height: 98px;
+}
+@media (max-width: 620px) {
+  .lap .mail {
+    padding: 14px 16px;
+  }
+  .status {
+    font-size: 15px;
+    padding: 6px 8px;
+  }
+  .status svg {
+    width: 32px;
+  }
+  .status span {
+    gap: 5px;
+  }
+  .plugs canvas {
+    height: 112px;
+  }
+}
