@@ -560,6 +560,14 @@ h1 {
     background: var(--panel);
   }
 }
+/* with a long list of clues, the button that locks one in stays in view */
+.intel ~ .row {
+  position: sticky;
+  bottom: -22px;
+  margin-bottom: -22px;
+  padding: 8px 0 22px;
+  background: var(--panel);
+}
 /* big answers, one under the other */
 .picks {
   display: grid;

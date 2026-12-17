@@ -76,7 +76,7 @@ function evidence(d, msg) {
     n = clueCount(),
     want = `Pick ${PIECES[n]}`;
   show(
-    `<canvas id="scene" class="scene"></canvas><h2>You named the ${nm(d)}. Back it up.</h2><p class="tip${msg ? ' bad' : ''}" id="log">${msg || `“Bold call. Show me ${PIECES[n]}.”`}</p><div class="clues">${S.clues.map((c) => `<button data-c="${c}" aria-pressed="false">${clueText(c)}</button>`).join('')}</div><div class="row">${btn('acc', want, 1)}${btn('back', 'Change my call')}${READ()}</div>`,
+    `<canvas id="scene" class="scene"></canvas><h2>You named the ${nm(d)}. Back it up.</h2><p class="tip${msg ? ' bad' : ''}" id="log">${msg || `“Bold call. Show me ${PIECES[n]}.”`}</p><div class="clues intel">${S.clues.map((c) => `<button data-c="${c}" aria-pressed="false">${clueText(c)}</button>`).join('')}</div><div class="row">${btn('acc', want, 1)}${btn('back', 'Change my call')}${READ()}</div>`,
     { wide: 1 },
   );
   scene(d, 'cross');
@@ -106,6 +106,7 @@ function verdict(d, p) {
   const m = mission().debrief;
   if (!culprits().includes(d)) {
     S.wrong++;
+    sprung(); // a double tap on the button before it must not skip what this panel says
     sfx.no();
     show(
       `<canvas id="scene" class="scene"></canvas><h2>Wrong call. It wasn’t the ${nm(d)}.</h2><p class="tip bad">“${m.alibi(d)}”</p>${hacked() ? nq(pick(['wrong one. awkward.', 'lol. are you even looking?', 'so close. well, not really.'])) : ''}<div class="row">${btn('ok', 'Try again', 1)}${btn('look', 'Gather more intel')}${READ()}</div>`,
@@ -126,6 +127,7 @@ function verdict(d, p) {
     return evidence(d, `“${weak}”`);
   }
   S.proved = d;
+  sprung();
   sfx.win();
   show(
     `<canvas id="scene" class="scene"></canvas><h2>Confirmed: the ${nm(d)}</h2><p class="tip">${m.solved(d)}</p>${hacked() ? nq('fine. but you still have to fix it.') : ''}<div class="row">${btn('ok', 'Fix it', 1)}${READ()}</div>`,
