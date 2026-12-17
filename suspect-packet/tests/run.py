@@ -67,6 +67,14 @@ class Game:
         self.pg.reload(wait_until='commit')
         self.pg.wait_for_selector('#play')
 
+    def resume(self):
+        """Load the page again in the middle of a game, as the page that holds the game does: everything but the state is lost."""
+        at = self.pg.evaluate('({S: suspectPacket.state, slot: 0})')
+        self.pg.add_init_script('window.claude = {hot: {data: ' + json.dumps(at) + '}}')
+        self.pg.reload(wait_until='commit')
+        self.pg.wait_for_selector('#list li:visible, #panel:visible')  # or the win card, if there was nothing left to do
+        self.wait(300)
+
     def start(self):
         self.press('#play')
         self.press('#ok')
@@ -1369,8 +1377,274 @@ def strings(browser):
         g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, boxes, shuttle, strings, doors, network, keyboard, prompts, saves, missions)}
-CUT = {'playthrough': 2, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'shuttle': 2, 'strings': 5, 'doors': 3, 'prompts': 5}  # how many parts to play side by side
+def radio(browser):
+    """Poke everything in level 3 at the wrong moment, leave each step half way, reload in the middle, tap three times, turn the screen."""
+    for mode in share(['recruit', 'operator']):
+        g = Game(browser, 'radio-' + mode, 1180, 820, True, mode, mission='strings', spy=SPY)
+        easy, kb = mode == 'recruit', g.pg.keyboard
+        tasks = lambda: [k for k, v in g.state()['tasks'].items() if v]
+
+        def press(*buttons):
+            for q in buttons:
+                g.wait(450)
+                g.press(q)
+
+        def thrice(q):
+            """What an impatient child does. Only the first tap may count."""
+            g.wait(450)
+            x, y = (lambda b: (b['x'] + b['width'] / 2, b['y'] + b['height'] / 2))(g.pg.query_selector(q).bounding_box())
+            for _ in range(3):
+                g.pg.touchscreen.tap(x, y)
+                g.wait(90)
+
+        def reload(*musts):
+            """The list of what has been read goes with the page, so check it first."""
+            words(g, 3, *musts)
+            g.resume()
+
+        def poke():
+            """Everything that is not the next step. None of it may change anything."""
+            before = {k: g.state().get(k) for k in ('tasks', 'picks', 'sent', 'guess', 'joined', 'wan', 'carry')}
+            for thing in ['tv', 'console', 'fridge', 'router', 'ap', 'juno', 'spool', 'ledger', 'latch', 'crumb', 'chair', 'helm', 'bots', 'airlock',
+                          'beacon', 'laptop', 'modem']:
+                if thing == {'tablet': 'beacon', 'walk': 'laptop', 'choose': 'laptop', 'plug': 'modem'}.get(next(k for k, v in before['tasks'].items() if not v)):
+                    continue
+                g.use(thing)
+                assert g.mode() == 'panel', thing
+                press('#x')
+            for thing in ['server', 'scanner', 'plates', 'book', 'table']:
+                g.use(thing)
+                assert g.mode() == 'play' and 'another day' in g.text('#feed'), thing
+            assert {k: g.state().get(k) for k in before} == before
+
+        g.pg.wait_for_function("document.querySelector('#feed').innerText.includes('Tap the floor')", timeout=90000)  # for somebody who is stuck
+        kb.press('t')
+        assert g.mode() == 'play' and g.pg.is_hidden('#meter'), 'T does nothing without a tablet'
+        poke()
+        g.use('modem')
+        assert not g.pg.query_selector('#pull') and not g.pg.query_selector('#plug'), 'too soon to pull the plug'
+        press('#ok')
+        g.use('ap')
+        assert '5 killbots, Pip' in g.text() and 'tablet' not in g.text()
+        press('#ok')
+        g.use('core')
+        for i in range(g.pg.locator('[data-q]').count()):
+            press(f'[data-q="{i}"]')
+        assert 'Messages carried by radio' in g.text('#feed')
+        press('#ok')
+        reload('Smart fridge', 'Vega', 'Captain')
+
+        # the tablet, then the list shut again and again
+        g.use('beacon')
+        press('#x')
+        assert tasks() == []
+        g.use('beacon')
+        thrice('#take')
+        g.pg.wait_for_selector('[data-net]', timeout=9000)
+        assert tasks() == ['tablet']
+        press('[data-net=karaoke]')
+        g.wait(450)
+        kb.press('Space')
+        g.wait(150)
+        assert g.mode() == 'play' and 'call' in g.pg.get_attribute('#meter', 'class'), 'the meter asks to be pressed'
+        g.pg.wait_for_function("document.querySelector('#feed').innerText.includes('open your tablet')", timeout=9000)
+        g.shot('shut-the-list')
+        g.press('#meter')
+        assert 'Choose a network' in g.text() and not g.pg.query_selector('.tried'), 'a wrong pick is not remembered'
+        press('#x')
+        kb.press('t')
+        assert 'Choose a network' in g.text()
+        press('#x')
+        reload('Choose a network')
+        g.put(200, 1015)  # a long way from everything else that can be heard
+        g.wait(300)
+        kb.press('t')
+        assert g.pg.locator('[data-net]').count() == 1 and ('one network' in g.text()) != easy, g.text()
+        assert g.pg.locator('[data-net] .bars rect:not([fill=none])').count() == 1
+        press('#x')
+        g.use('laptop')
+        assert 'Join the Wi-Fi first' in g.text()
+        press('#ok')
+        poke()
+
+        # half a password
+        kb.press('t')
+        thrice('[data-net=ship]')
+        assert 'joined' not in g.state()
+        if easy:
+            assert g.text('.slots').split() == ['1', '2', '3'], 'the taps after the first did not pick a word'
+            press('[data-word=otter]', '[data-word=rocket]', '#x')
+        else:
+            g.pg.fill('#word', 'otter')
+            press('#x')
+        kb.press('t')
+        press('[data-net=ship]')
+        if easy:
+            press('[data-word=jam]', '[data-word=rocket]', '[data-word=otter]')
+            assert 'Not quite' in g.text('#no')
+            press('[data-word=otter]', '[data-word=rocket]')
+            thrice('[data-word=jam]')
+        else:
+            press('#join')
+            assert 'said no' in g.text('#no'), 'nothing typed'
+            g.pg.fill('#word', 'otter rocket  JAM')
+            thrice('#join')
+        g.wait(450)
+        assert g.state()['joined'] == 'Patrol Ship' and g.mode() == 'panel' and 'Connected' in g.text(), 'still there to be read'
+        press('#ok')
+        g.use('ap')
+        assert 'your tablet' in g.text()
+        press('#ok')
+
+        # the meter, the tablet and the formula in docs/levels.md agree wherever the player stands
+        for x, y in [(1960, 1010), (1700, 1010), (2490, 1060), (2300, 400), (1700, 700), (1500, 600), (1190, 1000), (900, 700), (640, 700), (100, 730), (410, 740),
+                     (905, 240), (1500, 300), (700, 240), (100, 240), (700, 1100), (300, 1050), (100, 1080), (410, 800), (1580, 1045)]:
+            g.put(x, y)
+            g.wait(120)
+            s = g.state()
+            p = heard(s['x'], s['y'])
+            assert reading(g) == (bars(p), ['None', 'Very weak', 'Weak', 'Good', 'Strong'][bars(p)] + ('' if easy else f' {p}%')), (x, y, p, reading(g))
+        poke()
+        g.use('airlock')
+        press('#me')
+        g.wait(1500)
+        kb.press('t')
+        assert g.mode() == 'float'
+        g.pg.wait_for_function("suspectPacket.mode === 'play'", timeout=12000)
+        assert g.state()['carry'] == 'tablet', 'a swim in space does it no harm'
+        reload('Wi-Fi access point')
+        g.put(1700, 1010)
+        g.wait(300)
+
+        # messages before the modem is unplugged: both arrive, and nothing is ticked off
+        for to in ['earth', 'laptop']:
+            kb.press('t')
+            thrice(f'[data-to={to}]')
+            if to == 'earth':
+                g.pg.set_viewport_size({'width': 820, 'height': 1180})  # turned round while it is on its way
+            g.pg.wait_for_selector('[data-to]', state='visible', timeout=15000)
+            g.shot('arrived-' + to)
+            assert 'It arrived' in g.text(f'[data-to={to}]') and not g.state()['sent'].get('off')
+            press('#x')
+            g.pg.set_viewport_size({'width': 1180, 'height': 820})
+        assert 'plug' not in tasks() and 'test' not in tasks()
+
+        # the desk, shut half way twice
+        for x, y in [(1700, 1010), (410, 745)]:  # the two rooms on the way
+            g.put(x, y)
+            g.wait(200)
+        g.use('laptop')
+        assert [k for k in ('Cargo bay', 'Ops deck', 'Your desk') if k in g.text()] == ['Cargo bay', 'Ops deck', 'Your desk']
+        press('#x')
+        reload('Signal check')
+        poke()
+        g.use('laptop')
+        thrice('#next')
+        assert g.state()['picks'] == {}, 'the taps after the first did not choose anything'
+        press('[data-join="pip:wifi"]', '[data-join="tv:wifi"]', '[data-join="tv:cable"]')
+        thrice('[data-join="tv:wifi"]')
+        assert g.state()['picks'] == {'pip': 1, 'tv': 1}, 'once it is right it stays right'
+        press('#x')
+        reload('Cable or Wi-Fi?')
+        g.use('laptop')
+        press('#next')
+        assert g.pg.locator('.pairs .hit').count() == 2 and g.pg.is_disabled('#next')
+        press('[data-join="tablet:wifi"]', '#x')  # not with Done
+        assert 'choose' in tasks()
+        poke()
+        g.use('laptop')
+        assert 'From your tablet' in g.text()
+        press('#ok')
+
+        # the modem: the question shut, the tablet shut, reloaded with a message on its way
+        g.use('modem')
+        thrice('#pull')
+        assert g.state()['wan'] is False and 'guess' not in g.state(), 'the taps after the first did not answer'
+        press('#x')
+        poke()
+        kb.press('t')
+        assert 'still reach your laptop' in g.text(), 'so it is asked again here'
+        press('#x')
+        reload('Pull the plug')
+        g.use('modem')
+        assert 'You unplugged it' in g.text() and 'Unplugged' in g.text('.facts')
+        press('#go')
+        press('[data-pick="1"]')
+        press('[data-to=laptop]')
+        g.wait(1200)
+        assert g.mode() == 'watch'
+        reload('What do you think?')
+        assert g.mode() == 'play' and not g.state()['sent'].get('off'), 'it never got there'
+        g.put(100, 240)  # as far from the access point as the ship goes
+        g.wait(200)
+        for to in ['laptop', 'earth']:
+            kb.press('t')
+            press(f'[data-to={to}]')
+            g.pg.wait_for_selector('[data-to]', state='visible', timeout=20000)
+            g.shot('unplugged-' + to)
+            press('#x')
+        assert g.state()['sent']['off'] == {'laptop': True, 'earth': False} and tasks()[-1] == 'test'
+        poke()
+        reload('Wi-Fi is not the internet', 'Surprised?')
+        g.use('modem')
+        g.wait(600)
+        assert g.mode() == 'watch' and g.state()['wan'] is True
+        reload('Plug it back in')  # in the middle of the goodbye
+        g.pg.wait_for_selector('.medals', timeout=12000)
+        assert g.state()['carry'] == '' and g.state()['wrong'] == 0
+        words(g, 3, 'Mission complete')
+        press('#home')
+        g.wait(200)
+        assert '✓ No Strings' in g.text('#set')
+
+        # go back to base in the middle, and start something else
+        for other in ['welcome', 'boxes', 'stolen', 'strings']:
+            g.press('[data-mission=strings]')
+            g.start()
+            g.use('beacon')
+            press('#take')
+            g.pg.wait_for_selector('[data-net]', timeout=9000)
+            press('#x', '#bMenu', '#home')
+            g.press(f'[data-mission={other}]')
+            g.start()
+            g.wait(1500)
+            s = g.state()
+            assert g.mode() == 'play' and g.pg.is_hidden('#meter') and s.get('carry') != 'tablet' and 'wan' not in s, other
+            assert g.pg.evaluate('suspectPacket.things.beacon.x') == (1840 if other == 'strings' else 690), 'the crew go back to their places'
+            press('#bMenu', '#home')
+        g.done()
+
+
+def wording(browser):
+    """The ship's own panels in a level that nobody has written yet: only words taught by then, though everything can be poked."""
+    html, extra, spot = PAGE.read_text(), (ROOT / 'tests' / 'loose-cable.js').read_text(), '/* ---------- input ---------- */'
+    page = Path(tempfile.mkdtemp()) / 'index.html'
+    for level, mode in share([*itertools.product([4, 6], ['recruit', 'operator'])]):  # before and after LAN and WAN, and neither knows packets
+        page.write_text(html.replace(spot, extra.replace("name: 'Loose Cable',", f"name: 'Loose Cable', level: {level},") + spot))
+        g = Game(browser, f'wording-{level}-{mode}', 1180, 820, True, mode, page=page, mission='loose', spy=SPY)
+        for thing in ['router', 'ap', 'fridge', 'tv', 'bots', 'spool', 'modem', 'core']:
+            g.use(thing)
+            assert g.mode() == 'panel', thing
+            g.wait(450)
+            if thing == 'modem':
+                for q in ['#plug', None, '#plug']:
+                    if q:
+                        g.press(q)
+                    else:
+                        g.use(thing)
+                        g.wait(450)
+                continue
+            for i in range(g.pg.locator('[data-q]').count()):
+                g.press(f'[data-q="{i}"]')
+                g.wait(450)
+            g.close()
+        words(g, level, 'Link to Earth is down', 'Link to Earth restored', 'What is Wi-Fi?',
+              *(['two networks', 'WAN traffic'] if level > 4 else ['stands between the ship’s own devices']))
+        g.done()
+
+
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, boxes, shuttle, strings, radio, doors, network, keyboard, prompts, saves, missions, wording)}
+CUT = {'playthrough': 2, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'shuttle': 2, 'strings': 5, 'radio': 2, 'wording': 2, 'doors': 3, 'prompts': 5}  # how many parts to play side by side
 
 
 def play(job):

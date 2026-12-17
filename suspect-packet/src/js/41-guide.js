@@ -25,7 +25,8 @@ function offer() {
   for (const q of ['#job', '#chat']) {
     const b = $(q).getBoundingClientRect();
     if (b.width && x - w / 2 < b.right + 4 && x + w / 2 > b.left - 4 && y < b.bottom + 6 && y + h > b.top)
-      y = b.bottom + 8;
+      // under the box, or on a phone, where the chat is at the bottom, over the thing after all
+      y = b.bottom + 8 + h < vh - 100 ? b.bottom + 8 : Math.max(8, Math.min(sy, b.top) - h - 6);
   }
   hint.box = [x - w / 2, y, w, h];
   const q = still ? 0 : Math.min(1, (t - hint.at) / 0.3) - 1, // it pops up a little too big, then settles
