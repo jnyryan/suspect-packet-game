@@ -17,7 +17,7 @@ const MID = { x: (SHIP.x0 + SHIP.x1) / 2, y: (SHIP.y0 + SHIP.y1) / 2 },
   cam = { ...MID };
 const fit = () => {
   if (here.view) [sc, cam.x, cam.y] = whole();
-  else sc = Math.max(0.6, Math.min(1.5, Math.min(vw / 1050, vh / 640)));
+  else sc = Math.max(0.6, Math.min(1.5, Math.min(vw / 1260, vh / 770)));
 };
 /* a place with a `view` is small enough to show all at once: beside the chat, or between it and the action button if that leaves
    more room. Gives the scale and where to point the camera */
@@ -262,13 +262,26 @@ function ions(g) {
   }
   g.globalCompositeOperation = was;
 }
-/* The cables run under the floor, in gutters with a lid on, so the ship is not full of stripes. Only the two ends of each
-   show: where it leaves its device and where it goes into the switch. litCables() shows the whole way, one at a time */
-const TAIL_LEN = 34; // how much shows at a device
+/* The cables lie in open channels in the floor: a steel edge, a dark bed, and a bar across now and then to walk on. Those that
+   run side by side share one. litCables() picks out one at a time */
 function gutters(g, all, line) {
-  for (const c of all) line(c, 30, '#1b2321');
-  for (const c of all) line(c, 24, '#4d5954');
-  for (const c of all) line(c, 17, '#56635d');
+  for (const c of all) line(c, 34, INK);
+  for (const c of all) line(c, 29, '#6b7871');
+  for (const c of all) line(c, 22, '#151c1a');
+}
+function grating(g, all) {
+  const gap = 150;
+  for (const col of [INK, '#6b7871'])
+    for (const c of all)
+      for (let i = 1; i < c.length; i++) {
+        const [[x0, y0], [x1, y1]] = [c[i - 1], c[i]],
+          up = x0 === x1,
+          [a, b] = up ? [y0, y1].sort((m, n) => m - n) : [x0, x1].sort((m, n) => m - n),
+          [w, h] = col === INK ? [15, 5] : [14, 2.5];
+        g.fillStyle = col;
+        for (let k = Math.ceil((a + 30) / gap) * gap; k < b - 30; k += gap)
+          up ? g.fillRect(x0 - w, k - h, w * 2, h * 2) : g.fillRect(k - h, y0 - w, h * 2, w * 2);
+      }
 }
 function strand(g, c, w, col) {
   g.beginPath();
@@ -277,18 +290,18 @@ function strand(g, c, w, col) {
   g.strokeStyle = col;
   g.stroke();
 }
-/* Whose cable can be seen: the thing in reach, the one a message is going along, or, at the switch, each in turn */
+/* Whose cable is lit up: the thing in reach, the one a message is going along, or, at the switch, each in turn */
 function litCables() {
   if (here.view || out() || !S || mode === 'title') return [];
   const ks = Object.keys(CABLE);
   if (mail) return ks.filter((k) => mail.path.includes(CABLE[k][1]));
-  if (near === 'plates') return still ? ks : [ks[Math.floor(t / 0.9) % ks.length]];
+  if (near === 'plates') return still ? [] : [ks[Math.floor(t / 0.9) % ks.length]];
   return CABLE[near] ? [near] : [];
 }
 function showCables(g) {
   for (const k of litCables()) {
-    strand(g, CABLE[k], 22, HUE[k] + '38');
-    strand(g, CABLE[k], 12, INK);
+    strand(g, CABLE[k], 24, HUE[k] + '50');
+    strand(g, CABLE[k], 11, '#fff6e0');
     strand(g, CABLE[k], 7, linked(k) ? HUE[k] : '#8b9a92');
   }
 }
@@ -400,20 +413,11 @@ function paintShip() {
   };
   const runs = Object.values(CABLE);
   gutters(g, runs, line);
-  // the hatch in front of the switch, where every cable comes up through the floor
-  R(g, 1141, 196, 118, 62, 6, '#141b19', 5);
   for (const k in CABLE) {
-    const c = CABLE[k],
-      [a, b] = [c[c.length - 1], c[c.length - 2]],
-      l = Math.hypot(b[0] - a[0], b[1] - a[1]),
-      f = Math.min(1, TAIL_LEN / l),
-      end = [a, [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]],
-      top = [c[0], [c[0][0], Math.min(c[1][1], 250)]];
-    for (const e of [end, top]) {
-      line(e, 8, INK);
-      line(e, 5, HUE[k]);
-    }
+    line(CABLE[k], 9, INK);
+    line(CABLE[k], 6, HUE[k]);
   }
+  grating(g, runs);
   for (const c of [UP]) {
     line(c, 13, INK);
     line(c, 7, '#f5a92f');

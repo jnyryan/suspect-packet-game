@@ -278,6 +278,25 @@ const TALL = {
   cargo: 114,
   hatch: 66,
 };
+/* These are drawn a little small, so that there is room round them to see the cables and walk. Their place on the floor is the same */
+const SMALL = 0.84,
+  LITTLE = new Set([
+    'tv',
+    'console',
+    'laptop',
+    'fridge',
+    'router',
+    'book',
+    'scanner',
+    'modem',
+    'table',
+    'server',
+    'core',
+    'chair',
+    'ap',
+    ...Object.keys(CREW),
+  ]);
+for (const id of LITTLE) TALL[id] *= SMALL;
 function glow(x, y, r, a) {
   const q = lg.createRadialGradient(x, y, 0, x, y, r);
   q.addColorStop(0, `rgba(0,0,0,${a})`);
@@ -382,6 +401,7 @@ function draw() {
       f() {
         g.translate(s.x, s.y);
         if (id === near && mode === 'play') C(g, 0, 0, (s.hw || 36) + 22, '#f5a92f44', 3, '#ffd257', 22);
+        if (LITTLE.has(id)) g.scale(SMALL, SMALL);
         if (s.kind === 'bot') {
           if (id === 'crumb' && crumbDir < 0) g.scale(-1, 1);
           if (said?.id === id && !still)
@@ -417,6 +437,7 @@ function draw() {
         y: S.y,
         f() {
           g.translate(S.x, S.y);
+          g.scale(SMALL, SMALL);
           operator(g, { t, color: COLORS[me().color][1], gear: me().gear, dir, move: moving, carry: S.carry });
         },
       },
@@ -424,6 +445,7 @@ function draw() {
         y: S.y + 1,
         f() {
           g.translate(pet.x, pet.y + (still ? 0 : Math.sin(t * 3) * 4));
+          g.scale(SMALL, SMALL);
           drone(g, { t, color: COLORS[me().color][1], dir, near: near && !S.seen[near] });
         },
       },

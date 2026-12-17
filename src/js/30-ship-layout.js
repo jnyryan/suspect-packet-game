@@ -142,10 +142,10 @@ const WALK = [
 ];
 const STUFF = {
   ...Object.fromEntries(IDS.map((d) => [d, { ...DEV[d], kind: 'dev' }])),
-  router: { name: 'router', x: 1350, y: 200, hw: 54, kind: 'router' },
-  book: { name: 'lease log', x: 1010, y: 200, hw: 38, kind: 'book' },
+  router: { name: 'router', x: 1370, y: 200, hw: 54, kind: 'router' },
+  book: { name: 'lease log', x: 1000, y: 200, hw: 38, kind: 'book' },
   scanner: { name: 'terminal', x: 610, y: 975, hw: 58, kind: 'task' },
-  plates: { name: 'switch', x: 1200, y: 200, hw: 66, kind: 'task' },
+  plates: { name: 'switch', x: 1200, y: 200, hw: 82, kind: 'task' },
   modem: { name: 'modem', x: 1465, y: 200, hw: 34, kind: 'spot' },
   table: { name: 'ops table', x: 985, y: 668, hw: 84, kind: 'table' },
   breaker: { name: 'breaker', x: 150, y: 562, hw: 30, kind: 'breaker' },
