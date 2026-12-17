@@ -1168,7 +1168,7 @@ def shuttle(browser):
         assert len(orders) > 1 and all(sorted(o) == ['cable', 'modem', 'router'] for o in orders), orders
         g.press('[data-mission=stolen]')
         g.start()
-        assert g.pg.evaluate("suspectPacket.things.spool.x === 930 && !('pilot' in suspectPacket.things)"), 'the ship is as it was'
+        assert g.pg.evaluate("suspectPacket.things.spool.x === 1045 && !('pilot' in suspectPacket.things)"), 'the ship is as it was'
         g.done()
 
 

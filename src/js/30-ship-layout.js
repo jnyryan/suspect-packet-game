@@ -158,7 +158,7 @@ const STUFF = {
   airlock: { name: 'airlock', x: 206, y: 1340, hw: 30, kind: 'spot' }, // the one with nothing outside it
   dock: { name: 'shuttle dock', x: 1385, y: 1340, hw: 30, kind: 'spot' },
   juno: { name: 'Commander Juno', x: 1310, y: 650, kind: 'bot' },
-  spool: { name: 'Spool', x: 1330, y: 345, kind: 'bot' },
+  spool: { name: 'Spool', x: 1045, y: 350, kind: 'bot' },
   ledger: { name: 'Ledger', x: 960, y: -60, kind: 'bot' },
   latch: { name: 'Latch', x: 670, y: 350, kind: 'bot' },
   beacon: { name: 'Beacon', x: 690, y: 1085, kind: 'bot' },

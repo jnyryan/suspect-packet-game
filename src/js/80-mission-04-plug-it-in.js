@@ -638,7 +638,7 @@
       };
     },
     get places() {
-      return { crumb: tale().crumb };
+      return { crumb: tale().crumb, spool: [1330, 385] }; // the bench is where he usually stands
     },
     things: () => ({
       cable: { name: 'Ethernet cable', x: tale().cable[0], y: tale().cable[1], hw: 34, kind: 'spot', flat: true },
