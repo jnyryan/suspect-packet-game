@@ -100,7 +100,7 @@ const HDOORS = [
     'Rec deck': [530, 376],
     'Server bay': [985, 376],
     Barracks: [410, 1156],
-    Mess: [1190, 1156],
+    Mess: [1000, 1156],
     Bridge: [1800, 890],
     'Vega’s server bay': [480, 0],
     'Cargo bay': [930, 1468],

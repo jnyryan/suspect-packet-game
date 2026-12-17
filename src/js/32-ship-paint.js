@@ -283,6 +283,29 @@ function grating(g, all) {
           up ? g.fillRect(x0 - w, k - h, w * 2, h * 2) : g.fillRect(k - h, y0 - w, h * 2, w * 2);
       }
 }
+/* where a cable goes through a wall: a steel collar with a bolt at each end, so it plainly goes in here and comes out there */
+function collars(g, all) {
+  const holes = [];
+  for (const q of ROOMS) {
+    if (q.plain || q.lean || q.n === 'Front passage') continue;
+    for (const c of all)
+      for (let i = 1; i < c.length; i++) {
+        const [[x0, y0], [x1, y1]] = [c[i - 1], c[i]],
+          inside = (v, a, b) => v > Math.min(a, b) && v < Math.max(a, b);
+        if (x0 === x1 && x0 > q.x && x0 < q.x + q.w)
+          for (const y of [q.y, q.y + q.h])
+            if (inside(y, y0, y1) && !DOORS.some(([dx, dy]) => x0 > dx && x0 < dx + 120 && y > dy - 10 && y < dy + 170))
+              holes.push([x0, y, 1]);
+        if (y0 === y1 && y0 > q.y && y0 < q.y + q.h)
+          for (const x of [q.x, q.x + q.w]) if (inside(x, x0, x1) && x < 1500) holes.push([x, y0, 0]);
+      }
+  }
+  for (const [x, y, flat] of holes) {
+    const [w, h] = flat ? [28, 9] : [9, 28];
+    R(g, x - w, y - h, w * 2, h * 2, 4, '#8b9a92', 4.5);
+    for (const k of [-21, 21]) C(g, flat ? x + k : x, flat ? y : y + k, 2.6, '#2b3531', 0);
+  }
+}
 function strand(g, c, w, col) {
   g.beginPath();
   c.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
@@ -418,6 +441,7 @@ function paintShip() {
     line(CABLE[k], 6, HUE[k]);
   }
   grating(g, runs);
+  collars(g, runs);
   for (const c of [UP]) {
     line(c, 13, INK);
     line(c, 7, '#f5a92f');

@@ -39,7 +39,7 @@ The first case on a device is always the games console stealing the wall screen'
 - **The bottom flange:** the cargo bay, with the killbots and the Wi-Fi access point. The shuttle is always docked at the front end. At the back end is the airlock, with nothing outside: open it and the rushing air takes you along, and the game says why.
 - **Two passageways**, one up and one down, run from the middle of the ops deck. They are the only way into the flanges.
 - **Three ion drives, at the back:** only for show. The plume is purple because hot nitrogen glows that colour.
-- **The gutters:** every cable lies in an open channel in the floor, with a bar across now and then. Stand at a device and its own cable lights up all the way to the switch. Stand at the switch and they light up one by one.
+- **The gutters:** every cable lies in an open channel, with a bar across now and then. Cables go through walls as well as along the floor, so each takes a short way and the floors stay clear. A steel collar marks each hole. Stand at a device and its own cable lights up all the way to the switch. Stand at the switch and they light up one by one.
 
 ## Ideas, not yet built
 

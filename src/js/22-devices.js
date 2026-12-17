@@ -193,7 +193,7 @@ const GEAR = {
     if (taught('plates')) T(g, 'SWITCH', 0, -62, 27, '#1a1405');
     else P(g, 'M-34 -68H30L18 -77M34 -54H-30L-18 -45', null, 5, '#1a1405'); // in and out, for somebody who has no word for it yet
     R(g, -78, -40, 156, 36, 4, '#1a1f1d', 3);
-    const ks = ['book', 'tv', 'laptop', 'scanner', 'fridge', 'ap', 'helm', 'server', 'up'];
+    const ks = ['tv', 'book', 'laptop', 'scanner', 'fridge', 'ap', 'helm', 'server', 'up'];
     ks.forEach((k, i) => {
       const x = -64 + i * 16,
         on = !o.down && ((lit[k] || 0) > t || k === 'up');

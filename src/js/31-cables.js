@@ -1,42 +1,50 @@
-/* cables: every device with a cable has its own into the switch, so you can see where the network divides */
+/* cables: every device with a cable has its own into the switch, so you can see where the network divides. They go
+   through walls as well as along the floor, the short way, and collars() marks each hole */
 const CABLE = {
+  // up the wall, and through it into the rec deck
   tv: [
-    [1152, 205],
-    [1152, 568],
-    [426, 568],
-    [426, 290],
+    [1136, 205],
+    [1136, 72],
+    [380, 72],
+    [380, 290],
     [230, 290],
     [230, 200],
   ],
+  book: [
+    [1152, 205],
+    [1152, 232],
+    [1000, 232],
+    [1000, 205],
+  ],
+  // down across the ops deck, then left inside the wall under it, and through that wall into the barracks or the mess
   laptop: [
     [1168, 205],
-    [1168, 584],
-    [394, 584],
-    [394, 1018],
+    [1168, 784],
+    [500, 784],
+    [500, 1018],
     [200, 1018],
     [200, 980],
   ],
   scanner: [
     [1184, 205],
-    [1184, 600],
-    [410, 600],
-    [410, 1034],
-    [610, 1034],
-    [610, 980],
+    [1184, 800],
+    [610, 800],
+    [610, 925],
   ],
   fridge: [
     [1200, 205],
-    [1200, 1025],
+    [1200, 816],
+    [1085, 816],
+    [1085, 1025],
     [960, 1025],
     [960, 980],
   ],
-  // down the middle of the Mess, out through its west wall and down the lower passageway to the cargo bay
+  // straight down through the mess and the wall below it, to the cargo bay
   ap: [
     [1216, 205],
-    [1216, 1100],
-    [800, 1100],
-    [800, 1307],
-    [1040, 1307],
+    [1216, 1195],
+    [1040, 1195],
+    [1040, 1270],
   ],
   // across the ops deck and through the big door
   helm: [
@@ -44,19 +52,12 @@ const CABLE = {
     [1232, 579],
     [2090, 579],
   ],
-  // west along the top of the server bay and up the upper passageway to the AI server
+  // straight up through the ceiling to the AI server
   server: [
     [1248, 205],
-    [1248, 140],
-    [812, 140],
-    [812, -103],
+    [1248, -50],
+    [1150, -50],
     [1150, -103],
-  ],
-  book: [
-    [1136, 205],
-    [1136, 232],
-    [1000, 232],
-    [1000, 205],
   ],
 };
 /* These have no cable. What is sent to them goes down the access point's cable and the rest of the way by radio, and a small
