@@ -2,15 +2,15 @@
 
 The plan for Null Signal's 13 levels: what each one teaches, in what order, and how it plays. Levels 1 to 3 are written out in full, ready to build. The rest have half a page each.
 
-Level 9, Stolen Address, is the only one built so far.
+Levels 1, 2 and 9 are built. Their scripts here match the game, so if you change one, change the other.
 
 ## The 13 levels
 
 | # | Level | What a child learns | What has gone wrong | What it turns out to be |
 | --- | --- | --- | --- | --- |
 | | **Guided: you cannot fail** | | | |
-| 1 | Welcome Aboard | Devices joined by cable can send each other messages | Nothing. Your laptop needs setting up | |
-| 2 | Two Boxes | What the modem does, what the router does | Nothing. The shuttle needs a safety check | |
+| 1 | Welcome Aboard (built) | Devices joined by cable can send each other messages | Nothing. Your laptop needs setting up | |
+| 2 | Two Boxes (built) | What the modem does, what the router does | Nothing. The shuttle needs a safety check | |
 | 3 | No Strings | Wi-Fi is radio, and it is not the internet | Nothing. You get a tablet | |
 | | **First mysteries: one clue proves it** | | | |
 | 4 | Plug It In | Find a fault by swapping one part at a time | The smart fridge is cut off | A broken cable that looks fine |
@@ -173,9 +173,9 @@ The player steps out of the airlock carrying the field laptop and sets it up at 
 
 **Setting the scene**
 
-- Start at the airlock (2490, 1060), facing left, carrying the laptop.
+- Start just inside the airlock's outer door (2540, 1115), facing left, carrying the laptop. Any closer to the airlock button and the first thing offered is “Open airlock”.
 - Juno stands at the helm (2270, 420), because a message needs a device at the other end and the helm is on the network. The rest of the crew are in their usual places.
-- Crew, Vega, the helm game, the captain's chair and the killbots work. Network devices other than the desk have no label.
+- Crew, Vega, the helm game, the captain's chair and the killbots work. Network devices other than the desk have no label, and nor do the ops table, the fridge, the wall screen, the games console and “Relay to Earth”. Each belongs to a later level.
 - Lights a little brighter than usual. No red alert. No Null.
 - The shuttle is parked at the airlock with its door shut.
 
@@ -184,9 +184,11 @@ The player steps out of the airlock carrying the field laptop and sets it up at 
 | | Recruit | Operator |
 | --- | --- | --- |
 | Heading | Welcome aboard, {name} | Welcome aboard, {name} |
-| Juno | “Your bunk is in the barracks. Put that laptop on the desk, then send me a hello. I’ll be at the helm.” | “Your bunk is in the barracks, at the far left. Set that laptop up and send me a hello over the ship’s network. I’ll be at the helm.” |
+| Juno | “I’m Juno. Your bunk is in the barracks. Put that laptop on the desk, then send me a hello. I’ll be at the helm.” | “I’m Juno. Your bunk is in the barracks, at the far left. Set that laptop up and send me a hello over the ship’s network. I’ll be at the helm.” |
 | Below | The two existing control lines, Move and Inspect | Same |
 | Button | Let’s go | Let’s go |
+
+When the panel closes, Pip says in the chat: “I’m Pip, your drone. Anything people tell you is kept here, in Intel.”
 
 **To-do list** (finished lines and the current one only)
 
@@ -199,7 +201,7 @@ The player steps out of the airlock carrying the field laptop and sets it up at 
 ### Step 1. Walk to the desk
 
 - **Player does:** walks from the airlock through the cargo bay, the mess and the ops deck to the barracks. It takes 9 seconds by the shortest route.
-- **Player sees:** an orange arrow at the edge of the screen pointing the way, and a marker over the desk, labelled “Your desk”. The desk is empty. The button says “Put it down”.
+- **Player sees:** an orange arrow at the edge of the screen, pointing along the walking route and not straight through the walls. Once the desk is in view, the arrow hangs over it. The desk is labelled “Your desk” and is empty. The button and the prompt over the desk say “Put it down”.
 - **If they get stuck:** after 8 seconds without moving, Pip says: “Tap the floor where you want to go. Arrow keys work too.” After 40 seconds of wandering: “Follow the orange arrow. Your desk is at the far left.”
 
 ### Step 2. Try it, then plug it in
@@ -215,22 +217,23 @@ The player steps out of the airlock carrying the field laptop and sets it up at 
 
 The battery matters. A laptop with no power would show nothing at all, and the point is that power and messages are separate things.
 
-**Panel: Two plugs, two sockets.** Four large buttons with drawings: a round plug with a lightning mark, a square plug with a little clip, a round socket, a square socket with a small dark light beside it. The buttons describe shapes only. The names arrive when a plug goes in.
+**Panel: Two plugs, two sockets.** One picture. On the left is the ship's wall with two cables, each with its plug. On the right is the side of the laptop with a square socket, a small dark light beside it, and a round socket. The plugs are named from the start: “Power cable”, with a lightning mark, and “Ethernet cable”, with an envelope. The sockets are “Round socket” and “Square socket”, and say “✓ Plugged in” once they are filled.
 
-- **Player does:** taps a plug, then taps a socket. With keys: Tab to move, Enter to pick. No dragging. Either plug can go first.
+- **Player does:** drags each plug across to its socket. Tapping a plug and then a socket works too, in either order, and so does the keyboard: Tab or the arrow keys to move, Enter to pick. Either cable can go first.
+- **The button:** “Send hello” is there from the start, greyed out until both cables are in, so the panel never changes size.
 
 | | Recruit | Operator |
 | --- | --- | --- |
-| Instruction | Tap a plug, then the socket it fits. | Match each plug to its socket. Go by the shape. |
+| Instruction | Drag each plug across to the socket it fits. | Drag each plug across to its socket. Go by the shape. |
 | Wrong socket | That does not fit. Look at the shapes. | Wrong shape. Round goes to round, square goes to square. |
 | Power goes in | That is the **power cable**. It brings electricity. The battery is filling up. | That is the **power cable**. It brings electricity and nothing else. |
 | ...if Ethernet is not in yet, add | Still not connected, though. | The battery is charging, but the laptop still says “Not connected”. |
 | Ethernet goes in | Click! That is an **Ethernet cable**. It carries messages. | Click. That is an **Ethernet cable**. It carries messages. This one runs all the way to the server bay. |
-| The light comes on | See the green light? That is the **link light**. The cable works, and something is awake at the other end. | The green **link light** means the laptop can feel something switched on at the far end. |
+| The light comes on | See the green light? That is the **link light**. The cable works, and something is awake at the other end. | The green **link light** means the laptop can feel something turned on at the far end. |
 | ...if power is not in yet, add | Now the battery, before it runs out. | Now the power, before the battery dies. |
-| Button when both are in | Send hello | Send hello |
+| Button | Send hello | Send hello |
 
-A wrong socket makes a soft thud, the plug stays picked, and nothing is lost.
+Each cable keeps its own paragraph, and both stay up in the order they went in. A wrong socket makes a soft thud, the plug stays picked, and nothing is lost. Opening the laptop again once both are in shows: “Everything is plugged in. Your hello is ready to go.”
 
 ### Step 3. Send hello
 
@@ -240,7 +243,7 @@ A wrong socket makes a soft thud, the plug stays picked, and nothing is lost.
 | | Recruit | Operator |
 | --- | --- | --- |
 | Pip, as it leaves | “There it goes, along the cable!” | “Along your cable, through the server bay, and down the helm’s cable.” |
-| Juno, in the Intel chat | “Hello, {name}. Loud and clear.” | “Hello, {name}. Loud and clear. Welcome to the network.” |
+| Juno, in a speech bubble over them and in the Intel chat | “Hello, {name}. Loud and clear.” | “Hello, {name}. Loud and clear. Welcome to the network.” |
 
 Then the win card.
 
@@ -255,6 +258,8 @@ Then the win card.
 | Beacon | “You made it! Your desk is at the far left.” | “Nearly there. Desk at the far left. Two cables behind it.” |
 | Crumb | “I did not scratch that laptop. It came like that.” | “If anything here is broken, it was like that when I got here.” |
 | Vega | “Welcome aboard, {name}. I am Vega, the ship’s AI. Ask me anything. Except about the airlock.” | Same |
+| Vega, asked “What is a network?” | “Devices joined together so they can send each other messages. This ship has one. Plug your laptop in and it will be part of it.” | Same |
+| Vega, asked “Can I keep a killbot?” | “No. You have only been here a few minutes.” | Same |
 | Airlock button | “Locked. The shuttle is parked right outside.” | Same |
 
 ### Win card
@@ -262,22 +267,13 @@ Then the win card.
 | | Recruit | Operator |
 | --- | --- | --- |
 | Patch | First hello | First hello |
-| What you learned | Your laptop joined the ship’s **network**: devices joined together so they can send each other messages. An **Ethernet cable** carries the messages. The **link light** shows the cable is alive. | A **network** is two or more devices joined so they can pass messages. An **Ethernet cable** is one way to join them. The **link light** proves the cable reaches something switched on. It does not prove your hello arrived. Juno’s reply did that. |
+| What you learned | Your laptop joined the ship’s **network**: devices joined together so they can send each other messages. An **Ethernet cable** carries the messages. The **link light** shows the cable is alive. | A **network** is two or more devices joined so they can pass messages. An **Ethernet cable** is one way to join them. The **link light** proves the cable reaches something that is turned on. It does not prove your hello arrived. Juno’s answer did that. |
 | Own up | | Your hello went through a box in the server bay that chose which cable to use. You will meet it in level 5. |
 | Field mission | With a parent, look at the back of your TV or games console. Can you find a square socket like your laptop’s? Is a cable in it? Look, but do not unplug anything. | Same |
 
-### To build
+### What it added for later levels
 
-| Already there | New |
-| --- | --- |
-| The desk's place and collision box: `DEV.laptop` (200, 975) | Split `GEAR.laptop` into desk and laptop, so the desk can be empty |
-| Cable routes: `CABLE.laptop` and `CABLE.helm` | **Carrying:** something like `S.carry = 'laptop'`, drawn in front of `operator()`. Level 3 uses it too |
-| Crew drawings, talk panel, Intel chat | **Guide arrow** at the edge of the screen, and hiding later to-do lines. All three guided levels use these |
-| Envelope drawing in `draw()` (`40-loop.js`) | **Follow one message:** a camera that tracks one envelope along a given path, with a skip and a still version. Levels 2, 3 and 7 use it too |
-| Controls text: `CONTROLS` | Four plug and socket drawings, and the tap-tap matching panel |
-| Win card with a single patch | Crew positions set per level (Juno at the helm) |
-| | Hiding labels, floor text and packet numbers until they are taught (see "What the ship may say") |
-| | The shuttle's outside, and a locked airlock button while it is there |
+Carrying, the guide arrow, one message to follow, speech bubbles, crew positions for each level, hiding words until they are taught, and the shuttle's outside. `CLAUDE.md` says how to use them, under "Pieces the guided levels share".
 
 ---
 
@@ -292,16 +288,18 @@ It has to be the shuttle and not the ship. On the ship the router and the switch
 
 **Setting the scene**
 
-- Start inside the shuttle (2740, 1100). Spool is at (2960, 1100). The door to the airlock is shut: “Test first. Tour later.”
+- Start inside the shuttle (2818, 1134), out of reach of everything. Spool is at (3076, 1128). The door to the airlock is shut: “Test first. Tour later.”
+- The whole room and Earth are on the screen at once, so the camera never moves. A dashed beam runs from the dish on the roof to Earth while the line is up.
 - On the back wall, left to right: pilot computer, router, modem, cargo computer. Each computer has its own cable to the router, one cable joins the router to the modem, and a line goes from the modem up through the roof.
-- All cables and lights are real state: turn a box off and its lights, and the link lights that depend on it, go out.
+- All cables and lights are real state: turn a box off and its lights, and the link lights that depend on it, go out. So does the beam to Earth.
+- Recruits see the labels “Box 1” and “Box 2” until they have looked at each one. Then they say “Router” and “Modem”. Operators see the names from the start.
 
 **Opening panel** (Spool's picture)
 
 | | Recruit | Operator |
 | --- | --- | --- |
 | Heading | Shuttle check | Shuttle check |
-| Spool | “This shuttle leaves tonight. It has a tiny network of its own, like a house does. Help me test it!” | “The shuttle leaves tonight and its network needs a safety check. It is set up like a house: two computers, two boxes, one line to Earth.” |
+| Spool | “I’m Spool. This shuttle leaves tonight. It has a tiny network of its own, like a house does. Help me test it!” | “I’m Spool. The shuttle leaves tonight and its network needs a safety check. It is set up like a house: two computers, two boxes, one line to Earth.” |
 | Button | Let’s test it | Start the check |
 
 **To-do list**
@@ -314,9 +312,11 @@ It has to be the shuttle and not the ship. On the ship the router and the switch
 | 4 | Turn the router off and test | Test with the router off |
 | 5 | Answer three calls for help | Answer three calls for help |
 
+Spool opens each step with a speech bubble, under them so that it hides nothing on the wall, and in the chat. If nobody moves for 8 seconds at the start, Pip says: “Tap the floor where you want to go. Arrow keys work too.”
+
 ### Step 1. Look at the two boxes
 
-**Panel: Router.** The sockets have plain labels. Facts, both modes: “On board 1: pilot computer. On board 2: cargo computer. Outside: modem.”
+**Panel: Router.** The sockets have plain labels. Facts, both modes: “On board 1: pilot computer. On board 2: cargo computer. Outside: modem.” Each has its link light beside it.
 
 | Recruit | Operator |
 | --- | --- |
@@ -331,16 +331,18 @@ It has to be the shuttle and not the ship. On the ship the router and the switch
 
 ### Step 2. Send two messages
 
-**Panel: Pilot computer.** Two buttons: “Message the cargo computer” and “Message Earth”. Each one closes the panel, the camera stays still, and the envelope travels.
+**Panel: Pilot computer.** It says “Connected” or “Not connected”, and what is off. Two buttons: “Message the cargo computer” and “Message Earth”. Each one closes the panel and the envelope travels. Any tap or key skips it. It ends with a tick, or with a cross where it stopped, and the panel opens again with the result.
+
+Before both boxes have been looked at, it says: “Look at the two boxes first. Then come back and send a message.” (Operator: “Boxes first. You need to know what your messages will go through.”)
 
 | | Recruit | Operator |
 | --- | --- | --- |
 | Cargo computer | It arrived! Into the router, and out to the other computer. | Delivered. In through one On board socket and out of the other. The modem was not involved. |
 | Earth | It arrived! Router, then modem, then Earth. | Delivered. Router, then modem, then the line to Earth. |
 
-When both are sent, a small chart appears in the panel with its first row filled in. It stays until the end of the level.
+When both are sent, a small chart appears in the panel with its first row filled in. It stays until the end of the level. Later rows show “✕ stops” for a message that does not arrive. Every cell is written down from what the envelope really did.
 
-| | Cargo computer | Earth |
+| Message to | Cargo computer | Earth |
 | --- | --- | --- |
 | Everything on | ✓ arrives | ✓ arrives |
 | Modem off | ? | ? |
@@ -349,24 +351,24 @@ When both are sent, a small chart appears in the panel with its first row filled
 ### Step 3. Modem off
 
 - Spool: “Go on, turn the modem off. That is what tests are for.”
-- The modem panel now has a “Turn it off” button. Pressing it asks for a guess first:
+- The modem panel now has a “Turn it off” button. Pressing it turns the modem off and asks for a guess:
 
 | | Both modes |
 | --- | --- |
 | Question | The modem is off. What will still arrive? |
 | Answers | Both messages / Only the one to the cargo computer / Neither |
-| After any answer | “Let’s find out.” |
+| After any answer | Spool: “Let’s find out.” |
 
-No guess is marked wrong. The player goes back to the pilot computer and sends both again.
+No guess is marked wrong. If the player shuts the question without answering, the pilot computer asks it again. Then the player sends both messages again.
 
 | | Recruit | Operator |
 | --- | --- | --- |
 | Cargo computer | It still arrived! Messages on board do not need the modem. | Delivered. On board, nothing has changed. |
-| Earth | No reply. The way out is shut. | No reply. The router has your message and nowhere to send it. |
-| If they guessed right | “You called it.” | “Called it.” |
-| If not | “Surprised? Most people are.” | “Surprised? Most people are. That is why we test.” |
+| Earth | No answer. The way out is shut. | No answer. The router has your message and nowhere to send it. |
+| If they guessed right | Spool: “You called it.” | Spool: “Called it.” |
+| If not | Spool: “Surprised? Most people are.” | Spool: “Surprised? Most people are. That is why we test.” |
 
-The chart's second row fills in.
+The chart's second row fills in. “Earth” stops at the router, because the router and its cables still work.
 
 ### Step 4. Router off
 
@@ -378,11 +380,11 @@ The chart's second row fills in.
 | Cargo computer | Nothing. Both computers plug into the router, and the router is off. | Nothing. Look at the link lights. Both computers have lost theirs. |
 | Earth | Nothing. The modem is fine, but nothing can reach it. | Nothing. The modem still has its line to Earth, and nobody to talk to. |
 
-The chart's third row fills in, and the router comes back on.
+The chart's third row fills in. These messages never leave the pilot computer, because its link light is out. When the panel closes, the router comes back on and Spool says: “Router back on. Come over here. Three calls for help!” (Operator: “...have come in.”)
 
 ### Step 5. Three calls for help
 
-Spool breaks something behind a curtain and reads out what the crew say. The player picks where to look first. Three large buttons: **Router**, **Modem**, **One computer’s cable**. The order of the calls is shuffled on replay. Recruits see the chart the whole time. Operators have a “Check the chart” button.
+The arrow points at Spool, whose button says “Answer the calls”. Spool breaks something behind a curtain, and the player reads the call and picks where to look first. Three large buttons: **Router**, **Modem**, **One computer’s cable**. The order of the calls is shuffled on replay. Recruits see the chart the whole time. Operators have a “Check the chart” button. The right answer opens the curtain, and there is the real fault: the box with no lights, or the cable lying on the floor. A curtain hangs across the wall of the room too, and trying to use anything behind it gets “No peeking!”.
 
 | Call | Recruit | Operator | Answer |
 | --- | --- | --- | --- |
@@ -405,7 +407,7 @@ Spool breaks something behind a curtain and reads out what the crew say. The pla
 | C, Router | “The pilot computer is using the router right now, and it is fine.” |
 | C, Modem | “The pilot computer can reach Earth, so the modem is fine.” |
 
-A wrong pick goes grey and the player picks again. It is not counted anywhere.
+A wrong pick goes grey and the player picks again. It is not counted anywhere, and it is not remembered if the panel is closed. Until the first pick, the panel shows Spool's line for step 5.
 
 ### Crew lines
 
@@ -416,8 +418,9 @@ Only Spool is here.
 | Step 1 | “Two boxes on the wall. Go and see what they do.” | “Start with the boxes. Everything in here plugs into one of them.” |
 | Step 2 | “Try the pilot computer. Send one to the other computer, and one to Earth.” | “Pilot computer, two messages. Watch which way each one goes.” |
 | Steps 3 and 4 | “Turn it off, then send both messages again.” | “Change one thing, then test. Never two things at once.” |
-| Step 5 | “Ask who is stuck. One computer, or both?” | “Two questions. Who is stuck? And can they still reach each other?” |
+| Step 5, in the panel | “Ask who is stuck. One computer, or both?” | “Two questions. Who is stuck? And can they still reach each other?” |
 | Shut door | “Test first. Tour later.” | Same |
+| Cargo computer (a panel) | This is the other computer. Messages from the pilot computer come out here. | The other end of the test. Whatever the pilot computer sends on board comes out here. |
 
 ### Win card
 
@@ -428,22 +431,18 @@ Only Spool is here.
 | Own up | | A home router has more than one machine inside it, and only one of them is really a router. Level 5 takes it apart. |
 | Field mission | With a parent, find where the internet comes into your home. Is it one box or two? Look, but do not unplug: someone may be using it. | Same |
 
-### To build
+### What it added for later levels
 
-| Already there | New |
+| | |
 | --- | --- |
-| `GEAR.modem` for the modem drawing | **The shuttle**, one room beyond the airlock (see below) |
-| Crew drawing for Spool, talk panel | `STUFF` entries for this level: pilot computer, router box, modem, cargo computer. Two computers and a small home-style router box to draw |
-| `S.off`, for things turned off or unplugged | Four short cables, and a beam from the shuttle roof |
-| The one-message camera from level 1 | Panels for the router and modem written for this level. The ship's own (`52-panels.js`, `72-modem-hub.js`) use LAN and WAN, which are level 5, and "packet", which is level 7 |
-| | The guess question, the results chart and the three calls. Level 3 reuses the guess question |
+| **Places** | `place: 'shuttle'` puts a mission in the shuttle. A place has its own floor, things and camera. See `CLAUDE.md` |
+| **`guess()`** | The guess question. Level 3 uses it too |
+| **`follow()`** | Now takes a speed and a size, and can end in a message that does not arrive |
+| **`keysFor()`, `choices()`** | Keyboard help for panels with big buttons |
 
-**The shuttle room.** The agreed idea works: one more room past the airlock, on the same map. Because its door stays shut in both levels that show it, it needs no new doorway.
+**The shuttle room.** It is one more room past the airlock, at x 2680 to 3160, y 900 to 1180. Its floor can only be walked on in a mission that happens there, and then the ship's cannot, so a tap never aims at a room nobody can reach. The shuttle is painted on a canvas of its own, so `W` is still 2660, the hull does not stretch and the ship's canvas is still 5134 by 2720, 14.0 million pixels. The shuttle's is at most 1750 by 1225, 2.1 million. Older iPads refuse anything over 16.7 million.
 
-- Room at x 2680 to 3160, y 900 to 1180. Floor at about `[2704, 995, 3136, 1164]` in `WALK`, joined to nothing. The airlock and shuttle doors are only drawn.
-- `W` grows from 2660 to 3220. Keep it a multiple of 20 (`CELL`), and no more than 3260: `paintShip()` paints the whole map into one canvas at up to 1.7 times size, and older iPads refuse a canvas over 16.7 million pixels. Today it is 14.0 million, and 3220 makes it 16.6. If more room is needed, lower the 1.7.
-- The hull outline is drawn out to `W`. Give the hull its own width (2660) so it does not stretch around the shuttle. The title screen centres on `W / 2`, so check that too.
-- **Show the shuttle in levels 1 and 2 only.** The airlock joke in `eject()` throws the player straight through the place where it parks. While it is there the button is locked. `paintShip()` needs to run again when a level starts. The walking grid (`open`) is worked out once at load, so add the shuttle's floor only for level 2. Otherwise a tap near the airlock's outer door aims at a room nobody can reach, and the player does not move.
+The shuttle shows in levels 1 and 2 only: from outside in level 1, from inside in level 2. The airlock joke in `eject()` throws the player straight through the place where it parks.
 
 ---
 

@@ -5,7 +5,7 @@ Browser game teaching networking to a 9-to-10-year-old (Recruit mode) and a 12-y
 ## Commands
 
 - Build: `python3 build.py` writes `dist/index.html`
-- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, doors, network, keyboard, prompts, saves, missions). Build first.
+- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, boxes, shuttle, doors, network, keyboard, prompts, saves, missions). Build first.
 - Format: `npx prettier@3.6.2 --print-width 120 --single-quote --write src/js/*.js src/*.css tests/*.js`
 
 Edit `src/`, never `dist/`. Leave `classic/` alone unless asked.
@@ -18,6 +18,7 @@ Edit `src/`, never `dist/`. Leave `classic/` alone unless asked.
 - Every clue is worked out from `S.c`, so the terminal, lease log, switch and crew can never disagree. Do not hard-code a culprit in text.
 - `STUFF` (30-ship-layout.js) lists everything you can interact with. `GEAR` draws devices, `CREW` draws the squad. `use(id)` in 52-panels.js and `extra(id)` in 71 decide what happens.
 - `mode` is one of title, play, panel, watch, float. `watch` means the player is looking on: nothing can be pressed.
+- A mission happens in a place: the ship, or one of its own in `PLACES` (30-ship-layout.js), such as the shuttle (33-shuttle.js). `arrive()` swaps the floor that can be walked on and the extra things in `STUFF`. A place with a `view` fits on the screen whole, so the camera stays still and speech bubbles go under people's feet.
 - `TAUGHT` (13-missions.js) says which level first teaches each thing. `taught('router')` is false before that level: no label, the button says “Inspect”, and Pip says it is for another day. Wrap any new text that uses a networking word in it, or use `fact()` for a row in a panel. A mission with no `level` shows everything.
 
 Some ids are older than their names:
@@ -29,6 +30,7 @@ Some ids are older than their names:
 | `book` | Lease log |
 | `core` / `server` | Vega / AI server |
 | `ap` / `bots` | Wi-Fi access point / Killbots |
+| `srouter` / `smodem` | The shuttle's own router and modem |
 
 ## Adding a mission
 
@@ -56,7 +58,9 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 | `places` | Where squad members stand on this level, as `{ juno: [x, y] }` |
 | `label(id)`, `action(id)` | Another name over a thing, and another word on its button and on the prompt that pops up over it when it is in reach. Return nothing to keep the usual one |
 | `guide()` | The id of the next place to go. An orange arrow points the way there, and the to-do list shows only finished lines and the current one |
+| `place` | Where it happens, if not on the ship: `'shuttle'` |
 | `shuttle` | True to park the shuttle outside and lock the airlock |
+| `among(L)` | Draw something extra in the scene: push `{ y, f }`, where `y` is how far down the floor it stands |
 | `night` | How dark the ship is, from 0 to 1. Usually 0.3 |
 | `mark(id)` | Whether a red ! points at something. Without it, everything not yet looked at gets one |
 | `step(dt)` | Runs every frame while the player can walk |
@@ -67,21 +71,25 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 
 Call `finish('tv')` with whatever was repaired to win. It saves the best time, play count and XP for that mission, and the win card offers the next mission in file order. `S.c.culprit` is what brings Null in: without one there is no red alert and Null says nothing.
 
-Pieces the guided levels share. `80-mission-01-welcome-aboard.js` uses them all:
+Pieces the guided levels share. Levels 1 and 2 use them all between them:
 
 - **Carrying:** set `S.carry = 'laptop'` and the player holds it. Whatever is carried is missing from its usual place. To add a thing, draw it in `CARRY` (22-devices.js), and make its `GEAR` drawing cope with `o.gone`.
-- **One message to watch:** `follow(path, landed)` sends a bright envelope along `path`, a list of points like a `CABLE`, with the camera behind it, then runs `landed()`. Join cables with `rev()`. Any tap or key skips it. With reduced motion it shows the whole route standing still for one second. The game stays in `watch` afterwards, so `landed()` must end it: call `finish()`, or `settle()` and then open a panel or set `mode = 'play'`.
-- **Speech bubble:** `say('juno', 'Hello.', 'Loud and clear.')` draws one line per sentence over them and puts it in the chat. It stays until `settle()` or the end of the mission.
+- **One message to watch:** `follow(path, landed)` sends a bright envelope along `path`, a list of points like a `CABLE`, with the camera behind it, then runs `landed()`. Join cables with `rev()`. Any tap or key skips it. With reduced motion it shows the whole route standing still for one second. The game stays in `watch` afterwards, so `landed()` must end it: call `finish()`, or `settle()` and then open a panel or set `mode = 'play'`. Options go last: `speed`, `size`, and `stuck` for a message that might not arrive, which ends in a tick or a cross.
+- **Speech bubble:** `say('juno', 'Hello.', 'Loud and clear.')` draws one line per sentence over them and puts it in the chat. It stays until `settle()` or the end of the mission, or for 6 seconds if the player can walk about.
+- **A guess before a test:** `guess(title, question, answers, picked)`. Nobody is told they are wrong. The panel can be shut without answering, so ask again before the test.
+- **The shuttle's network:** turn things off in `S.off`. `links()` says which cables are alive, `trip('cargo')` and `trip('earth')` say how far a message gets, and everything drawn comes from them. Never write a result down by hand.
+- **Big buttons in a panel:** `choices('[data-pick]')` moves between them with the arrow keys, and `keysFor('#ok')` says where the keyboard starts. Leave it empty if Enter must not pick for somebody who has not read the question.
 
 ## Easy things to break
 
 - **Doors:** `DOORS`/`HDOORS` draw them and `WALK` decides where you can walk. Change both together, then run the doors check. Furniture has a drawing (`DECOR`) and a separate collision box (`SOLID`/`BLOCK`).
 - **Cables:** `CABLE` routes are ordered so they never cross. Each device has its own cable to the switch, because a shared line teaches the wrong idea.
 - **Anything that uses the network** needs a cable or radio link, an address in `FIXED` or `S.c.addr`, and a line in `arp-scan` and the lease log.
-- **Words too early:** `python3 tests/run.py quiet` pokes everything in level 1 and fails if any text uses a later word. A new guided level needs the same, with its own word list.
+- **Words too early:** the quiet check pokes everything in level 1, and the shuttle check does the same in level 2. They fail if any text uses a later word. A new guided level needs one too: `words(g, 3, ...)` in `tests/run.py` knows which words come after level 3.
 - **Player names** can hold any character. `talk()` and Vega escape them. Use `esc()` in any other panel.
-- **Taps:** clicks in a panel are ignored for 400 ms after a tap opens it, or one tap would also press a button inside.
+- **Taps:** clicks in a panel are ignored for 400 ms after a tap opens it, or one tap would also press a button inside. If a panel opens by itself or replaces another, call `sprung()` so that a double tap does no harm.
 - **Keyboard in a frame:** `wake()` asks for focus back after the player clicks elsewhere.
+- **Canvas size:** older iPads refuse a canvas over 16.7 million pixels. The ship's is 14.0 million, so do not make `W` or `H` much bigger: give a new place a canvas of its own, as the shuttle has.
 - **Saves** live in localStorage under `suspect-packet-null-v1`. Best times and play counts are per mission, in each player's `done`. Keep old saves loading if you change their shape.
 
 ## Content rules

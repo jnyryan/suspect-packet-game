@@ -2,10 +2,10 @@
 
 A mystery game that teaches kids how networks work. Walk the ship, gather clues, then prove which device broke the network.
 
-There are two versions of the same level ("Two of a Kind" / "Stolen Address", an IP address conflict):
+There are two versions:
 
-- **Null Signal** (`src/`): the one being developed. Night-time patrol ship, a hacker called Null, a real terminal.
-- **Classic** (`classic/index.html`): the first, brighter version. Kept as it was.
+- **Null Signal** (`src/`): the one being developed. Night-time patrol ship, a hacker called Null, a real terminal. Three of its 13 levels are built: Welcome Aboard, Two Boxes and Stolen Address.
+- **Classic** (`classic/index.html`): the first, brighter version, with one level. Kept as it was.
 
 ## Play it
 
@@ -25,12 +25,22 @@ then open `http://<this computer's address>:8000` on the tablet.
     pip install playwright && playwright install chromium
     python3 build.py && python3 tests/run.py
 
-This plays all of Stolen Address at four screen sizes and walks through every door. It also checks the modem, the airlock, the keyboard, that old saves still load, and that a second mission can be added. It takes a few minutes. Screenshots land in `tests/shots/`.
+This plays every level from start to finish, on screens from phone to laptop, by touch and by keyboard. It walks through every door and tries the modem, the airlock and the prompts. It also checks that the first levels never use a word too early, that old saves still load, and that another mission can be added. It takes about 20 minutes. Screenshots land in `tests/shots/`.
 
-To run just one check, name it: `playthrough`, `doors`, `network`, `keyboard`, `saves` or `missions`. For example, `python3 tests/run.py doors`.
+To run just one check, name it. For example, `python3 tests/run.py doors`.
+
+| Check | What it does |
+| --- | --- |
+| `playthrough` | All of Stolen Address |
+| `welcome`, `quiet` | All of Welcome Aboard, then everything in it poked in the wrong order |
+| `boxes`, `shuttle` | The same for Two Boxes |
+| `doors` | Every doorway, from all across it |
+| `network` | The modem, the hub and the airlock |
+| `keyboard`, `prompts` | Playing without a mouse, and the labels that say what you can do |
+| `saves`, `missions` | Old saves, and adding a mission |
 
 ## Docs
 
 - `docs/original-spec.md`: the 24-level plan, concepts and crew. Written for the classic version.
 - `docs/null-signal.md`: what Null Signal changed, and ideas for later.
-- `docs/levels.md`: the 13 levels for Null Signal, with full scripts for the first three. Build from this.
+- `docs/levels.md`: the 13 levels for Null Signal, with full scripts for the first three. Levels 1, 2 and 9 are built. Build the rest from this.
