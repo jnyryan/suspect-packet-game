@@ -545,6 +545,7 @@ h1 {
   }
   /* a short phone has to scroll, but never to find the button */
   .wires ~ .row,
+  .ports ~ .tip ~ .row,
   .case ~ .row,
   .bench ~ .row,
   .cards.two ~ .row {
@@ -1316,4 +1317,57 @@ h1 {
     font-size: 17px;
     gap: 10px;
   }
+}
+/* the box close up: one picture, with a see-through button over each socket and over the plug */
+.ports {
+  position: relative;
+  height: clamp(220px, 34vh, 280px);
+  overflow: hidden;
+  background: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+}
+.ports canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ports button {
+  position: absolute;
+  top: 8%;
+  width: 16%;
+  height: 62%;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.ports [data-port] {
+  width: 13%;
+  margin-left: 1.5%;
+}
+.ports [data-plug] {
+  width: 18%;
+  height: 28%;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.ports button:active,
+.ports button[aria-pressed='true'] {
+  transform: none;
+  background: none;
+}
+.ports button:focus-visible {
+  outline-offset: -4px;
+}
+.ports button.used {
+  cursor: not-allowed;
+}
+.ports span {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(50%);
 }

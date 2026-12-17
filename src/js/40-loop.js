@@ -294,6 +294,8 @@ const TALL = {
   smodem: 104,
   cargo: 114,
   hatch: 66,
+  box: 120,
+  desk: 64,
 };
 /* These are drawn a little small, so that there is room round them to see the cables and walk. Their place on the floor is the same */
 const SMALL = 0.84,

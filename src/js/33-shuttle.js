@@ -40,7 +40,8 @@ function shuttle(g) {
   for (let i = 0; i < 4; i++) R(g, 2766 + i * 23, 1100, 14, 12, 3, '#123a44', 3);
   g.restore();
 }
-/* ---------- inside the shuttle, for a mission with place: 'shuttle'. Two computers, a router and a modem, set up like a home ---------- */
+/* ---------- inside the shuttle as it was, with two boxes, for Two Boxes (place: 'twoBoxes') until the cargo ship is built.
+   35-shuttle-box.js has the shuttle with one box. The cabin itself is painted here, for both ---------- */
 const CABIN = { x: 2680, y: 900, w: 480, h: 280, f: '#66736b', wall: '#3f4b45' },
   DISH = [3017, 846],
   EARTH = [3116, 776];
@@ -105,7 +106,8 @@ const cabinet = (g, w) => {
 };
 /* one of the two computers. `side` is the side of its socket, and `art` is what its screen shows when it is connected */
 function computer(g, t, id, side, art) {
-  const on = links()[id];
+  const on = (here.lit || links)()[id],
+    hue = (here.hue || CORD_HUE)[id];
   R(g, -46, -46, 92, 46, 5, '#4c5952');
   R(g, -40, -40, 80, 34, 3, '#3c4742', 3);
   P(
@@ -121,7 +123,7 @@ function computer(g, t, id, side, art) {
   if (on) art(g);
   else P(g, 'M-9 -88L9 -70M9 -88L-9 -70', null, 5, '#ff9c86');
   R(g, -34, -53, 68, 9, 3, '#a4b0a8', 3);
-  socket(g, side * 25, -25, on || linked(id) ? CORD_HUE[id] : null);
+  socket(g, side * 25, -25, on || (here.lit ? ports()[id] : linked(id)) ? hue : null);
   lamp(g, side * 12, -25, on, t);
 }
 Object.assign(GEAR, {
@@ -311,7 +313,7 @@ function paintCabin() {
   P(g, `M${DISH[0] - 24} 828Q${DISH[0] - 10} 868 ${DISH[0] + 28} 856Q${DISH[0] + 8} 828 ${DISH[0] - 24} 828Z`, STEEL);
 }
 Object.assign(PLACES, {
-  shuttle: {
+  twoBoxes: {
     floor: [[2712, 1022, 3134, 1166]],
     blocks: [],
     view: [2628, 742, 3250, 1216], // the camera shows all of this at once and stays put
