@@ -477,7 +477,8 @@
       delete S.off[dev()];
       finish(dev());
     };
-    if (!fixing) after = land;
+    if (fixing) sprung();
+    else after = land;
     choices('[data-swap], #plug, #ok');
     paint();
     keysFor();
@@ -494,7 +495,7 @@
           g.scale(1.4, 1.4);
           return laptop(g, t, { down: off });
         }
-        const s = { fridge: up ? 0.74 : 0.62, tv: 0.84, console: 1 }[d];
+        const s = { fridge: up ? 0.74 : 0.62, tv: up ? 0.84 : 0.7, console: 1 }[d];
         g.translate(d === 'tv' ? -6 : 0, d === 'console' ? 32 : up ? 50 : 42);
         g.scale(s, s);
         GEAR[d](g, t, { down: off });
