@@ -3,14 +3,19 @@
 
     python3 build.py && python3 tests/run.py            # everything
     python3 tests/run.py doors                          # one check by name
+    JOBS=1 python3 tests/run.py                         # one at a time, for a slow or busy computer
 Screenshots go to tests/shots/ so you can look at the result too.
 """
 import itertools
 import json
+import os
 import re
+import subprocess
 import sys
 import tempfile
+import time
 import traceback
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -23,14 +28,26 @@ SAVE = """localStorage.setItem('suspect-packet-null-v1', JSON.stringify({slot:0,
   slots:[{name:'Raven',color:3,gear:3,mode:'%s',xp:250,best:400,plays:2},{name:'Bo',color:4,gear:2,mode:'recruit',xp:0,best:0,plays:0}]}))"""
 
 
+PART, PARTS = 0, 1  # a long check is cut up, and this process plays one part of it
+
+
+def share(cases):
+    """Goes round a list of cases. In a check that is cut up, only the ones that belong to this part."""
+    return [c for i, c in enumerate(cases) if i % PARTS == PART]
+
+
 class Game:
-    """A browser page with the game running, plus the few moves the checks need."""
+    """A browser page with the game running, plus the few moves the checks need. Starting one closes the one before it."""
+    last = None
 
     def __init__(self, browser, name, w=1280, h=760, touch=False, mode='recruit', random_case=False, page=PAGE, start=True,
                  mission='stolen', still=False, spy=None):
         self.name, self.errors = name, []
+        if Game.last:
+            Game.last.close()
         self.pg = browser.new_context(viewport={'width': w, 'height': h}, has_touch=touch,
                                       reduced_motion='reduce' if still else 'no-preference').new_page()
+        Game.last = self.pg.context
         self.pg.on('pageerror', lambda e: self.errors.append(str(e)))
         if spy:
             self.pg.add_init_script(spy)
@@ -86,8 +103,9 @@ class Game:
 
 def playthrough(browser):
     """The whole of Stolen Address, with wrong turns, at four screen sizes."""
-    for name, w, h, touch, mode, rnd in [('laptop', 1280, 720, False, 'recruit', False), ('tablet', 1024, 768, True, 'operator', True),
-                                         ('pane', 665, 800, False, 'recruit', False), ('phone', 390, 780, True, 'recruit', True)]:
+    for name, w, h, touch, mode, rnd in share([
+            ('laptop', 1280, 720, False, 'recruit', False), ('tablet', 1024, 768, True, 'operator', True),
+            ('pane', 665, 800, False, 'recruit', False), ('phone', 390, 780, True, 'recruit', True)]):
         g = Game(browser, name, w, h, touch, mode, rnd)
         case = g.state()['c']
         addr, dup = case['addr'], case['addr'][case['victim']]
@@ -151,7 +169,7 @@ def doors(browser):
              'ops>server bay': ('ArrowUp', 'y', 575, 375, range(1135, 1248, 18)), 'ops>barracks': ('ArrowDown', 'y', 725, 945, range(355, 468, 18)),
              'ops>mess': ('ArrowDown', 'y', 725, 945, range(1135, 1248, 18))}
     g = Game(browser, 'doors')
-    for name, (key, axis, start, goal, offsets) in cases.items():
+    for name, (key, axis, start, goal, offsets) in share(cases.items()):
         for o in offsets:
             g.put(*((start, o) if axis == 'x' else (o, start)))
             g.pg.keyboard.down(key)
@@ -265,7 +283,7 @@ def keyboard(browser):
 
 def prompts(browser):
     """Whatever is in reach has a prompt over it that says what you can do. It stays clear of the boxes, and can be pressed."""
-    for (name, (w, h)), mission in [*zip(SIZES.items(), itertools.cycle(['stolen', 'welcome'])), *((z, 'boxes') for z in SIZES.items())]:
+    for (name, (w, h)), mission in share([*zip(SIZES.items(), itertools.cycle(['stolen', 'welcome'])), *((z, 'boxes') for z in SIZES.items())]):
         touch = name != 'laptop'
         g = Game(browser, f'prompts-{name}-{mission}', w, h, touch, mission=mission)
         box = lambda: g.pg.evaluate('suspectPacket.hint?.box')
@@ -533,11 +551,9 @@ def drag(g, touch, plug, to):
 def cables(browser):
     """However fast the plugs go in, and whether they are dragged or tapped, the link light is only ever explained as the Ethernet
     cable's, and the panel stays the same height."""
-    size = itertools.cycle(['tablet', 'phone', 'upright', 'pane', 'laptop'])
-    way = itertools.cycle(['finger', 'mouse', 'taps'])
-    for mode, (first, second), (wait, still) in itertools.product(
-            ['recruit', 'operator'], [('net', 'power'), ('power', 'net')], [(0, False), (1400, False), (0, True)]):
-        z, how = next(size), next(way)
+    cases = itertools.product(['recruit', 'operator'], [('net', 'power'), ('power', 'net')], [(0, False), (1400, False), (0, True)])
+    size, way = itertools.cycle(['tablet', 'phone', 'upright', 'pane', 'laptop']), itertools.cycle(['finger', 'mouse', 'taps'])
+    for (mode, (first, second), (wait, still)), z, how in share(zip(cases, size, way)):
         g = Game(browser, f'cables-{z}-{mode}-{first}-{"still" if still else "slow" if wait else "fast"}-{how}', *SIZES[z], how != 'mouse', mode,
                  mission='welcome', still=still, spy=SPY)
         g.use('laptop')
@@ -590,12 +606,12 @@ def whole_planet(g):
 def welcome(browser):
     """Level 1 from the airlock to the win card: both modes, five sizes, touch or keys alone, either cable first, with and without motion."""
     cables(browser)
-    for size, mode, touch, first, still, skip in [
+    for size, mode, touch, first, still, skip in share([
             ('tablet', 'recruit', True, 'net', False, False), ('tablet', 'operator', True, 'power', False, True),
             ('laptop', 'recruit', False, 'power', False, True), ('laptop', 'operator', False, 'net', False, False),
             ('pane', 'recruit', False, 'net', True, False), ('pane', 'operator', True, 'power', False, True),
             ('upright', 'recruit', True, 'net', False, False), ('upright', 'operator', True, 'power', True, False),
-            ('phone', 'recruit', True, 'power', False, True), ('phone', 'operator', True, 'net', True, False)]:
+            ('phone', 'recruit', True, 'power', False, True), ('phone', 'operator', True, 'net', True, False)]):
         g = Game(browser, f'welcome-{size}-{mode}', *SIZES[size], touch, mode, start=False, still=still, spy=SPY)
         easy, kb = mode == 'recruit', g.pg.keyboard
         assert 'Welcome Aboard' in g.text('#play'), 'a new player starts with level 1'
@@ -711,7 +727,7 @@ def welcome(browser):
 
 def quiet(browser):
     """Poke everything on the ship in level 1. Only the desk, the crew and the toys say anything, and none of it uses a later word."""
-    for mode in ['recruit', 'operator']:
+    for mode in share(['recruit', 'operator']):
         g = Game(browser, 'quiet-' + mode, 1024, 768, True, mode, start=False, spy=SPY)
         g.pg.fill('#nm', 'R&D <b>Bo')  # a name the page must not read as HTML
         g.press(f'[data-m={mode}]')
@@ -823,12 +839,12 @@ CALLS = {'modem': ('cannot reach Earth|can reach Earth', 'modem'), 'router': ('N
 
 def boxes(browser):
     """Level 2 from the shuttle's floor to the win card: both modes, five sizes, touch or keys alone, right and wrong guesses, with and without motion."""
-    for size, mode, touch, order, guess, still, skip in [
+    for size, mode, touch, order, guess, still, skip in share([
             ('tablet', 'recruit', True, ('cargo', 'earth'), 'right', False, False), ('tablet', 'operator', True, ('earth', 'cargo'), 'wrong', False, True),
             ('laptop', 'recruit', False, ('earth', 'cargo'), 'wrong', False, True), ('laptop', 'operator', False, ('cargo', 'earth'), 'right', False, False),
             ('pane', 'recruit', False, ('cargo', 'earth'), 'wrong', True, False), ('pane', 'operator', True, ('earth', 'cargo'), 'right', False, True),
             ('upright', 'recruit', True, ('earth', 'cargo'), 'right', False, True), ('upright', 'operator', True, ('cargo', 'earth'), 'wrong', True, False),
-            ('phone', 'recruit', True, ('cargo', 'earth'), 'wrong', False, False), ('phone', 'operator', True, ('earth', 'cargo'), 'right', True, False)]:
+            ('phone', 'recruit', True, ('cargo', 'earth'), 'wrong', False, False), ('phone', 'operator', True, ('earth', 'cargo'), 'right', True, False)]):
         g = Game(browser, f'boxes-{size}-{mode}', *SIZES[size], touch, mode, mission='boxes', start=False, still=still, spy=SPY)
         easy, kb = mode == 'recruit', g.pg.keyboard
         todo = lambda: [(li.get_attribute('class') == 'done') for li in g.pg.query_selector_all('#list li')]
@@ -990,7 +1006,7 @@ def shuttle(browser):
     """Poke everything in level 2 at the wrong moment, leave things half way, and peek. No later word shows, and it always picks up where it was."""
     spy = SPY + """;(() => { const make = document.createElement; window.canvases = [];
         document.createElement = function (k) { const e = make.apply(this, arguments); if (k === 'canvas') canvases.push(e); return e } })()"""
-    for mode in ['recruit', 'operator']:
+    for mode in share(['recruit', 'operator']):
         g = Game(browser, 'shuttle-' + mode, 1180, 820, True, mode, mission='boxes', spy=spy)
         easy = mode == 'recruit'
 
@@ -1106,18 +1122,51 @@ def shuttle(browser):
 
 
 CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, boxes, shuttle, doors, network, keyboard, prompts, saves, missions)}
+CUT = {'playthrough': 2, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'shuttle': 2, 'doors': 3, 'prompts': 5}  # how many parts to play side by side
+
+
+def play(job):
+    """Play one check, or one part of it, in this process. A job is written boxes:2/5."""
+    global PART, PARTS
+    name, _, part = job.partition(':')
+    if part:
+        PART, PARTS = [int(n) for n in part.split('/')]
+        PART -= 1
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=['--site-per-process'])
+        try:
+            CHECKS[name](browser)
+            print('PASS', job)
+            return True
+        except Exception as e:
+            line = [f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename == __file__][-1]
+            print(f'FAIL {job}, line {line} -', re.sub(r'\s+', ' ', str(e))[:300] or type(e).__name__)
+            return False
+        finally:
+            browser.close()
+
+
+def hand_out(jobs):
+    """Play each job in a process of its own, a few at a time. Longer ones are handed out first. Says what failed at the end."""
+    again = sys.orig_argv[:len(sys.orig_argv) - len(sys.argv[1:])]  # the command that started this one, without the names of the checks
+
+    def one(job):
+        start = time.time()
+        done = subprocess.run([*again, job], capture_output=True, text=True)
+        return job, done, time.time() - start
+
+    failed = []
+    with ThreadPoolExecutor(int(os.environ.get('JOBS') or max(1, (os.cpu_count() or 2) // 2))) as pool:
+        for f in as_completed([pool.submit(one, j) for j in sorted(jobs, key=lambda j: ':' not in j)]):
+            job, done, took = f.result()
+            print(f'{done.stdout.rstrip()}  ({took:.0f} s)' if done.stdout else f'FAIL {job} - {done.stderr[-600:]}', flush=True)
+            if done.returncode:
+                failed.append(job)
+    print('FAILED: ' + ' '.join(failed) if failed else 'All of it passes.')
+    return not failed
+
 
 if __name__ == '__main__':
-    failed = 0
-    with sync_playwright() as p:
-        for name in sys.argv[1:] or CHECKS:
-            browser = p.chromium.launch(args=['--site-per-process'])
-            try:
-                CHECKS[name](browser)
-                print('PASS', name)
-            except Exception as e:  # report every check, then exit non-zero
-                failed += 1
-                line = [f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename == __file__][-1]
-                print(f'FAIL {name}, line {line} -', re.sub(r'\s+', ' ', str(e))[:300] or type(e).__name__)
-            browser.close()
-    sys.exit(failed > 0)
+    asked = sys.argv[1:] or list(CHECKS)
+    jobs = [j for a in asked for j in ([f'{a}:{n + 1}/{CUT[a]}' for n in range(CUT[a])] if a in CUT else [a])]
+    sys.exit(not (play(jobs[0]) if len(jobs) == 1 else hand_out(jobs)))
