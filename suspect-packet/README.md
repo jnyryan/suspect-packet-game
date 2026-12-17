@@ -4,7 +4,7 @@ A mystery game that teaches kids how networks work. Walk the ship, gather clues,
 
 There are two versions:
 
-- **Null Signal** (`src/`): the one being developed. Night-time patrol ship, a hacker called Null, a real terminal. Four of its 13 levels are built: Welcome Aboard, Two Boxes, No Strings and Stolen Address.
+- **Null Signal** (`src/`): the one being developed. Night-time patrol ship, a hacker called Null, a real terminal. Five of its 13 levels are built: Welcome Aboard, Two Boxes, No Strings, Plug It In and Stolen Address.
 - **Classic** (`classic/index.html`): the first, brighter version, with one level. Kept as it was.
 
 ## Play it
@@ -25,7 +25,7 @@ then open `http://<this computer's address>:8000` on the tablet.
     pip install playwright && playwright install chromium
     python3 build.py && python3 tests/run.py
 
-This plays every level from start to finish, on screens from phone to laptop, by touch and by keyboard. It walks through every door and tries the modem, the airlock and the prompts. It also checks that the first levels never use a word too early, that old saves still load, and that another mission can be added. Several checks run side by side, half as many as the computer has cores, so it takes about 10 minutes on a 10-core Mac. On a slow or busy computer, `JOBS=1 python3 tests/run.py` plays them one at a time. Screenshots land in `tests/shots/`.
+This plays every level from start to finish, on screens from phone to laptop, by touch and by keyboard. It walks through every door and tries the modem, the airlock and the prompts. It also checks that the first levels never use a word too early, that old saves still load, and that another mission can be added. Several checks run side by side, half as many as the computer has cores, so it takes about 14 minutes on a 10-core Mac. On a slow or busy computer, `JOBS=1 python3 tests/run.py` plays them one at a time. Screenshots land in `tests/shots/`.
 
 To run just one check, name it. For example, `python3 tests/run.py doors`.
 
@@ -35,6 +35,9 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 | `welcome`, `quiet` | All of Welcome Aboard, then everything in it poked in the wrong order |
 | `boxes`, `shuttle` | The same for Two Boxes |
 | `strings`, `radio` | The same for No Strings |
+| `plug`, `swaps` | The same for Plug It In |
+| `faults` | Plug It In again, with each of three parts broken on each of four devices |
+| `culprits` | The shared parts of a mystery, with two things broken at once |
 | `doors` | Every doorway, from all across it |
 | `network` | The modem, the hub and the airlock |
 | `keyboard`, `prompts` | Playing without a mouse, and the labels that say what you can do |
@@ -45,4 +48,4 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 
 - `docs/original-spec.md`: the 24-level plan, concepts and crew. Written for the classic version.
 - `docs/null-signal.md`: what Null Signal changed, and ideas for later.
-- `docs/levels.md`: the 13 levels for Null Signal, with full scripts for the first three. Levels 1, 2, 3 and 9 are built. Build the rest from this.
+- `docs/levels.md`: the 13 levels for Null Signal, with full scripts for the first three. Levels 1, 2, 3, 4 and 9 are built. Build the rest from this.

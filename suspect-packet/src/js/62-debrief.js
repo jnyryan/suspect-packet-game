@@ -1,5 +1,14 @@
-/* ---------- debrief: name a suspect, back it up with two clues, fix it. mission().debrief has the words ---------- */
-const nm = (d) => STUFF[d].name;
+/* ---------- debrief: name a suspect, back it up with a clue or two, fix it. mission().debrief has the words ---------- */
+const nm = (d) => mission().debrief.names?.[d] || STUFF[d].name, // a suspect need not be a thing on the ship, as long as GEAR can draw it
+  culprits = () => [S.c.culprit].flat().filter((d) => !S.cured?.includes(d)), // what is still to be found. There can be more than one
+  clueCount = () => mission().debrief.clues || 2, // how many it takes to prove it
+  PIECES = ['', 'one piece of intel', 'two pieces of intel'];
+/* the fault that was proved is fixed. Says whether there is another one to find, in which case the mission carries on */
+function cured() {
+  S.cured = [...(S.cured || []), S.proved];
+  delete S.proved;
+  return culprits().length > 0;
+}
 function scene(star, mood) {
   icon($('#scene'), (g, w, h) => {
     const s = h / 178,
@@ -44,12 +53,15 @@ function scene(star, mood) {
 }
 function debrief() {
   const m = mission().debrief;
-  sfx.alarm();
+  if (S.proved) return m.fix(S.proved); // the page was loaded again before it was fixed
+  const all = typeof m.suspects === 'function' ? m.suspects() : m.suspects;
+  hacked() ? sfx.alarm() : sfx.clue();
   show(
-    `<canvas id="scene" class="scene"></canvas><h2>${m.ask}</h2><p>${m.problem()} Make your call.</p><div class="cards">${m.suspects.map((d) => `<button data-s="${d}"><canvas></canvas>${cap(nm(d))}</button>`).join('')}</div><div class="row">${btn('ok', 'Not sure yet')}${READ()}</div>`,
+    `<canvas id="scene" class="scene"></canvas><h2>${m.ask}</h2><p>${m.problem()} Make your call.</p><div class="cards${{ 3: ' three', 4: ' four' }[all.length] || ''}">${all.map((d) => `<button data-s="${d}"><canvas></canvas>${cap(nm(d))}</button>`).join('')}</div><div class="row">${btn('ok', 'Not sure yet')}${READ()}</div>`,
     { wide: 1 },
   );
   scene();
+  choices('[data-s], #ok');
   $('#ok').onclick = shut;
   panel.querySelectorAll('[data-s]').forEach((b) => {
     devIcon(b.querySelector('canvas'), b.dataset.s, 'flat');
@@ -60,12 +72,15 @@ function debrief() {
   });
 }
 function evidence(d, msg) {
-  const p = [];
+  const p = [],
+    n = clueCount(),
+    want = `Pick ${PIECES[n]}`;
   show(
-    `<canvas id="scene" class="scene"></canvas><h2>You named the ${nm(d)}. Back it up.</h2><p class="tip${msg ? ' bad' : ''}" id="log">${msg || '“Bold call. Show me two pieces of intel.”'}</p><div class="clues">${S.clues.map((c) => `<button data-c="${c}" aria-pressed="false">${clueText(c)}</button>`).join('')}</div><div class="row">${btn('acc', 'Pick two pieces of intel', 1)}${btn('back', 'Change my call')}${READ()}</div>`,
+    `<canvas id="scene" class="scene"></canvas><h2>You named the ${nm(d)}. Back it up.</h2><p class="tip${msg ? ' bad' : ''}" id="log">${msg || `“Bold call. Show me ${PIECES[n]}.”`}</p><div class="clues intel">${S.clues.map((c) => `<button data-c="${c}" aria-pressed="false">${clueText(c)}</button>`).join('')}</div><div class="row">${btn('acc', want, 1)}${btn('back', 'Change my call')}${READ()}</div>`,
     { wide: 1 },
   );
   scene(d, 'cross');
+  choices('[data-c], #acc, #back');
   const a = $('#acc');
   a.disabled = true;
   $('#back').onclick = debrief;
@@ -77,11 +92,11 @@ function evidence(d, msg) {
         if (i >= 0) p.splice(i, 1);
         else {
           p.push(c);
-          if (p.length > 2) p.shift();
+          if (p.length > n) p.shift();
         }
         panel.querySelectorAll('[data-c]').forEach((e) => e.setAttribute('aria-pressed', p.includes(e.dataset.c)));
-        a.disabled = p.length < 2;
-        a.textContent = p.length < 2 ? 'Pick two pieces of intel' : 'Lock in the ' + nm(d);
+        a.disabled = p.length < n;
+        a.textContent = p.length < n ? want : 'Lock in the ' + nm(d);
         sfx.key();
       }),
   );
@@ -89,15 +104,16 @@ function evidence(d, msg) {
 }
 function verdict(d, p) {
   const m = mission().debrief;
-  if (d !== S.c.culprit) {
+  if (!culprits().includes(d)) {
     S.wrong++;
+    sprung(); // a double tap on the button before it must not skip what this panel says
     sfx.no();
     show(
-      `<canvas id="scene" class="scene"></canvas><h2>Wrong call. It wasn’t the ${nm(d)}.</h2><p class="tip bad">“${m.alibi(d)}”</p>${nq(pick(['wrong one. awkward.', 'lol. are you even looking?', 'so close. well, not really.']))}<div class="row">${btn('ok', 'Try again', 1)}${btn('look', 'Gather more intel')}${READ()}</div>`,
+      `<canvas id="scene" class="scene"></canvas><h2>Wrong call. It wasn’t the ${nm(d)}.</h2><p class="tip bad">“${m.alibi(d)}”</p>${hacked() ? nq(pick(['wrong one. awkward.', 'lol. are you even looking?', 'so close. well, not really.'])) : ''}<div class="row">${btn('ok', 'Try again', 1)}${btn('look', 'Gather more intel')}${READ()}</div>`,
       { wide: 1, close: false },
     );
     scene(d, 'cross');
-    sfx.glitch();
+    if (hacked()) sfx.glitch();
     $('#ok').onclick = debrief;
     $('#look').onclick = () => {
       canClose = true;
@@ -105,18 +121,20 @@ function verdict(d, p) {
     };
     return;
   }
-  const weak = m.weak(p);
+  const weak = m.weak(p, d);
   if (weak) {
     sfx.no();
     return evidence(d, `“${weak}”`);
   }
+  S.proved = d;
+  sprung();
   sfx.win();
   show(
-    `<canvas id="scene" class="scene"></canvas><h2>Confirmed: the ${nm(d)}</h2><p class="tip">${m.solved()}</p>${nq('fine. but you still have to fix it.')}<div class="row">${btn('ok', 'Fix it', 1)}${READ()}</div>`,
+    `<canvas id="scene" class="scene"></canvas><h2>Confirmed: the ${nm(d)}</h2><p class="tip">${m.solved(d)}</p>${hacked() ? nq('fine. but you still have to fix it.') : ''}<div class="row">${btn('ok', 'Fix it', 1)}${READ()}</div>`,
     { wide: 1, close: false },
   );
-  scene(d, 'null');
-  $('#ok').onclick = m.fix;
+  scene(d, hacked() ? 'null' : 'broken');
+  $('#ok').onclick = () => m.fix(d);
 }
 /* the mission is won: pan to each repaired thing in turn, then the win card */
 function finish(...ids) {
@@ -165,7 +183,8 @@ function win() {
     card = mission().card(),
     own = pro() ? card.own : card.ownEasy,
     patches = [[true, card.patch, 'tick']];
-  if (mission().debrief) patches.push([!S.wrong, 'Clean call', 'plus'], [!S.hints, 'No hints', 'up']);
+  if (mission().debrief) patches.push([!S.wrong, 'Clean call', 'plus']);
+  if (mission().hints) patches.push([!S.hints, 'No hints', 'up']);
   const was = rank(p.xp),
     gain = 50 + 50 * patches.filter(([won]) => won).length + (pro() ? 50 : 0);
   p.xp += gain;
@@ -174,12 +193,13 @@ function win() {
     best = rec ? Math.round(S.time) : old.best,
     nx = RANKS[r + 1],
     all = Object.keys(MISSIONS),
-    next = all[all.indexOf(S.mission) + 1];
+    next = all[all.indexOf(S.mission) + 1],
+    last = card.last || (hacked() ? 'you win this one. see you next time.' : '');
   p.done[S.mission] = { best, plays: old.plays + 1 };
   keep();
   sfx.win();
   show(
-    `<h2>Mission complete, ${esc(p.name)}</h2><div class="medals">${patches.map(patch).join('')}</div><div class="row" style="justify-content:space-between"><b>${RANKS[r][1]}${r > was ? ' (promoted)' : ''}</b><span>+${gain} XP${nx ? `, ${nx[0] - p.xp} to ${nx[1]}` : ''}</span></div><div class="xp"><i style="width:${nx ? Math.round((100 * (p.xp - RANKS[r][0])) / (nx[0] - RANKS[r][0])) : 100}%"></i></div><p>Time ${mmss(S.time)}${rec ? ', your new best.' : `. Your best is ${mmss(best)}.`}</p><p class="tip">${card.learned}</p>${own ? `<p><b>Own up:</b> ${own}</p>` : ''}${card.home ? `<p><b>Field mission:</b> ${card.home}</p>` : ''}${hacked() ? nq('you win this one. see you next time.') : ''}<div class="row">${btn('ok', next ? 'Next mission' : hacked() ? 'Next case' : 'Play again', 1)}${btn('home', 'Back to base')}${READ()}</div>`,
+    `<h2>Mission complete, ${esc(p.name)}</h2><div class="medals">${patches.map(patch).join('')}</div><div class="row" style="justify-content:space-between"><b>${RANKS[r][1]}${r > was ? ' (promoted)' : ''}</b><span>+${gain} XP${nx ? `, ${nx[0] - p.xp} to ${nx[1]}` : ''}</span></div><div class="xp"><i style="width:${nx ? Math.round((100 * (p.xp - RANKS[r][0])) / (nx[0] - RANKS[r][0])) : 100}%"></i></div><p>Time ${mmss(S.time)}${rec ? ', your new best.' : `. Your best is ${mmss(best)}.`}</p><p class="tip">${card.learned}</p>${own ? `<p><b>Own up:</b> ${own}</p>` : ''}${card.home ? `<p><b>Field mission:</b> ${card.home}</p>` : ''}${last ? (hacked() ? nq(last) : unknown(last)) : ''}<div class="row">${btn('ok', next ? 'Next mission' : mission().debrief ? 'Next case' : 'Play again', 1)}${btn('home', 'Back to base')}${READ()}</div>`,
     { close: false },
   );
   $('#ok').onclick = () => {

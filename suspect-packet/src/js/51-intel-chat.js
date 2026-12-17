@@ -68,7 +68,7 @@ function paintChat() {
     (unread ? `${unread} new, ` : '') +
     (mission().clue ? `${k} ${k === 1 ? 'clue' : 'clues'}, ` : '') +
     (chat.classList.contains('shut') ? 'show' : 'hide');
-  $('#ask').hidden = pro() || !k || S.fixed || S.hints >= (mission().hints?.().length || 0);
+  $('#ask').hidden = !k || S.fixed || S.hints >= helpful(mission());
   feed.scrollTop = feed.scrollHeight;
   chatH = chat.offsetHeight;
 }
@@ -97,3 +97,6 @@ $('#ask').onclick = () => {
   if (mode === 'play') cv.focus({ preventScroll: true });
 };
 const nq = (s) => `<div class="nq">${NULL}<p>${s}</p></div>`;
+/* a message from nobody knows who. Never say who it is, and never draw Null's mask or use pink */
+const unknown = (s) =>
+  `<div class="nq who"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25" fill="#141b19" stroke="#8b9a92" stroke-width="4"/><path d="M22 24a8 8 0 1 1 12 7c-3 2-4 3-4 7M30 45v1" fill="none" stroke="#8b9a92" stroke-width="5" stroke-linecap="round"/></svg><p><b>unknown</b><br>${s}</p></div>`;

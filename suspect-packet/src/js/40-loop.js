@@ -38,7 +38,7 @@ function step(dt) {
   if (nextPack < 0 && !out() && !mail) {
     nextPack = hub > t ? 1.1 : 0.5;
     if (S) {
-      const busy = hacked() ? [S.c.victim, S.c.victim] : [],
+      const busy = S.c.victim ? [S.c.victim, S.c.victim] : [],
         d = pick([...IDS, ...IDS, ...busy, 'scanner', 'server', 'helm', 'ap', 'ap'].filter(linked)),
         own = S.c.addr[d] === undefined,
         bot = rnd(6), // who on the Wi-Fi it is for: a killbot, or Pip
@@ -465,7 +465,7 @@ function draw() {
         off = out();
       if (mode === 'float') break;
       if ((off && id !== 'breaker' && id !== near) || (id === 'breaker' && !off)) continue;
-      const name = taught(id) && (mission().label?.(id) || cap(s.name)),
+      const name = mission().label?.(id) || (taught(id) && cap(s.name)),
         here = id === near && mode === 'play', // offer() has this one
         lab = name && !here && (s.kind !== 'bot' || id === near);
       if (lab) pill(id === 'table' && ready() ? 'Call the debrief' : name, s.x, y, id === near);

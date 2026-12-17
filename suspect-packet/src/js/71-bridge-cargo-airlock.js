@@ -2,6 +2,12 @@
 /* what you can ask Vega: question, answer, and the word it needs if a level has to teach that first */
 const ASK = [
   ['Status report', () => mission().about?.('core')?.status || 'All systems healthy.'],
+  ['What is hardware?', () => 'The parts you can touch. I am not hardware. The box I live in is.', 'hardware'],
+  [
+    'What is a swap test?',
+    () => 'You change one part for one you know works, and see if that fixes it. One part. Not two.',
+    'swap',
+  ],
   ['What is Wi-Fi?', () => 'Messages carried by radio. The access point in the cargo bay listens for them.', 'wifi'],
   [
     'What is an IP address?',

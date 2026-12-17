@@ -77,6 +77,7 @@ const SOLID = [
   [1330, 1118, 72, 34],
   [1480, 366, 40, 20],
 ]; // sofa, bed, galley table, crates: x,y,half width,half depth
+const round = (s) => [s.x - s.hw - 16, s.y - 40, s.x + s.hw + 16, s.y + 14]; // the floor a thing stands on
 const BLOCK = [
   ...SOLID.map(([x, y, a, b]) => [x - a - 16, y - b - 4, x + a + 16, y + b + 8]),
   ...[
@@ -92,10 +93,7 @@ const BLOCK = [
     'helm',
     'airlock',
     'modem',
-  ].map((k) => {
-    const s = STUFF[k];
-    return [s.x - s.hw - 16, s.y - 40, s.x + s.hw + 16, s.y + 14];
-  }),
+  ].map((k) => round(STUFF[k])),
   [694, 612, 906, 690],
   [1385, 560, 1475, 605],
   [1356, 920, 1474, 989],
@@ -106,18 +104,27 @@ const BLOCK = [
 /* Where the player can be: the ship, or somewhere else on the same map, such as 33-shuttle.js.
    Only the floor of the place they are in can be walked on, so a tap never aims at a room nobody can reach */
 const PLACES = { ship: { floor: WALK, blocks: BLOCK } };
-let here = PLACES.ship;
+let here = PLACES.ship,
+  placed = {}, // what is in STUFF only for now: the place's own things, and the mission's
+  blocks = BLOCK;
 const free = (x, y) =>
   here.floor.some((r) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) &&
-  !here.blocks.some((r) => x > r[0] && x < r[2] && y > r[1] && y < r[3]);
+  !blocks.some((r) => x > r[0] && x < r[2] && y > r[1] && y < r[3]);
 const CELL = 20,
   GW = 3220 / CELL, // past the end of the ship, as far as the shuttle's nose
   GH = H / CELL;
 const open = new Uint8Array(GW * GH);
-function arrive(place = 'ship') {
-  for (const k in here.things) delete STUFF[k];
+function arrive(place = 'ship', things = {}) {
+  for (const k in placed) delete STUFF[k];
   here = PLACES[place];
-  Object.assign(STUFF, here.things);
+  placed = { ...here.things, ...things };
+  Object.assign(STUFF, placed);
+  blocks = [
+    ...here.blocks,
+    ...Object.values(things)
+      .filter((s) => s.solid)
+      .map(round),
+  ];
   for (let j = 0; j < GH; j++)
     for (let i = 0; i < GW; i++) open[j * GW + i] = free(i * CELL + 10, j * CELL + 10) ? 1 : 0;
 }
