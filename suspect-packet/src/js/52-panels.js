@@ -22,6 +22,14 @@ function show(html, o = {}) {
   if (canClose) $('#x').onclick = shut;
   const r = panel.querySelector('[data-read]');
   if (r) r.onclick = read;
+  const w = panel.querySelector('[data-remind]');
+  if (w)
+    w.onclick = () => {
+      const list = $('#words');
+      w.setAttribute('aria-expanded', !(list.hidden = !list.hidden));
+      sfx.key();
+      if (!list.hidden) list.scrollIntoView({ block: 'nearest' });
+    };
   panel.focus({ preventScroll: true });
 }
 let tapped = -Infinity; // not 0, or clicks in the first 400 ms after loading are ignored too
@@ -67,7 +75,29 @@ function read() {
   } catch (e) {}
 }
 const btn = (id, s, go) => `<button id="${id}"${go ? ' class="go"' : ''}>${s}</button>`;
-const SAVED = () => (mission().clue ? '<p class="saved">Saved to Intel</p>' : ''),
+/* The words a mission relies on, one line each, behind a button on its opening panel. mission().remind says which */
+const WORDS = {
+  network: ['Network', 'Devices joined together so they can send each other messages.'],
+  cable: ['Ethernet cable', 'The cable that carries messages.'],
+  light: [
+    'Link light',
+    'A little light by the socket. On means the cable works, and something is awake at the other end.',
+  ],
+  router: ['Router', 'Joins your own devices together and passes messages in and out.'],
+  modem: ['Modem', 'Joins them to the line outside.'],
+  internet: ['Internet', 'Everything outside, joined together.'],
+  wifi: ['Wi-Fi', 'Messages carried by radio.'],
+  ap: ['Access point', 'The box that joins Wi-Fi to the cables.'],
+  signal: ['Signal', 'How well the radio gets through. The bars show it.'],
+  swap: ['Swap test', 'Change one part for one you know works, and see if that fixes it.'],
+  hardware: ['Hardware', 'The parts you can touch.'],
+};
+/* OK() for an opening panel, with that button beside it */
+const START = (s) =>
+  `<div class="row">${btn('ok', s + '<kbd>E</kbd>', 1)}<button data-remind aria-expanded="false" aria-controls="words">Remind me</button>${READ()}</div><dl class="facts" id="words" hidden>${mission()
+    .remind.map((k) => fact(...WORDS[k]))
+    .join('')}</dl>`;
+const SAVED = (id) => (S.clues.includes(id) ? '<p class="saved">Saved to Intel</p>' : ''),
   OK = (s) => `<div class="row">${btn('ok', (s || 'Close') + '<kbd>E</kbd>', 1)}${READ()}</div>`,
   head = (s) => `<div class="top"><canvas id="pic"></canvas><h2>${s}</h2></div>`;
 function talk(id, line, note) {
@@ -100,11 +130,13 @@ function choices(sel) {
   const all = [...panel.querySelectorAll(sel)];
   panel.onkeydown = (e) => {
     const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key],
-      on = all.filter((b) => b.isConnected && !b.disabled);
+      on = all.filter((b) => b.isConnected && !b.disabled && !b.hidden);
     if (!d || !on.length) return;
     e.preventDefault();
-    const i = on.indexOf(document.activeElement);
-    on[i < 0 ? (d > 0 ? 0 : on.length - 1) : (i + d + on.length) % on.length].focus({ preventScroll: true });
+    const i = on.indexOf(document.activeElement),
+      to = on[i < 0 ? (d > 0 ? 0 : on.length - 1) : (i + d + on.length) % on.length];
+    to.focus({ preventScroll: true });
+    to.scrollIntoView({ block: 'nearest' });
   };
 }
 
@@ -158,7 +190,7 @@ function use(id) {
   if (s.kind === 'dev') {
     learn('d:' + id);
     show(
-      `${head(cap(s.name))}<dl class="facts">${fact('Status', linked(id) ? status || 'Stable all day' : 'Not connected')}${fact('IP address', linked(id) ? ipH(c.addr[id]) : 'None', 'address', 'num')}${linked(id) ? fact('Set by', !byHand(id) ? 'The router, automatically' : pro() ? 'Manual entry' : 'Someone, by hand', 'setby') : ''}${pro() ? fact('MAC address', MAC[id], 'mac') : ''}</dl>${tip || taught('address') ? `<p class="tip">${tip || (pro() ? 'No two devices on one network should have the same IP address.' : 'An IP address is how the network finds a device. On this ship they all start 192.168.1, so the last number is the one that matters.')}</p>` : ''}${SAVED()}${OK()}`,
+      `${head(cap(s.name))}<dl class="facts">${fact('Status', linked(id) ? status || 'Stable all day' : 'Not connected')}${fact('IP address', linked(id) ? ipH(c.addr[id]) : 'None', 'address', 'num')}${linked(id) ? fact('Set by', !byHand(id) ? 'The router, automatically' : pro() ? 'Manual entry' : 'Someone, by hand', 'setby') : ''}${pro() ? fact('MAC address', MAC[id], 'mac') : ''}</dl>${tip || taught('address') ? `<p class="tip">${tip || (pro() ? 'No two devices on one network should have the same IP address.' : 'An IP address is how the network finds a device. On this ship they all start 192.168.1, so the last number is the one that matters.')}</p>` : ''}${SAVED('d:' + id)}${OK()}`,
     );
     devIcon($('#pic'), id);
     $('#ok').onclick = shut;
@@ -169,7 +201,7 @@ function use(id) {
         taught('sides')
           ? 'The router stands between two networks: the ship’s own (LAN) and everything outside (WAN). Blue cable is WAN, orange is LAN.'
           : 'The router stands between the ship’s own devices and everything outside. Anything for Earth goes on to the modem, along the blue cable.'
-      } At home, one box is often the router, ${taught('plates') ? 'the switch ' : ''}and the Wi-Fi all together.</p>${tip ? `<p class="tip">${tip}</p>` : ''}${SAVED()}${OK()}`,
+      } At home, one box is often the router, ${taught('plates') ? 'the switch ' : ''}and the Wi-Fi all together.</p>${tip ? `<p class="tip">${tip}</p>` : ''}${SAVED(id)}${OK()}`,
     );
     devIcon($('#pic'), 'router');
     $('#ok').onclick = shut;
@@ -183,7 +215,7 @@ function use(id) {
         .map((d) => `<dt class="num">${ipH(c.addr[d])}</dt><dd>${cap(The(d))}</dd>`)
         .join(
           '',
-        )}<dt>.2 to .5</dt><dd>Terminal, Vega, helm, access point</dd><dt>.101 to .105</dt><dd>Killbots</dd><dt>.106</dt><dd>Pip</dd></dl><p class="tip">A device whose address was typed in by hand never shows up in this log.</p>${SAVED()}${OK()}`,
+        )}<dt>.2 to .5</dt><dd>Terminal, Vega, helm, access point</dd><dt>.101 to .105</dt><dd>Killbots</dd><dt>.106</dt><dd>Pip</dd></dl><p class="tip">A device whose address was typed in by hand never shows up in this log.</p>${SAVED(id)}${OK()}`,
     );
     gearPic('book', 0.95, 48);
     $('#ok').onclick = shut;

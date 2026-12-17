@@ -10,6 +10,8 @@ const TAUGHT = {
   modem: 3,
   ap: 3,
   table: 4, // where debriefs happen
+  hardware: 4,
+  swap: 4,
   plates: 5,
   scanner: 7,
   server: 7,
@@ -25,6 +27,8 @@ const TAUGHT = {
   yesterday: 2, // not a word: level 1 is the player's first day
 };
 const taught = (k) => !S || (mission().level || 99) >= (TAUGHT[k] || 0);
+/* how help fades, from docs/levels.md: how many of a mission's hints this player may ask for. Operators get none */
+const helpful = (m) => (pro() || !m.hints || m.level > 12 ? 0 : m.level > 9 ? 1 : 2);
 const fresh = (id) => ({
   mission: id,
   phase: 'play',
@@ -49,10 +53,11 @@ const fresh = (id) => ({
 /* ---------- intel ---------- */
 const clueText = (id) => mission().clue(id);
 function learn(id) {
-  if (!mission().clue || S.clues.includes(id)) return false;
+  const text = mission().clue?.(id);
+  if (!text || S.clues.includes(id)) return false;
   S.clues.push(id);
   sfx.clue();
-  msg('pip', clueText(id), 1);
+  msg('pip', text, 1);
   list();
   return true;
 }

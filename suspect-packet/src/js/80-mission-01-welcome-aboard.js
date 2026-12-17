@@ -137,31 +137,6 @@
       for (let i = 0; i < 8; i++) P(g, `M${-18.5 + i * 5.3} -23V-9`, null, 2.5, '#c98a1c');
     },
   };
-  /* the little light beside the square socket. on goes from 0 to 1 */
-  function light(g, x, y, on, t) {
-    if (on) {
-      const q = g.createRadialGradient(x, y, 2, x, y, 62);
-      q.addColorStop(0, `rgba(120,255,160,${0.75 * on})`);
-      q.addColorStop(1, 'rgba(120,255,160,0)');
-      C(g, x, y, 62, q, 0);
-      const a = still ? 1 : (t * 0.8) % 1;
-      if (!still) C(g, x, y, 14 + a * 26, null, 3, `rgba(170,255,190,${(1 - a) * 0.8 * on})`);
-      for (let i = 0; i < 8; i++) {
-        const c = Math.cos((i * Math.PI) / 4),
-          s = Math.sin((i * Math.PI) / 4);
-        P(
-          g,
-          `M${(x + c * 17).toFixed(1)} ${(y + s * 17).toFixed(1)}l${(c * 8).toFixed(1)} ${(s * 8).toFixed(1)}`,
-          null,
-          3.5,
-          '#c9ffd6',
-        );
-      }
-    }
-    R(g, x - 10, y - 10, 20, 20, 4, on ? '#5dff92' : '#1b2a23', 4);
-    if (on) R(g, x - 5, y - 6, 6, 6, 1, '#ffffffdd', 0);
-  }
-
   const NAME = {
     plug: { power: 'Power cable', net: 'Ethernet cable' },
     hole: { power: 'Round socket', net: 'Square socket' },
@@ -397,7 +372,7 @@
             R(g, -48, -44, 96, 88, 14, over === k ? '#f5a92f33' : null, over === k ? 6 : 4, `rgba(255,196,92,${a})`);
           }
           HOLE[k](g);
-          if (k === 'net') light(g, 64, -20, lit ? ease(since.lit ?? -9, 0.25) : 0, t);
+          if (k === 'net') linkLight(g, 64, -20, lit ? ease(since.lit ?? -9, 0.25) : 0, t);
         });
       }
       /* the names go over the wires, but under the plug that is held. The buttons carry the same words for screen readers */

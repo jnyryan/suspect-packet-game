@@ -20,6 +20,10 @@ function mask(g, x, y, r) {
 function face(g, x, y, t, mood) {
   if (mood === 'null') return mask(g, x, y + 4, 22);
   R(g, x - 26, y - 11, 52, 24, 6, '#0d1512', 0);
+  if (mood === 'broken') {
+    for (const s of [-12, 12]) P(g, `M${x + s - 6} ${y - 5}l12 12m0 -12l-12 12`, null, 4, '#f5a92f');
+    return;
+  }
   const c = mood === 'cross' ? '#ff5a3c' : '#f5a92f';
   led(g, x - 12, y, 15, 6, c, mood === 'cross' ? 0.3 : 0);
   led(g, x + 12, y, 15, 6, c, mood === 'cross' ? -0.3 : 0);
@@ -36,6 +40,30 @@ function laptop(g, t, o) {
     R(g, -12, -75, 5, 8, 0, '#f5a92f', 0);
   } else if (!o.face) P(g, 'M-18 -78H10M-18 -71H16M-18 -64H2', null, 3, '#8ff0a0');
   R(g, -38, -52, 76, 7, 3, '#a4b0a8', 3);
+}
+/* the link light beside a square socket, close up. on goes from 0 to 1 */
+function linkLight(g, x, y, on, t) {
+  if (on) {
+    const q = g.createRadialGradient(x, y, 2, x, y, 62);
+    q.addColorStop(0, `rgba(120,255,160,${0.75 * on})`);
+    q.addColorStop(1, 'rgba(120,255,160,0)');
+    C(g, x, y, 62, q, 0);
+    const a = still ? 1 : (t * 0.8) % 1;
+    if (!still) C(g, x, y, 14 + a * 26, null, 3, `rgba(170,255,190,${(1 - a) * 0.8 * on})`);
+    for (let i = 0; i < 8; i++) {
+      const c = Math.cos((i * Math.PI) / 4),
+        s = Math.sin((i * Math.PI) / 4);
+      P(
+        g,
+        `M${(x + c * 17).toFixed(1)} ${(y + s * 17).toFixed(1)}l${(c * 8).toFixed(1)} ${(s * 8).toFixed(1)}`,
+        null,
+        3.5,
+        '#c9ffd6',
+      );
+    }
+  }
+  R(g, x - 10, y - 10, 20, 20, 4, on ? '#5dff92' : '#1b2a23', 4);
+  if (on) R(g, x - 5, y - 6, 6, 6, 1, '#ffffffdd', 0);
 }
 /* what operator() can hold in both hands: draw it standing on 0, 0 */
 const CARRY = {
@@ -347,12 +375,12 @@ function redraw(cv, fn) {
   g.clearRect(0, 0, w, h);
   fn(g, w, h);
 }
-function devIcon(cv, k, f) {
+function devIcon(cv, k, f, down) {
   icon(cv, (g, w, h) => {
     const s = Math.min(w, h) / (k === 'fridge' || k === 'router' ? 162 : 154);
     g.translate(w / 2, h * 0.5 + (k === 'fridge' ? 68 : k === 'router' ? 74 : k === 'console' ? 32 : 54) * s);
     g.scale(s, s);
-    GEAR[k](g, 1, { face: f });
+    GEAR[k](g, 1, { face: f, down });
   });
 }
 function botIcon(cv, k) {
