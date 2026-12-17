@@ -95,6 +95,23 @@ function sky(g, x0, y0, x1, y1) {
   C(g, PLANET.x, PLANET.y, PLANET.r, '#4a2c22', 0);
   C(g, PLANET.x - 28, PLANET.y - 32, PLANET.r - 34, '#7a4630', 0);
 }
+/* the same floor tiles as the rooms have, for the doorways and passageways between them */
+function deck(g, x, y, w, h, f = '#66736b') {
+  g.save();
+  g.clip(path2(x, y, w, h));
+  g.fillStyle = f;
+  g.fillRect(x, y, w, h);
+  for (let j = Math.floor(y / 70); j * 70 < y + h; j++)
+    for (let i = Math.floor(x / 70) - 1; i * 70 < x + w; i++) {
+      const tx = i * 70 + (j % 2 ? 35 : 0);
+      if ((i * 7 + j * 3) % 5 === 0) {
+        g.fillStyle = '#00000016';
+        g.fillRect(tx, j * 70, 70, 70);
+      }
+      R(g, tx, j * 70, 70, 70, 0, null, 2, '#0000001c');
+    }
+  g.restore();
+}
 /* walls and floor, from a { x, y, w, h, f: floor colour, wall } */
 function paintRoom(g, q) {
   R(g, q.x, q.y, q.w, q.h, 8, q.f, 6);
@@ -300,10 +317,21 @@ function collars(g, all) {
           for (const x of [q.x, q.x + q.w]) if (inside(x, x0, x1) && x < 1500) holes.push([x, y0, 0]);
       }
   }
+  // cables side by side go through one hole
+  holes.sort((m, n) => m[2] - n[2] || (m[2] ? m[1] - n[1] || m[0] - n[0] : m[0] - n[0] || m[1] - n[1]));
+  const plates = [];
   for (const [x, y, flat] of holes) {
-    const [w, h] = flat ? [28, 9] : [9, 28];
-    R(g, x - w, y - h, w * 2, h * 2, 4, '#8b9a92', 4.5);
-    for (const k of [-21, 21]) C(g, flat ? x + k : x, flat ? y : y + k, 2.6, '#2b3531', 0);
+    const z = plates[plates.length - 1],
+      [line, at] = flat ? [y, x] : [x, y];
+    if (z && z.flat === flat && z.line === line && at - z.to < 40) z.to = at;
+    else plates.push({ flat, line, from: at, to: at });
+  }
+  for (const { flat, line, from, to } of plates) {
+    const long = to - from + 56;
+    flat
+      ? R(g, from - 28, line - 9, long, 18, 4, '#8b9a92', 4.5)
+      : R(g, line - 9, from - 28, 18, long, 4, '#8b9a92', 4.5);
+    for (const k of [from - 21, to + 21]) C(g, flat ? k : line, flat ? line : k, 2.6, '#2b3531', 0);
   }
 }
 function strand(g, c, w, col) {
@@ -365,32 +393,19 @@ function paintShip() {
   for (const [x, y] of DOORS) {
     const y1 = y - 4,
       y2 = y + 156;
-    g.fillStyle = '#59665f';
-    g.fillRect(x, y1, 120, y2 - y1);
-    g.fillStyle = '#0003';
-    for (let k = 0; k < 11; k++) g.fillRect(x + 8, y1 + 6 + k * 14, 104, 5);
-    hazard(g, x, y1, 120, 12);
-    hazard(g, x, y2 - 12, 120, 12);
+    deck(g, x, y1, 120, y2 - y1);
     P(g, `M${x} ${y1}V${y2}M${x + 120} ${y1}V${y2}`, null, 6);
     R(g, x - 12, y + 70, 16, 82, 3, '#b5672c', 4);
     R(g, x + 116, y + 70, 16, 82, 3, '#b5672c', 4);
   }
   // the two passageways, one up and one down the middle line, and the only way into the flanges
   for (const [x, a, b] of PASS) {
-    g.fillStyle = '#59665f';
-    g.fillRect(x, a, 80, b - a);
-    g.fillStyle = '#0003';
-    for (let k = 0; k < (b - a - 24) / 14; k++) g.fillRect(x + 10, a + 12 + k * 14, 60, 5);
+    deck(g, x, a, 80, b - a);
     P(g, `M${x} ${a}V${b}M${x + 80} ${a}V${b}`, null, 6);
   }
   for (const [x, y, h] of HDOORS) {
     R(g, x - 8, y - 8, 96, h + 16, 0, '#1d2623', 5);
-    g.fillStyle = '#59665f';
-    g.fillRect(x - 6, y, 92, h);
-    g.fillStyle = '#0003';
-    for (let k = 0; k < 6; k++) g.fillRect(x + 2 + k * 14, y + 8, 5, h - 16);
-    hazard(g, x - 6, y, 12, h);
-    hazard(g, x + 74, y, 12, h);
+    deck(g, x - 6, y, 92, h, y > 1200 ? '#6d6a5c' : undefined);
     P(g, `M${x - 6} ${y}H${x + 86}M${x - 6} ${y + h}H${x + 86}`, null, 6);
   }
   // the outer doors, each in a collar that sticks out of the flange: the shuttle is parked at one, and nothing at the other
@@ -417,7 +432,7 @@ function paintShip() {
   };
   win(400, 96, 120);
   win(560, 516, 190);
-  win(900, 516, 130);
+  win(990, 516, 110);
   win(1300, 516, 200);
   win(520, 876, 60);
   win(1050, 876, 60);

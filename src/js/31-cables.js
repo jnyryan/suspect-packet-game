@@ -3,59 +3,61 @@
 const CABLE = {
   // up the wall, and through it into the rec deck
   tv: [
-    [1136, 205],
-    [1136, 72],
+    [871, 205],
+    [871, 72],
     [380, 72],
     [380, 290],
     [230, 290],
     [230, 200],
   ],
-  book: [
-    [1152, 205],
-    [1152, 232],
-    [1000, 232],
-    [1000, 205],
-  ],
-  // down across the ops deck, then left inside the wall under it, and through that wall into the barracks or the mess
+  // through two walls and across the ops deck, then along inside the second wall, and down into the barracks or the mess
   laptop: [
-    [1168, 205],
-    [1168, 784],
+    [887, 205],
+    [887, 784],
     [500, 784],
     [500, 1018],
     [200, 1018],
     [200, 980],
   ],
   scanner: [
-    [1184, 205],
-    [1184, 800],
+    [903, 205],
+    [903, 800],
     [610, 800],
     [610, 925],
   ],
+  // down the edge of the mess and through the wall below it, to the cargo bay
+  ap: [
+    [919, 205],
+    [919, 816],
+    [870, 816],
+    [870, 1195],
+    [1040, 1195],
+    [1040, 1270],
+  ],
   fridge: [
-    [1200, 205],
-    [1200, 816],
-    [1085, 816],
+    [935, 205],
+    [935, 800],
+    [1085, 800],
     [1085, 1025],
     [960, 1025],
     [960, 980],
   ],
-  // straight down through the mess and the wall below it, to the cargo bay
-  ap: [
-    [1216, 205],
-    [1216, 1195],
-    [1040, 1195],
-    [1040, 1270],
-  ],
-  // across the ops deck and through the big door
+  // through the wall, then along the ops deck and through the big door
   helm: [
-    [1232, 205],
-    [1232, 579],
+    [951, 205],
+    [951, 579],
     [2090, 579],
+  ],
+  book: [
+    [983, 205],
+    [983, 230],
+    [1130, 230],
+    [1130, 205],
   ],
   // straight up through the ceiling to the AI server
   server: [
-    [1248, 205],
-    [1248, -50],
+    [999, 205],
+    [999, -50],
     [1150, -50],
     [1150, -103],
   ],
@@ -76,16 +78,16 @@ const HUE = {
   book: '#b9a888',
 };
 const UP = [
-    [1345, 205],
-    [1345, 228],
-    [1264, 228],
-    [1264, 205],
+    [1265, 205],
+    [1265, 252],
+    [967, 252],
+    [967, 205],
   ],
   MR = [
     [1465, 205],
     [1465, 228],
-    [1395, 228],
-    [1395, 205],
+    [1315, 228],
+    [1315, 205],
   ],
   WAN = [
     [1544, -112],

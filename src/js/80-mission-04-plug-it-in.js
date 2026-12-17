@@ -642,7 +642,7 @@
     },
     things: () => ({
       cable: { name: 'Ethernet cable', x: tale().cable[0], y: tale().cable[1], hw: 34, kind: 'spot', flat: true },
-      bench: { name: 'test bench', x: 1040, y: 330, hw: 48, kind: 'spot', solid: true },
+      bench: { name: 'test bench', x: 1085, y: 330, hw: 48, kind: 'spot', solid: true },
     }),
     open() {
       show(

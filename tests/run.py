@@ -525,9 +525,9 @@ WAYS = {
                       [('ArrowRight', 'x', 410), ('ArrowUp', 'y', 715), ('ArrowRight', 'x', 1190), ('ArrowUp', 'y', 290), ('ArrowRight', 'x', 1425), ('ArrowUp', 'y', 250)]),
     'ops deck to fridge': ('fridge', [(1000, 715), (1190, 800), (1190, 1030), (960, 1040)], [('ArrowRight', 'x', 1190), ('ArrowDown', 'y', 1020), ('ArrowLeft', 'x', 970)]),
     'fridge to its cable': ('cable', [(1085, 1060)], [('ArrowRight', 'x', 1075)]),
-    'cable to its socket': ('plates', [(1190, 1030), (1190, 800), (1190, 440), (1200, 260)], [('ArrowRight', 'x', 1190), ('ArrowUp', 'y', 250)]),
-    'socket to bench': ('bench', [(1040, 372)], [('ArrowDown', 'y', 365), ('ArrowLeft', 'x', 1050)]),
-    'bench to ops table': ('table', [(1190, 370), (1190, 600), (1110, 725)], [('ArrowRight', 'x', 1190), ('ArrowDown', 'y', 705), ('ArrowLeft', 'x', 1015)]),
+    'cable to its socket': ('plates', [(1190, 1030), (1190, 800), (1190, 440), (1190, 260), (940, 260)], [('ArrowRight', 'x', 1190), ('ArrowUp', 'y', 250), ('ArrowLeft', 'x', 945)]),
+    'socket to bench': ('bench', [(1085, 372)], [('ArrowDown', 'y', 365), ('ArrowRight', 'x', 1075)]),
+    'bench to ops table': ('table', [(1190, 370), (1190, 600), (1110, 725)], [('ArrowRight', 'x', 1190), ('ArrowDown', 'y', 705), ('ArrowLeft', 'x', 1065)]),
 }
 
 
