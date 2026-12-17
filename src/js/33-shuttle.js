@@ -1,7 +1,7 @@
-/* ---------- the shuttle, seen from outside, with its door shut against the airlock. A mission shows it with shuttle: true ---------- */
+/* ---------- the shuttle, seen from outside, with its door shut against the dock. It is always there ---------- */
 function shuttle(g) {
   g.save();
-  g.translate(-1128, 265); // docked at the airlock, at the end of the cargo bay
+  g.translate(-1158, 265); // docked at the front end of the cargo bay
   for (const s of [-1, 1]) {
     g.save();
     g.translate(2850, 1085);

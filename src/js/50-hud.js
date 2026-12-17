@@ -49,7 +49,9 @@ function useBtn() {
                             ? 'Sit down'
                             : near === 'airlock'
                               ? 'Open airlock'
-                              : 'Inspect ' + s.name);
+                              : near === 'dock'
+                                ? 'Check the dock'
+                                : 'Inspect ' + s.name);
   }
 }
 const NULL = `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25" fill="#1d0f17" stroke="#ff4f8b" stroke-width="4"/><path d="M14 25l12 4M46 25l-12 4M17 38q13 12 26 0M53 7L7 53" fill="none" stroke="#ff4f8b" stroke-width="4" stroke-linecap="round"/></svg>`;

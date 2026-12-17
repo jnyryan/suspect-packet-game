@@ -77,7 +77,7 @@
   const NETS = {
     ship: { name: 'Patrol Ship', lock: 1 },
     other: { name: 'not_null', from: { x: 1540, y: 1355, power: 70, walls: 1 } },
-    karaoke: { name: 'K3 karaoke', lock: 1, from: { x: 500, y: 1430, power: 80 } },
+    karaoke: { name: 'K3 karaoke', lock: 1, from: { x: 555, y: 1430, power: 80 } },
   };
   const padlock = (on) =>
     `<svg class="lock" viewBox="0 0 24 28" aria-hidden="true"><path d="${on ? 'M6 13V8a6 6 0 0 1 12 0v5' : 'M6 13V8a6 6 0 0 1 11.500 -2.500'}" fill="none" stroke="currentColor" stroke-width="3"/><rect x="3" y="13" width="18" height="13" rx="2" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.500"/></svg>${on ? 'Locked' : 'No lock'}`;

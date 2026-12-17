@@ -46,17 +46,22 @@ const CABLE = {
     [800, 1307],
     [1040, 1307],
   ],
-  // across the ops deck, through the neck and up to the helm
+  // both across the ops deck and through the big door: one to the helm, and one to the projector that shows Vega
   helm: [
     [1222, 205],
     [1222, 584],
-    [1955, 584],
-    [1955, 387],
+    [2090, 584],
+  ],
+  core: [
+    [1233, 205],
+    [1233, 573],
+    [1790, 573],
+    [1790, 500],
   ],
   // west along the top of the server bay and up the upper passageway to the AI server
   server: [
-    [1233, 205],
-    [1233, 140],
+    [1244, 205],
+    [1244, 140],
     [812, 140],
     [812, -103],
     [1150, -103],
@@ -76,14 +81,15 @@ const HUE = {
   fridge: '#c9d3c4',
   ap: '#b58be0',
   helm: '#e08fb0',
+  core: '#7fb4ff',
   server: '#e6dd86',
   book: '#b9a888',
 };
 const UP = [
     [1285, 205],
     [1285, 228],
-    [1245, 228],
-    [1245, 205],
+    [1255, 228],
+    [1255, 205],
   ],
   MR = [
     [1430, 205],
@@ -92,15 +98,15 @@ const UP = [
     [1352, 205],
   ],
   WAN = [
-    [1560, -90],
-    [1470, -90],
+    [1544, -112],
+    [1470, -112],
     [1470, 150],
     [1440, 150],
     [1440, 178],
   ],
   SKY = [
     [1950, -190],
-    [1560, -132],
+    [1652, -143],
   ];
 const rev = (a) => [...a].reverse(),
   span = (c) => c.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - c[i][0], p[1] - c[i][1]), 0);
@@ -125,7 +131,7 @@ function route3(to) {
       r < 0.45 && S.wan !== false
         ? 'wan'
         : r < 0.8
-          ? pick(['tv', 'laptop', 'scanner', 'fridge', 'server', 'helm'].filter((k) => k !== to && linked(k)))
+          ? pick(['tv', 'laptop', 'scanner', 'fridge', 'server', 'helm', 'core'].filter((k) => k !== to && linked(k)))
           : 'router';
   const head = from === 'wan' ? IN : from === 'router' ? UP : rev(CABLE[from]);
   return { path: [...head, ...CABLE[to]], gate: from === 'wan' ? inWan : 0, sw: span(head), from };

@@ -215,7 +215,7 @@ function use(id) {
         .map((d) => `<dt class="num">${ipH(c.addr[d])}</dt><dd>${cap(The(d))}</dd>`)
         .join(
           '',
-        )}<dt>.2 to .5</dt><dd>Terminal, Vega, helm, access point</dd><dt>.101 to .105</dt><dd>Killbots</dd><dt>.106</dt><dd>Pip</dd></dl><p class="tip">A device whose address was typed in by hand never shows up in this log.</p>${SAVED(id)}${OK()}`,
+        )}<dt>.2 to .6</dt><dd>Terminal, Vega, helm, access point, Vega’s projector</dd><dt>.101 to .105</dt><dd>Killbots</dd><dt>.106</dt><dd>Pip</dd></dl><p class="tip">A device whose address was typed in by hand never shows up in this log.</p>${SAVED(id)}${OK()}`,
     );
     gearPic('book', 0.95, 48);
     $('#ok').onclick = shut;

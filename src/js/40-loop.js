@@ -39,14 +39,14 @@ function step(dt) {
     nextPack = hub > t ? 1.1 : 0.5;
     if (S) {
       const busy = S.c.victim ? [S.c.victim, S.c.victim] : [],
-        d = pick([...IDS, ...IDS, ...busy, 'scanner', 'server', 'helm', 'ap', 'ap'].filter(linked)),
+        d = pick([...IDS, ...IDS, ...busy, 'scanner', 'server', 'helm', 'core', 'ap', 'ap'].filter(linked)),
         own = S.c.addr[d] === undefined,
         bot = rnd(6), // who on the Wi-Fi it is for: a killbot, or Pip
-        n = own ? { scanner: TERM, server: 3, helm: 4, ap: 101 + bot }[d] : S.c.addr[d],
+        n = own ? { scanner: TERM, server: 3, helm: 4, core: 6, ap: 101 + bot }[d] : S.c.addr[d],
         to = S.fixed || own ? d : pick(answers(n)),
         way = route3(to);
       if (hub > t)
-        for (const k of [...IDS, 'scanner', 'server', 'helm', 'ap'].filter(linked))
+        for (const k of [...IDS, 'scanner', 'server', 'helm', 'core', 'ap'].filter(linked))
           packs.push({
             d: 0,
             path: [...UP, ...CABLE[k]],
@@ -266,11 +266,12 @@ const TALL = {
   modem: 96,
   server: 160,
   core: 132,
-  helm: 66,
+  helm: 206,
   chair: 92,
   ap: 104,
   bots: 146,
   airlock: 80,
+  dock: 80,
   pilot: 114,
   srouter: 86,
   smodem: 104,
@@ -311,6 +312,7 @@ function lights(ox, oy) {
     lg.arc(S.x, S.y - 40, R_, ang - 0.42, ang + 0.42);
     lg.fill();
   }
+  if (!here.view) for (const y of DRIVES) glow(-150, y, 240, 0.9);
   if (!out()) {
     for (const id in STUFF)
       if (id !== 'breaker')
@@ -346,13 +348,14 @@ function draw() {
   tf();
   sky(g, -ox, -oy, vw / sc - ox, vh / sc - oy);
   g.drawImage(bg, BG.x, BG.y, BG.w, BG.h);
+  ions(g);
   signs(g);
-  if (S && mission().shuttle) shuttle(g);
+  if (!here.view) shuttle(g);
   here.behind?.(g);
   if (S && S.wan !== false && !out()) {
     g.setLineDash([10, 12]);
     g.lineDashOffset = still ? 0 : t * 40;
-    P(g, 'M1585 -155L1938 -186', null, 3, '#5cc8f288');
+    P(g, 'M1664 -145L1938 -186', null, 3, '#5cc8f288');
     g.setLineDash([]);
   }
   if (!out())

@@ -3,6 +3,7 @@
    Out through its roof and into the room above is two. Any room beyond that has a wall of its own as well. Level 3 can count up to three */
 const WALLS = {
     'Cargo bay': 0,
+    'Shuttle dock': 1,
     Airlock: 1,
     'Passage down': 1,
     Mess: 2,

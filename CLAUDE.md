@@ -65,7 +65,6 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 | `label(id)`, `action(id)` | Another name over a thing, and another word on its button and on the prompt that pops up over it when it is in reach. Return nothing to keep the usual one. A label shows even if the ship's own word has not been taught |
 | `guide()` | The id of the next place to go. An orange arrow points the way there, and the to-do list shows only finished lines and the current one |
 | `place` | Where it happens, if not on the ship: `'shuttle'` |
-| `shuttle` | True to park the shuttle outside and lock the airlock |
 | `hacked` | True if Null is behind it. Brings the red alert, Null's remarks, and Null in the debrief and on the win card |
 | `things()` | Things that are only on the ship in this mission, in the shape of `STUFF`. Draw them in `GEAR`. `solid: true` means nobody can walk through it |
 | `remind` | Keys from `WORDS` (52-panels.js) for the “Remind me” button, from level 4 on. Open with `START('Let’s go')` instead of `OK()` |

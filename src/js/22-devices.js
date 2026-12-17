@@ -189,7 +189,7 @@ const GEAR = {
     R(g, -66, -64, 132, 64, 6, '#3c4742');
     R(g, -58, -57, 116, 20, 3, '#141b19', 2.5);
     if (taught('plates')) T(g, 'SWITCH', 0, -46.5, 15, '#f5a92f');
-    const ks = ['book', 'console', 'tv', 'laptop', 'scanner', 'fridge', 'ap', 'helm', 'server', 'up'];
+    const ks = ['book', 'console', 'tv', 'laptop', 'scanner', 'fridge', 'ap', 'helm', 'core', 'server', 'up'];
     ks.forEach((k, i) => {
       const x = -55 + i * 11;
       R(g, x - 4.5, -14, 9, 12, 1.5, k === 'up' ? '#f5a92f' : HUE[k], 2);
@@ -260,25 +260,33 @@ Object.assign(GEAR, {
     R(g, -9, -76, 18, m, 2, '#6fe3ff', 0);
     g.restore();
   },
+  /* side on: a desk that curves along the window, with the pilot on the left of it, looking out */
   helm(g, t, o) {
-    P(g, 'M-104 -8L-88 -60H88L104 -8L92 0H-92Z', '#3c4742');
-    P(g, 'M-82 -54H-30L-34 -22H-92ZM30 -54H82L92 -22H34ZM-24 -54H24V-22H-24Z', o.down ? '#16201c' : '#123a44', 3);
+    P(g, 'M-38 -176Q0 -190 40 -186V34Q0 34 -38 22Q-4 -78 -38 -176Z', '#2b3531');
+    P(g, 'M-38 -192Q0 -206 40 -202V18Q0 18 -38 6Q-4 -94 -38 -192Z', '#8b9a92');
+    P(g, 'M-14 -184L30 -190V-134L6 -130ZM10 -122H30V-64H10ZM6 -56L30 -52V4L-14 -2Z', o.down ? '#16201c' : '#123a44', 3);
     if (!o.down) {
-      P(g, 'M-76 -34L-62 -44L-50 -36L-40 -46M42 -44H72M42 -36H62', null, 3, '#6fe3ff');
-      C(g, 0, -38, 10, null, 2.5, '#f5a92f');
-      P(g, 'M0 -50V-26M-12 -38H12', null, 2, '#f5a92f');
+      P(g, 'M2 -172L10 -158L16 -168L24 -150M14 -34H25M12 -22H25M8 -10H20', null, 3, '#6fe3ff');
+      C(g, 20, -93, 8, null, 2.5, '#f5a92f');
+      P(g, 'M20 -105V-81M9 -93H30', null, 2, '#f5a92f');
     }
-    P(g, 'M-14 -16Q0 -30 14 -16V-4H-14Z', '#1d2623', 3);
-    P(g, 'M-12 -16V-28M12 -16V-28', null, 6, '#f5a92f');
+    P(g, 'M4 -93H-22', null, 8);
+    P(g, 'M-14 -118Q-38 -93 -14 -68', null, 12); // the wheel
+    P(g, 'M-14 -118Q-38 -93 -14 -68', null, 6, '#f5a92f');
+    for (const [y, c] of [
+      [-126, '#e5482f'],
+      [-60, '#8ff0a0'],
+    ])
+      C(g, 0, y, 4, c, 2);
   },
   chair(g) {
     R(g, -8, -18, 16, 18, 3, '#2b3531');
-    R(g, -34, -34, 68, 20, 8, '#7c3b30');
-    R(g, -28, -84, 56, 56, 12, '#93493b');
-    R(g, -20, -76, 40, 30, 7, '#7c3b30', 3);
-    R(g, -42, -48, 14, 26, 5, '#3c4742');
-    R(g, 28, -48, 14, 26, 5, '#3c4742');
-    C(g, -35, -50, 4, '#e5482f', 2);
+    R(g, -22, -6, 44, 8, 3, '#2b3531');
+    R(g, -30, -36, 66, 20, 8, '#7c3b30'); // it faces the window
+    P(g, 'M-34 -96Q-44 -100 -42 -86L-34 -26Q-32 -18 -18 -20L-14 -34L-18 -88Q-20 -98 -34 -96Z', '#93493b');
+    P(g, 'M-30 -82L-24 -38', null, 3, '#b8604f');
+    R(g, -16, -56, 40, 10, 4, '#3c4742');
+    C(g, 18, -58, 4, '#e5482f', 2);
   },
   ap(g, t, o) {
     R(g, -34, -34, 68, 22, 6, '#dfe6da');
@@ -300,6 +308,12 @@ Object.assign(GEAR, {
     C(g, 0, -44, 13, '#7a1f12', 3);
     C(g, 0, -47, 13, o.down ? '#5b2a20' : '#e5482f', 3);
   },
+  dock(g, t, o) {
+    R(g, -32, -74, 64, 60, 5, '#59665f');
+    R(g, -24, -66, 48, 34, 4, '#123a44', 3);
+    P(g, 'M-17 -42V-57H2Q14 -56 18 -49.5Q14 -43 2 -42Z', '#c9d3c4', 2.5); // the shuttle
+    P(g, 'M-6 -24L-1 -19L9 -29', null, 4, o.down ? '#5b2a20' : '#8ff0a0'); // a tick: sealed
+  },
   bots(g, t, o) {
     BOTS.forEach((b, i) => {
       g.save();
@@ -309,7 +323,7 @@ Object.assign(GEAR, {
     });
   },
 });
-const BOTS = [-200, -100, 0, 100, 200];
+const BOTS = [-168, -84, 0, 84, 168];
 function killbot(g, t, o = {}) {
   C(g, 0, 2, 36, '#0006', 0, INK, 9);
   R(g, -38, -6, 76, 10, 3, '#f5a92f', 3);
@@ -341,6 +355,7 @@ const FIXED = {
   3: 'Vega, the ship AI',
   4: 'helm',
   5: 'Wi-Fi access point',
+  6: 'Vega’s projector',
   101: 'killbot 1',
   102: 'killbot 2',
   103: 'killbot 3',

@@ -1,16 +1,31 @@
 /* ---------- the ship ---------- */
-/* The ship is the hull (five rooms, as it always was), plus three things joined to it. A nose block at the front holds the bridge,
-   reached by an empty neck. Two flanges widen the hull above and below, and are reached only by one passageway each, down the middle line
+/* The ship is the hull (five rooms, as it always was), plus three things joined to it. The bridge is the nose at the front: wide where it
+   meets the ship and narrow at the window. Two flanges widen the hull above and below, and are reached only by one passageway each, down the middle line
    between the rooms. The engine at the back is only for show. SHIP is the whole of it, and the camera never leaves it. */
-const SHIP = { x0: -130, y0: -280, x1: 2330, y1: 1540 };
+const SHIP = { x0: -300, y0: -280, x1: 2290, y1: 1540 };
 const ROOMS = [
   { n: 'Rec deck', x: 60, y: 60, w: 700, h: 340, f: '#7c5a4b', wall: '#56392f' },
   { n: 'Server bay', x: 840, y: 60, w: 700, h: 340, f: '#4b7078', wall: '#2b4a52' },
   { n: 'Ops deck', x: 60, y: 480, w: 1480, h: 280, f: '#66736b', wall: '#3f4b45' },
   { n: 'Barracks', x: 60, y: 840, w: 700, h: 340, f: '#68764b', wall: '#434e30' },
   { n: 'Mess', x: 840, y: 840, w: 700, h: 340, f: '#8a7a52', wall: '#5c4f33' },
-  { n: 'Front passage', x: 1530, y: 304, w: 220, h: 632, f: '#66736b', wall: '#3f4b45' },
-  { n: 'Bridge', x: 1730, y: 262, w: 451, h: 716, f: '#4f6468', wall: '#2c3c41' },
+  { n: 'Front passage', x: 1540, y: 480, w: 100, h: 280, f: '#66736b', wall: '#3f4b45' },
+  {
+    n: 'Bridge',
+    x: 1640,
+    y: 250,
+    w: 520,
+    h: 740,
+    f: '#66736b',
+    wall: '#3f4b45',
+    lean: 170, // how far its long walls close in on the way to the window
+    poly: [
+      [1640, 250],
+      [2160, 420],
+      [2160, 820],
+      [1640, 990],
+    ],
+  },
   {
     n: 'Vega’s server bay',
     x: 110,
@@ -42,7 +57,7 @@ const ROOMS = [
     ],
   },
   {
-    n: 'Airlock',
+    n: 'Shuttle dock',
     x: 1230,
     y: 1222,
     w: 210,
@@ -56,13 +71,29 @@ const ROOMS = [
       [1230, 1482],
     ],
   },
+  {
+    n: 'Airlock',
+    x: 150,
+    y: 1222,
+    w: 150,
+    h: 260,
+    f: '#7a5a3a',
+    wall: '#4d3824',
+    poly: [
+      [150, 1222],
+      [300, 1222],
+      [300, 1482],
+      [178, 1482],
+    ],
+  },
   // the two passageways between the rooms: painted on their own, but they count as places for the Wi-Fi
   { n: 'Passage up', x: 760, y: 30, w: 80, h: 450, plain: 1 },
   { n: 'Passage down', x: 760, y: 760, w: 80, h: 450, plain: 1 },
 ];
 const HDOORS = [
-    [1534, 565, 120],
+    [1546, 556, 190],
     [1186, 1310, 120],
+    [256, 1306, 100],
   ],
   LABEL = {
     'Ops deck': [800, 730],
@@ -70,10 +101,11 @@ const HDOORS = [
     'Server bay': [985, 376],
     Barracks: [410, 1156],
     Mess: [1190, 1156],
-    Bridge: [1955, 944],
+    Bridge: [1800, 890],
     'Vega’s server bay': [480, 0],
     'Cargo bay': [930, 1468],
-    Airlock: [1325, 1462],
+    'Shuttle dock': [1325, 1462],
+    Airlock: [236, 1462],
   };
 const DOORS = [
   [350, 400],
@@ -91,16 +123,22 @@ const WALK = [
   [84, 562, 1516, 744],
   [84, 935, 736, 1164],
   [864, 935, 1516, 1164],
-  [1554, 399, 1760, 920], // the neck
-  [1754, 357, 2157, 962], // the bridge
+  // the bridge, in slices that get shorter towards the window, because a floor is made of boxes
+  ...Array.from({ length: 24 }, (_, i) => {
+    const x = 1660 + i * 20,
+      in_ = ((x + 20 - 1640) * 170) / 520;
+    return [x, 345 + in_, x + 20, 974 - in_];
+  }),
   [220, -150, 1370, 14], // Vega's server bay
-  [220, 1305, 1210, 1474], // the cargo bay
-  [1254, 1305, 1384, 1474], // the airlock
+  [320, 1305, 1210, 1474], // the cargo bay
+  [186, 1305, 276, 1474], // the airlock at the back
+  [240, 1314, 350, 1398], // and the door into it
+  [1254, 1305, 1384, 1474], // the shuttle dock
   [1180, 1318, 1290, 1422], // and the door into it
   [774, 0, 826, 570], // the way up
   [774, 740, 826, 1320], // the way down
   ...DOORS.map(([x, y]) => [x + 12, y - 30, x + 108, y + 180]),
-  [1490, 572, 1670, 682],
+  [1490, 568, 1690, 738],
 ];
 const STUFF = {
   ...Object.fromEntries(IDS.map((d) => [d, { ...DEV[d], kind: 'dev' }])),
@@ -109,16 +147,17 @@ const STUFF = {
   scanner: { name: 'terminal', x: 610, y: 975, hw: 58, kind: 'task' },
   plates: { name: 'switch', x: 1200, y: 200, hw: 66, kind: 'task' },
   modem: { name: 'modem', x: 1440, y: 200, hw: 34, kind: 'spot' },
-  table: { name: 'ops table', x: 800, y: 668, hw: 84, kind: 'table' },
+  table: { name: 'ops table', x: 985, y: 668, hw: 84, kind: 'table' },
   breaker: { name: 'breaker', x: 150, y: 562, hw: 30, kind: 'breaker' },
   server: { name: 'AI server', x: 1150, y: -110, hw: 60, kind: 'spot' },
-  core: { name: 'Vega', x: 1860, y: 560, hw: 40, kind: 'spot' },
-  helm: { name: 'helm', x: 1955, y: 380, hw: 100, kind: 'spot', wide: 60 },
-  chair: { name: "captain's chair", x: 2020, y: 760, hw: 36, kind: 'spot' },
+  core: { name: 'Vega', x: 1790, y: 500, hw: 40, kind: 'spot' },
+  helm: { name: 'helm', x: 2095, y: 700, hw: 52, kind: 'spot', ay: -80, wide: 70 },
+  chair: { name: "captain's chair", x: 1920, y: 690, hw: 36, kind: 'spot' },
   ap: { name: 'Wi-Fi access point', x: 1040, y: 1300, hw: 36, kind: 'spot' },
-  bots: { name: 'killbots', x: 500, y: 1470, hw: 230, kind: 'spot', ay: -82, wide: 200 },
-  airlock: { name: 'airlock', x: 1385, y: 1340, hw: 30, kind: 'spot' },
-  juno: { name: 'Commander Juno', x: 965, y: 650, kind: 'bot' },
+  bots: { name: 'killbots', x: 555, y: 1470, hw: 196, kind: 'spot', ay: -82, wide: 120 },
+  airlock: { name: 'airlock', x: 206, y: 1340, hw: 30, kind: 'spot' }, // the one with nothing outside it
+  dock: { name: 'shuttle dock', x: 1385, y: 1340, hw: 30, kind: 'spot' },
+  juno: { name: 'Commander Juno', x: 1310, y: 650, kind: 'bot' },
   spool: { name: 'Spool', x: 930, y: 350, kind: 'bot' },
   ledger: { name: 'Ledger', x: 1380, y: 352, kind: 'bot' },
   latch: { name: 'Latch', x: 670, y: 350, kind: 'bot' },
@@ -145,16 +184,17 @@ const BLOCK = [
     'scanner',
     'plates',
     'server',
-    'helm',
     'airlock',
+    'dock',
     'modem',
   ].map((k) => round(STUFF[k])),
-  [694, 612, 906, 690],
+  [879, 612, 1091, 690],
   [1385, 560, 1475, 605],
   [1356, 920, 1474, 989],
-  [1804, 520, 1916, 574], // Vega
-  [1970, 715, 2070, 774], // the captain's chair
-  [262, 1404, 738, 1480], // the killbots
+  [1734, 460, 1846, 514], // Vega
+  [1870, 645, 1970, 704], // the captain's chair
+  [2044, 500, 2150, 735], // the helm
+  [345, 1404, 764, 1480], // the killbots
   [314, -130, 588, -62], // spare crates
 ];
 /* Where the player can be: the ship, or somewhere else on the same map, such as 33-shuttle.js.
