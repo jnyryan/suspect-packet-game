@@ -81,6 +81,7 @@
   };
   const padlock = (on) =>
     `<svg class="lock" viewBox="0 0 24 28" aria-hidden="true"><path d="${on ? 'M6 13V8a6 6 0 0 1 12 0v5' : 'M6 13V8a6 6 0 0 1 11.500 -2.500'}" fill="none" stroke="currentColor" stroke-width="3"/><rect x="3" y="13" width="18" height="13" rx="2" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.500"/></svg>${on ? 'Locked' : 'No lock'}`;
+  const bring = (q) => $(q).scrollIntoView({ block: 'nearest' }); // what was said, on a screen too short for the whole panel
   function netPanel() {
     const heard = Object.entries(NETS)
         .map(([k, n]) => [k, n, bars(signal(S.x, S.y, n.from))])
@@ -113,6 +114,7 @@
         }
         b.classList.add('tried');
         $('#log').innerHTML = `<p>“${no[k]}”</p>`;
+        bring('#log');
         tone(95, 0.16, 0, 'sine', 0.3, 60);
       };
     });
@@ -147,6 +149,7 @@
     faces();
     const no = () => {
       $('#no').innerHTML = `<p>${wrong}</p>`;
+      bring('#no');
       tone(95, 0.16, 0, 'sine', 0.3, 60);
     };
     if (!easy) {
@@ -346,6 +349,7 @@
         if (S.picks[k]) return;
         pick[k] = how;
         $('#log').innerHTML = `<p>${DEVICES[k][how]}</p>`;
+        bring('#log');
         if (how === DEVICES[k].best) {
           S.picks[k] = 1;
           [523, 784].forEach((f, i) => tone(f, 0.25, i * 0.1, 'triangle', 0.12));
@@ -353,6 +357,7 @@
         paint();
         if (all.every((d) => S.picks[d])) {
           taskDone('choose');
+          bring('#next');
           $('#next').focus({ preventScroll: true });
         }
       };

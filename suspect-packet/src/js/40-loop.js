@@ -177,8 +177,9 @@ function step(dt) {
   const fx = focus ? focus.x : S && mode !== 'title' ? S.x : W / 2,
     fy = focus ? focus.y : S && mode !== 'title' ? S.y - 30 : H / 2,
     e = still ? 1 : 1 - Math.exp(-dt * 5);
-  if (here.view) {
-    const [s, x, y] = whole();
+  if (here.view || (mail && still && !mail.done)) {
+    const under = Math.min(vh * 0.4, $('#job').getBoundingClientRect().bottom + 8),
+      [s, x, y] = here.view ? whole() : whole([-20, 20, W + 20, H - 20], 0, under); // the whole ship, for a message that does not move
     sc += (s - sc) * e;
     cam.x += (x - cam.x) * e;
     cam.y += (y - cam.y) * e;

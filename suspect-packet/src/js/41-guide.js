@@ -134,10 +134,6 @@ function follow(path, landed, o = {}) {
   mail.wait = still ? 1 : MAIL_WAIT;
   focus = { x: path[0][0], y: path[0][1] - 40 };
   tone(660, 0.12, 0.1, 'triangle', 0.1, 990);
-  if (still && !here.view) {
-    sc = Math.min((vw - chatPad()) / (W + 40), (vh - 200) / (H - 40));
-    focus = { x: W / 2, y: H / 2 };
-  }
 }
 function mailStep(dt) {
   const m = mail;
