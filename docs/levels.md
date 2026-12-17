@@ -90,7 +90,7 @@ Null is a hacker, so Null can change settings. Null cannot snap a cable, spill a
 
 Two threads run underneath for anyone who notices. In level 6 the crew make the Wi-Fi password easy for film night, and in level 11 that turns out to be how Null got in. Visitors from the same film night used up the tickets in level 8.
 
-Null writes in lower case, is cheeky, and is never nasty to the player. The title screen already says a hacker called Null is about, so the name is no secret. Inside the levels, the name and the mask first appear in level 7, apart from the network name in level 3.
+Null writes in lower case, is cheeky, and is never nasty to the player. The title screen is called “Null Signal”, so the name is no secret. Inside the levels, the name and the mask first appear in level 7, apart from the network name in level 3.
 
 ## Every networking word, and where it is taught
 

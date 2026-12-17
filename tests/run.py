@@ -336,11 +336,14 @@ def saves(browser):
     g = Game(browser, 'saves', start=False)
     g.load(SAVE % 'operator')
     g.shot('title')
+    assert 'Raven' in g.text('.who') and 'Rookie' in g.text('.who') and '1 of 13' in g.text('.who')
+    g.press('#who')
     assert 'Raven, Rookie' in g.text('#set') and 'Bo, Rookie' in g.text('#set')
-    assert 'Start mission: Welcome Aboard' in g.text('#play'), 'whoever has not chosen a mission starts with level 1'
-    assert 'best' not in g.text('[data-slot="0"]') and '✓ Stolen Address' in g.text('#set')
+    g.press('#done')
+    assert 'Welcome Aboard' in g.text('#next') and 'Welcome Aboard' in g.text('.page h2'), 'whoever has not chosen a mission starts with level 1'
+    assert '✓ Cleared' in g.text('[data-mission=stolen]') and 'Best time' not in g.text('.page')
     g.press('[data-mission=stolen]')
-    assert 'Raven, Rookie, best 6:40' in g.text('#set') and 'Start mission: Stolen Address' in g.text('#play')
+    assert 'Best time 6:40' in g.text('.page') and 'Replay' in g.text('#play')
     g.start()
     s = g.saved()
     assert s == {'slot': 0, 'sound': False, 'timer': True, 'read': False, 'slots': [
@@ -380,13 +383,12 @@ def missions(browser):
         g.press(f'[data-m={mode}]')
         if touch:
             g.press('[data-mission=loose]')
-        else:  # by keyboard alone: tab to the mission, choose it, tab on to start
+        else:  # by keyboard alone: the arrow keys move through the list, and the Start button is next in line
             g.pg.focus('[data-mission=stolen]')
-            for k in ['Tab', 'Enter']:
-                g.pg.keyboard.press(k)
+            g.pg.keyboard.press('End')
         assert g.pg.get_attribute('[data-mission=loose]', 'aria-pressed') == 'true'
         g.shot('title')
-        assert 'Loose Cable' in g.text('#play')
+        assert 'Loose Cable' in g.text('.page h2')
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
         if touch:
             g.press('#play')
@@ -436,9 +438,9 @@ def missions(browser):
         assert list(me['done']) == ['loose'] and me['done']['loose']['plays'] == 1 and me['xp'] == (150 if mode == 'operator' else 100)
 
         g.press('#home')
-        assert '✓ Loose Cable' in g.text('#set') and 'best' in g.text('[data-slot="0"]')
+        assert '✓ Cleared' in g.text('[data-mission=loose]') and 'Best time' in g.text('.page')
         g.press('[data-mission=stolen]')
-        assert 'best' not in g.text('[data-slot="0"]'), 'a best time belongs to one mission'
+        assert 'Best time' not in g.text('.page'), 'a best time belongs to one mission'
         for _ in range(2):  # playing another mission does not use up the fixed first case
             g.start()
             assert case() == first
@@ -762,7 +764,9 @@ def quiet(browser):
     """Poke everything on the ship in level 1. Only the desk, the crew and the toys say anything, and none of it uses a later word."""
     for mode in share(['recruit', 'operator']):
         g = Game(browser, 'quiet-' + mode, 1024, 768, True, mode, start=False, spy=SPY)
+        g.press('#who')
         g.pg.fill('#nm', 'R&D <b>Bo')  # a name the page must not read as HTML
+        g.press('#done')
         g.press(f'[data-m={mode}]')
         g.start()
         # wait for Pip, not for the clock: the game runs slow when the computer is busy
@@ -828,7 +832,7 @@ def quiet(browser):
         words(g, 1, *WELCOME)
         g.press('#home')
         g.wait(200)
-        assert '✓ Welcome Aboard' in g.text('#set')
+        assert '✓ Cleared' in g.text('[data-pick]:has-text("Welcome Aboard")')
         g.press('[data-mission=stolen]')
         g.start()
         assert g.pg.evaluate('suspectPacket.things.juno.x') == 965, 'the crew go back to their places'
@@ -1138,7 +1142,7 @@ def shuttle(browser):
 
         press('#home')
         g.wait(200)
-        assert '✓ Two Boxes' in g.text('#set')
+        assert '✓ Cleared' in g.text('[data-pick]:has-text("Two Boxes")')
         orders = set()
         for _ in range(5):  # on replay the calls come in any order
             g.start()
@@ -1604,7 +1608,7 @@ def radio(browser):
         words(g, 3, 'Mission complete')
         press('#home')
         g.wait(200)
-        assert '✓ No Strings' in g.text('#set')
+        assert '✓ Cleared' in g.text('[data-pick]:has-text("No Strings")')
 
         # go back to base in the middle, and start something else
         for other in ['welcome', 'boxes', 'stolen', 'strings']:
@@ -2171,7 +2175,7 @@ def swaps(browser):
         g.shot('5-win')
         press('#home')
         g.wait(200)
-        assert '✓ Plug It In' in g.text('#set')
+        assert '✓ Cleared' in g.text('[data-pick]:has-text("Plug It In")')
 
         # back to base in the middle, and off to something else
         for other in ['welcome', 'boxes', 'strings', 'stolen', 'plug']:
@@ -2283,7 +2287,105 @@ def wording(browser):
         g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, boxes, shuttle, strings, radio, plug, faults, swaps, culprits, doors, network, keyboard, prompts, saves, missions, wording)}
+def title(browser):
+    """The title screen: every mission page, Continue, the player panel, keyboard alone, and what an old save shows, at several sizes."""
+    html, extra = PAGE.read_text(), (ROOT / 'tests' / 'loose-cable.js').read_text()
+    spot = '/* ---------- input ---------- */'
+    page = Path(tempfile.mkdtemp()) / 'index.html'
+    page.write_text(html.replace(spot, extra + spot))  # a mission with no level, to see where it goes
+    three = """localStorage.setItem('suspect-packet-null-v1', JSON.stringify({slot:0,sound:false,timer:false,read:false,slots:[{name:'R&D <b>Raven',
+      color:3,gear:3,mode:'recruit',xp:350,done:{welcome:{best:222,plays:1},boxes:{best:365,plays:2},strings:{best:318,plays:1}}},
+      {name:'Bo',color:4,gear:2,mode:'operator',xp:0,done:{}}]}))"""
+    later_words = re.compile(r'\b(%s)\b' % '|'.join(w for n, w in WORDS.items() if n > 1), re.I)
+    # what is not a label of its own: the words shelf, the pills, the names of missions and of their groups, and the title, are allowed to use any word
+    plain = """(() => { const c = document.querySelector('#set').cloneNode(true);
+      c.querySelectorAll('.shelf, .chips, .nm, .page h2, .bar, .grp h3, .meta span, [data-pick]').forEach((e) => e.remove()); return c.innerText; })()"""
+    for name, w, h, touch, fresh in share([('laptop', 1280, 760, False, True), ('tablet', 820, 1180, True, False),
+                                           ('phone', 390, 780, True, True), ('land', 780, 390, True, False)]):
+        g = Game(browser, 'title-' + name, w, h, touch, page=page, start=False)
+        if not fresh:
+            g.load(three)
+        g.shot('1')
+        assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
+        rows = g.pg.locator('[data-pick]')
+        n = rows.count()
+        assert n == 14, n  # 13 levels and the case with no level
+        assert g.pg.locator('.pips i').count() == 13
+        cleared = 0 if fresh else 3
+        assert f'{cleared} of 13' in g.text('.who')
+        assert g.pg.locator('.pips i.on').count() == cleared
+        assert ('Start' if fresh else 'Continue') in g.text('#next') and ('Welcome Aboard' if fresh else 'Plug It In') in g.text('#next')
+        # every mission in turn: its page says what it is, and only a built one can be started
+        for i in range(n):
+            row = rows.nth(i)
+            nm = row.locator('.nm').inner_text()
+            g.press(f'[data-pick]:nth-of-type({i + 1})') if False else row.click() if not touch else row.tap()
+            assert g.text('.page h2') == nm, (g.text('.page h2'), nm)
+            built = row.get_attribute('data-mission') is not None
+            assert (g.pg.locator('#play').count() == 1) == built and ('still being built' in g.text('.page')) == (not built), nm
+            assert 'Coming soon' in g.text('.meta') if not built else True
+            assert row.get_attribute('aria-pressed') == 'true'
+            assert g.pg.locator('.shelf li.here').count() == g.pg.locator('.page .chips li').count()
+            assert not later_words.search(g.pg.evaluate(plain)), (nm, later_words.search(g.pg.evaluate(plain)))
+            bad = re.search(r'culprit|null|microwave|kettle|fridge|console|hacker', g.text('.page'), re.I)
+            assert not bad, (nm, bad)
+            assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), nm
+        g.shot('2')
+        # the words shelf follows what has been cleared
+        learned = g.pg.locator('.shelf li.got').count()
+        assert learned == (0 if fresh else 9), learned
+        # the player panel
+        g.press('#who')
+        assert g.pg.locator('#set [data-slot]').count() == 2
+        g.pg.fill('#nm', 'R&D <b>Bo')
+        g.press('[data-t="1"]')
+        g.press('[data-c="2"]')
+        g.shot('player')
+        g.press('#done')
+        assert 'R&D <b>Bo' in g.text('.who') and g.pg.locator('.who .nm b').count() == 0, 'a name is text, never HTML'
+        s = g.saved()['slots'][0]
+        assert s['name'] == 'R&D <b>Bo' and s['gear'] == 1 and s['color'] == 2, s
+        g.press('#who')
+        g.press('[data-slot="1"]')
+        g.press('#done')
+        assert 'Operator mode' in g.text('.who') and '0 of 13' in g.text('.who')
+        g.press('[data-m=recruit]')
+        assert 'Recruit mode' in g.text('.who') and g.saved()['slots'][1]['mode'] == 'recruit'
+        # Continue starts the first mission that has not been cleared
+        g.press('#next')
+        g.press('#ok')
+        assert g.state()['mission'] == 'welcome'  # the second player has cleared nothing
+        g.done()
+
+    # by keyboard alone
+    g = Game(browser, 'title-keys', 1280, 760, page=page, start=False)
+    g.load(three)
+    kb = g.pg.keyboard
+    assert g.pg.evaluate('document.activeElement.id') == 'next', 'the keyboard starts on Continue'
+    g.pg.focus('[data-pick="boxes"]')
+    kb.press('Enter')
+    assert g.text('.page h2') == 'Two Boxes' and g.pg.evaluate('document.activeElement.dataset.pick') == 'boxes'
+    for _ in range(3):
+        kb.press('ArrowDown')
+    assert g.text('.page h2') == 'The Sorting Room', 'the arrow keys move through the list, and show each page'
+    assert g.pg.evaluate('document.activeElement.dataset.pick') == 'n5'
+    kb.press('Enter')
+    assert g.mode() == 'title', 'a mission that is not built cannot be started'
+    kb.press('ArrowUp')
+    assert g.text('.page h2') == 'Plug It In'
+    kb.press(' ')
+    assert g.pg.evaluate('suspectPacket.state.mission') == 'plug', 'Space on the chosen mission starts it'
+    g.done()
+
+    # an old save: its best time, and no mission chosen
+    g = Game(browser, 'title-old', 1024, 768, True, page=page, start=False)
+    g.load(SAVE % 'operator')
+    assert 'Stolen Address' in g.text('.who') and 'Best time' in g.text('.who') and '6:40' in g.text('.who')
+    assert '1 of 13' in g.text('.who')
+    g.done()
+
+
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, boxes, shuttle, strings, radio, plug, faults, swaps, culprits, doors, network, keyboard, prompts, saves, missions, wording, title)}
 CUT = {'playthrough': 2, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'shuttle': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'wording': 2, 'doors': 3, 'prompts': 5, 'culprits': 2}  # how many parts to play side by side
 
 

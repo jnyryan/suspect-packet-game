@@ -308,6 +308,9 @@
   MISSIONS.boxes = {
     name: 'Two Boxes',
     level: 2,
+    learn:
+      'What the box that joins you to the outside does, and what the box in the middle does. Turn each one off and see.',
+    words: ['modem', 'router', 'internet'],
     place: 'shuttle',
     night: 0.1,
     places: { spool: [3076, 1128] },
