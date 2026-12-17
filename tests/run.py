@@ -278,7 +278,7 @@ def keyboard(browser):
 
     g = Game(browser, 'keyboard', mission='welcome')
     key = lambda k: (g.pg.keyboard.press(k), g.wait(150))
-    g.use('laptop')
+    g.use('desk')
     g.pg.wait_for_selector('.lap')
     for want in ['play', 'panel', 'play', 'panel']:  # "Send hello" is ready for Enter here, but Space still does what E does
         key('Space')
@@ -286,14 +286,14 @@ def keyboard(browser):
     key('Tab')
     key('Shift+Tab')
     key('Space')
-    assert g.mode() == 'panel' and 'Look behind the desk' in g.text(), 'Space presses a button the player has moved to'
+    assert g.mode() == 'panel' and 'Find the cables' in g.text(), 'Space presses a button the player has moved to'
     g.wait(450)
     g.press('#look')
     g.press('[data-plug=net]')
     key('Space')
     assert g.mode() == 'play', 'after a click, Space closes the panel instead of pressing the same button again'
-    latch = g.pg.evaluate('suspectPacket.things.latch')
-    g.put(latch['x'], latch['y'] + 10)
+    spool = g.pg.evaluate('suspectPacket.things.spool')
+    g.put(spool['x'] + 30, spool['y'] + 10)
     g.wait(300)
     g.pg.keyboard.down('Space')
     for _ in range(5):  # held down, it opens the panel and leaves it open
@@ -306,7 +306,7 @@ def keyboard(browser):
 
 def prompts(browser):
     """Whatever is in reach has a prompt over it that says what you can do. It stays clear of the boxes, and can be pressed."""
-    for (name, (w, h)), mission in share([*zip(SIZES.items(), itertools.cycle(['stolen', 'welcome'])), *((z, m) for m in ['boxes', 'strings', 'plug'] for z in SIZES.items())]):
+    for (name, (w, h)), mission in share([*zip(SIZES.items(), itertools.cycle(['stolen', 'welcome'])), *((z, m) for m in ['orders', 'boxes', 'strings', 'plug'] for z in SIZES.items())]):
         touch = name != 'laptop'
         g = Game(browser, f'prompts-{name}-{mission}', w, h, touch, mission=mission)
         box = lambda: g.pg.evaluate('suspectPacket.hint?.box')
@@ -316,11 +316,12 @@ def prompts(browser):
             g.put(t['x'], t['y'] + (t.get('ay') or (10 if t['kind'] == 'bot' else 40)))
             g.wait(800)  # the view has to catch up
 
-        assert not box(), 'nothing is in reach at the start'
+        if mission != 'orders':  # which starts at the laptop
+            assert not box(), 'nothing is in reach at the start'
         if mission == 'strings':  # with the signal meter under the to-do list
             g.pg.evaluate("Object.assign(suspectPacket.state, {carry: 'tablet', joined: 'Patrol Ship', tasks: {...suspectPacket.state.tasks, tablet: true, join: true}})")
         for thing, x in g.pg.evaluate('Object.entries(suspectPacket.things).map(([k, s]) => [k, s.x])'):
-            if thing == 'breaker' or (mission == 'boxes') != (x > 2660):  # only in a blackout, or on the other side of the door
+            if thing == 'breaker' or (mission in ('boxes', 'welcome', 'orders')) != (x > 2660):  # only in a blackout, or out of reach
                 continue
             stand_by(thing)
             assert box(), f'no prompt at {thing}, {g.name}'
@@ -332,13 +333,18 @@ def prompts(browser):
                 b = g.pg.query_selector(q).bounding_box()
                 assert not b or x + wide <= b['x'] or x >= b['x'] + b['width'] or y + high <= b['y'] or y >= b['y'] + b['height'], \
                     f'the prompt at {thing} is over {q}, {g.name}'
-        who = 'spool' if mission == 'boxes' else 'latch'
+        who = 'spool' if mission in ('boxes', 'welcome', 'orders') else 'latch'
         stand_by(who)
         g.shot(who)
         x, y, wide, high = box()
         (g.pg.touchscreen.tap if touch else g.pg.mouse.click)(x + wide / 2, y + high / 2)
         g.wait(150)
         assert g.mode() == 'panel' and who in g.text().lower() and not box(), f'the prompt can be pressed, {g.name}'
+        if name == 'upright' and mission == 'stolen':
+            g.close()
+            g.put(2050, 620)  # on the bridge
+            g.wait(1500)
+            whole_planet(g)
         g.done()
 
 
@@ -347,11 +353,11 @@ def saves(browser):
     g = Game(browser, 'saves', start=False)
     g.load(SAVE % 'operator')
     g.shot('title')
-    assert 'Raven' in g.text('.who') and 'Rookie' in g.text('.who') and '1 of 13' in g.text('.who')
+    assert 'Raven' in g.text('.who') and 'Rookie' in g.text('.who') and '1 of 15' in g.text('.who')
     g.press('#who')
     assert 'Raven, Rookie' in g.text('#set') and 'Bo, Rookie' in g.text('#set')
     g.press('#done')
-    assert 'Welcome Aboard' in g.text('#next') and 'Welcome Aboard' in g.text('.page h2'), 'whoever has not chosen a mission starts with level 1'
+    assert 'First Hello' in g.text('#next') and 'First Hello' in g.text('.page h2'), 'whoever has not chosen a mission starts with mission 1'
     assert '✓ Cleared' in g.text('[data-mission=stolen]') and 'Best time' not in g.text('.page')
     g.press('[data-mission=stolen]')
     assert 'Best time 6:40' in g.text('.page') and 'Replay' in g.text('#play')
@@ -471,11 +477,14 @@ def missions(browser):
     g.done()
 
 
-# The networking words in docs/levels.md, under the level that teaches them. "Server bay" is the name of a room, so it may stay.
-WORDS = {2: 'router|modem|internet|earth', 3: r'wi-?fi|access point|signal|bars|password', 4: 'swap test|hardware', 5: r'LAN|WAN|switch\w*|hub',
-         6: r'interference|noise|[\d.]*GHz', 7: r'settings?|IP|address\w*|192\.168[\d.]*|packets?|terminal|ping|reply|replies|timed out|\d*ms|'
-         r'servers?(?! bay)|null|hacker|hacked', 8: r'DHCP|leases?|range|by hand|manual entry|arp-scan|MAC|169\.254', 9: r'conflict|flag\w*|DUP|duplicate',
-         10: 'gateway', 11: 'guest', 12: 'provider|ISP|hops?|traceroute|broadband'}
+# The networking words in docs/levels.md, under the mission that teaches them. "Server bay" is the name of a room, so it may stay.
+# LAN is taught in mission 1, so it is never too early. "Access point" moves to mission 8 once the cargo ship is built
+WORDS = {2: 'WAN|internet|earth', 3: 'router|modem', 4: r'wi-?fi|access point|signal|bars|password', 5: 'swap test|hardware',
+         6: r'settings?|null|hacker|hacked', 7: r'switch\w*|hub', 8: r'interference|noise|[\d.]*GHz',
+         9: r'IP|address\w*|192\.168[\d.]*|packets?|terminal|ping|reply|replies|timed out|\d*ms|servers?(?! bay)',
+         10: r'DHCP|leases?|range|by hand|manual entry|arp-scan|MAC|169\.254', 11: r'conflict|flag\w*|DUP|duplicate',
+         12: 'gateway', 13: 'guest', 14: 'provider|ISP|hops?|traceroute|broadband'}
+TAUGHT = {'tv': 3, 'fridge': 3, 'router': 4, 'modem': 4, 'ap': 4}  # from 13-missions.js: before these, the ship says it is for another day
 
 
 def later(level):
@@ -508,9 +517,6 @@ def words(g, level, *musts):
     for must in musts:
         assert must in text, f'the word check missed {must}, so it cannot be trusted'
     assert 'undefined' not in text
-
-
-WELCOME = ['Your desk', 'Killbots', 'Put it down', 'Ethernet cable', 'link light', 'Loud and clear', 'Mission complete']
 
 
 # the way somewhere: points to tap on the floor, or which arrow key to hold until when
@@ -594,20 +600,76 @@ def drag(g, touch, plug, to):
         g.pg.mouse.up()
 
 
+def to_port(g, how, port):
+    """Put the plug in the close-up of the box into one socket: drag it with a finger or the mouse, tap the socket, or use the arrow keys."""
+    if how == 'taps':
+        return g.press(f'[data-port={port}]')
+    if how == 'keys':
+        for _ in range(8):
+            if g.pg.evaluate('document.activeElement.dataset.port') == port:
+                return g.pg.keyboard.press('Enter')
+            g.pg.keyboard.press('ArrowRight')
+        raise AssertionError(f'the arrow keys never reached {port}')
+    g.wait(500)  # until the plug has sprung back from wherever it was let go
+    a, b = [g.pg.evaluate(f"(r => [r.x + r.width / 2, r.y + r.height / 2])(document.querySelector('{q}').getBoundingClientRect())")
+            for q in ('[data-plug]', f'[data-port={port}]' if port else '.ports')]
+    if not port:  # let go in mid-air, under the sockets
+        b = [b[0], b[1] + 70]
+    steps = [(a[0] + (b[0] - a[0]) * i / 8, a[1] + (b[1] - a[1]) * i / 8) for i in range(9)]
+    if how == 'finger':
+        finger = g.pg.context.new_cdp_session(g.pg)
+        send = lambda kind, *at: finger.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y} for x, y in at]})
+        send('touchStart', steps[0])
+        for q in steps[1:]:
+            send('touchMove', (q[0], q[1] + 40))  # a finger holds the plug from below, so that it can be seen
+        send('touchEnd')
+    else:
+        g.pg.mouse.move(*steps[0])
+        g.pg.mouse.down()
+        for q in steps[1:]:
+            g.pg.mouse.move(*q)
+        g.pg.mouse.up()
+
+
+def inside(g, thing, touch):
+    """Go to something in the shuttle with one box the way a child would, and use it: tap it, or walk there with the arrow keys and press E.
+    The laptop's table is in the middle of the floor, so the keys go round it."""
+    x, y = g.pg.evaluate(f'(s => [s.x, s.y])(suspectPacket.things.{thing})')
+    if touch:
+        g.wait(120)
+        g.pg.touchscreen.tap(*g.pg.evaluate(f'suspectPacket.toScreen({x}, {y - 40})'))
+        g.pg.wait_for_function("suspectPacket.mode === 'panel'", timeout=9000)
+        return g.wait(450)  # taps are ignored for 400 ms after a panel opens
+    s = g.state()
+    legs = [('x', 2806)] if s['y'] > 1070 and 2826 < s['x'] < 2970 and thing != 'desk' else []  # out from under the table first
+    legs += [('y', 1152), ('x', x)] if thing == 'desk' else [('y', 1060), ('x', x), ('y', y + 30)]
+    for axis, to in legs:
+        at = g.state()[axis]
+        if abs(at - to) > 14:
+            key = {'x': ('ArrowLeft', 'ArrowRight'), 'y': ('ArrowUp', 'ArrowDown')}[axis][to > at]
+            g.pg.keyboard.down(key)
+            g.pg.wait_for_function(f"suspectPacket.state.{axis} {'>' if to > at else '<'} {to + (-8 if to > at else 8)}", timeout=9000)
+            g.pg.keyboard.up(key)
+    g.wait(150)
+    g.pg.keyboard.press('e')
+    g.pg.wait_for_function("suspectPacket.mode === 'panel'", timeout=9000)
+    g.wait(450)
+
+
 def cables(browser):
-    """However fast the plugs go in, and whether they are dragged or tapped, the link light is only ever explained as the Ethernet
-    cable's, and the panel stays the same height."""
+    """However fast the plugs go in, and whether they are dragged or tapped, the panel stays the same height, the link light waits for the
+    box, and the box explains it and the word LAN."""
     cases = itertools.product(['recruit', 'operator'], [('net', 'power'), ('power', 'net')], [(0, False), (1400, False), (0, True)])
     size, way = itertools.cycle(['tablet', 'phone', 'upright', 'pane', 'laptop']), itertools.cycle(['finger', 'mouse', 'taps'])
     for (mode, (first, second), (wait, still)), z, how in share(zip(cases, size, way)):
         g = Game(browser, f'cables-{z}-{mode}-{first}-{"still" if still else "slow" if wait else "fast"}-{how}', *SIZES[z], how != 'mouse', mode,
                  mission='welcome', still=still, spy=SPY)
-        g.use('laptop')
+        g.use('desk')
         g.pg.wait_for_selector('.lap')
         g.wait(450)
         g.press('#send')
         g.press('#look')
-        box = lambda: g.pg.evaluate("['#panel', '#send'].map(q => document.querySelector(q).getBoundingClientRect()).map(r => [r.top, r.height])")
+        box = lambda: g.pg.evaluate("['#panel', '.row'].map(q => document.querySelector(q).getBoundingClientRect()).map(r => [r.top, r.height])")
         before = box()
         if how != 'taps':
             g.wait(450)  # the tap that opened the panel does not count
@@ -625,32 +687,40 @@ def cables(browser):
             assert g.state()['plugs'][k] == 1, f'{k} is in, {g.name}'
             assert box() == before, f'the panel jumped, {g.name}'
             g.wait(wait)
-        g.wait(1200)
+        g.wait(600)
         g.shot('both')
         assert box() == before, f'the panel jumped, {g.name}'
         assert g.pg.evaluate('(p => p.scrollHeight <= p.clientHeight)(document.querySelector("#panel"))'), f'it all fits, {g.name}'
-        ethernet, light, power = (
-            ('It carries messages.', 'See the green light?', 'That is the power cable. It brings electricity.') if mode == 'recruit' else
-            ('all the way to the server bay.', 'The green link light means', 'That is the power cable. It brings electricity'))
         flat = lambda t: re.sub(r'\s+', ' ', t)
-        for t in map(flat, g.pg.evaluate('[...seen]')):
-            assert light not in t or f'{ethernet} {light}' in t, f'the link light explained as something else, {g.name}: {t}'
-        for part in (ethernet, light, power):
+        for part in ('It carries messages.', 'That is the power cable. It brings electricity'):
             assert part in flat(g.text('#log')), f'"{part}" cannot be read, {g.name}'
+        assert 'link light' not in g.text('#log') and 'Not connected' in g.text('#status'), f'one end of a cable lights nothing, {g.name}'
+        assert g.pg.is_hidden('#send') and g.pg.is_visible('#box')
+        g.press('#box')
+        g.wait(450)
+        tall = lambda: g.pg.evaluate("(r => [r.top, r.height])(document.querySelector('#panel').getBoundingClientRect())")
+        before = tall()
+        if how != 'taps':
+            to_port(g, how, None)
+            assert not g.state()['ports'].get('laptop'), f'let go in mid-air: nothing changes, {g.name}'
+        to_port(g, how if how != 'taps' else 'taps', 'lan1')
+        assert 'in use' in g.text('#log') and not g.state()['ports'].get('laptop'), f'a socket that is in use, {g.name}'
+        to_port(g, how, 'lan3')
+        g.wait(500)
+        assert g.state()['ports']['laptop'] == 'lan3', g.name
+        g.shot('box')
+        assert tall() == before, f'the box panel jumped, {g.name}'
+        for part in ('link light', 'LAN', 'Local Area Network'):
+            assert part in flat(g.text('#log')), f'"{part}" cannot be read, {g.name}'
+        assert g.pg.evaluate('(p => p.scrollHeight <= p.clientHeight + 1)(document.querySelector("#panel"))') or z == 'phone', f'it all fits, {g.name}'
         g.done()
 
 
-def whole_planet(g):
-    """The planet off the bridge is drawn straight onto the screen, so it must not be cut off where the painted ship ends."""
-    for a, b in [((2330, -160), (2350, -160)), ((2250, -250), (2250, -270))]:
-        (x, y), (u, v) = [g.pg.evaluate(f'suspectPacket.toScreen({p[0]}, {p[1]})') for p in (a, b)]
-        seen = g.pg.evaluate("""p => p.map(([x, y]) => { const c = document.querySelector('#view'), k = c.width / innerWidth;
-            return [...c.getContext('2d').getImageData(x * k, y * k, 1, 1).data] })""", [[x, y], [u, v]])
-        assert seen[0][0] > 40 and max(abs(m - n) for m, n in zip(*seen)) < 12, f'the planet is cut off: {seen}'
+WELCOME = ['Your table', 'Put it down', 'Ethernet cable', 'link light', 'Local Area Network', 'Loud and clear', 'Mission complete']
 
 
 def welcome(browser):
-    """Level 1 from the airlock to the win card: both modes, five sizes, touch or keys alone, either cable first, with and without motion."""
+    """Mission 1 on the shuttle, to the win card: both modes, five sizes, touch or keys alone, either cable first, with and without motion."""
     cables(browser)
     for size, mode, touch, first, still, skip in share([
             ('tablet', 'recruit', True, 'net', False, False), ('tablet', 'operator', True, 'power', False, True),
@@ -660,7 +730,7 @@ def welcome(browser):
             ('phone', 'recruit', True, 'power', False, True), ('phone', 'operator', True, 'net', True, False)]):
         g = Game(browser, f'welcome-{size}-{mode}', *SIZES[size], touch, mode, start=False, still=still, spy=SPY)
         easy, kb = mode == 'recruit', g.pg.keyboard
-        assert 'Welcome Aboard' in g.text('.page h2'), 'a new player starts with level 1'
+        assert 'First Hello' in g.text('.page h2'), 'a new player starts with mission 1'
         g.press(f'[data-m={mode}]')
         if touch:
             g.press('#play')
@@ -669,20 +739,20 @@ def welcome(browser):
             kb.press('Enter')
         g.wait(300)
         g.shot('1-opening')
-        assert 'Juno' in g.text(), 'the opening panel says who is speaking'
+        assert 'Spool' in g.text() and 'Welcome aboard' in g.text(), 'the opening panel says who is speaking'
         if touch:
             g.press('#ok')
         else:
             kb.press('e')
         g.wait(700)
-        g.shot('2-airlock')
+        g.shot('2-door')
         assert len(g.text('#list').split('\n')) == 1, 'only the first step shows'
-        walk(g, touch)
+        assert not g.pg.evaluate('suspectPacket.hint'), 'nothing is in reach at the start'
+        inside(g, 'desk', touch)
         g.pg.wait_for_selector('.lap', timeout=12000)
         assert g.state()['tasks']['desk'] and not g.state()['carry']
         assert len(g.text('#list').split('\n')) == 2
         assert 'Battery 9%' in g.text() and 'Not connected' not in g.text()
-        g.wait(450)  # taps are ignored for 400 ms after a panel opens
         g.shot('3-laptop')
         go = (lambda s: g.press(s)) if touch else (lambda s: kb.press('Enter'))  # the keyboard must already be on the right button
         go('#send')
@@ -720,41 +790,61 @@ def welcome(browser):
         assert g.state()['plugs'] == {'power': 0, 'net': 0}
         assert g.pg.get_attribute(f'[data-plug={first}]', 'aria-pressed') == 'true', 'the plug stays picked'
         pick_(f'hole:{first}')
-        g.wait(1500)
+        g.wait(600)
         g.shot('6-first-cable')
-        assert ('link light' if first == 'net' else 'power cable') in g.text('#log')
-        assert ('Not connected' in g.text('#status')) == (first == 'power'), 'electricity alone does not connect it'
-        assert g.pg.is_disabled('#send')
+        assert ('Ethernet cable' if first == 'net' else 'power cable') in g.text('#log') and 'link light' not in g.text('#log')
+        assert 'Not connected' in g.text('#status'), 'one end of one cable connects nothing'
         if first == 'power':  # a socket first works too
             pick_(f'hole:{second}')
             pick_(f'plug:{second}')
         else:
             pick_(f'plug:{second}')
             pick_(f'hole:{second}')
-        g.wait(1500)
+        g.wait(600)
         g.shot('7-both-cables')
-        assert 'Connected' in g.text('#status') and '✓' in g.text('#status') and g.text('#log').count('cable') >= 1
-        assert not g.state()['off'] and len(g.text('#list').split('\n')) == 3
+        assert 'Not connected' in g.text('#status') and ('other end' in g.text('#log'))
+        assert not g.state()['tasks']['cables'], 'the Ethernet cable is only half in'
+        go('#box')
+        g.wait(450)
+        g.shot('8-box')
+        assert 'Find an empty socket' in g.text('#log') or 'Any empty socket' in g.text('#log')
+        if touch:
+            g.press('[data-port=wan]')
+            assert 'another day' in g.text('#log')
+            g.press('[data-port=lan4]')
+        else:
+            kb.press('ArrowLeft')  # from nowhere, to the last socket
+            assert g.pg.evaluate('document.activeElement.dataset.port') == 'wan'
+            kb.press('Enter')
+            assert 'another day' in g.text('#log')
+            to_port(g, 'keys', 'lan1')
+        assert 'in use' in g.text('#log') and not g.state()['ports'].get('laptop')
+        to_port(g, 'taps' if touch else 'keys', 'lan2')
+        g.wait(600)
+        g.shot('9-lit')
+        assert 'link light' in g.text('#log') and 'Local Area Network' in g.text('#log')
+        assert g.state()['tasks']['cables'] and len(g.text('#list').split('\n')) == 3
+        assert g.state()['tags']['lan'] == 1, 'LAN is on the box, and goes on the floor when the panel shuts'
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
         go('#send')
-        g.wait(500 if still else 1900)
-        assert g.mode() == 'watch' and 'Commander Juno' not in g.text('#feed'), 'the hello is still on its way'
-        g.shot('8-on-its-way')
+        g.wait(300)
+        assert g.state()['tags']['lan'] == 2
+        assert g.mode() == 'watch' and 'Loud and clear' not in g.text('#feed'), 'the hello is still on its way'
+        g.shot('10-on-its-way')
         if skip:
+            g.wait(300)  # not the press that sent it
             g.pg.touchscreen.tap(SIZES[size][0] / 2, SIZES[size][1] / 2) if touch else kb.press('x')
             g.wait(150)
         else:
             g.pg.wait_for_function("document.querySelector('#feed').innerText.includes('Loud and clear')", timeout=1500 if still else 6000)
-        assert 'Loud and clear' in g.text('#feed'), 'Juno answers'
+        assert 'Loud and clear' in g.text('#feed'), 'Spool answers'
         g.wait(900)
-        g.shot('9-hello')
-        if size == 'upright':
-            whole_planet(g)
+        g.shot('11-hello')
         g.pg.wait_for_selector('.medals', timeout=9000)
         g.wait(200)
-        g.shot('10-win')
+        g.shot('12-win')
         won = g.text()
-        assert 'First hello' in won and 'Missed' not in won and 'network' in won and ('Own up' in won) != easy
+        assert 'First hello' in won and 'Missed' not in won and 'network' in won and 'Local Area Network' in won and ('Own up' in won) != easy
         words(g, 1, *WELCOME)
         me, s = g.saved()['slots'][0], g.state()
         assert me['done']['welcome']['plays'] == 1 and 'mission' not in me
@@ -766,13 +856,14 @@ def welcome(browser):
             g.pg.focus('#ok')
             kb.press('Enter')
         g.wait(300)
-        assert g.state()['mission'] == 'boxes' and g.saved()['slots'][0]['mission'] == 'boxes'
-        assert 'Shuttle check' in g.text()
+        assert g.state()['mission'] == 'orders' and g.saved()['slots'][0]['mission'] == 'orders'
+        assert ('No news' if easy else 'Very quiet') in g.text()
         g.done()
 
 
 def quiet(browser):
-    """Poke everything on the ship in level 1. Only the desk, the crew and the toys say anything, and none of it uses a later word."""
+    """Poke everything on the shuttle in mission 1, and leave the laptop half done at each step. Nobody uses a later word, and it always
+    picks up where it was."""
     for mode in share(['recruit', 'operator']):
         g = Game(browser, 'quiet-' + mode, 1024, 768, True, mode, start=False, spy=SPY)
         g.press('#who')
@@ -783,47 +874,17 @@ def quiet(browser):
         # wait for Pip, not for the clock: the game runs slow when the computer is busy
         tip = lambda words: g.pg.wait_for_function("w => document.querySelector('#feed').innerText.includes(w)", arg=words, timeout=90000)
         tip('Tap the floor')
-        assert 8 < g.pg.evaluate('suspectPacket.state.walk') < 12, 'Pip helps somebody who is stuck'
-        for t in ['tv', 'console', 'fridge', 'router', 'modem', 'plates', 'book', 'server', 'scanner', 'ap', 'table']:
-            g.use(t)
-            assert g.mode() == 'play' and 'another day' in g.text('#feed'), t
-        assert g.text('#feed').count('another day') == 1, 'Pip does not go on about it'
-        for t in ['spool', 'ledger', 'latch', 'beacon', 'crumb', 'juno', 'chair', 'helm']:
-            g.use(t)
-            assert g.mode() == 'panel', t
-            if t == 'ledger':
-                assert 'R&D <b>Bo' in g.text()
-            if t == 'juno':
-                assert g.pg.evaluate('suspectPacket.things.juno.x') == 1985
-                g.shot('juno')
-            g.wait(450)
+        assert 8 < g.pg.evaluate('suspectPacket.state.idle') < 12, 'Pip helps somebody who is stuck'
+        for t, says in [('pilot', 'screen'), ('box', 'another day'), ('cargo', 'list of what we carry'), ('hatch', 'Sealed'), ('spool', 'Spool')]:
+            inside(g, t, True)
+            assert g.mode() == 'panel' and says in g.text(), (t, g.text())
+            if t == 'spool':
+                g.press('#q')
+                assert 'Devices joined together' in g.text()
             g.close()
-        g.use('dock')
-        assert 'Sealed' in g.text() and not g.pg.query_selector('#me')
-        g.close()
-        g.use('airlock')
-        assert g.pg.query_selector('#me') and 'empty space' in g.text()
-        g.close()
-        g.use('bots')
-        g.wait(450)
-        g.press('#dep')
-        g.close()
-        g.use('core')
-        g.shot('vega')
-        n = g.pg.locator('[data-q]').count()
-        assert n >= 3
-        for i in range(n):
-            g.wait(450)
-            g.press(f'[data-q="{i}"]')
-        g.wait(450)
-        g.close()
-        tip('orange arrow')
-        assert g.pg.evaluate('suspectPacket.state.walk') > 40, 'only for somebody who is lost'
-        g.press('#bMenu')
-        g.wait(450)
-        g.press('#ok')
-        # put the laptop down, then walk off half way: the desk must pick up where it was
-        g.use('laptop')
+        g.shot('poked')
+        # put the laptop down, then walk off half way: the table must pick up where it was
+        inside(g, 'desk', True)
         g.pg.wait_for_selector('.lap')
         g.wait(450)
         for s in ['#send', '#look', '[data-plug=power]', '[data-hole=power]', '#x']:
@@ -831,26 +892,165 @@ def quiet(browser):
             g.wait(450)
         g.shot('half-way')
         assert g.mode() == 'play'
-        g.use('laptop')
+        inside(g, 'desk', True)
         assert 'Round socket' not in g.text() and 'Square socket' in g.text() and 'Not connected' in g.text()
         assert g.text('.wires').count('Plugged in') == 1
-        g.wait(450)
         for s in ['[data-plug=net]', '[data-hole=net]', '#x']:
-            g.press(s)  # closed before the light comes on
+            g.press(s)  # closed before the other end is in
         g.wait(450)
-        g.use('laptop')
-        assert '✓ Connected' in g.text() and 'ready to go' in g.text()
+        inside(g, 'desk', True)
+        assert g.pg.locator('.ports').count() == 1, 'the table goes straight to the box, the one thing left to do'
+        g.press('#x')
+        g.resume()  # loaded again with the cable half in
+        inside(g, 'desk', True)
+        g.press('[data-port=lan3]')
         g.wait(450)
-        g.press('#send')
+        for _ in range(3):  # three quick taps on Send hello send one hello
+            g.pg.evaluate("document.querySelector('#send')?.click()")
         g.pg.wait_for_selector('.medals', timeout=15000)
-        words(g, 1, *WELCOME)
+        assert g.text('#feed').count('Loud and clear') == 1
+        words(g, 1, 'Loud and clear', 'Mission complete')  # what was read before the page was loaded again is not in the list
         g.press('#home')
         g.wait(200)
-        assert '✓ Cleared' in g.text('[data-pick]:has-text("Welcome Aboard")')
+        assert '✓ Cleared' in g.text('[data-pick]:has-text("First Hello")')
         g.press('[data-mission=stolen]')
         g.start()
-        assert g.pg.evaluate('suspectPacket.things.juno.x') == 1310, 'the crew go back to their places'
+        assert g.pg.evaluate('suspectPacket.things.spool.x') != 2722, 'the crew go back to their places'
         g.done()
+
+
+COME_IN = ['Your laptop', 'Message Earth', 'Where is the trouble?', 'Local Area Network', 'Wide Area Network', 'line from outside', 'Beacon',
+           'Mission complete']
+
+
+def orders(browser):
+    """Mission 2, Come In, Earth: both modes, five sizes, touch or keys alone, a right or wrong guess and socket, a replay, and an impatient
+    player who closes things half way and loads the page again."""
+    cases = [('tablet', 'recruit', True, 1, True, False, False), ('laptop', 'operator', False, 0, False, False, False),
+             ('upright', 'operator', True, 0, True, True, False), ('pane', 'recruit', False, 1, True, False, True),
+             ('phone', 'recruit', True, 0, False, False, True), ('phone', 'operator', True, 1, True, True, False),
+             ('laptop', 'recruit', False, 1, False, True, False), ('upright', 'recruit', True, 0, False, False, 'impatient'),
+             ('tablet', 'operator', False, 1, True, False, True), ('pane', 'operator', True, 0, False, False, 'impatient')]
+    for size, mode, touch, guessed, wrong, still, replay in share(cases):
+        impatient = replay == 'impatient'
+        g = Game(browser, f'orders-{size}-{mode}-{"impatient" if impatient else "again" if replay else "first"}', *SIZES[size], touch, mode,
+                 start=False, still=still, spy=SPY)
+        if replay is True:  # somebody who has cleared it before
+            g.load(f"""localStorage.setItem('{KEY}', JSON.stringify({{slot:0,sound:false,timer:false,read:false,slots:[{{name:'Patch',color:0,gear:0,
+              mode:'{mode}',xp:200,done:{{welcome:{{best:60,plays:1}},orders:{{best:90,plays:1}}}}}},{{name:'Bo',color:1,gear:1,mode:'recruit',xp:0,done:{{}}}}]}}))""")
+        easy, kb = mode == 'recruit', g.pg.keyboard
+        g.press(f'[data-m={mode}]')
+        g.press('[data-mission=orders]')
+        g.press('#play')
+        g.wait(300)
+        assert ('No news' if easy else 'Very quiet') in g.text()
+        g.shot('1-opening')
+        g.press('#ok') if touch else kb.press('e')
+        g.wait(600)
+        g.shot('2-quiet')
+        s = g.state()
+        assert s['ports'] == {'pilot': 'lan1', 'cargo': 'lan4', 'laptop': 'lan2'} and s['tags']['wan'] == 0 and s['door'] == 'open'
+        assert len(g.text('#list').split('\n')) == 1
+        assert not any('WAN' in t for t in g.pg.evaluate('[...seen]')), 'the word WAN waits until the box has been looked at'
+        inside(g, 'desk', touch)
+        assert 'Message Earth' in g.text()
+        tap = (lambda s: g.press(s)) if touch else (lambda s: (g.pg.focus(s), kb.press('Enter')))
+        if impatient:
+            for _ in range(3):  # three quick taps send one message
+                g.pg.evaluate("document.querySelector('[data-to=cargo]')?.click()")
+        else:
+            tap('[data-to=cargo]')
+        g.wait(300)
+        assert g.mode() == 'watch'
+        g.pg.wait_for_selector('#log', timeout=15000)
+        assert ('It arrived' if easy else 'Delivered') in g.text('#log')
+        g.wait(450)
+        tap('[data-to=earth]')
+        g.pg.wait_for_selector('#panel .chart', timeout=15000)
+        g.shot('3-sent')
+        assert ('It stopped at the box' if easy else 'went no further') in g.text('#log')
+        assert '✓ arrives' in g.text('.chart') and '✕ stops' in g.text('.chart')
+        g.wait(450)
+        tap('#ok')
+        assert 'Where is the trouble?' in g.text()
+        if impatient:  # shut without answering: the laptop asks again
+            g.press('#x')
+            inside(g, 'desk', touch)
+            assert 'Where is the trouble?' in g.text()
+        g.wait(450)  # a double tap on what led here is not an answer
+        g.press(f'[data-pick="{guessed}"]')
+        g.wait(300)
+        assert g.state()['tasks']['send'] and g.state()['guess'] == guessed
+        if g.mode() == 'panel':
+            g.close()
+        if impatient:
+            g.resume()
+        inside(g, 'box', touch)
+        g.shot('4-look')
+        t = g.text()
+        assert 'Local Area Network' in t and 'Wide Area Network' in t and ('Light off' in t)
+        assert ('called it' if guessed else 'Surprised') in t.replace('Called', 'called'), t
+        assert g.state()['tags']['wan'] == 1
+        g.close()
+        assert g.state()['tags']['wan'] == 2, 'WAN goes up beside Earth once the panel is shut'
+        inside(g, 'spool', touch)
+        g.press('#q')
+        assert 'LAN means Local Area Network. That is the small one, on board. WAN means Wide Area Network. That is the big one, outside.' in g.text()
+        g.close()
+        inside(g, 'box', touch)
+        g.shot('5-plug')
+        how = 'finger' if touch and size in ('tablet', 'phone') else 'taps' if touch else 'keys' if size == 'laptop' else 'mouse'
+        if wrong:
+            to_port(g, how, 'lan3')
+            g.wait(300)
+            assert g.state()['ports']['line'] == 'lan3' and ('nothing happens' if easy else 'nothing lights up') in g.text('#log')
+            g.shot('6-wrong')
+            if impatient:  # shut with the line in the wrong socket: it stays where it was put
+                g.press('#x')
+                g.resume()
+                assert g.state()['ports']['line'] == 'lan3'
+                inside(g, 'box', touch)
+        to_port(g, how, 'lan1')
+        assert 'in use' in g.text('#log')
+        to_port(g, how, 'wan')
+        g.wait(400)
+        assert g.state()['ports']['line'] == 'wan' and 'Click' in g.text('#log') and g.state()['tasks']['plug']
+        g.shot('7-plugged')
+        tap('#ok')
+        if impatient:
+            g.resume()  # loaded again before the message comes down the line: it comes all the same
+        g.pg.wait_for_function("suspectPacket.mode === 'watch'", timeout=9000)
+        g.wait(800)
+        g.shot('8-incoming')
+        g.pg.wait_for_selector('#panel:has-text("Beacon")', timeout=20000)
+        g.shot('9-call')
+        t = g.text()
+        assert 'killbots' in t and 'breakfast' in t
+        assert ('From Earth' in t) == (replay is True), 'on a replay, something else came in first'
+        g.wait(450)
+        tap('#ok')
+        g.pg.wait_for_selector('.medals', timeout=9000)
+        g.wait(200)
+        g.shot('10-win')
+        won = g.text()
+        assert 'Line open' in won and 'Missed' not in won and 'internet' in won and 'WAN' in won and ('Own up' in won) != easy
+        words(g, 2, *(COME_IN[-2:] if impatient else COME_IN))  # what was read before the page was loaded again is not in the list
+        me = g.saved()['slots'][0]
+        assert me['done']['orders']['plays'] == (2 if replay is True else 1)
+        print(f"     orders {size} {mode}: {g.state()['time']:.0f} s on the clock")
+        g.press('#ok')
+        g.wait(300)
+        assert g.state()['mission'] == 'boxes' and 'Shuttle check' in g.text()
+        g.done()
+
+
+def whole_planet(g):
+    """The planet off the bridge is drawn straight onto the screen, so it must not be cut off where the painted ship ends."""
+    for a, b in [((2330, -160), (2350, -160)), ((2250, -250), (2250, -270))]:
+        (x, y), (u, v) = [g.pg.evaluate(f'suspectPacket.toScreen({p[0]}, {p[1]})') for p in (a, b)]
+        seen = g.pg.evaluate("""p => p.map(([x, y]) => { const c = document.querySelector('#view'), k = c.width / innerWidth;
+            return [...c.getContext('2d').getImageData(x * k, y * k, 1, 1).data] })""", [[x, y], [u, v]])
+        assert seen[0][0] > 40 and max(abs(m - n) for m, n in zip(*seen)) < 12, f'the planet is cut off: {seen}'
 
 
 SOCKETS = {'pilot': (2776, 975), 'cargo': (3080, 975), 'router': (2846, 943), 'modem': (2954, 944)}  # the link lights on the wall of the shuttle
@@ -1034,7 +1234,7 @@ def boxes(browser):
         won = g.text()
         assert 'Two boxes' in won and 'Missed' not in won and 'internet' in won and ('Own up' in won) != easy
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
-        words(g, 2, 'Pilot computer', 'Earth', 'This is the modem', 'What will still arrive', 'find out', 'Where do you look first', 'Mission complete',
+        words(g, 3, 'Pilot computer', 'Earth', 'This is the modem', 'What will still arrive', 'find out', 'Where do you look first', 'Mission complete',
               *(['Box 2', 'You called it' if guess == 'right' else 'Most people are'] if easy else ['translator']))
         me, s = g.saved()['slots'][0], g.state()
         assert me['done']['boxes']['plays'] == 1 and me['xp'] == (100 if easy else 150)
@@ -1054,7 +1254,7 @@ def boxes(browser):
 
 
 def shuttle(browser):
-    """Poke everything in level 2 at the wrong moment, leave things half way, and peek. No later word shows, and it always picks up where it was."""
+    """Poke everything in mission 3 at the wrong moment, leave things half way, and peek. No later word shows, and it always picks up where it was."""
     spy = SPY + """;(() => { const make = document.createElement; window.canvases = [];
         document.createElement = function (k) { const e = make.apply(this, arguments); if (k === 'canvas') canvases.push(e); return e } })()"""
     for mode in share(['recruit', 'operator']):
@@ -1150,7 +1350,7 @@ def shuttle(browser):
         g.wait(450)
         g.pg.keyboard.press('e')
         g.pg.wait_for_selector('.medals', timeout=9000)
-        words(g, 2, 'Pilot computer', 'No peeking!', 'Tour later', 'Last message', 'Mission complete')
+        words(g, 3, 'Pilot computer', 'No peeking!', 'Tour later', 'Last message', 'Mission complete')
         big = g.pg.evaluate('canvases.map(c => c.width * c.height)')
         assert len(big) >= 3 and max(big) <= 16777216, f'an older iPad refuses a canvas this big: {big}'
 
@@ -1396,7 +1596,7 @@ def strings(browser):
         won, s = g.text(), g.state()
         assert 'No strings' in won and 'Missed' not in won and 'Own up' in won and 'Field mission' in won and s['wrong'] == 0
         assert ('even to reach the next room' in won) == easy and ('in a straight line' in won) != easy
-        words(g, 3, 'Beacon', 'Wi-Fi access point', 'Router', 'Modem', 'Patrol Ship', 'Signal check', 'Strong', 'Crumb', 'Wi-Fi is not the internet', 'Mission complete')
+        words(g, 4, 'Beacon', 'Wi-Fi access point', 'Router', 'Modem', 'Patrol Ship', 'Signal check', 'Strong', 'Crumb', 'Wi-Fi is not the internet', 'Mission complete')
         me = g.saved()['slots'][0]
         assert me['done']['strings']['plays'] == 1 and me['xp'] == (100 if easy else 150)
         print(f"     strings {size} {mode}: {s['time']:.0f} s on the clock")
@@ -1408,7 +1608,7 @@ def strings(browser):
 
 
 def radio(browser):
-    """Poke everything in level 3 at the wrong moment, leave each step half way, reload in the middle, tap three times, turn the screen."""
+    """Poke everything in mission 4 at the wrong moment, leave each step half way, reload in the middle, tap three times, turn the screen."""
     for mode in share(['recruit', 'operator']):
         g = Game(browser, 'radio-' + mode, 1180, 820, True, mode, mission='strings', spy=SPY)
         easy, kb = mode == 'recruit', g.pg.keyboard
@@ -1429,7 +1629,7 @@ def radio(browser):
 
         def reload(*musts):
             """The list of what has been read goes with the page, so check it first."""
-            words(g, 3, *musts)
+            words(g, 4, *musts)
             g.resume()
 
         def poke():
@@ -1624,7 +1824,7 @@ def radio(browser):
         reload('Plug it back in')  # in the middle of the goodbye
         g.pg.wait_for_selector('.medals', timeout=12000)
         assert g.state()['carry'] == '' and g.state()['wrong'] == 0
-        words(g, 3, 'Mission complete')
+        words(g, 4, 'Mission complete')
         press('#home')
         g.wait(200)
         assert '✓ Cleared' in g.text('[data-pick]:has-text("No Strings")')
@@ -1648,7 +1848,7 @@ def radio(browser):
 
 
 class Bench:
-    """The test bench in level 4, worked with a finger, a mouse, taps or keys."""
+    """The test bench in mission 5, worked with a finger, a mouse, taps or keys."""
 
     def __init__(self, g, how):
         self.g, self.how, self.up = g, how, dict.fromkeys(('device', 'cable', 'socket'), 0)
@@ -1871,7 +2071,7 @@ def plug(browser):
         assert 'Fault found' in won and ('Missed: clean call' in won) == wrong and 'No hints' in won and 'Own up' in won and 'Field mission' in won
         assert ('carry the spares' in won) != easy and 'unknown\nnice cable.' in won
         assert s['c']['culprit'] == 'cable' and not s['off'] and s['phase'] == 'won'
-        words(g, 4, 'Spool', 'Smart fridge', 'swap test', 'hardware' if easy else 'Hardware', 'Plug it in', 'Link light on', 'Fridge’s socket', 'Crumb', 'Not plugged in', 'nice cable.')
+        words(g, 5, 'Spool', 'Smart fridge', 'swap test', 'hardware' if easy else 'Hardware', 'Plug it in', 'Link light on', 'Fridge’s socket', 'Crumb', 'Not plugged in', 'nice cable.')
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
         me = g.saved()['slots'][0]
         assert me['done']['plug']['plays'] == 1 and me['xp'] == (200 if easy else 250) - 50 * wrong
@@ -1973,7 +2173,7 @@ def faults(browser):
         g.pg.wait_for_selector('.medals', timeout=9000)
         g.shot('7-win')
         assert f'nice {short if culprit == "device" else culprit}.' in g.text()
-        words(g, 4, name, 'Crumb', 'Link light on', 'unknown')
+        words(g, 5, name, 'Crumb', 'Link light on', 'unknown')
         stories = {'fridge': 'yoghurt', 'tv': 'star map', 'console': 'score table', 'laptop': 'supper'}
         told = '\n'.join(g.pg.evaluate('[...seen]'))
         assert [d for d in stories if stories[d] in told.lower()] == [device], 'a line from another device’s story'
@@ -2027,7 +2227,7 @@ def swaps(browser):
             kb.up('ArrowLeft')
 
         def reload(*musts):
-            words(g, 4, *musts)
+            words(g, 5, *musts)
             g.resume()
 
         def bench():
@@ -2189,7 +2389,7 @@ def swaps(browser):
         g.wait(300)
         assert g.mode() == 'watch' and g.state()['fixed']
         g.pg.wait_for_selector('.medals', timeout=12000)
-        words(g, 4, 'Done', 'nice cable.')
+        words(g, 5, 'Done', 'nice cable.')
         assert 'Missed: clean call' in g.text() and ('Missed: no hints' in g.text()) == easy and 'nice cable.' in g.text()
         g.shot('5-win')
         press('#home')
@@ -2229,7 +2429,7 @@ def culprits(browser):
     suspect that is not on the ship, no Null, and as many hints as the level gives."""
     html, extra, spot = PAGE.read_text(), (ROOT / 'tests' / 'two-faults.js').read_text(), '/* ---------- input ---------- */'
     page = Path(tempfile.mkdtemp()) / 'index.html'
-    for level, mode, hints in share([(None, 'recruit', 2), (11, 'recruit', 1), (13, 'recruit', 0), (None, 'operator', 0)]):
+    for level, mode, hints in share([(None, 'recruit', 2), (12, 'recruit', 1), (15, 'recruit', 0), (None, 'operator', 0)]):
         page.write_text(html.replace(spot, extra.replace("name: 'Two Faults',", f"name: 'Two Faults', {f'level: {level},' if level else ''}") + spot))
         g = Game(browser, f'culprits-{level}-{mode}', 1180, 820, True, mode, page=page, start=False)
         press = lambda *sels: [(g.wait(450), g.press(q)) for q in sels]
@@ -2283,11 +2483,14 @@ def wording(browser):
     """The ship's own panels in a level that nobody has written yet: only words taught by then, though everything can be poked."""
     html, extra, spot = PAGE.read_text(), (ROOT / 'tests' / 'loose-cable.js').read_text(), '/* ---------- input ---------- */'
     page = Path(tempfile.mkdtemp()) / 'index.html'
-    for level, mode in share([*itertools.product([4, 6], ['recruit', 'operator'])]):  # before and after LAN and WAN, and neither knows packets
+    for level, mode in share([*itertools.product([2, 4, 8], ['recruit', 'operator'])]):  # before the big ship's things are taught, and two before packets
         page.write_text(html.replace(spot, extra.replace("name: 'Loose Cable',", f"name: 'Loose Cable', level: {level},") + spot))
         g = Game(browser, f'wording-{level}-{mode}', 1180, 820, True, mode, page=page, mission='loose', spy=SPY)
         for thing in ['router', 'ap', 'fridge', 'tv', 'bots', 'spool', 'modem', 'core']:
             g.use(thing)
+            if level < TAUGHT.get(thing, 0) and thing != 'fridge':  # too early to say what it is. The fridge is this mission's own
+                assert g.mode() == 'play' and 'another day' in g.text('#feed'), thing
+                continue
             assert g.mode() == 'panel', thing
             g.wait(450)
             if thing == 'modem':
@@ -2302,8 +2505,7 @@ def wording(browser):
                 g.press(f'[data-q="{i}"]')
                 g.wait(450)
             g.close()
-        words(g, level, 'Link to Earth is down', 'Link to Earth restored', 'What is Wi-Fi?',
-              *(['two networks', 'WAN traffic'] if level > 4 else ['stands between the ship’s own devices']))
+        words(g, level, *(['another day', 'Spool'] if level < 3 else ['Link to Earth is down', 'Link to Earth restored', 'What is Wi-Fi?', 'two networks', 'WAN traffic']))
         g.done()
 
 
@@ -2332,7 +2534,7 @@ def explore(browser):
         g.press('#bMenu')
         g.press('#home')
         assert g.mode() == 'title' and g.pg.locator('[data-pick="explore"]').count() == 0
-        assert '0 of 13' in g.text('.who') and 'Start: Welcome Aboard' in g.text('#next'), 'looking round is not progress'
+        assert '0 of 15' in g.text('.who') and 'Start: First Hello' in g.text('#next'), 'looking round is not progress'
         g.done()
 
 
@@ -2358,12 +2560,12 @@ def title(browser):
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
         rows = g.pg.locator('[data-pick]')
         n = rows.count()
-        assert n == 14, n  # 13 levels and the case with no level
-        assert g.pg.locator('.pips i').count() == 13
+        assert n == 16, n  # 15 missions and the case with no level
+        assert g.pg.locator('.pips i').count() == 15
         cleared = 0 if fresh else 3
-        assert f'{cleared} of 13' in g.text('.who')
+        assert f'{cleared} of 15' in g.text('.who')
         assert g.pg.locator('.pips i.on').count() == cleared
-        assert ('Start' if fresh else 'Continue') in g.text('#next') and ('Welcome Aboard' if fresh else 'Plug It In') in g.text('#next')
+        assert ('Start' if fresh else 'Continue') in g.text('#next') and ('First Hello' if fresh else 'Come In, Earth') in g.text('#next')
         # every mission in turn: its page says what it is, and only a built one can be started
         for i in range(n):
             row = rows.nth(i)
@@ -2397,7 +2599,7 @@ def title(browser):
         g.press('#who')
         g.press('[data-slot="1"]')
         g.press('#done')
-        assert 'Operator mode' in g.text('.who') and '0 of 13' in g.text('.who')
+        assert 'Operator mode' in g.text('.who') and '0 of 15' in g.text('.who')
         g.press('[data-m=recruit]')
         assert 'Recruit mode' in g.text('.who') and g.saved()['slots'][1]['mode'] == 'recruit'
         # Continue starts the first mission that has not been cleared
@@ -2416,8 +2618,8 @@ def title(browser):
     assert g.text('.page h2') == 'Two Boxes' and g.pg.evaluate('document.activeElement.dataset.pick') == 'boxes'
     for _ in range(3):
         kb.press('ArrowDown')
-    assert g.text('.page h2') == 'The Sorting Room', 'the arrow keys move through the list, and show each page'
-    assert g.pg.evaluate('document.activeElement.dataset.pick') == 'n5'
+    assert g.text('.page h2') == 'Autopilot Offline', 'the arrow keys move through the list, and show each page'
+    assert g.pg.evaluate('document.activeElement.dataset.pick') == 'n6'
     kb.press('Enter')
     assert g.mode() == 'title', 'a mission that is not built cannot be started'
     kb.press('ArrowUp')
@@ -2430,12 +2632,12 @@ def title(browser):
     g = Game(browser, 'title-old', 1024, 768, True, page=page, start=False)
     g.load(SAVE % 'operator')
     assert 'Stolen Address' in g.text('.who') and 'Best time' in g.text('.who') and '6:40' in g.text('.who')
-    assert '1 of 13' in g.text('.who')
+    assert '1 of 15' in g.text('.who')
     g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, boxes, shuttle, strings, radio, plug, faults, swaps, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore)}
-CUT = {'playthrough': 2, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'shuttle': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'wording': 2, 'doors': 3, 'prompts': 5, 'culprits': 2}  # how many parts to play side by side
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, boxes, shuttle, strings, radio, plug, faults, swaps, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore)}
+CUT = {'playthrough': 2, 'orders': 5, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'shuttle': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'wording': 3, 'doors': 3, 'prompts': 6, 'culprits': 2}  # how many parts to play side by side
 
 
 def play(job):

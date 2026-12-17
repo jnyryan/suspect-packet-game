@@ -1,8 +1,8 @@
-/* ---------- mission: Welcome Aboard. Carry the laptop to your desk, plug it in, send Juno a hello ---------- */
+/* ---------- mission: First Hello. On the shuttle: put the laptop on the table, plug it into the box, send Spool a hello ---------- */
 {
   const CABLES = ['power', 'net'],
-    joined = () => !!S.plugs.net,
-    allIn = () => CABLES.every((k) => S.plugs[k]);
+    joined = () => boxLinks().lit.laptop, // both ends of the Ethernet cable are in
+    allIn = () => CABLES.every((k) => S.plugs[k]) && joined();
 
   /* ---- the laptop's screen ---- */
   const battery = () => {
@@ -15,19 +15,19 @@
   function laptopPanel() {
     const tried = S.tried && !joined();
     show(
-      `<h2 style="padding-right:54px">Your laptop</h2><div class="lap${tried ? ' stuck' : ''}"><div class="status">${battery()}${S.tried || joined() ? link() : ''}</div><div class="mail"><svg viewBox="0 0 60 44" aria-hidden="true"><rect x="3" y="3" width="54" height="38" rx="5" fill="#fff6e0" stroke="#0c1210" stroke-width="4"/><path d="M5 7l25 19L55 7" fill="none" stroke="#0c1210" stroke-width="4" stroke-linejoin="round"/></svg><p>To: Juno<br><b>Hello!</b></p></div></div><p class="tip" id="log">${
+      `<h2 style="padding-right:54px">Your laptop</h2><div class="lap${tried ? ' stuck' : ''}"><div class="status">${battery()}${S.tried || joined() ? link() : ''}</div><div class="mail"><svg viewBox="0 0 60 44" aria-hidden="true"><rect x="3" y="3" width="54" height="38" rx="5" fill="#fff6e0" stroke="#0c1210" stroke-width="4"/><path d="M5 7l25 19L55 7" fill="none" stroke="#0c1210" stroke-width="4" stroke-linejoin="round"/></svg><p>To: Spool<br><b>Hello!</b></p></div></div><p class="tip" id="log">${
         joined()
           ? 'Everything is plugged in. Your hello is ready to go.'
           : tried
             ? both(
                 '<b>Not connected.</b> Nothing is plugged in, so your hello has no way out.',
-                '<b>Not connected.</b> The laptop works, but nothing joins it to the ship. Your hello has no way out.',
+                '<b>Not connected.</b> The laptop works, but nothing joins it to the shuttle. Your hello has no way out.',
               )
             : both(
-                'It is running on its battery. Try sending Juno a hello.',
-                'It is running on battery, 9% left. Try sending Juno a hello.',
+                'It is running on its battery. Try sending Spool a hello.',
+                'It is running on battery, 9% left. Try sending Spool a hello.',
               )
-      }</p><div class="row">${tried ? btn('look', 'Look behind the desk', 1) : btn('send', 'Send hello', 1)}${READ()}</div>`,
+      }</p><div class="row">${tried ? btn('look', 'Find the cables', 1) : btn('send', 'Send hello', 1)}${READ()}</div>`,
     );
     if (tried) $('#look').onclick = plugPanel;
     else
@@ -155,21 +155,24 @@
             )
           : '')
       : both(
-          'Click! That is an <b>Ethernet cable</b>. It carries messages.',
-          'Click. That is an <b>Ethernet cable</b>. It carries messages. This one runs all the way to the server bay.',
+          'That is an <b>Ethernet cable</b>. It carries messages.',
+          'That is an <b>Ethernet cable</b>. It carries messages.',
         ) +
         (lit
           ? both(
               ' See the green light? That is the <b>link light</b>. The cable works, and something is awake at the other end.',
               ' The green <b>link light</b> means the laptop can feel something turned on at the far end.',
             ) + (alone ? both(' Now the battery, before it runs out.', ' Now the power, before the battery dies.') : '')
-          : '');
+          : both(
+              ' Now the other end needs somewhere to go.',
+              ' One end is in. The other end is loose, so there is still no light.',
+            ));
   function plugPanel() {
     const part = { plug: null, hole: null }, // what is picked so far
       since = {}, // when each plug went in, or bumped against the wrong socket
       order = CABLES.filter((k) => S.plugs[k]); // what is in, first one first
-    let lit = joined(), // the light comes on a moment after the click
-      bump = ''; // what to say about a wrong socket
+    const lit = joined(); // only the box can light it, and the box has its own panel
+    let bump = ''; // what to say about a wrong socket
     /* always worked out from what is in, so a quick player cannot get one cable's words mixed up with the other's */
     const words = (on, light) => on.map((k) => `<p>${about(k, on.length === 1, light)}</p>`).join('');
     const cards = [
@@ -179,13 +182,14 @@
       ['hole', 'power'],
     ];
     show(
-      `<h2 style="padding-right:54px">Two plugs, two sockets</h2><div class="status" id="status"></div><div class="wires"><canvas aria-hidden="true"></canvas>${cards.map(([a, k]) => `<button data-${a}="${k}" aria-pressed="false"><span></span></button>`).join('')}</div><div class="tip words"><div id="log" aria-live="polite"></div><div class="most" aria-hidden="true">${words(CABLES, true)}</div></div><div class="row">${btn('send', 'Send hello', 1)}${READ()}</div>`,
+      `<h2 style="padding-right:54px">Two plugs, two sockets</h2><div class="status" id="status"></div><div class="wires"><canvas aria-hidden="true"></canvas>${cards.map(([a, k]) => `<button data-${a}="${k}" aria-pressed="false"><span></span></button>`).join('')}</div><div class="tip words"><div id="log" aria-live="polite"></div><div class="most" aria-hidden="true">${[true, false].map((on) => words(CABLES, on)).reduce((a, b) => (b.length > a.length ? b : a))}</div></div><div class="row">${btn('box', 'Plug in the other end', 1)}${btn('send', 'Send hello', 1)}${READ()}</div>`,
       { wide: 1 },
     );
     const at = (a, k) => panel.querySelector(`[data-${a}="${k}"]`),
       label = (a, k) => (a === 'hole' && S.plugs[k] ? '✓ Plugged in' : NAME[a][k]),
       log = $('#log');
     $('#send').onclick = send;
+    $('#box').onclick = boxPanel;
 
     function paint() {
       $('#status').innerHTML = battery() + link(lit);
@@ -201,7 +205,9 @@
         (bump && `<p>${bump}</p>`) ||
         words(order, lit) ||
         `<p>${both('Drag each plug across to the socket it fits.', 'Drag each plug across to its socket. Go by the shape.')}</p>`;
-      $('#send').disabled = !allIn() || !lit;
+      $('#send').disabled = !allIn();
+      $('#box').hidden = !S.plugs.net || lit;
+      $('#send').hidden = !$('#box').hidden;
     }
     function choose(a, k, dropped) {
       if (S.plugs[k]) return;
@@ -235,20 +241,6 @@
       tone(1900, 0.03, click, 'square', 0.07);
       tone(950, 0.05, click + 0.045, 'square', 0.08);
       if (k === 'power') tone(110, 0.5, click + 0.1, 'triangle', 0.1, 220);
-      else {
-        delete S.off.laptop;
-        setTimeout(
-          () => {
-            if (!log.isConnected) return;
-            lit = true;
-            since.lit = t;
-            [880, 1319].forEach((f, i) => tone(f, 0.6, i * 0.12, 'triangle', 0.13));
-            paint();
-            next();
-          },
-          still ? 0 : 900,
-        );
-      }
       if (allIn()) taskDone('cables');
       list();
       paint(); // before next(), which cannot move to a button that is still disabled
@@ -259,7 +251,7 @@
       if (!panel.contains(document.activeElement) || document.activeElement === panel) return;
       const k = CABLES.find((c) => !S.plugs[c]);
       if (k) at('plug', k).focus({ preventScroll: true });
-      else if (lit) $('#send').focus({ preventScroll: true });
+      else $(lit ? '#send' : '#box').focus({ preventScroll: true });
     }
     /* drag a plug to a socket. Or tap one and then the other, which is also how the keyboard does it */
     const box = panel.querySelector('.wires'),
@@ -344,7 +336,7 @@
       // the ship's wall
       R(g, -10, -10, wall + 10, h + 20, 0, '#3a4641', 4);
       P(g, `M${wall - 7} 0V${h}`, null, 3, '#ffffff1c');
-      T(g, 'Ship', wall / 2, 18, 15, '#b9c6b6');
+      T(g, 'Shuttle', wall / 2, 18, 15, '#b9c6b6');
       // the laptop: its side, with the sockets in, and the edge of its keys
       R(g, face, 4, w - face + 30, h - 8, 16, '#59665f', 5);
       if (keys) {
@@ -429,7 +421,13 @@
             : `M${ax} ${ay}C${ax + reach} ${ay + slack} ${bx - reach} ${by + slack} ${bx} ${by}`;
         if (home) draw(bx, by, PUSHED[k][0]);
         WIRE[k](g, d, home);
-        draw(wall / 2 - 2 * s, yy, PLATE[k]);
+        if (k === 'net' && !ports().laptop)
+          draw(wall / 2 + 8 * s, yy, (g) => {
+            g.rotate(Math.PI); // its far end, loose, waiting for the box
+            g.scale(0.7, 0.7);
+            PLUG.net(g);
+          });
+        else draw(wall / 2 - 2 * s, yy, PLATE[k]);
         if (home) draw(bx, by, PUSHED[k][1]);
         else draw(q.x + dx, q.y + dy, PLUG[k]);
       }
@@ -450,70 +448,156 @@
     })();
   }
 
+  /* ---- the box: the other end of the Ethernet cable ---- */
+  const LIGHT = () =>
+      both(
+        'Click! Two lights came on. That is the <b>link light</b>. The cable works, and something is awake at the other end.',
+        'Click. The <b>link light</b> is on at both ends. Each end can feel something turned on at the other.',
+      ),
+    LAN = () =>
+      both(
+        'See the letters? <b>LAN</b> means <b>Local Area Network</b>. That is the small network, here on board. You are part of it now.',
+        'The label says <b>LAN</b>, for <b>Local Area Network</b>. Local means nearby: everything joined together on board.',
+      );
+  function boxPanel() {
+    socketPanel({
+      title: 'The box',
+      cable: 'laptop',
+      ask: both(
+        'Every cable on board ends at this box. Find an empty socket.',
+        'Every cable on board ends at this box. Any empty socket on this side will do.',
+      ),
+      most: [`${LIGHT()}</p><p>${LAN()}`],
+      refuse: (k) => k === 'wan' && 'That is a job for another day.',
+      said() {
+        S.tags.lan = 1;
+        after = () => (S.tags.lan = 2); // the word goes on the floor too, once the panel is shut
+        if (allIn()) taskDone('cables');
+        return { text: `${LIGHT()}</p><p>${LAN()}`, end: true };
+      },
+      done: () => (S.plugs.power ? btn('send', 'Send hello', 1) : btn('back', 'Back to your laptop', 1)),
+      wire() {
+        if ($('#send')) $('#send').onclick = send;
+        else $('#back').onclick = plugPanel;
+      },
+    });
+  }
+
   /* ---- the hello ---- */
   function send() {
     const name = me().name;
     shut();
-    msg(
-      'pip',
-      both('There it goes, along the cable!', 'Along your cable, through the server bay, and down the helm’s cable.'),
-    );
-    const [from, to] = [CABLE.laptop[0], CABLE.helm[0]]; // it goes up into the box in the server bay and comes out of another socket
-    follow([...rev(CABLE.laptop), [from[0], 170], [to[0], 170], ...CABLE.helm], () => {
+    msg('pip', both('There it goes, along the cable!', 'Along your cable, through the box, and along Spool’s cable.'));
+    follow(boxTrip('laptop', 'pilot').path, () => {
       S.tasks.hello = true;
       list();
-      say('juno', `Hello, ${name}.`, 'Loud and clear.', ...(pro() ? ['Welcome to the network.'] : []));
-      setTimeout(() => finish('helm'), 2200);
+      say('spool', `Hello, ${name}.`, 'Loud and clear.', ...(pro() ? ['Welcome to the network.'] : []));
+      setTimeout(() => finish('pilot'), 2200);
     });
+  }
+  function spoolPanel(asked) {
+    const line = asked
+      ? 'Devices joined together so they can send each other messages. We have a small one in here.'
+      : S.tasks.desk
+        ? both(
+            'See a little light next to a plug? If it is on, that cable is alive.',
+            'First rule of fixing anything: look for the little light by the plug. No light? Start with the cable.',
+          )
+        : both(
+            'You could just say hello. But I want to see it on this screen.',
+            'I know you are standing right there. Send it anyway. That is the test.',
+          );
+    if (asked) msg('you', 'What is a network?');
+    msg('spool', line);
+    show(
+      `${head('Spool')}<p class="tip">“${line}”</p><div class="row">${asked ? '' : '<button id="q">What is a network?</button>'}</div>${OK()}`,
+    );
+    botIcon($('#pic'), 'spool');
+    if (!asked) $('#q').onclick = () => spoolPanel(1);
+    $('#ok').onclick = shut;
+    keysFor('#ok');
   }
 
   MISSIONS.welcome = {
-    name: 'Welcome Aboard',
+    name: 'First Hello',
     level: 1,
     learn: 'Devices joined by a cable can send each other messages. You set up your own laptop and say hello.',
-    words: ['network', 'message', 'cable'],
-    night: 0.16,
-    places: { juno: [1985, 530] },
+    words: ['network', 'message', 'cable', 'LAN'],
+    place: 'shuttle',
+    night: 0.1,
+    places: { spool: [2722, 1046] },
     state: () => ({
-      x: 1274, // just inside the outer door
-      y: 1395,
-      dir: -1,
+      x: 2790, // just inside the door, and out of reach of everything
+      y: 1150,
+      dir: 1,
       carry: 'laptop',
-      off: { laptop: 1 },
       plugs: { power: 0, net: 0 },
+      ports: { pilot: 'lan1', cargo: 'lan4', line: 'wan' },
+      door: 'shut', // over the WAN end of the box: that is for mission 2
+      tags: { lan: 0, wan: 0 },
       charge: 9,
       tasks: { desk: false, cables: false, hello: false },
     }),
     open() {
       show(
         `${head(`Welcome aboard, ${esc(me().name)}`)}<p class="tip">“${both(
-          'I’m Juno. Your bunk is in the barracks. Put that laptop on the desk, then send me a hello. I’ll be at the helm.',
-          'I’m Juno. Your bunk is in the barracks, at the far left. Set that laptop up and send me a hello over the ship’s network. I’ll be at the helm.',
+          'I’m Spool. I look after the cables. Put your laptop on the table, plug it in, and send me a hello!',
+          'I’m Spool, and I look after the cables. Put that laptop on the table and join it to our network. Then send me a hello.',
         )}”</p><ul class="clues">${CONTROLS}</ul>${OK('Let’s go')}`,
         { play: 1 },
       );
-      botIcon($('#pic'), 'juno');
+      botIcon($('#pic'), 'spool');
       after = () => msg('pip', 'I’m Pip, your drone. Anything people tell you is kept here, in Intel.');
       $('#ok').onclick = shut;
     },
     todo: () => [
-      [S.tasks.desk, both('Carry the laptop to your desk, far left', 'Take the laptop to your desk in the barracks')],
+      [S.tasks.desk, 'Put your laptop on the table'],
       [S.tasks.cables, both('Plug in two cables', 'Plug in both cables')],
-      [S.tasks.hello, 'Send Juno a hello'],
+      [S.tasks.hello, 'Send Spool a hello'],
     ],
-    guide: () => 'laptop',
-    label: (id) => id === 'laptop' && 'Your desk',
-    action: (id) => id === 'laptop' && (S.carry ? 'Put it down' : 'Use your laptop'),
+    guide: () => 'desk',
+    label: (id) => id === 'desk' && 'Your table',
+    action: (id) =>
+      ({
+        desk: S.carry ? 'Put it down' : 'Use your laptop',
+        box: 'Look at the box',
+        pilot: 'Look at the screen',
+        cargo: 'Look at the screen',
+        hatch: 'Open the door',
+      })[id],
     use(id) {
-      if (id !== 'laptop') return false;
-      if (S.carry) {
+      if (id === 'spool') spoolPanel();
+      else if (id === 'hatch') talk('spool', 'Sealed. There is nothing out there but space.');
+      else if (id === 'cargo')
+        talk('spool', 'This one keeps the list of what we carry. Today that is you and a laptop.');
+      else if (id === 'pilot')
+        talk(
+          'spool',
+          S.tasks.hello
+            ? `Hello, ${me().name}.`
+            : both(
+                'This is my screen. Your hello will show up here.',
+                'My screen. That is where your hello has to land.',
+              ),
+        );
+      else if (id === 'box')
+        talk(
+          'spool',
+          both(
+            'Every cable on board ends at this box.',
+            'Every cable on board ends at this box. Ours go in the sockets on the left.',
+          ),
+          'The end with the little metal door is a job for another day.',
+        );
+      else if (id !== 'desk') return false;
+      else if (S.carry) {
         S.carry = '';
         near = null;
         useBtn();
         taskDone('desk');
         tone(150, 0.14, 0, 'sine', 0.25, 80);
-        puffs.push({ x: DEV.laptop.x, y: DEV.laptop.y - 60, a: 0 });
-        mode = 'watch'; // a moment to see it land on the desk
+        puffs.push({ x: DESK.x, y: DESK.y - 60, a: 0 });
+        mode = 'watch'; // a moment to see it land on the table
         setTimeout(
           () => {
             tapped = performance.now();
@@ -521,64 +605,26 @@
           },
           still ? 0 : 700,
         );
-      } else if (S.tried && !allIn()) plugPanel();
+      } else if (S.plugs.net && !joined()) boxPanel();
+      else if (S.tried && !allIn()) plugPanel();
       else laptopPanel();
       return true;
     },
     step(dt) {
       if (!S.carry) return;
       S.idle = moving ? 0 : (S.idle || 0) + dt;
-      S.walk = (S.walk || 0) + dt;
-      const tip = (k, line) => {
-        if (S[k]) return;
-        S[k] = 1;
-        msg('pip', line);
-      };
-      if (S.idle > 8) tip('told', 'Tap the floor where you want to go. Arrow keys work too.');
-      if (S.walk > 40) tip('told2', 'Follow the orange arrow. Your desk is at the far left.');
+      if (S.idle > 8 && !S.told) {
+        S.told = 1;
+        msg('pip', 'Tap the floor where you want to go. Arrow keys work too.');
+      }
     },
-    crew: () => ({
-      juno: both(
-        'You found me. Now do it the clever way. Go to your desk and send me a hello.',
-        'You walked all the way here to say hello? The network is quicker. Desk. Laptop. Hello.',
-      ),
-      spool: both(
-        'See a little light next to a plug? If it is on, that cable is alive.',
-        'First rule of fixing anything: look for the little light by the plug. No light? Start with the cable.',
-      ),
-      ledger: both(
-        `${me().name}. Barracks. One laptop. You are now officially on my list.`,
-        `One laptop, two cables, one ${me().name}. I like it when things add up.`,
-      ),
-      latch: both(
-        'New face. I have my eye on you.',
-        'Four minutes aboard and you are already carrying our equipment. Noted.',
-      ),
-      beacon: both(
-        'You made it! Your desk is at the far left.',
-        'Nearly there. Desk at the far left. Two cables behind it.',
-      ),
-      crumb: both(
-        'I did not scratch that laptop. It came like that.',
-        'If anything here is broken, it was like that when I got here.',
-      ),
-      core: `Welcome aboard, ${me().name}. I am Vega, the ship’s AI. Ask me anything. Except about the airlock.`,
-    }),
-    asks: [
-      [
-        'What is a network?',
-        () =>
-          'Devices joined together so they can send each other messages. This ship has one. Plug your laptop in and it will be part of it.',
-      ],
-      ['Can I keep a killbot?', () => 'No. You have only been here a few minutes.'],
-    ],
     card: () => ({
-      patch: 'First hello',
+      badge: 'First hello',
       learned: both(
-        'Your laptop joined the ship’s <b>network</b>: devices joined together so they can send each other messages. An <b>Ethernet cable</b> carries the messages. The <b>link light</b> shows the cable is alive.',
-        'A <b>network</b> is two or more devices joined so they can pass messages. An <b>Ethernet cable</b> is one way to join them. The <b>link light</b> proves the cable reaches something that is turned on. It does not prove your hello arrived. Juno’s answer did that.',
+        'Your laptop joined a <b>network</b>: devices joined together so they can send each other messages. An <b>Ethernet cable</b> carried your hello. The small network on board is the <b>LAN</b>, which means Local Area Network.',
+        'A <b>network</b> is two or more devices joined so they can pass messages. The one on board is the <b>LAN</b>, the Local Area Network. The <b>link light</b> proves the cable reaches something that is turned on. It does not prove your hello arrived. Spool’s answer did that.',
       ),
-      own: 'Your hello went through a box in the server bay that chose which cable to use. You will meet it in level 5.',
+      own: 'The box did more than join two cables: it chose which cable to use. And at home the sockets may only have numbers, with no “LAN” at all.',
       home: 'With a parent, look at the back of your TV or games console. Can you find a square socket like your laptop’s? Is a cable in it? Look, but do not unplug anything.',
     }),
   };
