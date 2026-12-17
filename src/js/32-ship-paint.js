@@ -108,14 +108,7 @@ function paintRoom(g, q) {
         g.fillStyle = '#00000016';
         g.fillRect(x, y, 70, 70);
       }
-      R(g, x, y, 70, 70, 0, null, 2, '#00000030');
-      for (const [a, b] of [
-        [7, 7],
-        [63, 7],
-        [7, 63],
-        [63, 63],
-      ])
-        C(g, x + a, y + b, 1.8, '#ffffff30', 0);
+      R(g, x, y, 70, 70, 0, null, 2, '#0000001c');
     }
   g.fillStyle = q.wall;
   g.fillRect(q.x, q.y, q.w, 70);
@@ -269,27 +262,35 @@ function ions(g) {
   }
   g.globalCompositeOperation = was;
 }
-/* The cables lie in a gutter set into the floor: a steel edge, a dark bed, then the cables, with bars across the top to walk on.
-   Cables that run side by side share one, because their edges run into each other */
+/* The cables run under the floor, in gutters with a lid on, so the ship is not full of stripes. Only the two ends of each
+   show: where it leaves its device and where it goes into the switch. litCables() shows the whole way, one at a time */
+const TAIL_LEN = 34; // how much shows at a device
 function gutters(g, all, line) {
-  for (const c of all) line(c, 32, INK);
-  for (const c of all) line(c, 26, '#8b9a92');
-  for (const c of all) line(c, 19, '#141b19');
+  for (const c of all) line(c, 30, '#1b2321');
+  for (const c of all) line(c, 24, '#4d5954');
+  for (const c of all) line(c, 17, '#56635d');
 }
-function grating(g, all) {
-  const gap = 46;
-  for (const c of all)
-    for (let i = 1; i < c.length; i++) {
-      const [[x0, y0], [x1, y1]] = [c[i - 1], c[i]],
-        up = x0 === x1,
-        [a, b] = up ? [y0, y1].sort((m, n) => m - n) : [x0, x1].sort((m, n) => m - n);
-      for (let k = Math.ceil((a + 14) / gap) * gap; k < b - 13; k += gap) {
-        g.fillStyle = INK;
-        up ? g.fillRect(x0 - 12, k - 5, 24, 10) : g.fillRect(k - 5, y0 - 12, 10, 24);
-        g.fillStyle = '#8b9a92';
-        up ? g.fillRect(x0 - 12, k - 2.5, 24, 5) : g.fillRect(k - 2.5, y0 - 12, 5, 24);
-      }
-    }
+function strand(g, c, w, col) {
+  g.beginPath();
+  c.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+  g.lineWidth = w;
+  g.strokeStyle = col;
+  g.stroke();
+}
+/* Whose cable can be seen: the thing in reach, the one a message is going along, or, at the switch, each in turn */
+function litCables() {
+  if (here.view || out() || !S || mode === 'title') return [];
+  const ks = Object.keys(CABLE);
+  if (mail) return ks.filter((k) => mail.path.includes(CABLE[k][1]));
+  if (near === 'plates') return still ? ks : [ks[Math.floor(t / 0.9) % ks.length]];
+  return CABLE[near] ? [near] : [];
+}
+function showCables(g) {
+  for (const k of litCables()) {
+    strand(g, CABLE[k], 22, HUE[k] + '38');
+    strand(g, CABLE[k], 12, INK);
+    strand(g, CABLE[k], 7, linked(k) ? HUE[k] : '#8b9a92');
+  }
 }
 function paintShip() {
   bk = Math.min(sc * dpr, 1.7, Math.sqrt(MAX_PIXELS / (BG.w * BG.h)));
@@ -344,10 +345,6 @@ function paintShip() {
     g.fillRect(x, a, 80, b - a);
     g.fillStyle = '#0003';
     for (let k = 0; k < (b - a - 24) / 14; k++) g.fillRect(x + 10, a + 12 + k * 14, 60, 5);
-    hazard(g, x, a, 10, b - a);
-    hazard(g, x + 70, a, 10, b - a);
-    hazard(g, x, a, 80, 12);
-    hazard(g, x, b - 12, 80, 12);
     P(g, `M${x} ${a}V${b}M${x + 80} ${a}V${b}`, null, 6);
   }
   for (const [x, y, h] of HDOORS) {
@@ -383,7 +380,6 @@ function paintShip() {
     P(g, `M${x + 12} ${y + 7}h${w * 0.3}`, null, 3, '#ffffff40');
   };
   win(400, 96, 120);
-  win(1150, 96, 140);
   win(560, 516, 190);
   win(900, 516, 130);
   win(1300, 516, 200);
@@ -402,11 +398,21 @@ function paintShip() {
     g.strokeStyle = col;
     g.stroke();
   };
-  const runs = [...Object.values(CABLE), UP, MR];
+  const runs = Object.values(CABLE);
   gutters(g, runs, line);
+  // the hatch in front of the switch, where every cable comes up through the floor
+  R(g, 1141, 196, 118, 62, 6, '#141b19', 5);
   for (const k in CABLE) {
-    line(CABLE[k], 8, INK);
-    line(CABLE[k], 5, HUE[k]);
+    const c = CABLE[k],
+      [a, b] = [c[c.length - 1], c[c.length - 2]],
+      l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      f = Math.min(1, TAIL_LEN / l),
+      end = [a, [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]],
+      top = [c[0], [c[0][0], Math.min(c[1][1], 250)]];
+    for (const e of [end, top]) {
+      line(e, 8, INK);
+      line(e, 5, HUE[k]);
+    }
   }
   for (const c of [UP]) {
     line(c, 13, INK);
@@ -416,7 +422,6 @@ function paintShip() {
     line(c, 13, INK);
     line(c, 7, '#5cc8f2');
   }
-  grating(g, runs);
   comms(g);
   // the relay it talks to
   R(g, 1938, -202, 24, 28, 4, '#c9d3c4');
@@ -426,8 +431,8 @@ function paintShip() {
 /* words on the floor that some levels have not taught yet, so they are not painted in */
 function signs(g) {
   if (taught('sides')) {
-    T(g, 'LAN: everything inside the ship', 800, 444, 22, '#f5a92fcc');
-    T(g, 'WAN: everything outside', 1800, -80, 22, '#5cc8f2dd');
+    T(g, 'LAN: inside the ship', 610, 436, 22, '#f5a92fcc');
+    T(g, 'WAN: outside', 1800, -80, 22, '#5cc8f2dd');
   }
   if (taught('relay')) T(g, 'Relay to Earth', 1950, -146, 17, '#cfe9f5cc');
 }

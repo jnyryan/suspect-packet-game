@@ -185,17 +185,21 @@ const GEAR = {
     P(g, 'M-29 -54V-40M28 -54V-40', null, 6);
     R(g, -34, -48, 68, 8, 2, STEEL, 3);
   },
+  /* a long box with a row of sockets, like a real one: brighter than everything round it, because all the cables meet here */
   plates(g, t, o) {
-    R(g, -66, -64, 132, 64, 6, '#3c4742');
-    R(g, -58, -57, 116, 20, 3, '#141b19', 2.5);
-    if (taught('plates')) T(g, 'SWITCH', 0, -46.5, 15, '#f5a92f');
+    R(g, -76, -92, 152, 92, 8, '#f5a92f');
+    R(g, -76, -92, 152, 12, 6, '#ffc766', 0);
+    R(g, -76, -92, 152, 92, 8, null);
+    if (taught('plates')) T(g, 'SWITCH', 0, -62, 27, '#1a1405');
+    else P(g, 'M-34 -68H30L18 -77M34 -54H-30L-18 -45', null, 5, '#1a1405'); // in and out, for somebody who has no word for it yet
+    R(g, -67, -40, 134, 36, 4, '#1a1f1d', 3);
     const ks = ['book', 'console', 'tv', 'laptop', 'scanner', 'fridge', 'ap', 'helm', 'core', 'server', 'up'];
     ks.forEach((k, i) => {
-      const x = -55 + i * 11;
-      R(g, x - 4.5, -14, 9, 12, 1.5, k === 'up' ? '#f5a92f' : HUE[k], 2);
-      const on = !o.down && ((lit[k] || 0) > t || k === 'up');
-      C(g, x, -25, 3.6, on ? '#8dffab' : '#26443a', 2);
-      if (on && k !== 'up') C(g, x, -25, 8, '#8dffab44', 0);
+      const x = -55 + i * 11,
+        on = !o.down && ((lit[k] || 0) > t || k === 'up');
+      R(g, x - 4.5, -20, 9, 14, 1.5, '#6b7671', 1.5);
+      C(g, x, -30, 3.4, on ? '#8dffab' : '#26443a', 1.5);
+      if (on && k !== 'up') C(g, x, -30, 8, '#8dffab44', 0);
     });
   },
   modem(g, t, o) {

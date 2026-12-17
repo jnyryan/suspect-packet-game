@@ -1,9 +1,9 @@
 /* ---------- HUD ---------- */
 const ready = () => !!S && !!mission().debrief && !out() && !mission().debrief.need().length;
-/* the red ! over something the player has not looked at yet. A mission can point at fewer things with mark(id) */
+/* the red ! over a device the player has not looked at yet. The crew get none, or the ship is full of them. A mission can point at fewer things with mark(id) */
 const todoMark = (id) => {
   const m = mission();
-  return m.mark ? m.mark(id) : !m.guide && !S.seen[id] && STUFF[id].kind !== 'spot';
+  return m.mark ? m.mark(id) : !m.guide && !S.seen[id] && !['spot', 'bot'].includes(STUFF[id].kind);
 };
 function list() {
   const li = (d, s, c = '') => `<li class="${d ? 'done' : c}">${s}</li>`,

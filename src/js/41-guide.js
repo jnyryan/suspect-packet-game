@@ -3,6 +3,17 @@ const toScreen = (x, y) => [(x - cam.x) * sc + vw / 2, (y - cam.y) * sc + vh / 2
 /* What you can do with the thing in reach, right over the thing: the key to press, or a dot to tap, and what it does.
    The words are the action button's, and it can be pressed in the same way */
 const fingers = matchMedia('(hover: none)');
+/* what a thing is, in a few words, under its button: nobody should have to know already */
+const WHATIS = {
+  plates: 'All the cables meet here',
+  router: 'The way in and out of the ship',
+  modem: 'Talks to Earth',
+  ap: 'Makes the Wi-Fi',
+  book: 'Who has which address',
+  scanner: 'Type commands here',
+  server: 'The computer Vega runs on',
+  core: 'The ship’s AI',
+};
 let hint = null; // { id, at, box }, where box is its place on the screen
 function offer() {
   if (!S || mode !== 'play' || !near) {
@@ -14,11 +25,16 @@ function offer() {
     s = STUFF[near],
     wide = s.wide || 0,
     [sx, sy] = toScreen(Math.max(s.x - wide, Math.min(s.x + wide, S.x)), s.y - TALL[near]), // the part nearest the player
-    h = 46;
+    about = WHATIS[near] && taught(near) && !here.view ? WHATIS[near] : '',
+    h = about ? 64 : 46,
+    mid = about ? 41 : 23; // how far up the words on the button are
   g.save();
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.font = '600 19px "Chakra Petch","Trebuchet MS",sans-serif';
-  const w = g.measureText(text).width + 64,
+  let room = g.measureText(text).width + 64;
+  g.font = '600 14px "Chakra Petch","Trebuchet MS",sans-serif';
+  if (about) room = Math.max(room, g.measureText(about).width + 30);
+  const w = room,
     x = Math.max(w / 2 + 8, Math.min(vw - w / 2 - 8, sx));
   // over it, or across it if the player walks behind it: above the killbots is the way to the mess, and it must stay free to tap
   let y = s.ay < 0 ? sy + TALL[near] * sc - h + 10 : Math.max(8, sy - h - 6);
@@ -29,6 +45,7 @@ function offer() {
       y = b.bottom + 8 + h < vh - 100 ? b.bottom + 8 : Math.max(8, Math.min(sy, b.top) - h - 6);
   }
   hint.box = [x - w / 2, y, w, h];
+  hint.moved = !(s.ay < 0) && y > Math.max(8, sy - h - 6); // pushed down by a box, so it may cover the next thing along
   const q = still ? 0 : Math.min(1, (t - hint.at) / 0.3) - 1, // it pops up a little too big, then settles
     pop = 1 + 2.7 * q ** 3 + 1.7 * q ** 2;
   g.translate(x, y + h + (still ? 0 : Math.sin(t * 3.5) * 3));
@@ -39,17 +56,25 @@ function offer() {
   const kx = -w / 2 + 26;
   if (fingers.matches) {
     const a = still ? 0.5 : (t * 1.1) % 1;
-    C(g, kx, -h / 2, 6 + a * 9, null, 2.5, `rgba(26,20,5,${1 - a})`);
-    C(g, kx, -h / 2, 6.5, '#1a1405', 0);
+    C(g, kx, -mid, 6 + a * 9, null, 2.5, `rgba(26,20,5,${1 - a})`);
+    C(g, kx, -mid, 6.5, '#1a1405', 0);
   } else {
-    R(g, kx - 14, -h / 2 - 14, 28, 28, 6, '#fff6e0', 3);
-    T(g, 'E', kx, -h / 2 + 1, 18, '#1a1405');
+    R(g, kx - 14, -mid - 14, 28, 28, 6, '#fff6e0', 3);
+    T(g, 'E', kx, -mid + 1, 18, '#1a1405');
   }
-  T(g, text, kx + 22 + (w - 64) / 2, -h / 2 + 1, 19, '#1a1405');
+  T(g, text, kx + 22 + (w - 64) / 2, -mid + 1, 19, '#1a1405');
+  if (about) T(g, about, 0, -13, 14, '#4a3708');
   g.restore();
 }
 const offered = (e) => {
   const b = hint?.box;
+  if (hint?.moved) {
+    const p = world(e);
+    for (const id in STUFF) {
+      const s = STUFF[id];
+      if (id !== near && Math.abs(p.x - s.x) < (s.hw || 36) && p.y < s.y && p.y > s.y - TALL[id]) return false; // that tap is for what it covers
+    }
+  }
   return b && e.clientX > b[0] && e.clientX < b[0] + b[2] && e.clientY > b[1] && e.clientY < b[1] + b[3];
 };
 const ARROW = 'M-30 -11H2V-27L34 0L2 27V11H-30Z';

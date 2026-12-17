@@ -142,11 +142,11 @@ const WALK = [
 ];
 const STUFF = {
   ...Object.fromEntries(IDS.map((d) => [d, { ...DEV[d], kind: 'dev' }])),
-  router: { name: 'router', x: 1320, y: 200, hw: 54, kind: 'router' },
-  book: { name: 'lease log', x: 1030, y: 200, hw: 38, kind: 'book' },
+  router: { name: 'router', x: 1350, y: 200, hw: 54, kind: 'router' },
+  book: { name: 'lease log', x: 1010, y: 200, hw: 38, kind: 'book' },
   scanner: { name: 'terminal', x: 610, y: 975, hw: 58, kind: 'task' },
   plates: { name: 'switch', x: 1200, y: 200, hw: 66, kind: 'task' },
-  modem: { name: 'modem', x: 1440, y: 200, hw: 34, kind: 'spot' },
+  modem: { name: 'modem', x: 1465, y: 200, hw: 34, kind: 'spot' },
   table: { name: 'ops table', x: 985, y: 668, hw: 84, kind: 'table' },
   breaker: { name: 'breaker', x: 150, y: 562, hw: 30, kind: 'breaker' },
   server: { name: 'AI server', x: 1150, y: -110, hw: 60, kind: 'spot' },
@@ -159,7 +159,7 @@ const STUFF = {
   dock: { name: 'shuttle dock', x: 1385, y: 1340, hw: 30, kind: 'spot' },
   juno: { name: 'Commander Juno', x: 1310, y: 650, kind: 'bot' },
   spool: { name: 'Spool', x: 930, y: 350, kind: 'bot' },
-  ledger: { name: 'Ledger', x: 1380, y: 352, kind: 'bot' },
+  ledger: { name: 'Ledger', x: 960, y: -60, kind: 'bot' },
   latch: { name: 'Latch', x: 670, y: 350, kind: 'bot' },
   beacon: { name: 'Beacon', x: 690, y: 1085, kind: 'bot' },
   crumb: { name: 'Crumb', x: 260, y: 715, kind: 'bot' },

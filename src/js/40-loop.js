@@ -36,7 +36,7 @@ function step(dt) {
   }
   nextPack -= dt;
   if (nextPack < 0 && !out() && !mail) {
-    nextPack = hub > t ? 1.1 : 0.5;
+    nextPack = hub > t ? 1.1 : 0.9;
     if (S) {
       const busy = S.c.victim ? [S.c.victim, S.c.victim] : [],
         d = pick([...IDS, ...IDS, ...busy, 'scanner', 'server', 'helm', 'core', 'ap', 'ap'].filter(linked)),
@@ -254,7 +254,7 @@ const TALL = {
   router: 164,
   book: 118,
   scanner: 114,
-  plates: 92,
+  plates: 98,
   table: 92,
   juno: 142,
   spool: 112,
@@ -350,6 +350,7 @@ function draw() {
   g.drawImage(bg, BG.x, BG.y, BG.w, BG.h);
   ions(g);
   signs(g);
+  showCables(g);
   if (!here.view) shuttle(g);
   here.behind?.(g);
   if (S && S.wan !== false && !out()) {
