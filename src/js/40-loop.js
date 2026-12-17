@@ -387,6 +387,7 @@ function draw() {
   ions(g);
   signs(g);
   showCables(g);
+  if (!here.view) innerDoors(g, frameDt);
   if (!here.view) shuttle(g);
   here.behind?.(g);
   if (S && S.wan !== false && !out()) {
@@ -542,8 +543,9 @@ function draw() {
   guide();
   offer();
 }
+let frameDt = 0;
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000 || 0);
+  const dt = (frameDt = Math.min(0.05, (now - last) / 1000 || 0));
   last = now;
   step(dt);
   draw();

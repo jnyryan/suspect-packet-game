@@ -111,7 +111,7 @@ function extra(id) {
     );
   if (id === 'airlock') {
     show(
-      `${head('Airlock')}<p>There is a big red button. Under it, a sign says <b>do not press</b>.</p><p class="tip">No shuttle is docked at this end. Behind that door is empty space.</p><div class="row">${btn('me', 'Press it')}${btn('pip', 'Send Pip first')}</div>${OK('Walk away')}`,
+      `${head('Airlock')}<p>There is a big red button. Under it, a sign says <b>do not press</b>.</p><p class="tip">No shuttle is docked at this end. Behind the outer door is empty space. The inner door shuts first, to keep the air in the ship.</p><div class="row">${btn('me', 'Press it')}${btn('pip', 'Send Pip first')}</div>${OK('Walk away')}`,
     );
     gearPic('airlock', 1.1, 48);
     $('#ok').onclick = shut;

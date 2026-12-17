@@ -356,6 +356,24 @@ function showCables(g) {
     strand(g, CABLE[k], 7, linked(k) ? HUE[k] : '#8b9a92');
   }
 }
+/* The inner door of the airlock and of the shuttle dock: where its middle is, where it starts and how long it is. It slides open for
+   somebody who walks up and shuts behind them. Never while the outer door is open: that is what two doors are for */
+const INNER = [
+    [300, 1306, 100],
+    [1230, 1310, 120],
+  ],
+  ajar = [0, 0];
+function innerDoors(g, dt) {
+  INNER.forEach(([x, y, h], i) => {
+    const want =
+      S && mode !== 'float' && mode !== 'title' && Math.abs(S.x - x) < 85 && S.y > y - 25 && S.y < y + h + 45 ? 1 : 0;
+    ajar[i] += (want - ajar[i]) * (still ? 1 : 1 - Math.exp(-dt * 11));
+    const half = (h / 2) * (1 - 0.86 * ajar[i]);
+    for (const top of [y, y + h - half]) R(g, x - 15, top, 30, half, 4, '#8b9a92', 4.5);
+    if (half > 34) P(g, `M${x} ${y + 14}V${y + half - 9}M${x} ${y + h - half + 9}V${y + h - 14}`, null, 4);
+    for (const k of [y - 6, y + h + 6]) C(g, x, k, 3.4, ajar[i] > 0.5 ? '#8ff0a0' : '#e5482f', 2);
+  });
+}
 function paintShip() {
   bk = Math.min(sc * dpr, 1.7, Math.sqrt(MAX_PIXELS / (BG.w * BG.h)));
   bg = bg || document.createElement('canvas');
@@ -404,8 +422,9 @@ function paintShip() {
     P(g, `M${x} ${a}V${b}M${x + 80} ${a}V${b}`, null, 6);
   }
   for (const [x, y, h] of HDOORS) {
+    if (y > 1200) continue; // these two have doors of their own, below
     R(g, x - 8, y - 8, 96, h + 16, 0, '#1d2623', 5);
-    deck(g, x - 6, y, 92, h, y > 1200 ? '#6d6a5c' : undefined);
+    deck(g, x - 6, y, 92, h);
     P(g, `M${x - 6} ${y}H${x + 86}M${x - 6} ${y + h}H${x + 86}`, null, 6);
   }
   // the outer doors, each in a collar that sticks out of the flange: the shuttle is parked at one, and nothing at the other
@@ -417,6 +436,13 @@ function paintShip() {
   hazard(g, 162, 1291, 14, 118);
   R(g, 122, 1295, 30, 110, 5, '#8b9a92', 5);
   P(g, 'M137 1311V1389', null, 4);
+  // and the inner ones, the same, in the wall between the cargo bay and each lock. innerDoors() draws what slides
+  for (const [x, y, h] of INNER) {
+    R(g, x - 31, y - 12, 62, h + 24, 8, '#59665f', 5);
+    deck(g, x - 15, y, 30, h, '#4d4b41');
+    hazard(g, x - 31, y - 4, 13, h + 8);
+    hazard(g, x + 18, y - 4, 13, h + 8);
+  }
   // the killbots' pen
   hazard(g, 340, 1410, 430, 10);
   hazard(g, 340, 1474, 430, 10);
