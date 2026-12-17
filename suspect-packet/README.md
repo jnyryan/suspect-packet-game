@@ -25,7 +25,7 @@ then open `http://<this computer's address>:8000` on the tablet.
     pip install playwright && playwright install chromium
     python3 build.py && python3 tests/run.py
 
-This plays every level from start to finish, on screens from phone to laptop, by touch and by keyboard. It walks through every door and tries the modem, the airlock and the prompts. It also checks that the first levels never use a word too early, that old saves still load, and that another mission can be added. It takes about 20 minutes. Screenshots land in `tests/shots/`.
+This plays every level from start to finish, on screens from phone to laptop, by touch and by keyboard. It walks through every door and tries the modem, the airlock and the prompts. It also checks that the first levels never use a word too early, that old saves still load, and that another mission can be added. Several checks run side by side, half as many as the computer has cores, so it takes about 10 minutes on a 10-core Mac. On a slow or busy computer, `JOBS=1 python3 tests/run.py` plays them one at a time. Screenshots land in `tests/shots/`.
 
 To run just one check, name it. For example, `python3 tests/run.py doors`.
 
