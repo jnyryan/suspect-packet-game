@@ -98,6 +98,7 @@ function step(dt) {
     if (k.x < 150) crumbDir = 1;
   }
   if (mode === 'play' && S) {
+    if (said && t - said.at > SAY_FOR) said = null;
     mission().step?.(dt);
     let dx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0),
       dy = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0),
@@ -175,6 +176,13 @@ function step(dt) {
   const fx = focus ? focus.x : S && mode !== 'title' ? S.x : W / 2,
     fy = focus ? focus.y : S && mode !== 'title' ? S.y - 30 : H / 2,
     e = still ? 1 : 1 - Math.exp(-dt * 5);
+  if (here.view) {
+    const [s, x, y] = whole();
+    sc += (s - sc) * e;
+    cam.x += (x - cam.x) * e;
+    cam.y += (y - cam.y) * e;
+    return;
+  }
   if (mode === 'float') {
     cam.x += (fx - cam.x) * e;
     cam.y += (fy - cam.y) * e;
@@ -260,6 +268,11 @@ const TALL = {
   ap: 104,
   bots: 146,
   airlock: 80,
+  pilot: 114,
+  srouter: 86,
+  smodem: 104,
+  cargo: 114,
+  hatch: 66,
 };
 function glow(x, y, r, a) {
   const q = lg.createRadialGradient(x, y, 0, x, y, r);
@@ -332,6 +345,7 @@ function draw() {
   g.drawImage(bg, -M, -M, W + 2 * M, H + 2 * M);
   signs(g);
   if (S && mission().shuttle) shuttle(g);
+  here.behind?.(g);
   if (S && S.wan !== false && !out()) {
     g.setLineDash([10, 12]);
     g.lineDashOffset = still ? 0 : t * 40;
@@ -352,6 +366,8 @@ function draw() {
       } else envelope(g, x, y, 1, hue);
     }
   const L = DECOR.map((d) => ({ y: d.y, f: () => d.d(g) }));
+  here.among?.(L);
+  if (S) mission().among?.(L);
   for (const id in STUFF) {
     const s = STUFF[id];
     L.push({
@@ -366,7 +382,7 @@ function draw() {
           crew(g, id, t);
         } else if (id === 'table') table(g, t);
         else {
-          if (id !== 'breaker') C(g, 0, 2, s.hw + 10, '#0005', 0, INK, 12);
+          if (id !== 'breaker' && !s.flat) C(g, 0, 2, s.hw + 10, '#0005', 0, INK, 12);
           const alone = id === 'laptop' && !linked(id) && !out(); // a laptop has a battery, so it stays awake unplugged
           GEAR[id](g, t, {
             down: (down[id] || 0) > t || out() || (!linked(id) && !alone),
@@ -464,7 +480,11 @@ function draw() {
     g.fillRect(b.x, b.y, 9, 4);
   }
   g.globalAlpha = 1;
-  if (said) bubble(STUFF[said.id].x, STUFF[said.id].y - TALL[said.id] - 8, said.lines);
+  if (mail) mailMark();
+  if (said) {
+    const s = STUFF[said.id];
+    bubble(s.x, here.view ? s.y + 10 : s.y - TALL[said.id] - 8, said.lines, !!here.view);
+  }
   guide();
   offer();
 }

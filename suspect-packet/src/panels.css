@@ -541,11 +541,162 @@ h1 {
     gap: 5px;
   }
   /* a short phone has to scroll, but never to find the button */
-  .wires ~ .row {
+  .wires ~ .row,
+  .case ~ .row,
+  .cards.two ~ .row {
     position: sticky;
     bottom: -16px;
     margin-bottom: -16px;
     padding: 8px 0 16px;
     background: var(--panel);
+  }
+}
+/* big answers, one under the other */
+.picks {
+  display: grid;
+  gap: 10px;
+}
+.picks button {
+  min-height: 62px;
+  font-size: 20px;
+  text-align: left;
+  padding: 12px 20px;
+}
+.big {
+  font-size: 22px;
+  line-height: 1.3;
+}
+.cards.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cards.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cards.two button {
+  font-size: 18px;
+  padding: 10px 8px;
+}
+.cards.two canvas {
+  width: 130px;
+  height: 100px;
+}
+.cards.three canvas {
+  height: 72px;
+}
+.yes {
+  color: #8ff0a0;
+}
+.not {
+  color: #ff9c86;
+}
+.cards .tried {
+  opacity: 0.4;
+  cursor: default;
+}
+.cards .tried:hover {
+  border-color: var(--line);
+}
+.chart {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--deep);
+  text-align: left;
+}
+.chart th,
+.chart td {
+  border: 2px solid var(--line);
+  padding: 6px 12px;
+  font-weight: 700;
+}
+.chart th {
+  color: var(--quiet);
+  font-weight: 500;
+}
+/* a link light. It shines when it is on */
+.lamp {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 10px;
+  border: 2px solid var(--quiet);
+  border-radius: 3px;
+  background: #17211d;
+}
+.lamp.on {
+  border-color: #d5ffe0;
+  background: #5dff92;
+  box-shadow: 0 0 9px 3px #5dff92aa;
+}
+/* a picture with the chart beside it, or under it when there is no room */
+.case {
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 760px) {
+  .case {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: center;
+  }
+}
+.case .chart th,
+.case .chart td {
+  padding: 4px 10px;
+  font-size: 16px;
+}
+/* who is talking, and what they say */
+.says {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.says canvas {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  background: #33403a;
+}
+.says .tip {
+  flex: 1;
+}
+@media (max-width: 620px) {
+  .big {
+    font-size: 19px;
+  }
+  .case {
+    gap: 10px;
+  }
+  .case .scene {
+    height: 92px;
+  }
+  .cards.two canvas {
+    height: 78px;
+  }
+  .cards.three button {
+    font-size: 14px;
+    padding: 4px;
+  }
+  .cards.three canvas {
+    height: 54px;
+  }
+  .chart th,
+  .chart td {
+    padding: 4px 8px;
+    font-size: 15px;
+  }
+  .case .chart th,
+  .case .chart td {
+    padding: 2px 6px;
+    font-size: 14px;
+  }
+  .says .tip {
+    padding: 8px 12px;
+    font-size: 16px;
+  }
+  .says canvas {
+    width: 48px;
+    height: 48px;
   }
 }

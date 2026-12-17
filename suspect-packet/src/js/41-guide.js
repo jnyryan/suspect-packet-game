@@ -81,8 +81,15 @@ function guide() {
       P(g, ARROW, '#f5a92f', 3, '#ffe3ae');
       g.restore();
     },
-    [gx, gy] = toScreen(s.x, s.y - TALL[id] - 62);
-  if (bare(gx, gy, 24)) {
+    [gx, top] = toScreen(s.x, s.y - TALL[id] - 62),
+    // in a room that is all on show it only has to come out from under the boxes
+    gy = here.view
+      ? Math.max(
+          top,
+          ...boxes.filter((b) => gx > b.left - 30 && gx < b.right + 30 && b.top < top).map((b) => b.bottom + 38),
+        )
+      : top;
+  if (here.view || bare(gx, gy, 24)) {
     way = null;
     put(gx, gy, Math.PI / 2, Math.max(0.8, sc));
     return;
@@ -111,20 +118,22 @@ function envelope(g, x, y, s, hue) {
   g.restore();
 }
 /* One message along `path` (points, as in CABLE) with the camera behind it, then landed(). A tap or a key skips to the end.
-   With reduced motion the whole route is shown at once, standing still */
+   With reduced motion the whole route is shown at once, standing still. Options: `speed`, `size`, `stuck` if it does not arrive,
+   and `lift`, how far over the last point to show that it did */
 const MAIL_SPEED = 680,
   MAIL_WAIT = 0.9,
   TUNE = [392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093];
 let mail = null;
-function follow(path, landed) {
+function follow(path, landed, o = {}) {
   mode = 'watch';
   near = null;
   useBtn();
   packs = [];
-  mail = { path, landed, len: span(path), d: 0, at: t, wait: still ? 1 : MAIL_WAIT, bend: 0 };
+  mail = { speed: MAIL_SPEED, size: 1.75, lift: 60, ...o, path, landed, len: span(path), d: 0, at: t, bend: 0 };
+  mail.wait = still ? 1 : MAIL_WAIT;
   focus = { x: path[0][0], y: path[0][1] - 40 };
   tone(660, 0.12, 0.1, 'triangle', 0.1, 990);
-  if (still) {
+  if (still && !here.view) {
     sc = Math.min((vw - chatPad()) / (W + 40), (vh - 200) / (H - 40));
     focus = { x: W / 2, y: H / 2 };
   }
@@ -138,7 +147,7 @@ function mailStep(dt) {
     if (still) return mailLand();
     tone(330, 0.25, 0, 'triangle', 0.12, 990);
   }
-  m.d += MAIL_SPEED * dt;
+  m.d += m.speed * dt;
   let n = 0;
   for (let i = 1, d = m.d; i < m.path.length; i++) {
     d -= Math.hypot(m.path[i][0] - m.path[i - 1][0], m.path[i][1] - m.path[i - 1][1]);
@@ -156,8 +165,9 @@ function mailLand() {
   m.d = m.len;
   if (still) fit();
   focus = { x, y };
-  puffs.push({ x, y: y - 60, a: 0 });
-  [784, 1047, 1319].forEach((f, i) => tone(f, 0.5, i * 0.09, 'triangle', 0.12));
+  puffs.push({ x, y: y - m.lift, a: 0, bad: m.stuck });
+  if (m.stuck) tone(170, 0.3, 0, 'triangle', 0.16, 80);
+  else [784, 1047, 1319].forEach((f, i) => tone(f, 0.5, i * 0.09, 'triangle', 0.12));
   m.landed();
 }
 function skipMail() {
@@ -169,33 +179,38 @@ function skipMail() {
 function mailDraw(L) {
   const m = mail,
     old = m.done && !still ? Math.max(0, 1 - (t - m.done)) : 1,
-    end = still ? m.len : m.d;
+    end = still ? m.len : m.d,
+    flat = still && here.view; // nothing moves, so the whole route has to be on top, where it can be seen
   if (!old) return;
-  g.save();
-  g.globalAlpha = old;
-  if (still) g.setLineDash([2, 26]);
-  g.beginPath();
-  g.moveTo(...m.path[0]);
-  for (let i = 1, d = end; i < m.path.length && d > 0; i++) {
-    const [a, b] = m.path[i - 1],
-      [c, e] = m.path[i],
-      l = Math.hypot(c - a, e - b),
-      k = Math.min(1, d / l);
-    g.lineTo(a + (c - a) * k, b + (e - b) * k);
-    d -= l;
-  }
-  g.lineWidth = still ? 20 : 7;
-  g.strokeStyle = '#ffe9bd';
-  g.stroke();
-  g.restore();
+  const trail = () => {
+    g.save();
+    g.globalAlpha = old;
+    if (still) g.setLineDash([2, 26]);
+    g.beginPath();
+    g.moveTo(...m.path[0]);
+    for (let i = 1, d = end; i < m.path.length && d > 0; i++) {
+      const [a, b] = m.path[i - 1],
+        [c, e] = m.path[i],
+        l = Math.hypot(c - a, e - b),
+        k = Math.min(1, d / l);
+      g.lineTo(a + (c - a) * k, b + (e - b) * k);
+      d -= l;
+    }
+    g.lineWidth = flat ? 14 : still ? 20 : 7;
+    g.strokeStyle = '#ffe9bd';
+    g.stroke();
+    g.restore();
+  };
+  if (flat) L.push({ y: 1e4, f: trail });
+  else trail();
   if (m.done) return;
   // it pops up over where it starts, then drops in and sets off
   const up = still ? 0 : Math.max(0, Math.min(1, m.wait * 4)),
     [x, y0] = along(m.path, end),
-    y = y0 - up * 200,
-    s = still ? 3.4 : Math.min(1, (MAIL_WAIT - m.wait) * 5) * 1.75;
+    y = y0 - (flat ? (m.stuck ? 8 : m.lift) : up * 115 * m.size),
+    s = flat ? m.size : still ? m.size * 2 : Math.min(1, (MAIL_WAIT - m.wait) * 5) * m.size;
   L.push({
-    y: m.wait > 0 || y < 204 ? y : 1e4, // on top of everything, except inside the thing it starts from and the box in the server bay
+    y: !flat && (m.wait > 0 || y < 204) ? y : 1e4, // on top of everything, except inside the thing it starts from and the box in the server bay
     f() {
       if (!still) {
         g.globalCompositeOperation = 'lighter';
@@ -208,7 +223,24 @@ function mailDraw(L) {
     },
   });
 }
-/* somebody says something out loud on the ship, as well as in the chat: one line of the bubble per sentence */
+/* for a message that might not arrive: a tick or a cross where it ended up, until the next panel */
+function mailMark() {
+  const m = mail;
+  if (!m?.done || m.stuck === undefined) return;
+  const [x, y] = m.path[m.path.length - 1],
+    q = still ? 0 : Math.min(1, (t - m.done) / 0.35) - 1,
+    pop = 1 + 2.7 * q ** 3 + 1.7 * q ** 2;
+  if (m.stuck) envelope(g, x, y - 8, m.size, '#fff6e0');
+  g.save();
+  g.translate(x + (m.stuck ? 16 : 0), y - (m.stuck ? 26 : m.lift));
+  g.scale(pop, pop);
+  C(g, 0, 0, 15, m.stuck ? '#e5482f' : '#2f8f4e', 4);
+  P(g, m.stuck ? 'M-5 -5L5 5M5 -5L-5 5' : 'M-7 0L-2 6L7 -5', null, 4.5, '#fff');
+  g.restore();
+}
+/* somebody says something out loud, as well as in the chat: one line of the bubble per sentence. While the player can walk
+   about it goes away after a few seconds */
+const SAY_FOR = 6;
 let said = null;
 function say(id, ...lines) {
   said = { id, lines, at: t };
@@ -219,17 +251,24 @@ function say(id, ...lines) {
 function settle() {
   focus = said = mail = null;
 }
-function bubble(x, y, lines) {
+/* over somebody's head, with its point at x, y. Or under their feet, in a room that is all on show: there the space over them
+   is where everything else is */
+function bubble(x, y, lines, under) {
   g.font = '600 22px "Chakra Petch","Trebuchet MS",sans-serif';
   const w = Math.max(...lines.map((s) => g.measureText(s).width)) + 36,
-    h = lines.length * 28 + 18;
+    h = lines.length * 28 + 18,
+    k = under ? 0.82 / sc : Math.max(1, 0.85 / sc), // readable on a phone, and not huge in a small room
+    side = vw / 2 / sc - (w / 2 + 10) * k, // how far from the middle it can be and still be seen whole
+    dx = under ? (Math.max(cam.x - side, Math.min(cam.x + side, x)) - x) / k : 0,
+    up = under ? -1 : 1;
+  if (under) y = Math.min(y, cam.y + (low - vh / 2) / sc - (h + 18) * k); // not under the chat, or off a short screen
   g.save();
   g.translate(x, y);
-  g.scale(Math.max(1, 0.85 / sc), Math.max(1, 0.85 / sc)); // readable on a phone
-  g.translate(0, -h / 2 - 14);
-  P(g, `M-14 ${h / 2 - 3}L2 ${h / 2 + 16}L16 ${h / 2 - 3}z`, '#eef2e6', 4);
-  R(g, -w / 2, -h / 2, w, h, 12, '#eef2e6', 4);
-  R(g, -14, h / 2 - 8, 30, 6, 0, '#eef2e6', 0);
-  lines.forEach((s, i) => T(g, s, 0, -h / 2 + 24 + i * 28, 22, '#17130b'));
+  g.scale(k, k);
+  g.translate(0, up * (-h / 2 - 14));
+  P(g, `M-14 ${up * (h / 2 - 3)}L2 ${up * (h / 2 + 16)}L16 ${up * (h / 2 - 3)}z`, '#eef2e6', 4);
+  R(g, dx - w / 2, -h / 2, w, h, 12, '#eef2e6', 4);
+  R(g, -14, up > 0 ? h / 2 - 8 : 2 - h / 2, 30, 6, 0, '#eef2e6', 0);
+  lines.forEach((s, i) => T(g, s, dx, -h / 2 + 24 + i * 28, 22, '#17130b'));
   g.restore();
 }

@@ -45,6 +45,7 @@ const keep = () => {
 };
 const me = () => save.slots[save.slot],
   pro = () => me().mode === 'operator',
+  both = (easy, full) => (pro() ? full : easy), // Recruit words, Operator words
   record = (slot, id) => slot.done[id] || { best: 0, plays: 0 }; // one player's best time and play count on one mission
 const rank = (xp) => {
   let i = 0;

@@ -9,7 +9,7 @@ addEventListener('keydown', (e) => {
   const space = k === ' ' && !(steering && e.target.closest('button, #out'));
   if (!shade.hidden && canClose && (k === 'Escape' || ((k === 'e' || space) && !typing))) {
     e.preventDefault();
-    if (!e.repeat) shut(); // the key that opened it may still be down
+    if (!e.repeat && performance.now() - sprang > 400) shut(); // the key that opened it may still be down, or it opened by itself just now
     return;
   }
   if (typing) return;

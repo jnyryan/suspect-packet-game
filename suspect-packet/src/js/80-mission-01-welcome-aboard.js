@@ -1,6 +1,5 @@
 /* ---------- mission: Welcome Aboard. Carry the laptop to your desk, plug it in, send Juno a hello ---------- */
 {
-  const both = (easy, full) => (pro() ? full : easy); // Recruit words, Operator words
   const CABLES = ['power', 'net'],
     joined = () => !!S.plugs.net,
     allIn = () => CABLES.every((k) => S.plugs[k]);
@@ -40,16 +39,6 @@
       };
     keysFor(tried ? '#look' : '#send');
   }
-  /* start the keyboard on the useful button, and do not let a held Enter press one button after another */
-  function keysFor(first) {
-    $(first).focus({ preventScroll: true });
-    panel.querySelectorAll('button').forEach((b) =>
-      b.addEventListener('keydown', (e) => {
-        if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault();
-      }),
-    );
-  }
-
   /* ---- behind the desk: two plugs, two sockets ---- */
   const bolt = (g, x, y, s) => {
     g.save();
@@ -173,21 +162,6 @@
     if (on) R(g, x - 5, y - 6, 6, 6, 1, '#ffffffdd', 0);
   }
 
-  /* like icon(), but for every frame: the canvas keeps its size, which costs far less */
-  function redraw(cv, fn) {
-    const d = Math.min(devicePixelRatio || 1, 2),
-      w = cv.clientWidth,
-      h = cv.clientHeight,
-      g = cv.getContext('2d');
-    if (cv.width !== Math.round(w * d)) {
-      cv.width = Math.round(w * d);
-      cv.height = Math.round(h * d);
-    }
-    g.lineCap = g.lineJoin = 'round';
-    g.setTransform(d, 0, 0, d, 0, 0);
-    g.clearRect(0, 0, w, h);
-    fn(g, w, h);
-  }
   const NAME = {
     plug: { power: 'Power cable', net: 'Ethernet cable' },
     hole: { power: 'Round socket', net: 'Square socket' },
