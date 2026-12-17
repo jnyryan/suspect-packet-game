@@ -649,7 +649,7 @@ def welcome(browser):
             ('phone', 'recruit', True, 'power', False, True), ('phone', 'operator', True, 'net', True, False)]):
         g = Game(browser, f'welcome-{size}-{mode}', *SIZES[size], touch, mode, start=False, still=still, spy=SPY)
         easy, kb = mode == 'recruit', g.pg.keyboard
-        assert 'Welcome Aboard' in g.text('#play'), 'a new player starts with level 1'
+        assert 'Welcome Aboard' in g.text('.page h2'), 'a new player starts with level 1'
         g.press(f'[data-m={mode}]')
         if touch:
             g.press('#play')
@@ -2216,8 +2216,9 @@ def culprits(browser):
         press = lambda *sels: [(g.wait(450), g.press(q)) for q in sels]
         g.press(f'[data-m={mode}]')
         g.press('[data-mission=faults]')
-        assert ({2: 'two hints', 1: 'one hint'}.get(hints, 'to help you') if mode == 'recruit' else 'no hints') in g.text('#set'), g.text('#set')
-        assert hints or 'hint to' not in g.text('#set') and 'hints to' not in g.text('#set')
+        box = g.text('.two > div:nth-child(%d)' % (1 if mode == 'recruit' else 2))  # the help for the mode being played
+        assert ({2: 'two hints', 1: 'one hint'}.get(hints, 'to help you') if mode == 'recruit' else 'no hints') in box, box
+        assert hints or 'hint to' not in box and 'hints to' not in box
         g.press('#play')
         press('[data-remind]')
         assert 'Joins your own devices' in g.text('#words') and 'radio' in g.text('#words') and 'Link light' not in g.text('#words')

@@ -15,13 +15,14 @@ function title() {
   keysFor('#next');
 }
 /* what the two modes mean at a level, from how help fades. `lvl` is a level number, and `hints` says whether the mission has any to give */
-function helpLine(lvl, hints, op) {
+function helpLine(r, op) {
+  const lvl = r.lvl;
   if (lvl <= 3)
     return op
       ? 'The same job, with more detail. You can skip it if you know it.'
       : 'Short words, one step at a time, and an arrow to the next place. If something is wrong you are told why and can try again.';
   const types = lvl >= TAUGHT.scanner,
-    n = !hints || lvl > 12 ? 0 : lvl > 9 ? 1 : 2;
+    n = !r.hints || r.hl > 12 ? 0 : r.hl > 9 ? 1 : 2; // a mission with no level gets the most
   return op
     ? `${types ? 'Type the commands yourself. ' : ''}One more false lead, no hints.`
     : `${types ? 'Command buttons' : 'Short words'}${['', ' and one hint', ' and two hints'][n]} to help you.`;
@@ -39,12 +40,13 @@ function planRows() {
       learn: m.learn || '',
       words: m.words || [],
       lvl: m.level || 99,
+      hl: m.level,
       hints: !!m.hints,
     });
   for (let n = 1; n <= 13; n++) {
     const here = ids.filter((id) => MISSIONS[id].level === n);
     if (here.length) here.forEach((id) => rows.push(row(n, id, MISSIONS[id])));
-    else if (PLAN[n]) rows.push({ n, id: 'n' + n, built: false, lvl: n, hints: true, ...PLAN[n] });
+    else if (PLAN[n]) rows.push({ n, id: 'n' + n, built: false, lvl: n, hl: n, hints: true, ...PLAN[n] });
   }
   for (const id of ids) if (!(MISSIONS[id].level >= 1 && MISSIONS[id].level <= 13)) rows.push(row(0, id, MISSIONS[id]));
   return rows;
@@ -101,7 +103,7 @@ function titleScreen() {
       `<main class="page" aria-label="${esc(sel.name)}" tabindex="-1"><div class="meta"><b class="no">${sel.n ? String(sel.n).padStart(2, '0') : '·'}</b><b class="st ${status(sel).replace(' ', '-').toLowerCase()}">${status(sel)}</b><span>${nTxt}</span></div><h2>${esc(sel.name)}</h2>` +
       (sel.learn ? `<div><h3>What you will learn</h3><p class="big">${sel.learn}</p></div>` : '') +
       `<div><h3>Words you pick up</h3>${sel.words.length ? `<ul class="chips">${sel.words.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '<p>No new words here.</p>'}</div>` +
-      `<div class="two"><div><h3>How help works here</h3><p>${helpLine(sel.lvl, sel.hints, false)}</p></div><div><h3>In Operator mode</h3><p>${helpLine(sel.lvl, sel.hints, true)}</p></div></div>` +
+      `<div class="two"><div><h3>How help works here</h3><p>${helpLine(sel, false)}</p></div><div><h3>In Operator mode</h3><p>${helpLine(sel, true)}</p></div></div>` +
       `<div class="row end">${sel.built ? `<button id="play" class="go">${cleared(p, sel) ? 'Replay' : 'Start mission'}</button>` : '<span>This mission is still being built.</span>'}${rec && rec.best ? `<span class="quiet">Best time ${mmss(rec.best)}</span>` : ''}</div></main></div>` +
       `<section class="shelf" aria-label="Words you know"><div class="top2"><h2>Words you know <span>${known.size} of ${shelf.length}</span></h2><p><b class="g">✓ Solid green</b>: learned · <b class="a">Amber</b>: in this mission · <b>Dashed</b>: still to find</p></div><ul class="chips">${shelf
         .map((w) => {
@@ -160,8 +162,6 @@ function titleScreen() {
   $('#who').onclick = playerPanel;
 }
 function startMission(id) {
-  me().mission = id;
-  keep();
   begin(id);
 }
 /* the player, the helmet and the colour */
