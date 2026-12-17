@@ -2,7 +2,7 @@
 
 The plan for Null Signal: 15 missions on three ships. It says what each mission teaches, in what order, and how it plays.
 
-**This is a plan, not a description of the game.** The game in `src/` still has the older plan: 13 levels, nearly all on one big ship. The table in [What changes](#what-changes-old-number-and-new) says which parts are built. Missions 1 to 6 are written out here in enough detail to build from. The rest have about half a page each.
+**This is mostly a plan, not a description of the game.** Step 2 is built: the game uses these numbers, and missions 1 and 2 are on the shuttle. The rest of the old game is still on its old ships. The table in [What changes](#what-changes-old-number-and-new) says which parts are built. Missions 1 to 6 are written out here in enough detail to build from. The rest have about half a page each.
 
 | To find out | Read |
 | --- | --- |
@@ -37,7 +37,7 @@ The Star Cruiser is a patrol ship. It is never called a battleship, and it has n
 | --- | --- | --- | --- | --- |
 | | **Shuttle** | | | |
 | 1 | First Hello | Devices joined by cable can send each other messages. LAN | Nothing. Your laptop needs setting up | |
-| 2 | Next Mission | What is inside (LAN) and what is outside (WAN) | No new orders have come in | The outside line is loose |
+| 2 | Come In, Earth | What is inside (LAN) and what is outside (WAN) | No new orders have come in | The outside line is loose |
 | | **Cargo ship** | | | |
 | 3 | Two Boxes | What the modem does, what the router does | Nothing. The network needs a safety check | |
 | 4 | No Strings | Wi-Fi is radio, and it is not the internet | One killbot is hard to reach | It is too far from the router |
@@ -62,17 +62,17 @@ Every mission except Stolen Address changes its number, its ship, or both. **The
 
 | Old | New | Mission | Id | Ship | State |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | First Hello (was Welcome Aboard) | `welcome` | Shuttle (was Star Cruiser) | Built, needs changing |
-| | 2 | Next Mission | `orders` | Shuttle | New |
-| 2 | 3 | Two Boxes | `boxes` | Cargo ship (was shuttle) | Built, needs changing |
-| 3 | 4 | No Strings | `strings` | Cargo ship (was Star Cruiser) | Built, needs changing |
-| 4 | 5 | Plug It In | `plug` | Cargo ship (was Star Cruiser) | Built, needs changing |
+| 1 | 1 | First Hello (was Welcome Aboard) | `welcome` | Shuttle (was Star Cruiser) | Built on the shuttle |
+| | 2 | Come In, Earth | `orders` | Shuttle | Built |
+| 2 | 3 | Two Boxes | `boxes` | Cargo ship (was shuttle) | Built, numbered 3. Still on the old shuttle with two boxes |
+| 3 | 4 | No Strings | `strings` | Cargo ship (was Star Cruiser) | Built, numbered 4. Still on the Star Cruiser |
+| 4 | 5 | Plug It In | `plug` | Cargo ship (was Star Cruiser) | Built, numbered 5. Still on the Star Cruiser |
 | | 6 | Autopilot Offline | `autopilot` | Cargo ship | New |
 | 5 | 7 | The Sorting Room | Chosen when it is built | Star Cruiser | Not built |
 | 6 | 8 | Noisy Neighbours | Chosen when it is built | Star Cruiser | Not built |
 | 7 | 9 | House Numbers | Chosen when it is built | Star Cruiser | Not built |
 | 8 | 10 | Take a Ticket | Chosen when it is built | Star Cruiser | Not built |
-| 9 | 11 | Stolen Address | `stolen` | Star Cruiser | Built. Only its number changes |
+| 9 | 11 | Stolen Address | `stolen` | Star Cruiser | Built, numbered 11 |
 | 10 | 12 | The Way Out | Chosen when it is built | Star Cruiser | Not built |
 | 11 | 13 | Stowaway | Chosen when it is built | Star Cruiser | Not built |
 | 12 | 14 | Full Bars, No Internet | Chosen when it is built | Star Cruiser | Not built |
@@ -81,10 +81,10 @@ Every mission except Stolen Address changes its number, its ship, or both. **The
 Three things that are easy to mix up:
 
 - **Two Boxes (`boxes`) is now mission 3, not mission 2.** It keeps its id and its tests, and moves to the cargo ship.
-- **Next Mission (`orders`) is a new mission with a new id.** Never give it the id `boxes`.
+- **Come In, Earth (`orders`) is a new mission with a new id.** Never give it the id `boxes`. It was called Next Mission in the first draft of this plan, which clashed with the “Next mission” button on the win card.
 - **“Level” in the code means the number here.** A mission's `level` field is what decides which words it may use.
 
-The full scripts of the game as it is today, before any of this is built, are in [the plan as it was](https://github.com/jnyryan/suspect-packet-game/blob/6708261/docs/levels.md).
+The full scripts of the game as it was before any of this was built are in [the plan as it was](https://github.com/jnyryan/suspect-packet-game/blob/6708261/docs/levels.md).
 
 ## The six steps
 
@@ -93,7 +93,7 @@ Each step is built on its own branch, gets its own pull request, and leaves a ga
 | Step | What | Done when |
 | --- | --- | --- |
 | 1 | **The plan.** This document and the GitHub issues | You can build step 2 from it without asking what was meant |
-| 2 | **The shuttle.** One combined box, missions 1 and 2, and the new numbers everywhere | Both missions play, and every old mission still does |
+| 2 | **The shuttle.** One combined box, missions 1 and 2, and the new numbers everywhere | Both missions play, and every old mission still does. **Built** |
 | 3 | **The cargo ship.** The ship itself, and missions 3 to 5 moved to it | Missions 1 to 5 play in order, on two ships |
 | 4 | **Autopilot Offline.** Mission 6 | Patch can fly the killbots to the Star Cruiser |
 | 5 | **The new menus.** Start page, New game, ship page, up to four saves | A child can start, stop and come back, and no old save is lost |
@@ -101,12 +101,12 @@ Each step is built on its own branch, gets its own pull request, and leaves a ga
 
 What each step has to watch for:
 
-**Step 2, the shuttle**
+**Step 2, the shuttle** (built)
 
 - Change all the numbers in one go: `level` on the built missions, `TAUGHT`, `PLAN` and `GROUPS` in `13-missions.js`, the limits in `helpful()` and `helpLine()`, “of 13” in the menus, the mission file names, the text that names a level, and the word checks in `tests/run.py`. Half old and half new would let a word appear too early.
 - `PLAN` keeps an entry for every mission that is not built, now including Autopilot Offline (6). `GROUPS` becomes the three ships.
-- `TAUGHT.sides` covers both LAN and WAN today. Split it in two: LAN from mission 1, WAN from mission 2.
-- Two Boxes still needs the old shuttle with its two boxes until step 3 moves it. Keep that room as a place of its own until then, and remove it in step 3.
+- `TAUGHT.sides` covered both LAN and WAN. It is split in two now: `lan` from mission 1, `wan` from mission 2.
+- Two Boxes still needs the old shuttle with its two boxes until step 3 moves it. That room is the place `twoBoxes` until then. Remove it in step 3.
 - No Strings and Plug It In stay on the big ship for now, as missions 4 and 5. They still call the access point by name, so leave that word at mission 4 until step 3.
 - Change Vega's answer about LAN and WAN. See [The words](#every-networking-word-and-where-it-is-taught).
 - Rename the patches on the win card to badges, in the words on the screen and in the code.
@@ -155,7 +155,7 @@ What each step has to watch for:
 
 Operators get no hints from mission 5 on, type their own commands from mission 9 on, and have one more false lead.
 
-**Today:** the code has the same table with the old numbers. `helpful()` gives one hint from level 10 and none at level 13. In the new numbers that is one hint from 12 and none at 15.
+**In the code:** `helpful()` gives one hint from mission 12 and none at 15, and the title screen's help text calls missions 1 to 4 guided.
 
 ### What the ship may say, and when
 
@@ -180,7 +180,7 @@ If a player tries something that has no label yet, Pip says: “That is a job fo
 
 **Why LAN and WAN are split between two missions.** The box has both words on its case, as many real ones do. Teaching both in mission 1 would make five new words in three minutes. So in mission 1 the player only meets the LAN end, because that is where their cable goes. The WAN end is behind a small metal door, with the outside line running in behind it. In mission 2 the door hangs open because the line has come out, and the word is there to be read.
 
-**Today:** LAN and WAN are held back until old level 5, and so is all the floor text. Old level 2 says “On board” and “Outside” on the router's sockets in their place. That stand-in goes.
+**In the code:** LAN and WAN are taught in missions 1 and 2, on the shuttle's box. Two Boxes still says “On board” and “Outside” on the old shuttle's router. That stand-in goes in step 3.
 
 ## Who is where
 
@@ -203,29 +203,31 @@ The crew are robots. None of them is ever the culprit.
 - Vega lives on the Star Cruiser only. On the two small ships, Spool and Pip explain the words.
 - A mission can move somebody for its own story, as `places` does today.
 
-**Today** all six robots and Vega are on the big ship in every level except Two Boxes, where only Spool is with the player. `STUFF` gives their places on the big ship. Those stay as they are.
+**In the code** all six robots and Vega are on the big ship, except in the shuttle's missions, where only Spool is with the player. `STUFF` gives their places on the big ship. Those stay as they are.
 
 ## The three ships
 
 ### The shuttle
 
-Agreed as design 7. It is the room that is there today, with one box in place of two.
+Agreed as design 7, and built. It is the room the old shuttle had, with one box in place of two.
 
-| What | Where (game units) | Today |
-| --- | --- | --- |
-| Pilot computer | (2764, 1000), on the back wall at the left | Same |
-| **The box** | (2925, 1000), on the back wall in the middle | A router at (2868, 1000) and a modem at (2978, 1000) |
-| Cargo computer | (3092, 1000), on the back wall at the right | Same |
-| A small folding table for Patch's laptop | About (2898, 1130), on the floor below the box | Not there |
-| Door to the airlock | At the left, shut | Same |
-| Cockpit window | At the right | Same |
-| Dish on the roof, and Earth outside | Top right | Same |
+| What | Where (game units) |
+| --- | --- |
+| Pilot computer | (2764, 1000), on the back wall at the left |
+| **The box** (`box`) | (2925, 1000), on the back wall in the middle |
+| Cargo computer | (3092, 1000), on the back wall at the right |
+| A small folding table for Patch's laptop (`desk`) | (2898, 1112), on the floor below the box. Nobody can walk through it |
+| Door to the airlock | At the left, shut |
+| Cockpit window | At the right |
+| Dish on the roof, and Earth outside | Top right |
+
+The old shuttle with two boxes is still in the game as the place `twoBoxes`, for Two Boxes, until step 3.
 
 - **The box** is white, with two aerials, like one at home. It has four sockets under the word LAN and one under the word WAN, with a line between them. Each socket has its own link light. Inside are a modem, a router and the Wi-Fi, but nobody says so until mission 3 (and mission 4 for the Wi-Fi). In 1 and 2 it is called “the box”.
 - **Which socket is whose.** LAN 1 is the pilot computer, LAN 4 is the cargo computer, and LAN 2 and 3 are free. The laptop's table is straight below the two free ones, so its cable can go into either and not cross another. The design picture has the two computers in LAN 2 and 3. Move them to 1 and 4.
 - **The line outside** goes from the WAN socket up through the roof to the dish. A dashed beam runs from the dish to Earth while the line is in.
 - **Everything is drawn from what is plugged in.** Pull a cable and its light goes out at both ends. The beam goes out when the line is loose.
-- **The whole room fits on the screen**, so the camera stays still, as it does today.
+- **The whole room fits on the screen**, so the camera stays still.
 
 ### The cargo ship
 
@@ -285,13 +287,13 @@ The big ship that is in the game today. Its rooms, cables and devices stay as th
 | --- | --- |
 | Its network | Modem, router and switch side by side in the server bay. Each device has its own cable to the switch. A separate access point in the cargo bay does the Wi-Fi |
 | What changes | Its name on the screen, and nothing before mission 7 happens here any more |
-| What it says on arrival | The welcome lines the crew have in Welcome Aboard today fit mission 7, when Patch first comes on board. Use them there |
+| What it says on arrival | The welcome lines the crew had in Welcome Aboard fit mission 7, when Patch first comes on board. They are under [Mission 7](#mission-7-the-sorting-room) |
 
 ## The menus
 
 Step 5 builds these. The agreed pictures are design 3 (Meet the crew) for the start page and design 4 (Flight path) for the ship page.
 
-**Today** there is one title screen that does everything: two players, the mode, a list of 13 missions, a page about each one, and a shelf of words. `CLAUDE.md` describes it. All of it is replaced.
+**Today** there is one title screen that does everything: two players, the mode, a list of 15 missions, a page about each one, and a shelf of words. `CLAUDE.md` describes it. All of it is replaced.
 
 ### The start page: Meet the crew
 
@@ -370,7 +372,7 @@ Children have saves from the game as it is today. None may be lost.
 - **The key in the browser's storage stays `suspect-packet-null-v1`.** So do the mission ids.
 - **Today a save file always has exactly two players in `slots`**, whether or not anybody has used them, and anything else is thrown away when it loads. The new code must take one to four, and must still read the old two.
 - **An old player nobody has used is not a save.** One with no XP, nothing cleared and the name it came with (“Operator 1” or “Operator 2”) is left out, so a child who has never played still gets a first visit. Keep any other, with its name, look, mode and XP as they were.
-- **Cleared stays cleared.** Progress is kept by id, so it follows a mission to its new ship. Somebody who had finished old levels 1 to 4 finds 1, 3, 4 and 5 ticked, and Next Mission is next.
+- **Cleared stays cleared.** Progress is kept by id, so it follows a mission to its new ship. Somebody who had finished old levels 1 to 4 finds 1, 3, 4 and 5 ticked, and Come In, Earth is next.
 - **The count of words can go down by one or two**, because “internet” and “access point” are taught in different missions now. That is fine. Cleared missions must not go down.
 - **An older copy of the page cannot read the new saves.** If one is left open in another tab, it could write over them. Before step 5 goes live, try it: open the old page, then the new one, then use the old one again.
 - The `saves` and `title` checks cover this today. Add: no save at all, one, two, four, an old save with one unused player, an old save with both used, and one from before missions had ids.
@@ -460,7 +462,7 @@ Decided: nobody ever finds out. Null is never explained or unmasked, in any miss
 
 > “LAN means Local Area Network. That is the small one, on board. WAN means Wide Area Network. That is the big one, outside.”
 
-Vega answers on the Star Cruiser, so a child hears this from Spool first. Today Vega says which is which and never says what the letters stand for.
+Vega answers on the Star Cruiser, so a child hears this from Spool first. Spool's “LAN or WAN?” button on the shuttle, and Vega's answer, both say exactly this.
 
 **Words that trip people up.** “Reply” waits for mission 9, so until then say “answer”. Say “device” or “part” where you might say “hardware” before 5. “Setting” waits for 6. The name of the mission “Plug It In” is fine, and so is “packet” in the name of the game.
 
@@ -482,28 +484,16 @@ Stolen Address stays as it is, apart from its number and these lines. None of th
 
 ## Mission 1: First Hello
 
-**State:** built as Welcome Aboard, needs changing. **Id:** `welcome`. **Teaches:** network, Ethernet cable, link light, LAN. Also how to move, use things and read the Intel chat. **Length:** about 3 minutes. **Ship:** shuttle. **Nothing is faulty.**
+**State:** built. It was Welcome Aboard. **Id:** `welcome`. **Teaches:** network, Ethernet cable, link light, LAN. Also how to move, use things and read the Intel chat. **Length:** about 3 minutes. **Ship:** shuttle. **Nothing is faulty.**
 
 Patch carries a laptop on to the shuttle, plugs it into the box, and says hello to Spool at the pilot computer.
 
-**What changes**
-
-| | Today | New |
-| --- | --- | --- |
-| Where | The big ship: dock to barracks, about 7 seconds' walk | The shuttle: one room, a few steps |
-| Who answers | Juno, at the helm | Spool, at the pilot computer |
-| Plugging in | Two plugs into the laptop. The far end of each is already in | The same, then the other end of the Ethernet cable into a LAN socket on the box |
-| New word | | LAN |
-| Route of the hello | Laptop, server bay, helm | Laptop, the box, pilot computer |
-| Guide arrow | Needed, the desk is far away | Still there, for a much shorter walk |
-| Vega | Answers “What is a network?” | Not on this ship. Spool says it |
-
-**Keep from today:** carrying the laptop, the plug panel with drag, tap and keyboard, the two paragraphs that stay up in the order the cables went in, `follow()` for the message, the speech bubble, and the hidden copies that stop the panel jumping.
+Welcome Aboard used to be on the big ship, with Juno at the helm and Vega to ask. It moved to the shuttle, and the plug panel, the carried laptop, the message along the cable and the speech bubble came with it.
 
 **Setting the scene**
 
 - Patch starts just inside the door at the left, facing right, carrying the laptop. Nothing is in reach.
-- Spool is beside the pilot computer. Pip is with Patch. The table below the box is empty, and its label is “Your table”.
+- Spool is just left of the pilot computer, out of reach from the start. Pip is with Patch. The table below the box is empty, and its label is “Your table”.
 - The pilot computer and the cargo computer are plugged in and lit. The WAN end of the box is behind its small metal door. Poke it: “That is a job for another day.”
 - The beam to Earth is there, and nobody mentions it.
 
@@ -539,11 +529,11 @@ When it closes, Pip says in the chat: “I’m Pip, your drone. Anything people 
 | Wrong shape | That does not fit. Look at the shapes. | Wrong shape. Round goes to round, square goes to square. |
 | Power goes in | That is the **power cable**. It brings electricity. The battery is filling up. | That is the **power cable**. It brings electricity and nothing else. |
 | Ethernet goes into the laptop | That is an **Ethernet cable**. It carries messages. Now the other end needs somewhere to go. | That is an **Ethernet cable**. It carries messages. One end is in. The other end is loose, so there is still no light. |
-| Over the box | Every cable on board ends at this box. Find an empty socket. | Every cable on board ends at this box. Any empty socket with this label will do. |
+| Over the box | Every cable on board ends at this box. Find an empty socket. | Every cable on board ends at this box. Any empty socket on this side will do. |
 | The other end goes in | Click! Two lights came on. That is the **link light**. The cable works, and something is awake at the other end. | Click. The **link light** is on at both ends. Each end can feel something turned on at the other. |
 | Then, pointing at the label | See the letters? **LAN** means **Local Area Network**. That is the small network, here on board. You are part of it now. | The label says **LAN**, for **Local Area Network**. Local means nearby: everything joined together on board. |
 
-The link light is dark until both ends are in. With one end in, nobody is at the other end. The label on the sockets fills in when the second end goes in. When the panel closes, the LAN label appears on the floor, with a dashed orange line round the three devices and the box.
+The link light is dark until both ends are in. With one end in, nobody is at the other end, and the loose end is drawn hanging from the laptop. Until the label has been read the sockets are called Socket 1 to 4, then LAN socket 1 to 4. The label on the sockets fills in when the second end goes in. When the panel closes, the LAN label appears on the floor, with a dashed orange line round the three devices and the box.
 
 **Step 3. Send hello.** The panel closes and one bright envelope goes along the laptop's cable, through the box, and along the pilot computer's cable. Any tap skips it.
 
@@ -571,9 +561,9 @@ The link light is dark until both ends are in. With one end in, nobody is at the
 | Own up | | The box did more than join two cables: it chose which cable to use. And at home the sockets may only have numbers, with no “LAN” at all. |
 | Field mission | With a parent, look at the back of your TV or games console. Can you find a square socket like your laptop’s? Is a cable in it? Look, but do not unplug anything. | Same |
 
-## Mission 2: Next Mission
+## Mission 2: Come In, Earth
 
-**State:** new. **Id:** `orders`. **Teaches:** WAN, internet, and that the inside can work when the outside does not. **Length:** about 4 minutes. **Ship:** shuttle. **What is faulty:** the outside line has worked loose from the WAN socket. Nobody did it.
+**State:** built. **Id:** `orders`. **Teaches:** WAN, internet, and that the inside can work when the outside does not. **Length:** about 4 minutes. **Ship:** shuttle. **What is faulty:** the outside line has worked loose from the WAN socket. Nobody did it.
 
 Patch is waiting for the next job. Nothing has come in all morning. Messages on board still arrive, and the one to Earth does not, so the trouble is on the WAN side and not the LAN side. Patch plugs the line back in, and what comes down it is the cargo ship's call for help.
 
@@ -640,7 +630,9 @@ Then Spool: “It worked itself loose when we parked. Cables do that.” A wrong
 | Spool | “There is our next job. Hold on to something!” | “There is our next job. Strap in.” |
 | Button | We’re on our way | We’re on our way |
 
-Pressing it wins the mission. The stars outside the window start to stream past. With reduced motion they do not.
+Beacon's face is on the panel. Pressing the button wins the mission. The stars outside the window start to stream past. With reduced motion they do not.
+
+**On replay** one of three short messages from Earth came in first, and the panel is headed “Two messages for you”. The fault is the same.
 
 **Crew lines**
 
@@ -660,12 +652,12 @@ Pressing it wins the mission. The stars outside the window start to stream past.
 | Own up | | At home the socket for the outside line may say WAN, Internet, DSL or Line. It is often a different shape from the others, so it cannot go in the wrong hole. |
 | Field mission | With a parent, look at the back of your internet box. Can you find the word LAN, or a row of numbers? Which socket goes outside? Look, but do not unplug: someone may be using it. | Same |
 
-**To build**
+**How it is built**
 
-- `S.off` and one function, as `links()` and `trip()` are today, decide where messages stop. The wrong socket is real state too: the plug is drawn where the player put it.
-- The plug panel from mission 1, with two sockets of one shape.
-- An envelope that comes in from outside, in the shuttle.
-- **On replay:** the same fault, with another message from Earth before the same call. If a LAN cable were the loose one, the mission would teach the opposite of its name, so leave that out.
+- `S.ports` and `boxLinks()` decide which lights are on and `boxTrip()` how far a message gets. The wrong socket is real state too: the plug is drawn where the player put it.
+- The plug panel is `socketPanel()`, shared with mission 1.
+- The message from Earth is `follow()` along the beam, the dish's cable and the laptop's.
+- A LAN cable is never the loose one: the mission would teach the opposite of its name.
 
 ---
 
@@ -1082,7 +1074,18 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 **New:** why a big network needs a switch, what a switch does, and asking what the broken things share. **Place:** the rec deck and the server bay. **Crew:** Spool and Latch. Patch's first time on board the Star Cruiser.
 
 - **To settle first.** The games console is on the Wi-Fi now, so it would not go quiet with the rec deck's small switch. Give it a cable for this mission, or use another device.
-- **On arrival.** The crew use the welcome lines from today's Welcome Aboard. Juno, if you try the captain's chair: “That is my chair.”
+- **On arrival.** The crew use the welcome lines Welcome Aboard had on the big ship, before it moved to the shuttle. Juno, if you try the captain's chair: “That is my chair.”
+
+  | Who | Recruit | Operator |
+  | --- | --- | --- |
+  | Juno | You found me. Now do it the clever way. Go to your desk and send me a hello. | You walked all the way here to say hello? The network is quicker. Desk. Laptop. Hello. |
+  | Ledger | {name}. Barracks. One laptop. You are now officially on my list. | One laptop, two cables, one {name}. I like it when things add up. |
+  | Latch | New face. I have my eye on you. | Four minutes aboard and you are already carrying our equipment. Noted. |
+  | Beacon | You made it! Your desk is at the far left. | Nearly there. Desk at the far left. Two cables behind it. |
+  | Crumb | I did not scratch that laptop. It came like that. | If anything here is broken, it was like that when I got here. |
+  | Vega | Welcome aboard, {name}. I am Vega, the ship’s AI. Ask me anything. Except about the airlock. | Same |
+
+  They were written for a first walk to the barracks with a laptop, so change what no longer fits.
 - **Why a switch?** A short first puzzle. Spool has the cargo ship's router on the bench, with three LAN sockets, and a whole armful of cables to plug in. After three there is nowhere to put the next one. “A router only has a few sockets. So we use one of these.” The switch has a socket for everybody, and one cable from it goes to the router.
 - **Symptom.** It is games night, and the whole rec deck goes quiet at the same moment: wall screen, games console, and the field laptop somebody borrowed. Every other room is fine.
 - **Suspects.** The games console, the main switch in the server bay, the small switch on the rec deck.

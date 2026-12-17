@@ -10,8 +10,8 @@ A parent wanted to teach their two children, aged 10 and 12, how networks work, 
 
 There are two versions:
 
-- **Null Signal** (`src/`): the one being developed. Its title screen is a case-file board: your progress, all 13 missions (the unbuilt ones as Coming soon), what each one teaches, and a shelf of every word the game teaches. Night-time patrol ship, a hacker called Null, a real terminal. Five of its 13 levels are built: Welcome Aboard, Two Boxes, No Strings, Plug It In and Stolen Address.
-  **What comes next:** a plan to spread the game over three ships that grow, a shuttle, a cargo ship and the Star Cruiser, with 15 missions. It is written down in `docs/levels.md` and not built yet.
+- **Null Signal** (`src/`): the one being developed. Its title screen is a case-file board: your progress, all 15 missions (the unbuilt ones as Coming soon), what each one teaches, and a shelf of every word the game teaches. Night-time patrol ship, a hacker called Null, a real terminal. Six of its 15 missions are built: First Hello and Come In, Earth on a small shuttle with one box, then Two Boxes, No Strings, Plug It In and Stolen Address.
+  **What comes next:** the plan spreads the game over three ships that grow, the shuttle, a cargo ship and the Star Cruiser. It is written down in `docs/levels.md`, and the shuttle is the part built so far.
 - **Classic** (`classic/index.html`): the first, brighter version, with one level. Kept as it was.
 
 ## Play it
@@ -39,7 +39,8 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 | Check | What it does |
 | --- | --- |
 | `playthrough` | All of Stolen Address |
-| `welcome`, `quiet` | All of Welcome Aboard, then everything in it poked in the wrong order |
+| `welcome`, `quiet` | All of First Hello, then everything in it poked in the wrong order |
+| `orders` | All of Come In, Earth, with wrong turns, a replay and reloads in the middle |
 | `boxes`, `shuttle` | The same for Two Boxes |
 | `strings`, `radio` | The same for No Strings |
 | `plug`, `swaps` | The same for Plug It In |
@@ -50,11 +51,11 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 | `keyboard`, `prompts` | Playing without a mouse, and the labels that say what you can do |
 | `saves`, `missions` | Old saves, and adding a mission |
 | `title` | The title screen: every mission page, Continue, the player panel, the keyboard, old saves |
-| `wording` | That the ship's own panels use no word too early in the levels still to come |
+| `wording` | That the ship's own panels use no word too early in the missions still to come |
 
 ## Docs
 
 - `docs/original-prompt.md`: the request this game started from, word for word, and how it grew from there.
 - `docs/original-spec.md`: the 24-level plan, concepts and crew. Written for the classic version.
 - `docs/null-signal.md`: what Null Signal changed, and ideas for later.
-- `docs/levels.md`: the plan for what comes next, with 15 missions on three ships, the new menus and the order to build them in. Its first table of numbers says how they match the 13 levels in the game today. Build from this.
+- `docs/levels.md`: the plan for what comes next, with 15 missions on three ships, the new menus and the order to build them in. The game uses its numbers. Build from this.
