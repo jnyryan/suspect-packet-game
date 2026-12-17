@@ -5,7 +5,7 @@ Browser game teaching networking to a 9-to-10-year-old (Recruit mode) and a 12-y
 ## Commands
 
 - Build: `python3 build.py` writes `dist/index.html`
-- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, boxes, shuttle, doors, network, keyboard, prompts, saves, missions). Build first.
+- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, boxes, shuttle, strings, radio, doors, network, keyboard, prompts, saves, missions, wording). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
 - Format: `npx prettier@3.6.2 --print-width 120 --single-quote --write src/js/*.js src/*.css tests/*.js`
 
 Edit `src/`, never `dist/`. Leave `classic/` alone unless asked.
@@ -45,7 +45,7 @@ Every mission needs:
 | `state()` | What differs from `fresh()` in 13-missions.js: start `x`, `y`, `dir` (-1 faces left), `carry`, `tasks`, `off`, `c`, or anything of its own |
 | `open()` | Shows the opening panel. `CONTROLS` is the how-to-move list |
 | `todo()` | The to-do list, as `[done, text]` pairs |
-| `card()` | The win card: `patch`, `learned` and, if wanted, `home` (something to try at home) and `own` (what was simplified, shown to Operators only) |
+| `card()` | The win card: `patch`, `learned` and, if wanted, `home` (something to try at home), `own` (what was simplified, for Operators) and `ownEasy` (the same for Recruits) |
 
 The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 
@@ -55,7 +55,8 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 | `about(id)` | `{ status, tip }` for the usual panels: devices, router, terminal (`scanner`), Vega (`core`) |
 | `crew()` | What each squad member says, by id. `core` is Vega's greeting |
 | `asks` | More questions for Vega, as `[question, () => answer]` |
-| `places` | Where squad members stand on this level, as `{ juno: [x, y] }` |
+| `places` | Where squad members stand on this level, as `{ juno: [x, y] }`. Crumb stays put if placed, and wanders if not |
+| `tablet()`, `calls()` | What the carried tablet opens, and whether that is the next thing to do, which makes the meter pulse |
 | `label(id)`, `action(id)` | Another name over a thing, and another word on its button and on the prompt that pops up over it when it is in reach. Return nothing to keep the usual one |
 | `guide()` | The id of the next place to go. An orange arrow points the way there, and the to-do list shows only finished lines and the current one |
 | `place` | Where it happens, if not on the ship: `'shuttle'` |
@@ -71,13 +72,18 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 
 Call `finish('tv')` with whatever was repaired to win. It saves the best time, play count and XP for that mission, and the win card offers the next mission in file order. `S.c.culprit` is what brings Null in: without one there is no red alert and Null says nothing.
 
-Pieces the guided levels share. Levels 1 and 2 use them all between them:
+Pieces the guided levels share. Levels 1 to 3 use them all between them:
 
 - **Carrying:** set `S.carry = 'laptop'` and the player holds it. Whatever is carried is missing from its usual place. To add a thing, draw it in `CARRY` (22-devices.js), and make its `GEAR` drawing cope with `o.gone`.
-- **One message to watch:** `follow(path, landed)` sends a bright envelope along `path`, a list of points like a `CABLE`, with the camera behind it, then runs `landed()`. Join cables with `rev()`. Any tap or key skips it. With reduced motion it shows the whole route standing still for one second. The game stays in `watch` afterwards, so `landed()` must end it: call `finish()`, or `settle()` and then open a panel or set `mode = 'play'`. Options go last: `speed`, `size`, and `stuck` for a message that might not arrive, which ends in a tick or a cross.
+- **One message to watch:** `follow(path, landed)` sends a bright envelope along `path`, a list of points like a `CABLE`, with the camera behind it, then runs `landed()`. Join cables with `rev()`. Any tap or key skips it. With reduced motion it shows the whole ship, with the route standing still, for one second. The game stays in `watch` afterwards, so `landed()` must end it: call `finish()`, or `settle()` and then open a panel or set `mode = 'play'`. Options go last: `speed`, `size`, `radio` for how many legs at the start go through the air, and `stuck` for a message that might not arrive, which ends in a tick or a cross.
 - **Speech bubble:** `say('juno', 'Hello.', 'Loud and clear.')` draws one line per sentence over them and puts it in the chat. It stays until `settle()` or the end of the mission, or for 6 seconds if the player can walk about.
 - **A guess before a test:** `guess(title, question, answers, picked)`. Nobody is told they are wrong. The panel can be shut without answering, so ask again before the test.
 - **The shuttle's network:** turn things off in `S.off`. `links()` says which cables are alive, `trip('cargo')` and `trip('earth')` say how far a message gets, and everything drawn comes from them. Never write a result down by hand.
+- **Radio** (34-radio.js): `signal(x, y)` is the only place that works out how strong the Wi-Fi is, from 0 to 100. `bars()` and `strong()` turn it into bars and a word, and `barsPic()` draws them. Pass `from` as `{ x, y, power, walls }` for another radio. `WALLS` counts the walls from the cargo bay, so move the access point and it has to change too.
+- **The tablet:** `S.carry = 'tablet'` puts it in the player's hands and, if the mission has a `tablet()`, the signal meter under the to-do list. The T key and a tap on the meter open it. Once `S.joined` is set it shows bars, and waves reach it from the access point.
+- **A message from the tablet:** `radioTrip('tv')` or `radioTrip('earth')` gives `{ path, radio, ok }` for `follow()`: the way it goes as far as it gets, and whether it arrives.
+- **The ship's modem:** `plugModem(false)` pulls the plug and `plugModem(true)` puts it back.
+- **Typing in a panel:** `show(html, { top: 1 })` keeps the panel at the top of the screen, clear of an on-screen keyboard.
 - **Big buttons in a panel:** `choices('[data-pick]')` moves between them with the arrow keys, and `keysFor('#ok')` says where the keyboard starts. Leave it empty if Enter must not pick for somebody who has not read the question.
 
 ## Easy things to break
@@ -85,7 +91,7 @@ Pieces the guided levels share. Levels 1 and 2 use them all between them:
 - **Doors:** `DOORS`/`HDOORS` draw them and `WALK` decides where you can walk. Change both together, then run the doors check. Furniture has a drawing (`DECOR`) and a separate collision box (`SOLID`/`BLOCK`).
 - **Cables:** `CABLE` routes are ordered so they never cross. Each device has its own cable to the switch, because a shared line teaches the wrong idea.
 - **Anything that uses the network** needs a cable or radio link, an address in `FIXED` or `S.c.addr`, and a line in `arp-scan` and the lease log.
-- **Words too early:** the quiet check pokes everything in level 1, and the shuttle check does the same in level 2. They fail if any text uses a later word. A new guided level needs one too: `words(g, 3, ...)` in `tests/run.py` knows which words come after level 3.
+- **Words too early:** the quiet, shuttle and radio checks poke everything in levels 1, 2 and 3, and fail if any text uses a later word. The wording check does the same for the ship's own panels at levels 4 and 6, with a mission nobody has written. A new level needs one too: `words(g, 4, ...)` in `tests/run.py` knows which words come after level 4.
 - **Player names** can hold any character. `talk()` and Vega escape them. Use `esc()` in any other panel.
 - **Taps:** clicks in a panel are ignored for 400 ms after a tap opens it, or one tap would also press a button inside. If a panel opens by itself or replaces another, call `sprung()` so that a double tap does no harm.
 - **Keyboard in a frame:** `wake()` asks for focus back after the player clicks elsewhere.

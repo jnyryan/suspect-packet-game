@@ -17,7 +17,7 @@ The first case on a device is always the games console stealing the wall screen'
 
 - **LAN and WAN:** inside the hull is the LAN, outside is the WAN. The modem translates between them. Unplug it and the LAN keeps working.
 - **Switch or hub:** every device has its own cable into the switch. "What if it was a hub?" copies every packet down every cable.
-- **Wi-Fi:** the killbots have no cables and reach the network through an access point.
+- **Wi-Fi:** the killbots and Pip have no cables and reach the network through an access point.
 - **Latency:** `ping earth` is far slower than anything on board.
 
 ## Simplifications
@@ -28,7 +28,7 @@ The first case on a device is always the games console stealing the wall screen'
 
 ## Not tested yet
 
-- A real tablet, including whether the on-screen keyboard covers the terminal.
+- A real tablet, including whether the on-screen keyboard covers the terminal or the Wi-Fi password in level 3. The checks only pretend to have one.
 - Sound effects and read aloud, by ear.
 
 ## Ideas, not yet built

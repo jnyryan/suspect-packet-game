@@ -41,7 +41,7 @@ function step(dt) {
       const busy = hacked() ? [S.c.victim, S.c.victim] : [],
         d = pick([...IDS, ...IDS, ...busy, 'scanner', 'server', 'helm', 'ap', 'ap'].filter(linked)),
         own = S.c.addr[d] === undefined,
-        bot = rnd(5),
+        bot = rnd(6), // who on the Wi-Fi it is for: a killbot, or Pip
         n = own ? { scanner: TERM, server: 3, helm: 4, ap: 101 + bot }[d] : S.c.addr[d],
         to = S.fixed || own ? d : pick(answers(n)),
         way = route3(to);
@@ -92,7 +92,7 @@ function step(dt) {
   }
   bits = bits.filter((b) => b.a > 0);
   const k = STUFF.crumb;
-  if (!still && !out() && goal !== 'crumb' && near !== 'crumb') {
+  if (!still && !out() && goal !== 'crumb' && near !== 'crumb' && !(S && mission().places?.crumb)) {
     k.x += crumbDir * 46 * dt;
     if (k.x > 560) crumbDir = -1;
     if (k.x < 150) crumbDir = 1;
@@ -162,6 +162,7 @@ function step(dt) {
     pet.x += (S.x - dir * 44 - pet.x) * e;
     pet.y += (S.y - 96 - pet.y) * e;
   }
+  if (S) meter();
   const want =
     !S || mode === 'title'
       ? 0.4
@@ -176,8 +177,9 @@ function step(dt) {
   const fx = focus ? focus.x : S && mode !== 'title' ? S.x : W / 2,
     fy = focus ? focus.y : S && mode !== 'title' ? S.y - 30 : H / 2,
     e = still ? 1 : 1 - Math.exp(-dt * 5);
-  if (here.view) {
-    const [s, x, y] = whole();
+  if (here.view || (mail && still && !mail.done)) {
+    const under = Math.min(vh * 0.4, $('#job').getBoundingClientRect().bottom + 8),
+      [s, x, y] = here.view ? whole() : whole([-20, 20, W + 20, H - 20], 0, under); // the whole ship, for a message that does not move
     sc += (s - sc) * e;
     cam.x += (x - cam.x) * e;
     cam.y += (y - cam.y) * e;
@@ -438,8 +440,8 @@ function draw() {
   for (const a of air) {
     const x0 = 1960,
       y0 = 865,
-      x1 = 2000 + BOTS[a.b],
-      y1 = 1050,
+      x1 = a.b < 5 ? 2000 + BOTS[a.b] : S ? pet.x : x0,
+      y1 = a.b < 5 || !S ? 1050 : pet.y,
       x = x0 + (x1 - x0) * a.a,
       y = y0 + (y1 - y0) * a.a;
     g.globalAlpha = 1 - a.a * 0.5;
@@ -447,6 +449,7 @@ function draw() {
     C(g, x, y, 8, '#6fe3ff', 3);
     g.globalAlpha = 1;
   }
+  if (S && mode !== 'title') waves(g);
   if (mode === 'float') floatDraw();
   lights(ox, oy);
   tf();

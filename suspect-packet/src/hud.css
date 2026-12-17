@@ -317,3 +317,23 @@ kbd {
     font-size: 14px;
   }
 }
+/* how strong the Wi-Fi is, while the player carries the tablet. It can be pressed, though the box around it cannot */
+#meter {
+  pointer-events: auto;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 4px 14px;
+}
+#meter.call {
+  border-color: var(--amber);
+  background: #4a3606;
+  animation: call 1.2s infinite;
+}
+@keyframes call {
+  50% {
+    box-shadow: 0 0 0 7px #f5a92f55;
+  }
+}

@@ -17,19 +17,18 @@ const fit = () => {
 /* a place with a `view` is small enough to show all at once: beside the chat, or between it and the action button if that leaves
    more room. Gives the scale and where to point the camera */
 let low = 0; // how far down the screen such a place may go, before it meets the chat or the action button
-function whole() {
-  const [x0, y0, x1, y1] = here.view,
-    talk = !chat.hidden && !chat.classList.contains('shut'),
+function whole([x0, y0, x1, y1] = here.view, least = 0.5, top = 52) {
+  const talk = !chat.hidden && !chat.classList.contains('shut'),
     phone = vw <= 620,
     tall = Math.min(vw <= 720 ? vh * 0.4 : vh * 0.46, vw <= 720 ? 320 : 370), // as in hud.css
     gaps = $('#hud').hidden
       ? [[0, 0, vw, vh]]
       : phone
         ? [[0, 150, vw, vh - (talk ? 318 : 110)]]
-        : [[0, 52, vw - (talk ? 340 : 0), vh], ...(talk ? [[0, tall + 16, vw, vh - 104]] : [])],
+        : [[0, top, vw - (talk ? 340 : 0), vh], ...(talk ? [[0, tall + 16, vw, vh - 104]] : [])],
     size = ([l, t, r, b]) => Math.min((r - l) / (x1 - x0), (b - t) / (y1 - y0)),
     gap = gaps.reduce((a, b) => (size(b) > size(a) ? b : a)),
-    s = Math.max(0.5, Math.min(1.7, size(gap)));
+    s = Math.max(least, Math.min(1.7, size(gap)));
   low = gap[3];
   return [
     s,
