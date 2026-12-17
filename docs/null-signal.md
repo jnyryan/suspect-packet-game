@@ -17,7 +17,7 @@ The first case on a device is always the games console stealing the wall screen'
 
 - **LAN and WAN:** inside the hull is the LAN, outside is the WAN. The modem translates between them. Unplug it and the LAN keeps working.
 - **Switch or hub:** every device has its own cable into the switch. "What if it was a hub?" copies every packet down every cable.
-- **Wi-Fi:** the killbots and Pip have no cables and reach the network through an access point.
+- **Wi-Fi:** the killbots, Pip, the games console and Vega's projector have no cables and reach the network through an access point. A small wave sign marks them.
 - **Latency:** `ping earth` is far slower than anything on board.
 
 ## Simplifications

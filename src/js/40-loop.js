@@ -46,7 +46,7 @@ function step(dt) {
         to = S.fixed || own ? d : pick(answers(n)),
         way = route3(to);
       if (hub > t)
-        for (const k of [...IDS, 'scanner', 'server', 'helm', 'core', 'ap'].filter(linked))
+        for (const k of Object.keys(CABLE).filter((x) => x !== 'book' && linked(x)))
           packs.push({
             d: 0,
             path: [...UP, ...CABLE[k]],
@@ -54,10 +54,11 @@ function step(dt) {
             sw: span(UP),
             to: k,
             lost: false,
-            copy: k !== to,
+            copy: k !== wire(to),
             n,
             meant: k,
             bot,
+            air: k === wire(to) && wireless(to) && to,
           });
       else packs.push({ d: 0, ...way, to, lost: to !== d, n, meant: d, bot });
     }
@@ -67,12 +68,14 @@ function step(dt) {
       p.d += dt * (p.gate && p.d < p.gate ? 300 : 360);
       if (p.sw && p.d >= p.sw && !p.lit) {
         p.lit = 1;
-        lit[p.to] = t + 0.35;
+        lit[wire(p.to)] = t + 0.35;
       }
-      if (p.d >= (p.path ? p.len || (p.len = span(p.path)) : LEN[p.to])) {
+      if (p.d >= (p.path ? p.len || (p.len = span(p.path)) : LEN[wire(p.to)])) {
         p.end = 1;
-        const c = STUFF[p.to];
-        if (p.to === 'ap' && !p.copy) air.push({ a: 0, b: p.bot });
+        const c = STUFF[p.to],
+          by = p.air || (wireless(p.to) && p.to); // the last bit of the way is by radio
+        if (by) air.push({ a: 0, to: by });
+        else if (p.to === 'ap' && !p.copy) air.push({ a: 0, b: p.bot });
         puffs.push({ x: c.x, y: c.y - 70, a: 0, bad: p.lost, no: p.copy });
         if (p.lost) down[p.meant] = t + 1.1;
       }
@@ -239,6 +242,20 @@ function go(a, b) {
     if (free(S.x + m, y)) S.x += m;
   }
   if (S.x !== x || S.y !== y) moving = 1;
+}
+/* the little sign beside anything on the Wi-Fi: a dot and two waves, or crossed out if it is cut off */
+function wifiSign(g, x, y, on) {
+  const hue = on ? '#6fe3ff' : '#8b9a92';
+  C(g, x, y, 17, '#141b19', 2.5, hue);
+  C(g, x, y + 7, 2.8, hue, 0);
+  P(
+    g,
+    `M${x - 5} ${y + 1}Q${x} ${y - 4} ${x + 5} ${y + 1}M${x - 10} ${y - 4}Q${x} ${y - 13} ${x + 10} ${y - 4}`,
+    null,
+    3,
+    hue,
+  );
+  if (!on) P(g, `M${x - 11} ${y + 11}L${x + 11} ${y - 11}`, null, 3.5, '#ff5a3c');
 }
 function pill(s, x, y, hot) {
   g.font = '600 16px "Chakra Petch","Trebuchet MS",sans-serif';
@@ -467,8 +484,8 @@ function draw() {
   for (const a of air) {
     const x0 = STUFF.ap.x,
       y0 = STUFF.ap.y - 60,
-      x1 = a.b < 5 ? STUFF.bots.x + BOTS[a.b] : S ? pet.x : x0,
-      y1 = a.b < 5 || !S ? STUFF.bots.y - 112 : pet.y,
+      x1 = a.to ? STUFF[a.to].x : a.b < 5 ? STUFF.bots.x + BOTS[a.b] : S ? pet.x : x0,
+      y1 = a.to ? STUFF[a.to].y - 60 : a.b < 5 || !S ? STUFF.bots.y - 112 : pet.y,
       x = x0 + (x1 - x0) * a.a,
       y = y0 + (y1 - y0) * a.a;
     g.globalAlpha = 1 - a.a * 0.5;
@@ -491,6 +508,13 @@ function draw() {
         y = s.y - TALL[id] - 10,
         off = out();
       if (mode === 'float') break;
+      if ((wireless(id) || id === 'bots') && !off)
+        wifiSign(
+          g,
+          s.x + (s.hw || 36) * (id === 'bots' ? 1 : SMALL) + 20,
+          s.y - TALL[id] * 0.62,
+          linked(id) && linked('ap'),
+        );
       if ((off && id !== 'breaker' && id !== near) || (id === 'breaker' && !off)) continue;
       const name = mission().label?.(id) || (taught(id) && cap(s.name)),
         here = id === near && mode === 'play', // offer() has this one

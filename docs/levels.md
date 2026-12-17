@@ -160,7 +160,7 @@ Two things in it also stop being true once there are other levels:
 | Where | Now | Should be |
 | --- | --- | --- |
 | Switch panel, Operator (`61-switch.js`) | MAC addresses come “in a later level” | “You met those in level 8” |
-| `arp-scan`, lease log, access point panel | Done: 15 devices, .101 to .106, “5 killbots, Pip” | It was 13 until Pip got an address in level 3, and 14 until Vega's projector on the bridge got a cable |
+| `arp-scan`, lease log, access point panel | Done: 15 devices, .101 to .106, “5 killbots, Pip” | It was 13 until Pip got an address in level 3, and 14 until Vega's projector on the bridge joined the Wi-Fi |
 
 ---
 
@@ -615,6 +615,8 @@ Plugging the modem back in ends the level. Beacon: “Well done. Juno never noti
 
 **Signal strength.** `100 − 0.024 × distance to the access point − 17 × walls`. Walls: cargo bay 0; airlock, shuttle dock and the passageway down to the cargo bay 1; mess, ops deck and the passageway up 2; everywhere else 3. Four bars from 75, three from 50, two from 30, one from 8. On the real map that gives 98 beside the access point, about 48 on the ops deck, 28 at the desk, 22 at the modem, 19 at the helm and 16 at the wall screen. Nowhere on the ship is out of range, so a message can be sent from anywhere. The walls are counted from the cargo bay, so if level 6 moves the access point it needs its own list.
 
+**What is on the Wi-Fi.** The killbots, Pip, the games console and Vega's projector. Each has a small wave sign beside it (`AIRED` in 31-cables.js). Messages to them go down the access point's cable, then by radio. That is why the games console is never the broken one in level 4.
+
 **Pip has an address.** Pip is on the Wi-Fi, so Pip is `.106`, in `FIXED`, the lease log and the access point panel. `arp-scan` in Stolen Address finds 15 devices.
 
 ---
@@ -666,7 +668,7 @@ Once two parts are ruled out, Spool still asks for the third test: “That leave
 - **Own up.** Some broken cables still light the link light, but messages go missing on the way. Operators also read that really you carry the spares to the fault, not the parts to a bench.
 - **After the win.** One message from “unknown”: “nice cable.” Nobody says who it is.
 - **Field mission.** With a parent, find something at home that could be fixed by swapping one part. A torch with a flat battery will do.
-- **On replay.** The bad part is any of the three, on any of the four devices. Each device has its own story: the yoghurt, the star map, the score table, supper. If the device itself is broken, it gets a new part, not a replacement. If the socket is the broken part, the Operator's extra false lead is Latch instead, who says somebody moved the device yesterday. The last message names the part: “nice socket.”
+- **On replay.** The bad part is any of the three, on any of the three devices with a cable. Each has its own story: the yoghurt, the star map, supper. If the device itself is broken, it gets a new part, not a replacement. If the socket is the broken part, the Operator's extra false lead is Latch instead, who says somebody moved the device yesterday. The last message names the part: “nice socket.”
 
 ### What it added for later levels
 
@@ -685,6 +687,7 @@ Once two parts are ruled out, Spool still asks for the third test: “That leave
 
 **New:** the switch, and asking what the broken things share. At the very end, the labels LAN and WAN. **Place:** the rec deck and the server bay. **Crew:** Spool and Latch.
 
+- **To settle first.** The games console is on the Wi-Fi now, so it would not go quiet with the rec deck's small switch. Give it a cable for this level, or use another device.
 - **Symptom.** It is games night, and the whole rec deck goes quiet at the same moment: wall screen, games console, and the field laptop somebody borrowed. Every other room is fine.
 - **Suspects.** The games console, the main switch in the server bay, the small switch on the rec deck.
 - **Culprit.** The small switch. Its power lead has come out.

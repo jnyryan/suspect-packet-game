@@ -125,7 +125,7 @@ function radioTrip(to) {
   if (!signal(S.x, S.y)) return { path: [way[0], [way[0][0], way[0][1] - 1]], radio: 1, ok: false }; // nothing can hear it
   if (to !== 'earth') {
     const ok = linked(to);
-    return { path: ok ? [...way, box(CABLE[to][0]), ...CABLE[to]] : way, radio: 1, ok };
+    return { path: ok ? [...way, box(CABLE[wire(to)][0]), ...CABLE[wire(to)]] : way, radio: 1, ok };
   }
   const up = [...way, box(UP[UP.length - 1]), ...rev(UP)], // as far as the router
     ok = S.wan !== false;

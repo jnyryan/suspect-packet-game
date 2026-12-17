@@ -190,7 +190,7 @@ function use(id) {
   if (s.kind === 'dev') {
     learn('d:' + id);
     show(
-      `${head(cap(s.name))}<dl class="facts">${fact('Status', linked(id) ? status || 'Stable all day' : 'Not connected')}${fact('IP address', linked(id) ? ipH(c.addr[id]) : 'None', 'address', 'num')}${linked(id) ? fact('Set by', !byHand(id) ? 'The router, automatically' : pro() ? 'Manual entry' : 'Someone, by hand', 'setby') : ''}${pro() ? fact('MAC address', MAC[id], 'mac') : ''}</dl>${tip || taught('address') ? `<p class="tip">${tip || (pro() ? 'No two devices on one network should have the same IP address.' : 'An IP address is how the network finds a device. On this ship they all start 192.168.1, so the last number is the one that matters.')}</p>` : ''}${SAVED('d:' + id)}${OK()}`,
+      `${head(cap(s.name))}<dl class="facts">${fact('Status', linked(id) ? status || 'Stable all day' : 'Not connected')}${fact('Joined by', wireless(id) ? 'Wi-Fi' : 'Cable', 'wifi')}${fact('IP address', linked(id) ? ipH(c.addr[id]) : 'None', 'address', 'num')}${linked(id) ? fact('Set by', !byHand(id) ? 'The router, automatically' : pro() ? 'Manual entry' : 'Someone, by hand', 'setby') : ''}${pro() ? fact('MAC address', MAC[id], 'mac') : ''}</dl>${tip || taught('address') ? `<p class="tip">${tip || (pro() ? 'No two devices on one network should have the same IP address.' : 'An IP address is how the network finds a device. On this ship they all start 192.168.1, so the last number is the one that matters.')}</p>` : ''}${SAVED('d:' + id)}${OK()}`,
     );
     devIcon($('#pic'), id);
     $('#ok').onclick = shut;

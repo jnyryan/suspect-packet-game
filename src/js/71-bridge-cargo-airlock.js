@@ -67,7 +67,7 @@ function extra(id) {
       id,
       'AI server',
       `<dl class="facts">${fact('Runs', 'Vega, the ship AI')}${fact('IP address', ipH(3), 'address', 'num')}${fact('Status', 'Stable all day')}</dl>` +
-        '<p class="tip">A server is a computer that answers requests from other devices. When you talk to Vega, your question travels down a cable to this rack and the answer comes back.</p>',
+        '<p class="tip">A server is a computer that answers requests from other devices. When you talk to Vega, your question goes by Wi-Fi to the access point, then down a cable to this rack. The answer comes back the same way.</p>',
       0.64,
       50,
     );
@@ -79,7 +79,7 @@ function extra(id) {
     info(
       id,
       'Wi-Fi access point',
-      `<dl class="facts">${fact('IP address', ipH(5), 'address', 'num')}${fact('By radio', ['5 killbots', 'Pip', S.joined && 'your tablet'].filter(Boolean).join(', '))}</dl>` +
+      `<dl class="facts">${fact('IP address', ipH(5), 'address', 'num')}${fact('By radio', ['5 killbots', 'Pip', 'the games console', 'Vega’s projector', S.joined && 'your tablet'].filter(Boolean).join(', '))}</dl>` +
         `<p class="tip">This box turns ${taught('packet') ? 'packets' : 'messages'} from the cable into radio waves, and back again. That is how the killbots and Pip stay on the network with no cables.</p>`,
       0.95,
       44,

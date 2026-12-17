@@ -48,7 +48,9 @@ function planRows() {
     if (here.length) here.forEach((id) => rows.push(row(n, id, MISSIONS[id])));
     else if (PLAN[n]) rows.push({ n, id: 'n' + n, built: false, lvl: n, hl: n, hints: true, ...PLAN[n] });
   }
-  for (const id of ids) if (!(MISSIONS[id].level >= 1 && MISSIONS[id].level <= 13)) rows.push(row(0, id, MISSIONS[id]));
+  for (const id of ids)
+    if (!(MISSIONS[id].level >= 1 && MISSIONS[id].level <= 13) && !MISSIONS[id].free)
+      rows.push(row(0, id, MISSIONS[id]));
   return rows;
 }
 const cleared = (p, r) => r.built && record(p, r.id).plays > 0;
@@ -90,7 +92,7 @@ function titleScreen() {
       ).join(
         '',
       )}</div><div class="sub">Words learned <b>${known.size} of ${shelf.length}</b>${best ? ` · Best time <b>${mmss(best[0])}</b> (${esc(best[1])})` : ''}</div></div>` +
-      `<button id="next" class="go">${all ? 'Replay' : done || p.xp ? 'Continue' : 'Start'}: ${esc(go.name)}</button></section>` +
+      `<div class="acts"><button id="next" class="go">${all ? 'Replay' : done || p.xp ? 'Continue' : 'Start'}: ${esc(go.name)}</button><button id="explore">Explore the ship</button></div></section>` +
       `<div class="cols"><nav aria-label="Missions">${GROUPS.map(([name, a, z]) =>
         group(
           name,
@@ -158,6 +160,7 @@ function titleScreen() {
     };
   });
   $('#next').onclick = () => startMission(go.id);
+  $('#explore').onclick = () => startMission('explore');
   if ($('#play')) $('#play').onclick = () => startMission(sel.id);
   $('#who').onclick = playerPanel;
 }

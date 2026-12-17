@@ -1707,7 +1707,7 @@ class Bench:
         return self.light()
 
 
-FAULTS = [*itertools.product(['fridge', 'tv', 'console', 'laptop'], ['device', 'cable', 'socket'])]
+FAULTS = [*itertools.product(['fridge', 'tv', 'laptop'], ['device', 'cable', 'socket'])]
 NAMES = {'fridge': 'smart fridge', 'tv': 'wall screen', 'console': 'games console', 'laptop': 'field laptop'}
 
 
@@ -1920,7 +1920,7 @@ def faults(browser):
         b, found = Bench(g, 'taps'), None
         order = [['device', 'cable', 'socket'], ['socket', 'device', 'cable'], ['cable', 'socket', 'device']][n % 3]
         spare = g.pg.get_attribute('[data-swap=device]', 'aria-label')
-        assert (NAMES['console' if device == 'laptop' else 'laptop'].capitalize() in spare) and name.capitalize() in spare, spare
+        assert (NAMES['tv' if device == 'laptop' else 'laptop'].capitalize() in spare) and name.capitalize() in spare, spare
         for k in order:
             b.swap(k)
             if b.plug():
@@ -2307,6 +2307,35 @@ def wording(browser):
         g.done()
 
 
+def explore(browser):
+    """Looking round with no mission: everything answers, nothing is marked, and the player's progress is left alone."""
+    for mode, w, h, touch in share([('recruit', 1280, 760, False), ('operator', 390, 780, True)]):
+        g = Game(browser, 'explore-' + mode, w, h, touch, mode, start=False)
+        g.press('#explore')
+        assert 'Nothing is broken' in g.text()
+        g.wait(450)
+        g.press('#ok')
+        assert g.state()['mission'] == 'explore'
+        g.shot('1')
+        for t in g.pg.evaluate('Object.keys(suspectPacket.things)'):
+            if t in ('breaker', 'table'):
+                continue
+            g.use(t)
+            assert g.mode() == 'panel', t
+            assert not re.search('undefined|NaN|Null|Saved to Intel', g.text().replace('Who is Null?', '')), (t, g.text())
+            if t in ('console', 'tv'):
+                assert ('Wi-Fi' if t == 'console' else 'Cable') in g.text('.facts'), t
+            g.wait(450)
+            g.close()
+        n = len(g.state()['seen'])
+        assert f'{n} of {n}' in g.text('#list') and g.pg.locator('#list li.done').count() == 1, g.text('#list')
+        g.press('#bMenu')
+        g.press('#home')
+        assert g.mode() == 'title' and g.pg.locator('[data-pick="explore"]').count() == 0
+        assert '0 of 13' in g.text('.who') and 'Start: Welcome Aboard' in g.text('#next'), 'looking round is not progress'
+        g.done()
+
+
 def title(browser):
     """The title screen: every mission page, Continue, the player panel, keyboard alone, and what an old save shows, at several sizes."""
     html, extra = PAGE.read_text(), (ROOT / 'tests' / 'loose-cable.js').read_text()
@@ -2405,7 +2434,7 @@ def title(browser):
     g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, boxes, shuttle, strings, radio, plug, faults, swaps, culprits, doors, network, keyboard, prompts, saves, missions, wording, title)}
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, boxes, shuttle, strings, radio, plug, faults, swaps, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore)}
 CUT = {'playthrough': 2, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'shuttle': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'wording': 2, 'doors': 3, 'prompts': 5, 'culprits': 2}  # how many parts to play side by side
 
 

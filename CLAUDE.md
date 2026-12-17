@@ -5,7 +5,7 @@ Browser game teaching networking to a 9-to-10-year-old (Recruit mode) and a 12-y
 ## Commands
 
 - Build: `python3 build.py` writes `dist/index.html`
-- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, boxes, shuttle, strings, radio, plug, faults, swaps, culprits, doors, network, keyboard, prompts, saves, missions, wording). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
+- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, boxes, shuttle, strings, radio, plug, faults, swaps, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
 - Storage check: `python3 tests/storage_keys.py` (no Playwright needed). Every localStorage key must start with `suspect-packet-` because the games hub serves all games from one origin. Never call `localStorage.clear()`
 - Format: `npx prettier@3.6.2 --print-width 120 --single-quote --write src/js/*.js src/*.css tests/*.js`
 
@@ -44,6 +44,7 @@ Every mission needs:
 | `name` | Shown on the title screen and over the to-do list |
 | `learn` | One or two sentences for the title screen's mission page: what the player will learn, in plain words. Never what is wrong |
 | `words` | The words the mission brings in, for the title screen's “Words you pick up” and the “Words you know” shelf. Empty if none. A word is learned once the player has cleared a mission that has it |
+| `free` | Not a mission at all: 81-explore.js, “Explore the ship”. Kept off the mission list, out of progress and out of “next mission”. Started by `#explore` on the title screen |
 | `level` | Its number in `docs/levels.md`. Decides which words the ship may use |
 | `state()` | What differs from `fresh()` in 13-missions.js: start `x`, `y`, `dir` (-1 faces left), `carry`, `tasks`, `off`, `c`, or anything of its own |
 | `open()` | Shows the opening panel. `CONTROLS` is the how-to-move list |
@@ -121,7 +122,7 @@ Call `finish('tv')` with whatever was repaired to win. It saves the best time, p
 - **Sizes:** what is in `LITTLE` (40-loop.js) is drawn at `SMALL` of its size, so there is room round it. Its place on the floor and its collision box are not changed.
 - **What a thing is:** `WHATIS` (41-guide.js) has the few words under a button, such as “All the cables meet here”. They only show once the thing has been taught.
 - **Two airlocks:** `dock` is where the shuttle is always docked. `airlock`, at the back, is the one to fall out of, and `whyOut()` says why.
-- **Cables:** `CABLE` routes are ordered so they never cross. They are 13 apart, like the sockets on the switch. The one belonging to the thing in reach lights up (`litCables()`). Each device has its own cable to the switch, because a shared line teaches the wrong idea.
+- **Cables:** `CABLE` routes are ordered so they never cross. They are 16 apart, like the sockets on the switch. The one belonging to the thing in reach lights up (`litCables()`). Each device has its own cable to the switch, because a shared line teaches the wrong idea. Those in `AIRED` have none: `wire(id)` is the cable their messages go along, the access point's.
 - **Anything that uses the network** needs a cable or radio link, an address in `FIXED` or `S.c.addr`, and a line in `arp-scan` and the lease log.
 - **Words too early:** the quiet, shuttle, radio and swaps checks poke everything in levels 1 to 4, and fail if any text uses a later word. The wording check does the same for the ship's own panels at levels 4 and 6, with a mission nobody has written. A new level needs one too: `words(g, 5, ...)` in `tests/run.py` knows which words come after level 5.
 - **Player names** can hold any character. `talk()` and Vega escape them. Use `esc()` in any other panel.
