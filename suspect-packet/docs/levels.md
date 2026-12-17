@@ -798,6 +798,6 @@ Looked up for this plan: microwave ovens and 2.4 GHz Wi-Fi ([University of Texas
 
 Level lengths are guesses until a child plays them.
 
-## Open question
+## Who is Null?
 
-**Who is Null?** The finale works with Null unexplained. If you want an answer, it needs deciding before level 7 is written, so the hints can point at it.
+Decided: nobody ever finds out. Null is never explained or unmasked, in any level, and no level should hint at an answer. The finale keeps Null's last line as written: “ok. that was good. who taught you?” When a player asks Vega who Null is, the answer starts with “Unknown.”, and it stays that way.
