@@ -173,7 +173,7 @@ The player steps in through the shuttle dock carrying the field laptop and sets 
 
 **Setting the scene**
 
-- Start just inside the shuttle dock's outer door (1290, 1395), facing left, carrying the laptop. Any closer to the panel on the wall and the first thing offered is “Check the dock”.
+- Start just inside the shuttle dock's outer door (1274, 1395), facing left, carrying the laptop. Any closer to the panel on the wall and the first thing offered is “Check the dock”.
 - Juno stands at the helm (1985, 530), because a message needs a device at the other end and the helm is on the network. The rest of the crew are in their usual places.
 - Crew, Vega, the helm game, the captain's chair and the killbots work. Network devices other than the desk have no label, and nor do the ops table, the fridge, the wall screen, the games console and “Relay to Earth”. Each belongs to a later level.
 - Lights a little brighter than usual. No red alert. No Null.

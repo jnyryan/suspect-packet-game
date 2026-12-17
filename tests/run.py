@@ -410,7 +410,7 @@ def missions(browser):
         g.press('#ok')
         g.wait(200)
         s = g.state()
-        assert s['mission'] == 'loose' and s['x'] == 1290 and 'culprit' not in s['c']
+        assert s['mission'] == 'loose' and s['x'] == 1274 and 'culprit' not in s['c']
         assert g.text('#job').split('\n')[0] == 'Loose Cable' and g.text('#list') == 'Plug in the smart fridge'
         assert 'clue' not in g.text('#count')
         g.shot('play')

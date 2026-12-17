@@ -475,7 +475,7 @@
     night: 0.16,
     places: { juno: [1985, 530] },
     state: () => ({
-      x: 1290, // just inside the outer door
+      x: 1274, // just inside the outer door
       y: 1395,
       dir: -1,
       carry: 'laptop',

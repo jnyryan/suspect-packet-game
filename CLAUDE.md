@@ -118,7 +118,10 @@ Call `finish('tv')` with whatever was repaired to win. It saves the best time, p
 ## Easy things to break
 
 - **Doors:** `DOORS`/`HDOORS` draw them and `WALK` decides where you can walk. Change both together, then run the doors check. Furniture has a drawing (`DECOR`) and a separate collision box (`SOLID`/`BLOCK`).
-- **Cables:** `CABLE` routes are ordered so they never cross. Each device has its own cable to the switch, because a shared line teaches the wrong idea.
+- **Sizes:** what is in `LITTLE` (40-loop.js) is drawn at `SMALL` of its size, so there is room round it. Its place on the floor and its collision box are not changed.
+- **What a thing is:** `WHATIS` (41-guide.js) has the few words under a button, such as “All the cables meet here”. They only show once the thing has been taught.
+- **Two airlocks:** `dock` is where the shuttle is always docked. `airlock`, at the back, is the one to fall out of, and `whyOut()` says why.
+- **Cables:** `CABLE` routes are ordered so they never cross. They are 13 apart, like the sockets on the switch. The one belonging to the thing in reach lights up (`litCables()`). Each device has its own cable to the switch, because a shared line teaches the wrong idea.
 - **Anything that uses the network** needs a cable or radio link, an address in `FIXED` or `S.c.addr`, and a line in `arp-scan` and the lease log.
 - **Words too early:** the quiet, shuttle, radio and swaps checks poke everything in levels 1 to 4, and fail if any text uses a later word. The wording check does the same for the ship's own panels at levels 4 and 6, with a mission nobody has written. A new level needs one too: `words(g, 5, ...)` in `tests/run.py` knows which words come after level 5.
 - **Player names** can hold any character. `talk()` and Vega escape them. Use `esc()` in any other panel.
