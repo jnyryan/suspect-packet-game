@@ -4,7 +4,7 @@ function modem() {
     sides = taught('sides'),
     parcels = taught('packet') ? 'packets' : 'messages';
   show(
-    `${head('Modem')}<dl class="facts">${fact('Inside the hull', 'LAN, the ship’s own network', 'sides')}${fact('Outside the hull', 'WAN, the link to everyone else', 'sides')}${fact('Link to Earth', on ? 'Online' : 'Unplugged')}${pro() ? fact('Broadband', '500 Mbps down, 50 Mbps up', 'broadband') : ''}</dl><p class="tip">The modem is a translator. It turns what comes in from the dish outside into ${parcels} a cable can carry, and back again. ${pro() && taught('broadband') ? 'Broadband means the link is wide enough to carry a lot of data at once.' : 'At home, the “dish” is a fibre, cable or phone line from the street.'}</p><div class="row">${btn('plug', on ? 'Unplug it and see what breaks' : 'Plug it back in')}</div>${OK()}`,
+    `${head('Modem')}<dl class="facts">${fact('Inside the hull', 'LAN, the ship’s own network', 'sides')}${fact('Outside the hull', 'WAN, the link to everyone else', 'sides')}${fact('Link to Earth', on ? 'Online' : 'Unplugged')}</dl><p class="tip">The modem is a translator. It turns what comes in from the dish outside into ${parcels} a cable can carry, and back again. At home, the “dish” is a fibre, cable or phone line from the street.</p><div class="row">${btn('plug', on ? 'Unplug it and see what breaks' : 'Plug it back in')}</div>${OK()}`,
   );
   gearPic('modem', 1.05, 46);
   $('#ok').onclick = shut;

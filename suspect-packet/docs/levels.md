@@ -149,7 +149,7 @@ I checked every panel, command and crew line the built level can show (`src/js/`
 
 | In Stolen Address | Who sees it | Suggested fix |
 | --- | --- | --- |
-| “Broadband: 500 Mbps down, 50 Mbps up” in the modem panel | Operator | Cut it, and the sentence that explains it. No level here teaches speed. It belongs to the "Clogged link" idea in `null-signal.md` |
+| “Broadband: 500 Mbps down, 50 Mbps up” in the modem panel | Operator | Done: cut, with the sentence that explained it. No level here teaches speed. It belongs to the "Clogged link" idea in `null-signal.md` |
 | `earth: no route` when the modem is unplugged | Both | Say “earth: no reply.” The rest of the line already explains it |
 | `(DUP: 2)` in the scan | Both | Add one line under the scan: “DUP is short for duplicate. That address answered twice.” This is level 9's own new idea, so it should say it out loud |
 | The router's second address, 203.0.113.7 | Both | Level 7's router panel should say “The router has two numbers, one for each side.” |

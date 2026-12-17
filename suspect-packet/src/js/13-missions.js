@@ -17,7 +17,6 @@ const TAUGHT = {
   relay: 2, // “Relay to Earth”, written in space above the ship
   wifi: 3,
   sides: 5, // the words LAN and WAN
-  broadband: 12,
   address: 7, // IP addresses, and the numbers on packets
   packet: 7, // before this they are messages, drawn as envelopes
   null: 7,

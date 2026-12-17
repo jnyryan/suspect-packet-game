@@ -167,7 +167,7 @@ function use(id) {
       `${head('Router')}<dl class="facts"><dt>Lights</dt><dd>All normal</dd><dt>Cables</dt><dd>Secure</dd>${fact('Ship side (LAN)', ipH(1), 'address', 'num')}${fact('Outside (WAN)', '203.0.113.7', 'address', 'num')}</dl><p class="tip">${
         taught('sides')
           ? 'The router stands between two networks: the ship’s own (LAN) and everything outside (WAN). Blue cable is WAN, orange is LAN.'
-          : 'The router joins everything on the ship together, and passes messages in and out. Anything for Earth goes on to the modem, along the blue cable.'
+          : 'The router stands between the ship’s own devices and everything outside. Anything for Earth goes on to the modem, along the blue cable.'
       } At home, one box is often the router, ${taught('plates') ? 'the switch ' : ''}and the Wi-Fi all together.</p>${tip ? `<p class="tip">${tip}</p>` : ''}${SAVED()}${OK()}`,
     );
     devIcon($('#pic'), 'router');
