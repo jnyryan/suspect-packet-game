@@ -5,7 +5,7 @@ Browser game teaching networking to a 9-to-10-year-old (Recruit mode) and a 12-y
 ## Commands
 
 - Build: `python3 build.py` writes `dist/index.html`
-- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, boxes, shuttle, strings, radio, doors, network, keyboard, prompts, saves, missions, wording). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
+- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, boxes, shuttle, strings, radio, plug, faults, swaps, culprits, doors, network, keyboard, prompts, saves, missions, wording). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
 - Format: `npx prettier@3.6.2 --print-width 120 --single-quote --write src/js/*.js src/*.css tests/*.js`
 
 Edit `src/`, never `dist/`. Leave `classic/` alone unless asked.
@@ -14,7 +14,7 @@ Edit `src/`, never `dist/`. Leave `classic/` alone unless asked.
 
 - `src/js/*.js` are joined in filename order into ONE shared block scope. There are no modules or imports: every top-level name is visible to every file, and must be unique. A `const` used at load time must be in an earlier file.
 - The output must stay a single HTML file with no libraries or image files. Everything is drawn on Canvas 2D; panels are DOM.
-- `S` is the whole game state and must stay plain JSON. `S.mission` says which mission it is. `S.c` is the case: addresses, plus a culprit and victim if there is one. `S.off` lists what is unplugged.
+- `S` is the whole game state and must stay plain JSON. `S.mission` says which mission it is. `S.c` is the case: addresses, plus a culprit (or a list of them) and a victim if there is one. `S.off` lists what is unplugged.
 - Every clue is worked out from `S.c`, so the terminal, lease log, switch and crew can never disagree. Do not hard-code a culprit in text.
 - `STUFF` (30-ship-layout.js) lists everything you can interact with. `GEAR` draws devices, `CREW` draws the squad. `use(id)` in 52-panels.js and `extra(id)` in 71 decide what happens.
 - `mode` is one of title, play, panel, watch, float. `watch` means the player is looking on: nothing can be pressed.
@@ -57,22 +57,36 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 | `asks` | More questions for Vega, as `[question, () => answer]` |
 | `places` | Where squad members stand on this level, as `{ juno: [x, y] }`. Crumb stays put if placed, and wanders if not |
 | `tablet()`, `calls()` | What the carried tablet opens, and whether that is the next thing to do, which makes the meter pulse |
-| `label(id)`, `action(id)` | Another name over a thing, and another word on its button and on the prompt that pops up over it when it is in reach. Return nothing to keep the usual one |
+| `label(id)`, `action(id)` | Another name over a thing, and another word on its button and on the prompt that pops up over it when it is in reach. Return nothing to keep the usual one. A label shows even if the ship's own word has not been taught |
 | `guide()` | The id of the next place to go. An orange arrow points the way there, and the to-do list shows only finished lines and the current one |
 | `place` | Where it happens, if not on the ship: `'shuttle'` |
 | `shuttle` | True to park the shuttle outside and lock the airlock |
+| `hacked` | True if Null is behind it. Brings the red alert, Null's remarks, and Null in the debrief and on the win card |
+| `things()` | Things that are only on the ship in this mission, in the shape of `STUFF`. Draw them in `GEAR`. `solid: true` means nobody can walk through it |
+| `remind` | Keys from `WORDS` (52-panels.js) for the “Remind me” button, from level 4 on. Open with `START('Let’s go')` instead of `OK()` |
 | `among(L)` | Draw something extra in the scene: push `{ y, f }`, where `y` is how far down the floor it stands |
 | `night` | How dark the ship is, from 0 to 1. Usually 0.3 |
 | `mark(id)` | Whether a red ! points at something. Without it, everything not yet looked at gets one |
 | `step(dt)` | Runs every frame while the player can walk |
 | `taskDone(k)` | Runs after `taskDone('k')` ticks off `S.tasks.k` |
-| `clue(id)` | The text of a clue. Without it there are no clues |
-| `hints()` | What "Ask Pip" says, in order. Needs clues |
-| `debrief` | `ask`, `suspects`, `need()` (what is still to do), `problem()`, `alibi(d)`, `weak(clues)` (why they are not proof, or empty), `solved()`, `fix()` |
+| `clue(id)` | The text of a clue. Without it there are no clues. `learn(id)` saves one, if it has a text |
+| `hints()` | What "Ask Pip" says, in order. Needs clues. `helpful()` decides how many a player gets: two for Recruits, one from level 10, none in level 13 and none for Operators |
+| `debrief` | See below |
 
-Call `finish('tv')` with whatever was repaired to win. It saves the best time, play count and XP for that mission, and the win card offers the next mission in file order. `S.c.culprit` is what brings Null in: without one there is no red alert and Null says nothing.
+Call `finish('tv')` with whatever was repaired to win. It saves the best time, play count and XP for that mission, and the win card offers the next mission in file order. `card().last` is the last line on the card. It comes from Null if the mission is `hacked`, and from “unknown” if not.
 
-Pieces the guided levels share. Levels 1 to 3 use them all between them:
+### A debrief
+
+`ask`, `need()` (what is still to do), `problem()`, and then, for the suspect `d`: `alibi(d)` (a wrong call), `weak(clues, d)` (why they are not proof, or empty), `solved(d)` and `fix(d)`.
+
+- `clues` is how many it takes: 1, or 2 if left out.
+- `suspects` is a list, or a function that gives one. A suspect is an id that `GEAR` can draw with a face (`o.face`). If it is not in `STUFF`, put what to call it in `names`.
+- `S.c.culprit` can be a list, for more than one fault. When `fix(d)` has mended one, call `cured()`. It says whether there is another to find: if so, shut the panel and the mission carries on. If not, call `finish()`.
+- If the page is loaded again between the proof and the fix, the ops table goes straight back to `fix(d)`.
+
+`tests/two-faults.js` uses all of these.
+
+### Pieces the levels share
 
 - **Carrying:** set `S.carry = 'laptop'` and the player holds it. Whatever is carried is missing from its usual place. To add a thing, draw it in `CARRY` (22-devices.js), and make its `GEAR` drawing cope with `o.gone`.
 - **One message to watch:** `follow(path, landed)` sends a bright envelope along `path`, a list of points like a `CABLE`, with the camera behind it, then runs `landed()`. Join cables with `rev()`. Any tap or key skips it. With reduced motion it shows the whole ship, with the route standing still, for one second. The game stays in `watch` afterwards, so `landed()` must end it: call `finish()`, or `settle()` and then open a panel or set `mode = 'play'`. Options go last: `speed`, `size`, `radio` for how many legs at the start go through the air, and `stuck` for a message that might not arrive, which ends in a tick or a cross.
@@ -84,6 +98,7 @@ Pieces the guided levels share. Levels 1 to 3 use them all between them:
 - **A message from the tablet:** `radioTrip('tv')` or `radioTrip('earth')` gives `{ path, radio, ok }` for `follow()`: the way it goes as far as it gets, and whether it arrives.
 - **The ship's modem:** `plugModem(false)` pulls the plug and `plugModem(true)` puts it back.
 - **Typing in a panel:** `show(html, { top: 1 })` keeps the panel at the top of the screen, clear of an on-screen keyboard.
+- **A link light close up:** `linkLight(g, x, y, on, t)` draws one. `on` goes from 0 to 1.
 - **Big buttons in a panel:** `choices('[data-pick]')` moves between them with the arrow keys, and `keysFor('#ok')` says where the keyboard starts. Leave it empty if Enter must not pick for somebody who has not read the question.
 
 ## Easy things to break
@@ -91,9 +106,9 @@ Pieces the guided levels share. Levels 1 to 3 use them all between them:
 - **Doors:** `DOORS`/`HDOORS` draw them and `WALK` decides where you can walk. Change both together, then run the doors check. Furniture has a drawing (`DECOR`) and a separate collision box (`SOLID`/`BLOCK`).
 - **Cables:** `CABLE` routes are ordered so they never cross. Each device has its own cable to the switch, because a shared line teaches the wrong idea.
 - **Anything that uses the network** needs a cable or radio link, an address in `FIXED` or `S.c.addr`, and a line in `arp-scan` and the lease log.
-- **Words too early:** the quiet, shuttle and radio checks poke everything in levels 1, 2 and 3, and fail if any text uses a later word. The wording check does the same for the ship's own panels at levels 4 and 6, with a mission nobody has written. A new level needs one too: `words(g, 4, ...)` in `tests/run.py` knows which words come after level 4.
+- **Words too early:** the quiet, shuttle, radio and swaps checks poke everything in levels 1 to 4, and fail if any text uses a later word. The wording check does the same for the ship's own panels at levels 4 and 6, with a mission nobody has written. A new level needs one too: `words(g, 5, ...)` in `tests/run.py` knows which words come after level 5.
 - **Player names** can hold any character. `talk()` and Vega escape them. Use `esc()` in any other panel.
-- **Taps:** clicks in a panel are ignored for 400 ms after a tap opens it, or one tap would also press a button inside. If a panel opens by itself or replaces another, call `sprung()` so that a double tap does no harm.
+- **Taps:** clicks in a panel are ignored for 400 ms after a tap opens it, or one tap would also press a button inside. If a panel opens by itself or replaces another, call `sprung()` so that a double tap does no harm. So a check has to wait 450 ms after a verdict in the debrief.
 - **Keyboard in a frame:** `wake()` asks for focus back after the player clicks elsewhere.
 - **Canvas size:** older iPads refuse a canvas over 16.7 million pixels. The ship's is 14.0 million, so do not make `W` or `H` much bigger: give a new place a canvas of its own, as the shuttle has.
 - **Saves** live in localStorage under `suspect-packet-null-v1`. Best times and play counts are per mission, in each player's `done`. Keep old saves loading if you change their shape.

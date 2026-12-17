@@ -1,8 +1,8 @@
 # Suspect Packet: level plan
 
-The plan for Null Signal's 13 levels: what each one teaches, in what order, and how it plays. Levels 1 to 3 are written out in full. The rest have half a page each.
+The plan for Null Signal's 13 levels: what each one teaches, in what order, and how it plays. Levels 1 to 3 are written out in full. Level 4 has a page, and the rest have half a page each.
 
-Levels 1, 2, 3 and 9 are built. The scripts here for the first three match the game, so if you change one, change the other.
+Levels 1, 2, 3, 4 and 9 are built. What is written here about the first four matches the game, so if you change one, change the other.
 
 ## The 13 levels
 
@@ -13,7 +13,7 @@ Levels 1, 2, 3 and 9 are built. The scripts here for the first three match the g
 | 2 | Two Boxes (built) | What the modem does, what the router does | Nothing. The shuttle needs a safety check | |
 | 3 | No Strings (built) | Wi-Fi is radio, and it is not the internet | Nothing. You get a tablet | |
 | | **First mysteries: one clue proves it** | | | |
-| 4 | Plug It In | Find a fault by swapping one part at a time | The smart fridge is cut off | A broken cable that looks fine |
+| 4 | Plug It In (built) | Find a fault by swapping one part at a time | The smart fridge is cut off | A broken cable that looks fine |
 | 5 | The Sorting Room | The switch, which sorts messages. Ask what the broken things share. What LAN and WAN mean on a home box | The rec deck goes quiet all at once | A small switch with no power |
 | 6 | Popcorn Problem | Other things can drown out Wi-Fi | The killbots freeze when somebody makes popcorn | The microwave |
 | | **Addresses and the terminal: two clues prove it** | | | |
@@ -624,20 +624,61 @@ Each of these has a debrief, as Stolen Address does, but levels 4 to 6 need only
 
 ## Level 4: Plug It In
 
-**New:** finding a fault by swapping one part at a time. **Place:** the mess and the server bay. **Crew:** Spool.
+**Built.** **New:** finding a fault by swapping one part at a time. **New words:** swap test, hardware. **Place:** the mess, the server bay and the ops deck. **Crew:** Spool.
 
-- **Symptom.** The smart fridge says “Not connected”. Its link light is off. Nobody can find out who ate the last yoghurt.
-- **Suspects.** The fridge, its Ethernet cable, the socket in the server bay. (Not "switch" yet. That is level 5.)
-- **Culprit.** The cable. It looks perfect, but a wire has snapped inside.
-- **The clue that proves it.** “With only the cable changed, the link light came on.”
-- **Other clues.** The field laptop on the fridge's cable: no light, so it is not the fridge. The fridge's cable in a socket that works: no light, so it is not the socket.
-- **False lead.** Crumb was seen near the cable: “I drove past it. I did not drive over it.” Looking closely at the cable says only “No cuts, no kinks. Looks fine.”
-- **Main puzzle.** A test bench with three slots: device, cable, socket. Each holds the suspect part or a spare known to work. The link light shows the result. Swap two at once and it may light up, but Spool asks: “Good! Which one was it?” and the player has to put one back.
-- **Tool.** The link light, and known-good spares. The swap idea returns in levels 7 and 13.
-- **Own up.** A damaged cable does not always kill the link light. Sometimes the light stays on and messages go missing, or everything just runs slowly. Engineers use a tester that checks every wire.
-- **Win card adds.** “Hardware: the parts you can touch.”
-- **On replay.** The bad part is any of the three, on any of the four devices.
+**Story.** The smart fridge says “Not connected”, so nobody can find out who ate the last yoghurt. Spool thinks one part is broken, and wants to know which.
+
+**Suspects.** The fridge, its Ethernet cable, and its socket in the server bay. (Not "switch" yet. That is level 5.)
+
+**Culprit.** The cable. It looks perfect, but a wire has snapped inside. Nobody broke it. Old cables do that.
+
+### What the player does
+
+1. **Opening panel.** Spool, how to move, and “Remind me”, which shows one line each for network, Ethernet cable and link light.
+2. **Look.** The fridge has power but no link light. Its cable, under a magnifying glass: “No cuts, no kinks. Looks fine.” Its socket is clean, with its light off. Looking proves nothing, and that is the point. This step can be skipped.
+3. **Test.** Spool's test bench, in the server bay. See below.
+4. **Prove it.** One clue to Juno at the ops table. A wrong call costs a patch, not progress. A clue that proves nothing costs nothing, and Juno says why: “It looks fine? Then why did you pick it? Show me a test.”
+5. **Mend it.** The same three slots. Only the broken part stays changed: “It works. But one of those old parts was fine as well. Put that one back.”
+
+### The test bench
+
+Three slots: device, cable, socket. Each holds the old part, marked “?”, or a spare marked “✓” that is known to work. Drag a part up or down, tap it, or use the arrow keys and Enter. Then press **Plug it in** and watch the link light.
+
+The button is what makes two at once a real mistake. If the light followed every swap, the player would always see which swap turned it on.
+
+| Parts changed | Light | What Spool says (Recruit) | Clue saved |
+| --- | --- | --- | --- |
+| None | Off | “This is how we found it. No light.” | None |
+| One, not the broken one | Off | “No light. So it is not the smart fridge. Put the fridge back, then try another part.” | It is not that part |
+| Only the broken one | On | “The light is on! And you changed only one part. So now you know which one.” | **Proof** |
+| Two, with the broken one | On | “Good! Which one was it? You changed two parts. Put one back, and plug it in again.” | None |
+| Two, without the broken one | Off | “Two good parts, and still no light. So it has to be the old one.” | **Proof** |
+| All three | On | “Three good parts. Of course it works! Put the old ones back, one at a time.” | None |
+
+Once two parts are ruled out, Spool still asks for the third test: “That leaves one. Try it, to be sure.” The old parts go back on the bench every time the panel opens.
+
+### The rest
+
+- **False leads.** Crumb was seen near the cable: “I know how this looks. I drove past that cable. I did not drive over it.” Operators get one more: Ledger says the socket is the oldest one in the server bay.
+- **Hints (Recruit).** Change one part at a time, and watch the light. Then: try changing only the cable.
+- **Win card.** The patch is “Fault found”. “You changed one part at a time for one you knew worked. That is a swap test. The fridge, the cable and the socket are hardware: the parts you can touch.”
+- **Own up.** Some broken cables still light the link light, but messages go missing on the way. Operators also read that the bench brings all the parts to them, and really they would carry the spares to the fault.
+- **After the win.** One message from “unknown”: “nice cable.” Nobody says who it is.
 - **Field mission.** With a parent, find something at home that could be fixed by swapping one part. A torch with a flat battery will do.
+- **On replay.** The bad part is any of the three, on any of the four devices. Each device has its own story: the yoghurt, the star map, the score table, supper. If the device itself is broken, it gets a new part, not a replacement. If the socket is the broken part, the Operator's extra false lead is Latch instead, who says somebody moved the device yesterday. The last message names the part: “nice socket.”
+
+### What it added for later levels
+
+| | |
+| --- | --- |
+| **A debrief with one clue or two** | And suspects that are not on the ship, such as a cable |
+| **Faults with no Null behind them** | No red alert, no remarks. A mission says `hacked: true` to bring Null in |
+| **Two culprits** | For level 13: prove one, mend it, and the mission carries on until both are done |
+| **“Remind me”** | One line each for the words a level relies on. Levels 7 and 8 have to add theirs |
+| **Hints that fade** | Worked out from the level number, as in the table at the top |
+| **A level's own things on the ship** | The test bench and the coil of cable are only there in this level |
+
+`CLAUDE.md` says how to use them.
 
 ## Level 5: The Sorting Room
 
@@ -791,8 +832,7 @@ Stolen Address has nearly the same field mission. Once level 8 is built, change 
 
 - Text in the shared panels that depends on the level, so no word appears early. This includes Vega's questions.
 - A different set of terminal commands for each level: `help` and `ping` in 7, `arp-scan` from 8, `flag` in 9 only.
-- A debrief that accepts one clue (levels 4 to 6), and suspects that are not devices (a cable, a setting, a list).
-- A culprit without Null, for levels 4, 5, 6 and 12. Today any `S.c.culprit` brings the red alert and Null's remarks, and the debrief always has Null in it.
+- “Remind me” on Stolen Address. It needs one line each for the words from levels 7 and 8.
 
 **Where this differs from the outlines that were agreed, and why:**
 
@@ -804,6 +844,7 @@ Stolen Address has nearly the same field mission. Once level 8 is built, change 
 | 2 | “Internet” is taught here | It is what the modem leads to, and level 3 needs the word to say that Wi-Fi is not the internet |
 | 2 | “One computer's cable” is a third answer | With only two boxes to pick from, half the guesses would be right |
 | 2 | The shuttle is sealed off, and only there in levels 1 and 2 | No new doorway to build, and the airlock joke needs the space |
+| 4 | A “Plug it in” button on the test bench | Without it the light answered after every single swap, so nobody could ever change two parts at once and be fooled |
 | 5 | A small second switch, for this level only | With one switch, no fault could silence a single room |
 | 5 | LAN and WAN are taught here, in the reveal | Stolen Address uses both. They are printed on many home boxes, and the LAN sockets are the switch, so the two belong together. Level 2 already has three new words |
 | 6 | The access point starts in the mess | So placing it correctly puts the ship back as later levels expect |
