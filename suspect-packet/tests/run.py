@@ -506,6 +506,11 @@ WAYS = {
                        [('ArrowLeft', 'x', 1190), ('ArrowUp', 'y', 725), ('ArrowLeft', 'x', 410), ('ArrowDown', 'y', 1030), ('ArrowLeft', 'x', 205)]),
     'desk to modem': ('modem', [(410, 1000), (410, 720), (800, 720), (1190, 700), (1190, 300)],
                       [('ArrowRight', 'x', 410), ('ArrowUp', 'y', 715), ('ArrowRight', 'x', 1190), ('ArrowUp', 'y', 290), ('ArrowLeft', 'x', 905), ('ArrowUp', 'y', 250)]),
+    'ops deck to fridge': ('fridge', [(1000, 715), (1190, 800), (1190, 1030), (960, 1040)], [('ArrowRight', 'x', 1190), ('ArrowDown', 'y', 1020), ('ArrowLeft', 'x', 970)]),
+    'fridge to its cable': ('cable', [(1085, 1060)], [('ArrowRight', 'x', 1075)]),
+    'cable to its socket': ('plates', [(1190, 1030), (1190, 800), (1190, 440), (1200, 260)], [('ArrowRight', 'x', 1190), ('ArrowUp', 'y', 250)]),
+    'socket to bench': ('bench', [(1040, 372)], [('ArrowDown', 'y', 365), ('ArrowLeft', 'x', 1050)]),
+    'bench to ops table': ('table', [(1190, 370), (1190, 600), (930, 725)], [('ArrowRight', 'x', 1190), ('ArrowDown', 'y', 705), ('ArrowLeft', 'x', 830)]),
 }
 
 
@@ -1373,7 +1378,7 @@ def strings(browser):
         assert g.text('#ok') == 'Next mission'
         g.press('#ok') if touch else (g.pg.focus('#ok'), kb.press('Enter'))
         g.wait(300)
-        assert g.state()['mission'] == 'stolen' and 'attack' in g.text() and g.pg.is_hidden('#meter')
+        assert g.state()['mission'] == 'plug' and 'Spool' in g.text() and g.pg.is_hidden('#meter')
         g.done()
 
 
@@ -1615,6 +1620,354 @@ def radio(browser):
         g.done()
 
 
+class Bench:
+    """The test bench in level 4, worked with a finger, a mouse, taps or keys."""
+
+    def __init__(self, g, how):
+        self.g, self.how, self.up = g, how, dict.fromkeys(('device', 'cable', 'socket'), 0)
+
+    def go(self, sel):
+        """Press a button. With keys, the arrow keys and Enter have to be enough."""
+        g, kb = self.g, self.g.pg.keyboard
+        g.wait(450)  # taps are ignored for 400 ms after a panel opens
+        if self.how != 'keys':
+            return g.press(sel)
+        for k in ['', *['ArrowDown'] * 12]:
+            if k:
+                kb.press(k)
+            if g.pg.evaluate('s => document.activeElement.matches(s)', sel):
+                return kb.press('Enter')
+        raise AssertionError(f'the keyboard cannot get to {sel}, {g.name}')
+
+    def drag(self, start, end):
+        """Pull from one spot to another, both as parts of the picture."""
+        g = self.g
+        b = g.pg.query_selector('.bench').bounding_box()
+        steps = [(b['x'] + b['width'] * (start[0] + (end[0] - start[0]) * i / 8), b['y'] + b['height'] * (start[1] + (end[1] - start[1]) * i / 8)) for i in range(9)]
+        if self.how == 'finger':
+            finger = g.pg.context.new_cdp_session(g.pg)
+            send = lambda kind, *at: finger.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y} for x, y in at]})
+            send('touchStart', steps[0])
+            for q in steps[1:]:
+                send('touchMove', q)
+            send('touchEnd')
+        else:
+            g.pg.mouse.move(*steps[0])
+            g.pg.mouse.down()
+            for q in steps[1:]:
+                g.pg.mouse.move(*q)
+            g.pg.mouse.up()
+
+    def swap(self, k):
+        """Change a part for the other one. Every second drag takes the old one off the bench instead of bringing the new one up."""
+        if self.how in ('finger', 'mouse'):
+            self.g.wait(450)
+            x = (('device', 'cable', 'socket').index(k) + .5) / 3
+            self.drag(*(((x, .82), (x, .3)) if self.up[k] == 0 else ((x, .3), (x, .82))))
+        else:
+            self.go(f'[data-swap={k}]')
+        self.up[k] = 1 - self.up[k]
+        assert self.g.state()['bench'] == self.up, f'{k} is swapped, {self.g.name}'
+        assert self.light() is None, 'nobody knows yet what the light will do'
+
+    def light(self):
+        return {'✓': True, '✕': False}.get(self.g.text('#light')[0])
+
+    def plug(self):
+        """Plug it in. Is the link light on?"""
+        self.go('#plug')
+        self.g.pg.wait_for_function("document.querySelector('#light').textContent.includes('Link light')", timeout=5000)
+        return self.light()
+
+
+FAULTS = [*itertools.product(['fridge', 'tv', 'console', 'laptop'], ['device', 'cable', 'socket'])]
+NAMES = {'fridge': 'smart fridge', 'tv': 'wall screen', 'console': 'games console', 'laptop': 'field laptop'}
+
+
+def plug(browser):
+    """Level 4 from the opening panel to the win card: both modes, five sizes, with a finger, a mouse, taps or keys alone, two parts changed
+    at once, wrong calls, weak proof and the wrong part mended."""
+    for size, mode, how, still, order, wrong in share([
+            ('tablet', 'recruit', 'finger', False, 'device cable', True), ('tablet', 'operator', 'taps', False, 'device+cable', False),
+            ('laptop', 'recruit', 'keys', False, 'device+cable', True), ('laptop', 'operator', 'mouse', False, 'socket cable', False),
+            ('pane', 'recruit', 'mouse', True, 'cable', False), ('pane', 'operator', 'keys', False, 'device socket cable', True),
+            ('upright', 'recruit', 'taps', False, 'device socket cable', False), ('upright', 'operator', 'finger', True, 'all', True),
+            ('phone', 'recruit', 'finger', False, 'socket+cable', False), ('phone', 'operator', 'taps', True, 'device socket cable', True)]):
+        touch, easy = how in ('finger', 'taps'), mode == 'recruit'
+        g = Game(browser, f'plug-{size}-{mode}', *SIZES[size], touch, mode, start=False, still=still, spy=SPY)
+        kb, b = g.pg.keyboard, Bench(g, how)
+        go, tests = b.go, lambda: [c for c in g.state()['clues'] if ':' in c and c[0] != 'd']
+        todo = lambda: [(li.get_attribute('class') == 'done') for li in g.pg.query_selector_all('#list li')]
+        height = lambda: g.pg.evaluate("document.querySelector('#panel').getBoundingClientRect().height")
+        shut = lambda: (g.wait(450), g.press('#ok') if touch else kb.press('e'), g.wait(150))
+
+        g.press(f'[data-m={mode}]')
+        g.pg.focus('[data-mission=plug]')
+        kb.press('Enter')
+        assert ('two hints' if easy else 'no hints') in g.text('#set') and 'commands' not in g.text('#set').lower()
+        g.press('#play') if touch else (g.pg.focus('#play'), kb.press('Enter'))
+        g.wait(450)
+        g.shot('01-opening')
+        assert 'yoghurt' in g.text() and 'Spool' in g.text() and 'Link light' not in g.text()
+        g.press('[data-remind]') if touch else (g.pg.focus('[data-remind]'), kb.press('Enter'))
+        g.wait(100)
+        assert all(w in g.text() for w in ('Network', 'Ethernet cable', 'Link light')) and g.mode() == 'panel'
+        g.shot('02-remind-me')
+        shut()
+        assert g.state()['c']['culprit'] == 'cable' and g.state()['c']['device'] == 'fridge', 'the first play is always the same one'
+        g.wait(600)
+        g.shot('03-ops-deck')
+        assert todo() == [False] * 4
+
+        # what can be seen without a test
+        for way, prompt, sign, seen in [('ops deck to fridge', 'Look at the fridge', 'Not connected', 'fridge'), ('fridge to its cable', 'Look at the cable', 'No cuts', 'cable'),
+                                        ('cable to its socket', 'Look at the socket', 'nothing', 'socket'), ('socket to bench', 'Use the test bench', 'Parts changed: 0', 'bench')]:
+            walk(g, touch, way, prompt)
+            g.pg.wait_for_selector('#panel h2', timeout=9000)
+            g.wait(450)
+            g.shot('04-' + seen)
+            assert sign in g.text(), (seen, g.text())
+            if seen != 'bench':
+                assert 'Saved to Intel' in g.text()
+                shut()
+        assert todo() == [True, True, False, False]
+        assert g.state()['clues'] == ['d:fridge', 'cable', 'socket']
+
+        # the bench
+        tall = height()
+        assert b.light() is False, 'the old parts, as they were found'
+        assert fits(g, '.bench ~ .row'), f'the buttons are off the screen, {g.name}'
+        kb.press('x')  # no such key, and Enter must not swap anything for somebody who has not read it yet
+        kb.press('Enter')
+        assert not any(g.state()['bench'].values())
+        if how in ('finger', 'mouse'):
+            b.drag((1 / 6, .82), (1 / 6, .7))
+            b.drag((1 / 6, .82), (.5, .3))
+            assert 'does not go there' in g.text('#log') and not any(g.state()['bench'].values()), g.text('#log')
+            b.drag((1 / 6, .82), (1 / 6, 1.4))  # right off the bench
+            assert not any(g.state()['bench'].values())
+        two = False
+        for n, step in enumerate(['device+cable+socket', 'cable'] if order == 'all' else order.split()):
+            parts = step.split('+')
+            if any(b.up.values()):
+                for k in [k for k in b.up if b.up[k]]:
+                    b.swap(k)
+                assert not b.plug() and 'how we found it' in g.text('#log')
+            for k in parts:
+                b.swap(k)
+            g.shot(f'05-bench-{n}-ready')
+            on = b.plug()
+            g.wait(300)
+            g.shot(f'05-bench-{n}')
+            assert on is ('cable' in parts), f'{step}, {g.name}'
+            assert height() == tall, f'the panel jumped, {g.name}'
+            if len(parts) == 3:
+                assert 'Three good parts' in g.text('#log') and tests() == [] and not g.state()['tasks']['test']
+            if len(parts) == 2:  # it works, but which one did it?
+                two = True
+                assert 'Which one was it?' in g.text('#log') and tests() == [] and not g.state()['tasks']['test']
+                b.swap(parts[0])
+                assert b.plug() is True
+                g.wait(300)
+                g.shot('06-one-put-back')
+            elif not on:
+                assert 'it is not the' in g.text('#log') or 'is not the problem' in g.text('#log')
+        assert g.state()['tasks']['test'] and 't:cable' in tests() and 'Tell Juno' in g.text('#ok')
+        assert height() == tall, f'the panel jumped, {g.name}'
+        shut()
+        g.wait(300)
+        assert todo() == [True, True, True, False]
+        if not easy:  # one more thing that has nothing to do with it, and Crumb
+            g.use('ledger')
+            assert 'oldest one in the server bay' in g.text() and 'ledger' in g.state()['clues']
+            shut()
+        g.use('crumb')
+        assert 'I know how this looks' in g.text() and 'crumb' in g.state()['clues']
+        shut()
+        assert g.pg.is_hidden('#ask') != easy, 'hints are for Recruits'
+        g.put(1050, 372)
+        g.wait(1200)
+
+        # the debrief: one clue is enough if it is the right one
+        walk(g, touch, 'bench to ops table', 'Call debrief')
+        g.pg.wait_for_selector('[data-s]', timeout=9000)
+        g.wait(450)
+        g.shot('07-debrief')
+        assert [c.strip() for c in g.pg.locator('[data-s]').all_inner_texts()] == ['Smart fridge', 'Ethernet cable', 'Socket']
+        if wrong:
+            go('[data-s=fridge]')
+            go('[data-c="t:cable"]')
+            go('#acc')
+            g.shot('08-wrong-call')
+            assert 'It wasn’t the smart fridge' in g.text() and g.state()['wrong'] == 1
+            g.wait(450)
+            g.press('#ok')
+        go('[data-s=cable]')
+        assert 'one piece of intel' in g.text()
+        for c in g.state()['clues']:
+            if c == 't:cable':
+                continue
+            go(f'[data-c="{c}"]')
+            assert g.pg.locator('[data-c][aria-pressed=true]').count() == 1, 'one clue at a time'
+            go('#acc')
+            assert re.search('Show me a test|Now show me', g.text('#log')), (c, g.text('#log'))
+        g.shot('09-not-proof')
+        assert g.state()['wrong'] == wrong, 'weak proof is not a wrong call'
+        go('[data-c="t:cable"]')
+        go('#acc')
+        g.wait(450)
+        g.shot('10-confirmed')
+        assert 'Confirmed: the Ethernet cable' in g.text() and 'snapped' in g.text() and 'Crumb is in the clear' in g.text()
+        g.press('#ok') if touch else (g.pg.focus('#ok'), kb.press('Enter'))
+
+        # mend it: the same three slots, and only the broken part stays changed
+        g.wait(450)
+        tall, b.up = height(), dict.fromkeys(b.up, 0)
+        if wrong:
+            b.swap('socket')
+            assert b.plug() is False and 'The socket was fine' in g.text('#log')
+            b.swap('cable')
+            assert b.plug() is True and 'one of those old parts was fine' in g.text('#log') and g.pg.is_hidden('#ok')
+            b.swap('socket')
+        else:
+            b.swap('cable')
+        assert b.plug() is True and 'The smart fridge is back' in g.text('#log') and 'Parts changed: 1' in g.text()
+        assert g.pg.is_hidden('#plug') and height() == tall, f'the panel jumped, {g.name}'
+        g.wait(300)
+        g.shot('11-mended')
+        go('#ok')
+        g.pg.wait_for_selector('.medals', timeout=9000)
+        g.wait(200)
+        g.shot('12-win')
+        won, s = g.text(), g.state()
+        assert 'Fault found' in won and ('Missed: clean call' in won) == wrong and 'No hints' in won and 'Own up' in won and 'Field mission' in won
+        assert ('carry the spares' in won) != easy and 'unknown\nnice cable.' in won
+        assert s['c']['culprit'] == 'cable' and not s['off'] and s['phase'] == 'won'
+        words(g, 4, 'Spool', 'Smart fridge', 'swap test', 'hardware' if easy else 'Hardware', 'Plug it in', 'Link light on', 'Fridge’s socket', 'Crumb', 'Not plugged in', 'nice cable.')
+        assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
+        me = g.saved()['slots'][0]
+        assert me['done']['plug']['plays'] == 1 and me['xp'] == (200 if easy else 250) - 50 * wrong
+        print(f"     plug {size} {mode} {how}: {s['time']:.0f} s on the clock")
+        assert g.text('#ok') == 'Next mission'
+        g.press('#ok') if touch else (g.pg.focus('#ok'), kb.press('Enter'))
+        g.wait(300)
+        assert g.state()['mission'] == 'stolen' and 'attack' in g.text() and 'bench' not in g.pg.evaluate('Object.keys(suspectPacket.things)')
+        g.done()
+
+
+def faults(browser):
+    """Level 4 played again: each of three parts broken, behind each of four devices. Solved from nothing but what the player can read,
+    and every line has to be true of this device and this part."""
+    for n, (device, culprit) in share([*enumerate(FAULTS)]):
+        mode, easy, part = ['recruit', 'operator'][(n + n // 3) % 2], (n + n // 3) % 2 == 0, lambda k: device if k == 'device' else k
+        g = Game(browser, f'faults-{device}-{culprit}', 1180, 820, True, mode, mission='plug', spy=SPY)
+        broken, name = part(culprit), NAMES[device]
+        g.pg.evaluate(f"""Object.assign(suspectPacket.state, {{off: {{{device}: 1}}}}); Object.assign(suspectPacket.state.c, {{device: '{device}', culprit: '{broken}'}})""")
+        g.resume()
+        g.shot('1-ship')
+        short = {'tv': 'screen'}.get(device, device)
+        assert name in g.text('#list') and g.state()['c']['culprit'] == broken
+        others = [d for d in NAMES if d != device]
+        for d in others:  # the others are fine, and say so
+            g.use(d)
+            assert 'Not connected' not in g.text() and ('This one works' if easy else 'Link light on') in g.text(), d
+            assert 'Saved' not in g.text()
+            g.close()
+        for thing, sign in [(device, 'Not connected'), ('cable', 'No cuts'), ('plates', f'{short}’s')]:
+            g.use(thing)
+            assert sign in g.text() and 'Saved to Intel' in g.text(), (thing, g.text())
+            g.shot('2-' + thing)
+            g.close()
+        for who in ['juno', 'spool', 'ledger', 'latch', 'beacon', 'crumb', 'core']:
+            g.use(who)
+            g.close()
+        extra = [] if easy else ['latch' if culprit == 'socket' else 'ledger']
+        assert g.state()['clues'] == ['d:' + device, 'cable', 'socket', *extra, 'crumb'], g.state()['clues']
+
+        # change one part at a time, in an order that has nothing to do with the answer, until the light comes on
+        g.use('table')
+        assert 'Not yet' in g.text() or 'test bench' in g.text(), 'too early for a debrief'
+        g.close()
+        g.use('bench')
+        b, found = Bench(g, 'taps'), None
+        order = [['device', 'cable', 'socket'], ['socket', 'device', 'cable'], ['cable', 'socket', 'device']][n % 3]
+        spare = g.pg.get_attribute('[data-swap=device]', 'aria-label')
+        assert (NAMES['console' if device == 'laptop' else 'laptop'].capitalize() in spare) and name.capitalize() in spare, spare
+        for k in order:
+            b.swap(k)
+            if b.plug():
+                found = k
+                g.shot('3-proof')
+                break
+            assert part(k) != broken and NAMES.get(part(k), k) in g.text('#log'), g.text('#log')
+            if k == order[1]:
+                assert 'leaves one' in g.text('#log'), 'two are fine, so it can only be the third'
+            b.swap(k)
+        assert found == culprit
+        b.swap(found)
+        for k in [k for k in order if k != found]:  # and the long way round: everything changed but the broken one, and still no light
+            b.swap(k)
+        assert b.plug() is False and ('Two good parts' if easy else 'Two parts that work') in g.text('#log')
+        clues = g.state()['clues']
+        assert f'only:{broken}' in clues and f't:{broken}' in clues
+        g.close()
+
+        g.use('table')
+        g.wait(450)
+        g.shot('4-debrief')
+        assert name in g.text()
+        bad = part(next(k for k in order if k != found))
+        for s in [f'[data-s={bad}]', f'[data-c="t:{broken}"]', '#acc']:
+            g.press(s)
+        assert 'It wasn’t the' in g.text() and g.state()['wrong'] == 1
+        g.wait(450)
+        for s in ['#ok', f'[data-s={broken}]']:
+            g.press(s)
+        for c in clues:
+            if c not in (f't:{broken}', f'only:{broken}'):
+                g.press(f'[data-c="{c}"]')
+                g.press('#acc')
+                assert 'how me' in g.text('#log'), (c, g.text('#log'))
+        g.press(f"""[data-c="{['t', 'only'][n % 2]}:{broken}"]""")  # either of them is proof
+        g.press('#acc')
+        g.wait(450)
+        g.shot('5-confirmed')
+        assert 'Confirmed' in g.text() and {'cable': 'wire', 'socket': 'metal strip'}.get(broken, short) in g.text()
+        g.press('#ok')
+        g.wait(450)
+        b.up = dict.fromkeys(b.up, 0)
+        assert ('part' in g.pg.get_attribute('[data-swap=device]', 'aria-label')), 'nobody needs a whole new device'
+        b.swap(culprit)
+        assert b.plug() is True and f'The {name} is back' in g.text('#log')
+        g.wait(300)
+        g.shot('6-mended')
+        b.go('#ok')
+        g.pg.wait_for_selector('.medals', timeout=9000)
+        g.shot('7-win')
+        assert f'nice {short if culprit == "device" else culprit}.' in g.text()
+        words(g, 4, name, 'Crumb', 'Link light on', 'unknown')
+        stories = {'fridge': 'yoghurt', 'tv': 'star map', 'console': 'score table', 'laptop': 'supper'}
+        told = '\n'.join(g.pg.evaluate('[...seen]'))
+        assert [d for d in stories if stories[d] in told.lower()] == [device], 'a line from another device’s story'
+        assert not re.search(r'NaN|\[object|null', told)
+        g.done()
+
+    if PART == 0:  # somebody who has played before gets a different one each time
+        g = Game(browser, 'faults-again', start=False)
+        g.load("""localStorage.setItem('suspect-packet-null-v1', JSON.stringify({slot:0, sound:false, timer:true, read:false, slots:[{name:'Raven',
+            color:3, gear:3, mode:'recruit', xp:250, mission:'plug', done:{plug:{best:400, plays:1}}}, {name:'Bo', color:4, gear:2, mode:'recruit', xp:0, done:{}}]}))""")
+        dealt = set()
+        for _ in range(12):
+            g.start()
+            c = g.state()['c']
+            assert g.state()['off'] == {c['device']: 1} and c['culprit'] in (c['device'], 'cable', 'socket')
+            dealt.add((c['device'], c['culprit']))
+            g.press('#bMenu')
+            g.press('#home')
+        assert len(dealt) > 4, dealt
+        g.done()
+
+
 def wording(browser):
     """The ship's own panels in a level that nobody has written yet: only words taught by then, though everything can be poked."""
     html, extra, spot = PAGE.read_text(), (ROOT / 'tests' / 'loose-cable.js').read_text(), '/* ---------- input ---------- */'
@@ -1643,8 +1996,8 @@ def wording(browser):
         g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, boxes, shuttle, strings, radio, doors, network, keyboard, prompts, saves, missions, wording)}
-CUT = {'playthrough': 2, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'shuttle': 2, 'strings': 5, 'radio': 2, 'wording': 2, 'doors': 3, 'prompts': 5}  # how many parts to play side by side
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, boxes, shuttle, strings, radio, plug, faults, doors, network, keyboard, prompts, saves, missions, wording)}
+CUT = {'playthrough': 2, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'shuttle': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'wording': 2, 'doors': 3, 'prompts': 5}  # how many parts to play side by side
 
 
 def play(job):
@@ -1662,7 +2015,7 @@ def play(job):
             return True
         except Exception as e:
             line = [f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename == __file__][-1]
-            print(f'FAIL {job}, line {line} -', re.sub(r'\s+', ' ', str(e))[:300] or type(e).__name__)
+            print(f'FAIL {job}, line {line} -', re.sub(r'\s+', ' ', str(e))[:int(os.environ.get('LONG') or 300)] or type(e).__name__)
             return False
         finally:
             browser.close()
