@@ -528,6 +528,8 @@
   MISSIONS.strings = {
     name: 'No Strings',
     level: 3,
+    learn: 'Messages can travel by radio, not only along a cable. And radio is not the same as the outside world.',
+    words: ['Wi-Fi', 'access point', 'signal'],
     night: 0.2,
     places: { beacon: [1840, 1010], crumb: [300, 1050] },
     state: () => ({

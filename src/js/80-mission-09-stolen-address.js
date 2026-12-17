@@ -52,6 +52,8 @@
   MISSIONS[STOLEN] = {
     name: 'Stolen Address',
     level: 9,
+    learn: 'Two devices cannot share one number. How to tell which one is the odd one out.',
+    words: ['IP conflict'],
     hacked: true,
     state: () => ({
       c: newCase(save.slots.every((s) => !record(s, STOLEN).plays)), // the first ever case is always the same

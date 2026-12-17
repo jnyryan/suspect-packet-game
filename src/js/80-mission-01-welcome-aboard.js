@@ -470,6 +470,8 @@
   MISSIONS.welcome = {
     name: 'Welcome Aboard',
     level: 1,
+    learn: 'Devices joined by a cable can send each other messages. You set up your own laptop and say hello.',
+    words: ['network', 'message', 'cable'],
     shuttle: true,
     night: 0.16,
     places: { juno: [2270, 420] },

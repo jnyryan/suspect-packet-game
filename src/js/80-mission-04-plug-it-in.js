@@ -632,6 +632,8 @@
   MISSIONS.plug = {
     name: 'Plug It In',
     level: 4,
+    learn: 'How to find a fault: change one part at a time for one you know works.',
+    words: ['swap test', 'hardware'],
     remind: ['network', 'cable', 'light'],
     state() {
       const first = !record(me(), 'plug').plays, // everybody starts with the same one

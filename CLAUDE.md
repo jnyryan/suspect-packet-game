@@ -35,18 +35,22 @@ Some ids are older than their names:
 
 ## Adding a mission
 
-Shared code never names a mission. It asks `mission()`, the entry in `MISSIONS` for `S.mission`. To add one, write `src/js/80-mission-NN-name.js`, where NN is the level number in `docs/levels.md` (the title screen follows file order), and set `MISSIONS.<id> = { ... }`. Wrap the file in `{ }` so its helpers stay private. Never change an id once it ships: saves use it. `tests/loose-cable.js` is the smallest example.
+Shared code never names a mission. It asks `mission()`, the entry in `MISSIONS` for `S.mission`. To add one, write `src/js/80-mission-NN-name.js`, where NN is the level number in `docs/levels.md` (the title screen lists the 13 levels in level order, and the win card offers the next mission in file order), and set `MISSIONS.<id> = { ... }`. Wrap the file in `{ }` so its helpers stay private. Never change an id once it ships: saves use it. `tests/loose-cable.js` is the smallest example.
 
 Every mission needs:
 
 | | |
 | --- | --- |
 | `name` | Shown on the title screen and over the to-do list |
+| `learn` | One or two sentences for the title screen's mission page: what the player will learn, in plain words. Never what is wrong |
+| `words` | The words the mission brings in, for the title screen's “Words you pick up” and the “Words you know” shelf. Empty if none. A word is learned once the player has cleared a mission that has it |
 | `level` | Its number in `docs/levels.md`. Decides which words the ship may use |
 | `state()` | What differs from `fresh()` in 13-missions.js: start `x`, `y`, `dir` (-1 faces left), `carry`, `tasks`, `off`, `c`, or anything of its own |
 | `open()` | Shows the opening panel. `CONTROLS` is the how-to-move list |
 | `todo()` | The to-do list, as `[done, text]` pairs |
 | `card()` | The win card: `patch`, `learned` and, if wanted, `home` (something to try at home), `own` (what was simplified, for Operators) and `ownEasy` (the same for Recruits) |
+
+The mission's place on the title screen comes from `level` (1 to 13). A mission with no `level` goes under “More cases” at the end of the list and is never offered by Continue.
 
 The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 
@@ -86,6 +90,16 @@ Call `finish('tv')` with whatever was repaired to win. It saves the best time, p
 - If the page is loaded again between the proof and the fix, the ops table goes straight back to `fix(d)`.
 
 `tests/two-faults.js` uses all of these.
+
+### The title screen
+
+`titleScreen()` in 70-menus.js draws it, in one panel with the class `hub`: a header with the Recruit / Operator toggle (`data-m`), a strip about the player (avatar, rank, missions cleared of 13, words learned, best time, `#next` for Continue), the mission list (`[data-pick]`, and `data-mission` on the built ones), the page of the chosen mission (`.page`, with `#play`) and the “Words you know” shelf. Everything comes from `planRows()`, the player's save and the missions themselves.
+
+- **Levels that are not built** are in `PLAN` (13-missions.js): `name`, `learn`, `words`, from `docs/levels.md`. They show as Coming soon and cannot be started. When you build one, put its `learn` and `words` on the mission and delete its entry from `PLAN`. (If you forget, the built mission still wins.) `GROUPS` names the five groups.
+- **Cleared** means `record(player, id).plays > 0`. **Continue** is the first built level, in level order, that is not cleared, or the last built one to replay if all are. A word is learned if any cleared mission has it.
+- **Word-gating exception:** the shelf, the “Words you pick up” pills, the mission names and the group names may use words before a level teaches them. All other title text keeps plain words, and none may say what is wrong: the `title` check looks for both.
+- The player's name, helmet, colour and which of the two players is playing are in `playerPanel()`, behind “Change player or look” (`#who`: `#nm`, `data-slot`, `data-t`, `data-c`, `#done`).
+- The arrow keys move through the list and show each page; Enter or Space on the chosen, built mission starts it.
 
 ### Pieces the levels share
 
