@@ -384,7 +384,7 @@
             yy = y[a][k] + 46 * s + 11,
             text = label(a, k);
           if (a === 'plug') {
-            g.font = '600 ' + size + 'px "Trebuchet MS","Segoe UI",system-ui,sans-serif';
+            g.font = '600 ' + size + 'px "Chakra Petch","Trebuchet MS",sans-serif';
             const wide = g.measureText(text).width + 14;
             R(g, x - wide / 2, yy - 13, wide, 25, 7, '#0c1210', 0);
           }

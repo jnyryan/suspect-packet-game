@@ -116,7 +116,7 @@ Call `finish('tv')` with whatever was repaired to win. It saves the best time, p
 
 ## Hosting
 
-`game.json` and `cover.svg` at the repo root are read by the games hub deploy script (`./deploy.sh suspect-packet ../suspect-packet-game`), which stamps `version` and `updatedAt`. `build.py` does not copy them. The page must make no third-party requests: no web fonts, so font stacks use system fonts only.
+`game.json` and `cover.svg` at the repo root are read by the games hub deploy script (`./deploy.sh suspect-packet ../suspect-packet-game`), which stamps `version` and `updatedAt`. `build.py` does not copy them. The page loads Barlow, Chakra Petch and JetBrains Mono from Google Fonts (the games CSP allows it) and falls back to system fonts if that fails.
 
 ## Content rules
 

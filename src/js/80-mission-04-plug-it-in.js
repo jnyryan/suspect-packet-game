@@ -528,7 +528,7 @@
         ['On the bench', 15],
         ['On the shelf', line + 20],
       ]) {
-        g.font = '600 14px "Trebuchet MS","Segoe UI",system-ui,sans-serif';
+        g.font = '600 14px "Chakra Petch","Trebuchet MS",sans-serif';
         g.textBaseline = 'middle';
         g.fillStyle = '#b9c6b6';
         g.fillText(s1, 10, y);
@@ -598,7 +598,7 @@
             y = up ? line - 20 : h - 15,
             text = label(k, i, up);
           let size = 16;
-          g.font = `600 ${size}px "Trebuchet MS","Segoe UI",system-ui,sans-serif`;
+          g.font = `600 ${size}px "Chakra Petch","Trebuchet MS",sans-serif`;
           const wide = g.measureText(text).width;
           size = Math.min(16, (size * (w / 3 - 34)) / wide);
           const real = (wide * size) / 16;

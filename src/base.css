@@ -25,7 +25,7 @@ body {
   background: #0a0f10;
   color: var(--ink);
   font:
-    500 18px/1.42 'Segoe UI',
+    500 18px/1.42 Barlow,
     system-ui,
     sans-serif;
   overflow: hidden;
@@ -38,7 +38,7 @@ h1,
 h2,
 button,
 .num {
-  font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  font-family: 'Chakra Petch', 'Trebuchet MS', sans-serif;
 }
 h1,
 h2,

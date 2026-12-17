@@ -193,7 +193,7 @@ function floatDraw() {
       w = F.who === 'me' ? 'WH' + 'Y'.repeat(n + 1) : 'B' + 'E'.repeat(n + 2) + 'P';
     g.save();
     g.translate(F.x - 10, F.y - 110 * F.s - 18);
-    g.font = '700 26px "Trebuchet MS","Segoe UI",system-ui,sans-serif';
+    g.font = '700 26px "Chakra Petch",sans-serif';
     const z = g.measureText(w).width + 26;
     R(g, -z / 2, -21, z, 40, 12, '#eef2e6', 3);
     P(g, 'M-6 18L2 32L12 18z', '#eef2e6', 0);

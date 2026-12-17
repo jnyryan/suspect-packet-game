@@ -240,7 +240,7 @@ function go(a, b) {
   if (S.x !== x || S.y !== y) moving = 1;
 }
 function pill(s, x, y, hot) {
-  g.font = '600 16px "Trebuchet MS","Segoe UI",system-ui,sans-serif';
+  g.font = '600 16px "Chakra Petch","Trebuchet MS",sans-serif';
   const w = g.measureText(s).width + 20;
   R(g, x - w / 2, y - 13, w, 26, 5, hot ? '#f5a92f' : '#141b19ee', 2, hot ? INK : '#7c8b80');
   T(g, s, x, y + 1, 16, hot ? '#1a1405' : '#eef2e6');
