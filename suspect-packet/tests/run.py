@@ -399,7 +399,7 @@ def missions(browser):
                 g.pg.fill('#in', c)
                 g.pg.press('#in', 'Enter')
             out = g.text('#out')
-            assert '12 devices answered' in out and 'no answer' in out and 'DUP' not in out and 'undefined' not in out, out
+            assert '13 devices answered' in out and 'Pip' in out and 'no answer' in out and 'DUP' not in out and 'undefined' not in out, out
             g.close()
             g.use('modem')
             g.press('#plug')

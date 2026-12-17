@@ -41,7 +41,7 @@ function step(dt) {
       const busy = hacked() ? [S.c.victim, S.c.victim] : [],
         d = pick([...IDS, ...IDS, ...busy, 'scanner', 'server', 'helm', 'ap', 'ap'].filter(linked)),
         own = S.c.addr[d] === undefined,
-        bot = rnd(5),
+        bot = rnd(6), // who on the Wi-Fi it is for: a killbot, or Pip
         n = own ? { scanner: TERM, server: 3, helm: 4, ap: 101 + bot }[d] : S.c.addr[d],
         to = S.fixed || own ? d : pick(answers(n)),
         way = route3(to);
@@ -438,8 +438,8 @@ function draw() {
   for (const a of air) {
     const x0 = 1960,
       y0 = 865,
-      x1 = 2000 + BOTS[a.b],
-      y1 = 1050,
+      x1 = a.b < 5 ? 2000 + BOTS[a.b] : S ? pet.x : x0,
+      y1 = a.b < 5 || !S ? 1050 : pet.y,
       x = x0 + (x1 - x0) * a.a,
       y = y0 + (y1 - y0) * a.a;
     g.globalAlpha = 1 - a.a * 0.5;

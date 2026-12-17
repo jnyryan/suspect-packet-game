@@ -164,7 +164,11 @@ function use(id) {
   } else if (id === 'router') {
     learn('router');
     show(
-      `${head('Router')}<dl class="facts"><dt>Lights</dt><dd>All normal</dd><dt>Cables</dt><dd>Secure</dd><dt>Ship side (LAN)</dt><dd class="num">${ipH(1)}</dd><dt>Outside (WAN)</dt><dd class="num">203.0.113.7</dd></dl><p class="tip">The router stands between two networks: the ship’s own (LAN) and everything outside (WAN). Blue cable is WAN, orange is LAN. At home, one box is often the router, the switch and the Wi-Fi all together.</p>${tip ? `<p class="tip">${tip}</p>` : ''}${SAVED()}${OK()}`,
+      `${head('Router')}<dl class="facts"><dt>Lights</dt><dd>All normal</dd><dt>Cables</dt><dd>Secure</dd>${fact('Ship side (LAN)', ipH(1), 'address', 'num')}${fact('Outside (WAN)', '203.0.113.7', 'address', 'num')}</dl><p class="tip">${
+        taught('sides')
+          ? 'The router stands between two networks: the ship’s own (LAN) and everything outside (WAN). Blue cable is WAN, orange is LAN.'
+          : 'The router joins everything on the ship together, and passes messages in and out. Anything for Earth goes on to the modem, along the blue cable.'
+      } At home, one box is often the router, ${taught('plates') ? 'the switch ' : ''}and the Wi-Fi all together.</p>${tip ? `<p class="tip">${tip}</p>` : ''}${SAVED()}${OK()}`,
     );
     devIcon($('#pic'), 'router');
     $('#ok').onclick = shut;
@@ -178,7 +182,7 @@ function use(id) {
         .map((d) => `<dt class="num">${ipH(c.addr[d])}</dt><dd>${cap(The(d))}</dd>`)
         .join(
           '',
-        )}<dt>.2 to .5</dt><dd>Terminal, Vega, helm, access point</dd><dt>.101 to .105</dt><dd>Killbots</dd></dl><p class="tip">A device whose address was typed in by hand never shows up in this log.</p>${SAVED()}${OK()}`,
+        )}<dt>.2 to .5</dt><dd>Terminal, Vega, helm, access point</dd><dt>.101 to .105</dt><dd>Killbots</dd><dt>.106</dt><dd>Pip</dd></dl><p class="tip">A device whose address was typed in by hand never shows up in this log.</p>${SAVED()}${OK()}`,
     );
     gearPic('book', 0.95, 48);
     $('#ok').onclick = shut;

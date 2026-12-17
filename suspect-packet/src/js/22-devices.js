@@ -318,6 +318,7 @@ const FIXED = {
   103: 'killbot 3',
   104: 'killbot 4',
   105: 'killbot 5',
+  106: 'Pip',
 };
 const fmac = (n) => '02:00:00:00:00:' + (+n).toString(16).padStart(2, '0');
 function icon(cv, fn) {

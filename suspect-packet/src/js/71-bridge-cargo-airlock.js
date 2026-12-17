@@ -2,6 +2,7 @@
 /* what you can ask Vega: question, answer, and the word it needs if a level has to teach that first */
 const ASK = [
   ['Status report', () => mission().about?.('core')?.status || 'All systems healthy.'],
+  ['What is Wi-Fi?', () => 'Messages carried by radio. The access point in the cargo bay listens for them.', 'wifi'],
   [
     'What is an IP address?',
     () =>
@@ -29,7 +30,7 @@ function vega(i) {
     line =
       i === undefined
         ? mission().crew?.().core ||
-          'I am Vega, the ship’s AI. I run on the server behind you, and I am on the network like everything else. What do you need?'
+          `I am Vega, the ship’s AI. ${taught('server') ? 'I run on the server behind you, and ' : ''}I am on the network like everything else. What do you need?`
         : asks[i][1]();
   if (i !== undefined) {
     msg('you', asks[i][0]);
@@ -72,8 +73,8 @@ function extra(id) {
     info(
       id,
       'Wi-Fi access point',
-      `<dl class="facts">${fact('IP address', ipH(5), 'address', 'num')}${fact('Connected', '5 killbots, by radio')}</dl>` +
-        `<p class="tip">This box turns ${taught('packet') ? 'packets' : 'messages'} from the cable into radio waves, and back again. That is how the killbots stay on the network with no wires.</p>`,
+      `<dl class="facts">${fact('IP address', ipH(5), 'address', 'num')}${fact('By radio', ['5 killbots', 'Pip', S.joined && 'your tablet'].filter(Boolean).join(', '))}</dl>` +
+        `<p class="tip">This box turns ${taught('packet') ? 'packets' : 'messages'} from the cable into radio waves, and back again. That is how the killbots and Pip stay on the network with no cables.</p>`,
       0.95,
       44,
     );
