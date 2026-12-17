@@ -25,7 +25,12 @@ function offer() {
     s = STUFF[near],
     wide = s.wide || 0,
     [sx, sy] = toScreen(Math.max(s.x - wide, Math.min(s.x + wide, S.x)), s.y - TALL[near]), // the part nearest the player
-    about = WHATIS[near] && taught(near) && !here.view ? WHATIS[near] : '',
+    about =
+      near === 'router' && taught('sides')
+        ? 'Joins the ship (LAN) to the outside (WAN)'
+        : WHATIS[near] && taught(near) && !here.view
+          ? WHATIS[near]
+          : '',
     h = about ? 64 : 46,
     mid = about ? 41 : 23; // how far up the words on the button are
   g.save();
