@@ -4,7 +4,7 @@ A mystery game that teaches kids how networks work. Walk the ship, gather clues,
 
 There are two versions:
 
-- **Null Signal** (`src/`): the one being developed. Night-time patrol ship, a hacker called Null, a real terminal. Three of its 13 levels are built: Welcome Aboard, Two Boxes and Stolen Address.
+- **Null Signal** (`src/`): the one being developed. Night-time patrol ship, a hacker called Null, a real terminal. Four of its 13 levels are built: Welcome Aboard, Two Boxes, No Strings and Stolen Address.
 - **Classic** (`classic/index.html`): the first, brighter version, with one level. Kept as it was.
 
 ## Play it
@@ -34,13 +34,15 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 | `playthrough` | All of Stolen Address |
 | `welcome`, `quiet` | All of Welcome Aboard, then everything in it poked in the wrong order |
 | `boxes`, `shuttle` | The same for Two Boxes |
+| `strings`, `radio` | The same for No Strings |
 | `doors` | Every doorway, from all across it |
 | `network` | The modem, the hub and the airlock |
 | `keyboard`, `prompts` | Playing without a mouse, and the labels that say what you can do |
 | `saves`, `missions` | Old saves, and adding a mission |
+| `wording` | That the ship's own panels use no word too early in the levels still to come |
 
 ## Docs
 
 - `docs/original-spec.md`: the 24-level plan, concepts and crew. Written for the classic version.
 - `docs/null-signal.md`: what Null Signal changed, and ideas for later.
-- `docs/levels.md`: the 13 levels for Null Signal, with full scripts for the first three. Levels 1, 2 and 9 are built. Build the rest from this.
+- `docs/levels.md`: the 13 levels for Null Signal, with full scripts for the first three. Levels 1, 2, 3 and 9 are built. Build the rest from this.

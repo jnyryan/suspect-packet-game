@@ -1,8 +1,8 @@
 # Suspect Packet: level plan
 
-The plan for Null Signal's 13 levels: what each one teaches, in what order, and how it plays. Levels 1 to 3 are written out in full, ready to build. The rest have half a page each.
+The plan for Null Signal's 13 levels: what each one teaches, in what order, and how it plays. Levels 1 to 3 are written out in full. The rest have half a page each.
 
-Levels 1, 2 and 9 are built. Their scripts here match the game, so if you change one, change the other.
+Levels 1, 2, 3 and 9 are built. The scripts here for the first three match the game, so if you change one, change the other.
 
 ## The 13 levels
 
@@ -11,7 +11,7 @@ Levels 1, 2 and 9 are built. Their scripts here match the game, so if you change
 | | **Guided: you cannot fail** | | | |
 | 1 | Welcome Aboard (built) | Devices joined by cable can send each other messages | Nothing. Your laptop needs setting up | |
 | 2 | Two Boxes (built) | What the modem does, what the router does | Nothing. The shuttle needs a safety check | |
-| 3 | No Strings | Wi-Fi is radio, and it is not the internet | Nothing. You get a tablet | |
+| 3 | No Strings (built) | Wi-Fi is radio, and it is not the internet | Nothing. You get a tablet | |
 | | **First mysteries: one clue proves it** | | | |
 | 4 | Plug It In | Find a fault by swapping one part at a time | The smart fridge is cut off | A broken cable that looks fine |
 | 5 | The Sorting Room | The switch, which sorts messages. Ask what the broken things share. What LAN and WAN mean on a home box | The rec deck goes quiet all at once | A small switch with no power |
@@ -160,7 +160,7 @@ Two things in it also stop being true once there are other levels:
 | Where | Now | Should be |
 | --- | --- | --- |
 | Switch panel, Operator (`61-switch.js`) | MAC addresses come “in a later level” | “You met those in level 8” |
-| `arp-scan`, lease log, access point panel | 13 devices, .101 to .105, “5 killbots” | 14 devices, .101 to .106, “5 killbots and Pip” (see level 3) |
+| `arp-scan`, lease log, access point panel | Done: 14 devices, .101 to .106, “5 killbots, Pip” | It was 13 until Pip got an address in level 3 |
 
 ---
 
@@ -462,7 +462,7 @@ The shuttle shows in levels 1 and 2 only: from outside in level 1, from inside i
 | | Recruit | Operator |
 | --- | --- | --- |
 | Heading | A present from Beacon | Something without strings |
-| Beacon | “I have something for you in the cargo bay. No cables needed. Come and get it!” | “Cargo bay, please. I have a tablet for you, and it has nowhere to plug a cable in.” |
+| Beacon | “I’m Beacon. I have something for you in the cargo bay. No cables needed. Come and get it!” | “I’m Beacon. Cargo bay, please. I have a tablet for you, and it has nowhere to plug a cable in.” |
 | Button | On my way | On my way |
 
 **To-do list**
@@ -474,6 +474,9 @@ The shuttle shows in levels 1 and 2 only: from outside in level 1, from inside i
 | 3 | Carry it to your desk. Watch the bars | Carry it to your desk and watch the signal |
 | 4 | Choose: cable or Wi-Fi? | Choose cable or Wi-Fi for three devices |
 | 5 | Unplug the modem. Message your laptop | Unplug the modem and test the tablet |
+| 6 | Plug the modem back in. Quick! | Plug the modem back in |
+
+If nobody moves for 8 seconds, Pip says: “Tap the floor where you want to go. Arrow keys work too.” If the tablet is the next thing to use and it has been shut for a few seconds, Pip says how to open it again, and the meter pulses.
 
 ### Step 1. Get the tablet
 
@@ -482,11 +485,13 @@ The shuttle shows in levels 1 and 2 only: from outside in level 1, from inside i
 | Beacon | “One tablet. Look all round it. No square socket anywhere! It talks by radio.” | “One tablet, no Ethernet socket. It talks by radio, and that box on the wall listens.” |
 | Button | Take it | Take it |
 
+The panel shows the tablet from the front, the side and the back, so anybody can see there is no square socket.
+
 The player now carries the tablet. A signal meter appears under the to-do list: four bars, the word (Strong, Good, Weak, Very weak, None), and in Operator a percentage. Tapping it, or pressing T, opens the tablet.
 
 ### Step 2. Join the Wi-Fi
 
-**Panel: Choose a network.** It opens by itself.
+**Panel: Choose a network.** It opens by itself, next to Beacon, where the bars are as below. If the player shuts it and opens it somewhere else, the bars are what the tablet can hear from there, and a network it cannot hear is not in the list.
 
 | Name | Lock | Bars |
 | --- | --- | --- |
@@ -497,21 +502,25 @@ The player now carries the tablet. A signal meter appears under the to-do list: 
 | | Recruit | Operator |
 | --- | --- | --- |
 | Text | **Wi-Fi** carries messages by radio. Which one is ours? | **Wi-Fi** carries messages by radio instead of a cable. The tablet can hear three networks. Which one is ours? |
+| Beacon, at first | “This is a patrol ship. So which name looks like ours?” | “We are on a patrol ship, and our network is named after it.” |
 | Picks not_null | “No lock, and nobody knows whose it is. Pick ours.” | “No lock and no owner. Never join a network just because it is free.” |
 | Picks K3 karaoke | “That is killbot 3’s karaoke machine. Trust me. No.” | Same |
-| Picks Patrol Ship | “The password is three words: otter, rocket, jam.” | “The password is otter-rocket-jam.” |
+| Picks Patrol Ship | “The password is three words: otter, rocket, jam.” | “The password is otter-rocket-jam. Do not tell anybody.” |
 
-**The password.** Recruits tap three of six shuffled word buttons in order: otter, rocket, jam, moon, sock, piano. Operators type it in a box that shows the letters. Capitals do not matter, and spaces work as well as dashes.
+**The password.** Recruits tap three of six shuffled word buttons in order: otter, rocket, jam, moon, sock, piano. Operators type it in a box that shows the letters. Only the letters count, so capitals, spaces and dashes do not matter. The panel stays at the top of the screen, clear of an on-screen keyboard.
 
 | | Recruit | Operator |
 | --- | --- | --- |
+| At first | Tap the three words in order. | Capitals do not matter here. On most Wi-Fi they do. |
 | Wrong | Not quite. Otter, then rocket, then jam. | The ship said no. Check the spelling. |
 | Right | **Connected!** That box on the wall is the **access point**. It hears your tablet’s radio and passes your messages to a cable. | **Connected.** The **access point** on the wall turns radio into messages on a cable, and back. The password also scrambles what you send, so anyone without it hears nonsense. |
+
+Both then say how to look at the tablet again: “Tap the bars under the list”, or “Press T, or click the bars under the list” with a mouse.
 
 ### Step 3. Walk and watch the bars
 
 - **Player does:** walks from the cargo bay to their desk. About 7 seconds without stopping.
-- **Player sees:** faint rings between the tablet and the access point, getting thinner with distance. The meter drops as they go. Pip speaks up once at each mark:
+- **Player sees:** waves coming from the access point to the tablet, getting thinner with distance and with every wall. The meter drops as they go. Pip speaks up once at each mark, and says nothing at three bars:
 
 | Where | Bars | Recruit | Operator |
 | --- | --- | --- | --- |
@@ -519,7 +528,7 @@ The player now carries the tablet. A signal meter appears under the to-do list: 
 | Ops deck | 2 | “Two bars. The walls are soaking it up.” | “Two bars. That is two steel walls and a long walk.” |
 | Your desk | 1 | “One bar. Only just.” | “One bar. Messages still get through, but some have to be sent twice.” |
 
-**Panel at the desk: Signal check.** Shows those three readings side by side.
+**Panel at the desk: Signal check.** Shows the last reading from each of those three rooms, side by side.
 
 | Recruit | Operator |
 | --- | --- |
@@ -544,24 +553,30 @@ Opens from the “Next” button on the signal check. Three cards, each with two
 | Pip | Wi-Fi ✓ | Pip: “Thank you. I like flying.” |
 | | Cable | Pip: “I got as far as the door. Then I ran out of cable.” |
 
+Nothing is marked wrong. A right answer stays right, and Done works once all three are.
+
 ### Step 5. Unplug the modem
 
 - **Player does:** walks to the modem in the server bay (905, 200), about 6 seconds away. The signal there is 2 bars.
 - Beacon, on the intercom: “Now the fun bit. Pull the plug on the modem.”
-- The modem panel asks for a guess, as in level 2. Then the player opens the tablet and sends two messages.
+- The modem panel asks for a guess, as in level 2. Then the tablet opens by itself, and the player sends two messages. The camera follows each one: waves as far as the access point, then along the cables. The one to Earth stops at the router.
+- Messages can be sent before this too, from anywhere on the ship. Both arrive, and nothing is ticked off.
 
 | | Recruit | Operator |
 | --- | --- | --- |
-| Modem panel | This modem joins the ship to Earth. Ready to pull the plug? | This is the ship’s modem. It does the same job as the one on a house. |
+| Modem panel | This modem joins the ship to Earth. Ready to pull the plug? | This is the ship’s modem. It does the same job as the one on a house. Ready to pull the plug? |
 | Question | The modem is unplugged. Can your tablet still reach your laptop? | Same |
 | Answers | Yes / No | Same |
 | Message my laptop | It arrived! Radio to the access point, then cable to your laptop. | Delivered. Radio to the access point, then cables all the way. Nothing on that path needs the modem. |
 | Crumb replies | “Got it! Your laptop is fine. I have hardly touched it.” | Same |
-| Message Earth | No reply. The way out is unplugged. | No reply. The Wi-Fi is fine. The way out is not. |
-| When both are sent | So **Wi-Fi is not the internet**. Wi-Fi joins you to the ship. The modem joins the ship to Earth. | So **Wi-Fi is not the internet**. Full bars only tell you about the radio between you and the access point. |
-| Beacon | “Plug it back in before Juno notices. Quick!” | Same |
+| Message Earth | No answer. The way out is unplugged. | No answer. The router has your message, and the way out is unplugged. The Wi-Fi is fine. |
+| When both are sent | So **Wi-Fi is not the internet**. Wi-Fi joins you to the ship. The modem joins the ship to Earth. | So **Wi-Fi is not the internet**. Even four bars only tell you about the radio between you and the access point. |
+| Beacon, if the guess was right | “You called it. Now plug it back in before Juno notices. Quick!” | Same |
+| Beacon, if not | “Surprised? Most people are. Now plug it back in before Juno notices. Quick!” | Same |
 
-Plugging the modem back in ends the level. Beacon takes the tablet back, turns it off and puts it on charge, so no later level has to list it.
+### Step 6. Plug it back in
+
+Plugging the modem back in ends the level. Beacon: “Well done. Juno never noticed. The tablet can go on charge now.” The tablet goes back on its stand beside Beacon with its screen dark, so no later level has to list it.
 
 ### Crew lines
 
@@ -584,20 +599,22 @@ Plugging the modem back in ends the level. Beacon takes the tablet back, turns i
 | Own up | At home, most chat apps go out to the internet and back, even to reach the next room. | Our signal fades in a straight line. Real Wi-Fi drops quickly at first, then slowly, and steel is about the worst wall there is. A real metal ship would have an access point in nearly every room. Our messenger goes straight to the laptop. Most chat apps go out to the internet and back, so they would stop too. |
 | Field mission | With a parent, stand by your internet box and look at the Wi-Fi bars on a phone. Now walk to the furthest room. Where do they drop? What is in the way? | Same |
 
-### To build
+### What it added for later levels
 
-| Already there | New |
+| | |
 | --- | --- |
-| The access point: `STUFF.ap` (1960, 925), `GEAR.ap`, `CABLE.ap` | A tablet drawing, carried like the laptop in level 1 |
-| Pip: `drone()` | **The signal meter** on the HUD, and the T key. Levels 6 and 11 use it again |
-| Unplugging the modem: `S.wan = false`, and `GEAR.modem` already shows it | Network list, password buttons and password box |
-| Rings from the access point: `air` in `40-loop.js` | `air` only goes to the killbots. It needs to reach the player, wherever they are |
-| The guess question from level 2 | Modem text for this level. The built one says LAN, WAN and "packet", and so does what Vega says when it is unplugged |
-| `route()` path drawing and Crumb's patrol | The cable or Wi-Fi cards |
+| **`signal()`** | How well any spot on the ship can hear a radio. The meter, the waves, the tablet and Pip all ask it |
+| **The signal meter** | Under the to-do list while the player carries the tablet, with the T key. Levels 6 and 11 use it again |
+| **The tablet** | Carried like the laptop. What it opens is up to the mission |
+| **`radioTrip()`** | The way a message goes from the tablet, by radio and then by cable, and where it stops |
+| **`follow()`** | Can start by radio, drawn as waves |
+| **Unplugging the modem** | `plugModem()`, and modem, router and access point panels that use only the words taught so far |
 
-**Signal strength.** `100 − 0.035 × distance to the access point − 6 × walls`. Walls: cargo bay 0; airlock, bridge and mess 1; ops deck, server bay and barracks 2; rec deck 3. Four bars from 75, three from 50, two from 30, one from 8. Worked out on the real map that gives 99 beside the access point, 47 at the ops table, 44 at the modem, 26 at the desk and 17 at the wall screen.
+`CLAUDE.md` says how to use them, under “Radio”.
 
-**A knock-on for later levels.** If Pip uses the Wi-Fi, Pip needs an address. Add `106: 'Pip'` to `FIXED`, and put Pip in the lease log and the access point panel. `arp-scan` in Stolen Address then finds 14 devices, not 13.
+**Signal strength.** `100 − 0.036 × distance to the access point − 6 × walls`. Walls: cargo bay 0; airlock, bridge and mess 1; ops deck, server bay and barracks 2; rec deck 3. Four bars from 75, three from 50, two from 30, one from 8. On the real map that gives 99 beside the access point, about 45 at the ops table, 43 at the modem, 25 at the desk and 13 at the wall screen. The walls are counted from the cargo bay, so if level 6 moves the access point it needs its own list.
+
+**Pip has an address.** Pip is on the Wi-Fi, so Pip is `.106`, in `FIXED`, the lease log and the access point panel. `arp-scan` in Stolen Address finds 14 devices.
 
 ---
 
