@@ -800,7 +800,7 @@
         'A <b>swap test</b>: change one part for one you know works, and see if that fixes it. Change two at once and you cannot tell which one it was. <b>Hardware</b> is the parts you can touch, and it can break without looking broken.',
       ),
       ownEasy: 'Some broken cables still light the link light, but messages go missing on the way.',
-      own: 'A damaged cable does not always put the link light out. Sometimes it stays on and messages go missing. And our bench brings all the parts to you. Really, you would carry the spares to them.',
+      own: 'A damaged cable can leave the link light on while messages go missing. And really, you carry the spares to the fault, not the parts to a bench.',
       home: 'With a parent, find something at home that you could fix by swapping one part. A torch with a flat battery will do.',
       last: `nice ${called(S.c.culprit) === S.c.culprit ? S.c.culprit : short()}.`,
     }),

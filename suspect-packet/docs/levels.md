@@ -662,7 +662,7 @@ Once two parts are ruled out, Spool still asks for the third test: “That leave
 - **False leads.** Crumb was seen near the cable: “I know how this looks. I drove past that cable. I did not drive over it.” Operators get one more: Ledger says the socket is the oldest one in the server bay.
 - **Hints (Recruit).** Change one part at a time, and watch the light. Then: try changing only the cable.
 - **Win card.** The patch is “Fault found”. “You changed one part at a time for one you knew worked. That is a swap test. The fridge, the cable and the socket are hardware: the parts you can touch.”
-- **Own up.** Some broken cables still light the link light, but messages go missing on the way. Operators also read that the bench brings all the parts to them, and really they would carry the spares to the fault.
+- **Own up.** Some broken cables still light the link light, but messages go missing on the way. Operators also read that really you carry the spares to the fault, not the parts to a bench.
 - **After the win.** One message from “unknown”: “nice cable.” Nobody says who it is.
 - **Field mission.** With a parent, find something at home that could be fixed by swapping one part. A torch with a flat battery will do.
 - **On replay.** The bad part is any of the three, on any of the four devices. Each device has its own story: the yoghurt, the star map, the score table, supper. If the device itself is broken, it gets a new part, not a replacement. If the socket is the broken part, the Operator's extra false lead is Latch instead, who says somebody moved the device yesterday. The last message names the part: “nice socket.”
