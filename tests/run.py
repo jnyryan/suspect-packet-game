@@ -2414,12 +2414,12 @@ def swaps(browser):
             s, things = g.state(), g.pg.evaluate('Object.keys(suspectPacket.things)')
             assert g.mode() == 'play' and s['mission'] == other
             assert ('bench' in things and 'cable' in things) == (other == 'plug') == ('bench' in s), other
-            if other != 'plug':
+            if other in ('strings', 'stolen'):  # on the big ship; First Hello and Two Boxes are on shuttles
                 g.put(1040, 325)  # nothing stands there any more
                 g.pg.keyboard.down('ArrowRight')
                 g.wait(250)
                 g.pg.keyboard.up('ArrowRight')
-                assert other == 'boxes' or g.state()['x'] > 1050, f'something is in the way, {other}'
+                assert g.state()['x'] > 1050, f'something is in the way, {other}'
             press('#bMenu', '#home')
         g.done()
 
