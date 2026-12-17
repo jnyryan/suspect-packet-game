@@ -92,7 +92,7 @@ function step(dt) {
   }
   bits = bits.filter((b) => b.a > 0);
   const k = STUFF.crumb;
-  if (!still && !out() && goal !== 'crumb' && near !== 'crumb') {
+  if (!still && !out() && goal !== 'crumb' && near !== 'crumb' && !(S && mission().places?.crumb)) {
     k.x += crumbDir * 46 * dt;
     if (k.x > 560) crumbDir = -1;
     if (k.x < 150) crumbDir = 1;
@@ -162,6 +162,7 @@ function step(dt) {
     pet.x += (S.x - dir * 44 - pet.x) * e;
     pet.y += (S.y - 96 - pet.y) * e;
   }
+  if (S) meter();
   const want =
     !S || mode === 'title'
       ? 0.4
@@ -447,6 +448,7 @@ function draw() {
     C(g, x, y, 8, '#6fe3ff', 3);
     g.globalAlpha = 1;
   }
+  if (S && mode !== 'title') waves(g);
   if (mode === 'float') floatDraw();
   lights(ox, oy);
   tf();

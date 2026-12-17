@@ -1,0 +1,127 @@
+/* ---------- radio: how strong the Wi-Fi is, the meter that shows it, the waves in the air, and the tablet ---------- */
+/* steel walls between each room and the cargo bay, which is where the access point is. Move it and this has to change too */
+const WALLS = {
+    'Cargo bay': 0,
+    Airlock: 1,
+    Bridge: 1,
+    Mess: 1,
+    'Ops deck': 2,
+    'Server bay': 2,
+    Barracks: 2,
+    'Rec deck': 3,
+  },
+  STRENGTH = [
+    [75, 4, 'Strong'],
+    [50, 3, 'Good'],
+    [30, 2, 'Weak'],
+    [8, 1, 'Very weak'],
+    [0, 0, 'None'],
+  ];
+/* the room somebody is in. In a doorway it is the nearer of the two */
+const roomAt = (x, y) => {
+  const off = (q) => Math.hypot(Math.max(q.x - x, 0, x - q.x - q.w), Math.max(q.y - y, 0, y - q.y - q.h));
+  return ROOMS.reduce((a, b) => (off(b) < off(a) ? b : a)).n;
+};
+/* How well a spot on the floor can hear a radio, from 0 to 100. This is the only place that works it out: the meter, the waves,
+   the tablet and what Pip says all ask here. `from` is another radio: where it is, how loud, and any extra wall in the way */
+function signal(x, y, from) {
+  if (!from && (!linked('ap') || out())) return 0;
+  const r = from || STUFF.ap,
+    s = (r.power || 100) - 0.036 * Math.hypot(x - r.x, y - r.y) - 6 * (WALLS[roomAt(x, y)] + (r.walls || 0));
+  return Math.max(0, Math.round(s));
+}
+const bars = (s) => STRENGTH.find(([least]) => s >= least)[1],
+  strong = (s) => STRENGTH.find(([least]) => s >= least)[2],
+  COUNT = ['No bars', 'One bar', 'Two bars', 'Three bars', 'Four bars'];
+/* four bars, solid if they are lit and hollow if not, so nobody has to go by colour */
+const barsPic = (n) =>
+  `<svg class="bars" viewBox="0 0 47 30" role="img" aria-label="${COUNT[n]}">${[0, 1, 2, 3].map((i) => `<rect x="${2 + i * 12}" y="${20 - i * 6}" width="8" height="${8 + i * 6}" rx="1.5" fill="${i < n ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"/>`).join('')}</svg>`;
+
+/* ---- the meter, under the to-do list for as long as the player carries the tablet. mission().tablet() is what it opens,
+   and mission().calls() is true while that is the next thing to do ---- */
+const holding = () => S?.carry === 'tablet' && !!mission().tablet;
+let metered = '';
+function meter() {
+  const b = $('#meter'),
+    on = holding();
+  if (b.hidden === on) b.hidden = !on;
+  if (!on) return;
+  const s = signal(S.x, S.y),
+    now = `${barsPic(bars(s))}<span>${strong(s)}${pro() ? ` ${s}%` : ''}</span><kbd>T</kbd>`;
+  b.classList.toggle('call', mode === 'play' && !!mission().calls?.());
+  if (now === metered) return;
+  b.innerHTML = metered = now;
+  b.setAttribute('aria-label', `Signal: ${strong(s)}. ${COUNT[bars(s)]}. Open the tablet`);
+}
+function openTablet() {
+  if (mode !== 'play' || !holding()) return;
+  sfx.tap();
+  tapped = performance.now();
+  mission().tablet();
+}
+
+/* ---- the tablet ---- */
+/* standing up, with its middle on 0, 0. `bars` is how many it shows, or nothing if it has not joined yet */
+function tablet(g, o = {}) {
+  R(g, -33, -23, 66, 46, 7, '#2b3531');
+  R(g, -26, -17, 52, 34, 2, o.asleep ? '#101a17' : '#123a44', 0);
+  C(g, -29.5, 0, 1.6, '#6a756c', 0);
+  if (o.asleep) {
+    P(g, 'M3 -12L-8 2H-1L-3 12L8 -3H1Z', '#8ff0a0', 2.5); // on charge
+    return;
+  }
+  if (o.bars === undefined) for (const x of [-12, 0, 12]) C(g, x, 0, 3, '#6fe3ff', 0);
+  else
+    for (let i = 0; i < 4; i++)
+      R(g, -18 + i * 10, 4 - i * 6, 6, 6 + i * 6, 1, i < o.bars ? '#6fe3ff' : null, i < o.bars ? 0 : 1.5, '#6fe3ff88');
+}
+CARRY.tablet = (g, t, o) => {
+  if (o.dir < 0) g.scale(-1, 1); // the player is drawn the other way round, but their screen is not
+  g.translate(o.dir < 0 ? -2 : 2, 0);
+  tablet(g, { bars: S?.joined ? bars(signal(S.x, S.y)) : undefined });
+};
+
+/* ---- waves ---- */
+const aerial = () => [STUFF.ap.x, STUFF.ap.y - 62],
+  inHand = () => [S.x + 7 * dir, S.y - 34];
+/* one wave, on its way in the direction a. s is how strong it is, from 0 to 1 */
+function ripple(g, x, y, a, s, hue = '#6fe3ff') {
+  const r = 34;
+  g.beginPath();
+  g.arc(x - Math.cos(a) * r, y - Math.sin(a) * r, r, a - 0.85, a + 0.85);
+  g.lineWidth = 1 + 6 * s;
+  g.strokeStyle = hue;
+  g.stroke();
+}
+/* between the access point and the tablet. Each wave is as thick as the signal is strong at the spot it has got to, so you can
+   see the walls take a bite out of it */
+function waves(g) {
+  if (!holding() || !S.joined || out() || mail || mode === 'float') return; // a message makes waves of its own
+  const [x0, y0] = aerial(),
+    [x1, y1] = inHand(),
+    far = Math.hypot(x1 - x0, y1 - y0),
+    a = Math.atan2(y1 - y0, x1 - x0),
+    gap = 76;
+  for (let d = 34 + (still ? 0 : (t * 120) % gap); d < far - 30; d += gap) {
+    const k = d / far,
+      s = signal(STUFF.ap.x + (S.x - STUFF.ap.x) * k, STUFF.ap.y + (S.y - STUFF.ap.y) * k) / 100;
+    g.globalAlpha = Math.min(1, 0.2 + s * 0.6, (far - d) / 60, d / 60);
+    ripple(g, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, a, s);
+  }
+  g.globalAlpha = 1;
+}
+
+/* A message from the tablet to a device on board, or to 'earth': by radio to the access point, then by cable. This is the way it
+   goes, as far as it gets, and whether it arrives. `radio` is for follow(): how many legs of it have no cable */
+function radioTrip(to) {
+  const box = (c) => [c[0], 170], // in at one socket of the box in the server bay, and out of another
+    way = [inHand(), aerial(), ...rev(CABLE.ap), box(CABLE.ap[0])];
+  if (!signal(S.x, S.y)) return { path: [way[0], [way[0][0], way[0][1] - 1]], radio: 1, ok: false }; // nothing can hear it
+  if (to !== 'earth') {
+    const ok = linked(to);
+    return { path: ok ? [...way, box(CABLE[to][0]), ...CABLE[to]] : way, radio: 1, ok };
+  }
+  const up = [...way, box(UP[UP.length - 1]), ...rev(UP)], // as far as the router
+    ok = S.wan !== false;
+  return { path: ok ? [...up, ...rev([...SKY, ...WAN, ...MR])] : up, radio: 1, ok };
+}

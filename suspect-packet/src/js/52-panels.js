@@ -14,6 +14,7 @@ function show(html, o = {}) {
   canClose = o.close !== false;
   hush();
   panel.className = o.wide ? 'wide' : '';
+  shade.className = o.top ? 'top' : '';
   panel.onkeydown = null;
   panel.innerHTML = (canClose ? '<button id="x" aria-label="Close">×</button>' : '') + html;
   shade.hidden = false;

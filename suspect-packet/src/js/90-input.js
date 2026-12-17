@@ -14,7 +14,7 @@ addEventListener('keydown', (e) => {
   }
   if (typing) return;
   if (mail && !e.repeat) skipMail();
-  if (mode !== 'play') return;
+  if (mode !== 'play' || (e.target.id === 'meter' && (k === ' ' || k === 'Enter'))) return; // that presses the meter
   if (k.startsWith('Arrow') || k === ' ') e.preventDefault();
   keys[k] = 1;
   if ((k === 'e' || k === ' ' || (k === 'Enter' && e.target.tagName !== 'BUTTON')) && near && !e.repeat) {
@@ -22,6 +22,7 @@ addEventListener('keydown', (e) => {
     use(near);
   }
   if (k === 'n' && !e.repeat) fold();
+  if (k === 't' && !e.repeat) openTablet();
 });
 addEventListener('keyup', (e) => {
   delete keys[K(e)];
@@ -105,5 +106,14 @@ cv.addEventListener('pointermove', (e) => {
 });
 for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => (held = null));
 $('#use').onclick = () => near && use(near);
+$('#meter').onclick = openTablet;
 $('#bMenu').onclick = () => mode === 'play' && menu();
 addEventListener('resize', size);
+/* a keyboard on the screen covers half the page without telling it. Keep panels to the half that can be seen */
+for (const n of ['resize', 'scroll'])
+  window.visualViewport?.addEventListener(n, () => {
+    const v = visualViewport,
+      typing = v.height < innerHeight - 80;
+    shade.style.height = typing ? v.height + 'px' : '';
+    shade.style.top = typing ? v.offsetTop + 'px' : '';
+  });

@@ -59,7 +59,7 @@ function operator(g, o) {
   if (o.carry) {
     g.save();
     g.translate(7, -32);
-    CARRY[o.carry](g, t);
+    CARRY[o.carry](g, t, o);
     g.restore();
     C(g, -27, -28, 6, DARK, 3);
     C(g, 41, -28, 6, DARK, 3);

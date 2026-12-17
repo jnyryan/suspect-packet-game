@@ -119,7 +119,7 @@ function envelope(g, x, y, s, hue) {
 }
 /* One message along `path` (points, as in CABLE) with the camera behind it, then landed(). A tap or a key skips to the end.
    With reduced motion the whole route is shown at once, standing still. Options: `speed`, `size`, `stuck` if it does not arrive,
-   and `lift`, how far over the last point to show that it did */
+   `lift`, how far over the last point to show that it did, and `radio`, how many legs at the start go through the air */
 const MAIL_SPEED = 680,
   MAIL_WAIT = 0.9,
   TUNE = [392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093];
@@ -185,20 +185,29 @@ function mailDraw(L) {
   const trail = () => {
     g.save();
     g.globalAlpha = old;
-    if (still) g.setLineDash([2, 26]);
-    g.beginPath();
-    g.moveTo(...m.path[0]);
+    const wire = new Path2D();
     for (let i = 1, d = end; i < m.path.length && d > 0; i++) {
       const [a, b] = m.path[i - 1],
         [c, e] = m.path[i],
         l = Math.hypot(c - a, e - b),
         k = Math.min(1, d / l);
-      g.lineTo(a + (c - a) * k, b + (e - b) * k);
+      if (i <= (m.radio || 0))
+        for (
+          let q = 40;
+          q < l * k;
+          q += 60 // waves, not a wire
+        )
+          ripple(g, a + ((c - a) * q) / l, b + ((e - b) * q) / l, Math.atan2(e - b, c - a), 0.75, '#9bebff');
+      else {
+        if (i === (m.radio || 0) + 1) wire.moveTo(a, b);
+        wire.lineTo(a + (c - a) * k, b + (e - b) * k);
+      }
       d -= l;
     }
+    if (still) g.setLineDash([2, 26]);
     g.lineWidth = flat ? 14 : still ? 20 : 7;
     g.strokeStyle = '#ffe9bd';
-    g.stroke();
+    g.stroke(wire);
     g.restore();
   };
   if (flat) L.push({ y: 1e4, f: trail });
