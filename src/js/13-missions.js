@@ -19,7 +19,7 @@ const PLAN = {
     words: ['switch', 'LAN', 'WAN'],
   },
   6: {
-    name: 'Popcorn Problem',
+    name: 'Noisy Neighbours',
     learn: 'Other things in the room can drown out radio.',
     words: ['interference'],
   },

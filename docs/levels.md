@@ -15,7 +15,7 @@ Levels 1, 2, 3, 4 and 9 are built. What is written here about the first four mat
 | | **First mysteries: one clue proves it** | | | |
 | 4 | Plug It In (built) | Find a fault by swapping one part at a time | The smart fridge is cut off | A broken cable that looks fine |
 | 5 | The Sorting Room | The switch, which sorts messages. Ask what the broken things share. What LAN and WAN mean on a home box | The rec deck goes quiet all at once | A small switch with no power |
-| 6 | Popcorn Problem | Other things can drown out Wi-Fi | The killbots freeze when somebody makes popcorn | The microwave |
+| 6 | Noisy Neighbours | Other things can drown out Wi-Fi | The killbots freeze when somebody makes popcorn | The microwave |
 | | **Addresses and the terminal: two clues prove it** | | | |
 | 7 | House Numbers | Every device has a number, and you can call it | The star map goes to the wrong screen | Two swapped lines in the label list |
 | 8 | Take a Ticket | Numbers are handed out like tickets, and can run out | A visitor's tablet cannot get a number | Tickets set to last forever |
@@ -701,7 +701,7 @@ Once two parts are ruled out, Spool still asks for the third test: “That leave
 - **On replay.** Which room has the small switch, and whether the fault is its power or the cable between the switches.
 - **Field mission.** With a parent, look at the sockets on the back of your internet box. Can you find LAN, and WAN or Internet? How many are in use? Look, but do not unplug.
 
-## Level 6: Popcorn Problem
+## Level 6: Noisy Neighbours
 
 **New:** interference, and where to put an access point. **Place:** the mess and the cargo bay. **Crew:** Beacon and Crumb.
 
