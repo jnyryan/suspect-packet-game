@@ -1,14 +1,19 @@
 /* ---------- radio: how strong the Wi-Fi is, the meter that shows it, the waves in the air, and the tablet ---------- */
-/* steel walls between each room and the cargo bay, which is where the access point is. Move it and this has to change too */
+/* steel walls between each room and the cargo bay, which is where the access point is. Move it and this has to change too.
+   Out through its roof and into the room above is two. Any room beyond that has a wall of its own as well. Level 3 can count up to three */
 const WALLS = {
     'Cargo bay': 0,
     Airlock: 1,
-    Bridge: 1,
-    Mess: 1,
+    'Passage down': 1,
+    Mess: 2,
     'Ops deck': 2,
-    'Server bay': 2,
-    Barracks: 2,
+    'Passage up': 2,
+    Barracks: 3,
+    'Server bay': 3,
     'Rec deck': 3,
+    'Front passage': 3,
+    Bridge: 3,
+    'Vega’s server bay': 3,
   },
   STRENGTH = [
     [75, 4, 'Strong'],
@@ -20,14 +25,14 @@ const WALLS = {
 /* the room somebody is in. In a doorway it is the nearer of the two */
 const roomAt = (x, y) => {
   const off = (q) => Math.hypot(Math.max(q.x - x, 0, x - q.x - q.w), Math.max(q.y - y, 0, y - q.y - q.h));
-  return ROOMS.reduce((a, b) => (off(b) < off(a) ? b : a)).n;
+  return ROOMS.reduce((a, b) => (off(b) <= off(a) ? b : a)).n; // a tie goes to the later one: the airlock is inside the cargo bay's box
 };
 /* How well a spot on the floor can hear a radio, from 0 to 100. This is the only place that works it out: the meter, the waves,
    the tablet and what Pip says all ask here. `from` is another radio: where it is, how loud, and any extra wall in the way */
 function signal(x, y, from) {
   if (!from && (!linked('ap') || out())) return 0;
   const r = from || STUFF.ap,
-    s = (r.power || 100) - 0.036 * Math.hypot(x - r.x, y - r.y) - 6 * (WALLS[roomAt(x, y)] + (r.walls || 0));
+    s = (r.power || 100) - 0.024 * Math.hypot(x - r.x, y - r.y) - 17 * (WALLS[roomAt(x, y)] + (r.walls || 0));
   return Math.max(0, Math.round(s));
 }
 const bars = (s) => STRENGTH.find(([least]) => s >= least)[1],

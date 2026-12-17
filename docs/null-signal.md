@@ -31,11 +31,20 @@ The first case on a device is always the games console stealing the wall screen'
 - A real tablet, including whether the on-screen keyboard covers the terminal or the Wi-Fi password in level 3. The checks only pretend to have one.
 - Sound effects and read aloud, by ear.
 
+## The ship
+
+- **The hull:** rec deck and server bay at the top (from the back: lease log, switch, router, modem), ops deck across the middle, barracks and mess at the bottom.
+- **The nose, at the front:** the bridge, with the helm, the captain's chair and Vega. An empty neck joins it to the ops deck.
+- **The top flange:** Vega's server bay, with the AI server inside and the dish on an arm off its front end, close to the modem.
+- **The bottom flange:** the cargo bay, with the killbots, the Wi-Fi access point and the airlock. The shuttle docks at the airlock.
+- **Two passageways**, one up and one down, run from the middle of the ops deck. They are the only way into the flanges.
+- **The engine, at the back:** only for show.
+
 ## Ideas, not yet built
 
 The 13 levels, what each one teaches and the scripts for the first three are in [levels.md](levels.md). Stolen Address is level 9 there, and Full Bars, No Internet is level 12. Noisy Neighbours (level 6) covers interference, so Radio Silence would build on it. The ideas below are not part of that plan.
 
 - **Clogged link:** a giant game update fills the link to Earth, and the player decides what goes first. Teaches broadband.
 - **Radio Silence:** Null jams the Wi-Fi and the killbots freeze. Choose Bluetooth (short range), Zigbee (each bot passes messages on) or LoRa (very long range, tiny messages) for each job.
-- **Bridge:** long-range radio, sensor station with a live traffic map, red alert switch.
+- **Bridge upgrades:** long-range radio, sensor station with a live traffic map, red alert switch.
 - **Saboteur mode:** one player hides a fault and the other finds it.

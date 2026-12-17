@@ -189,7 +189,7 @@ const GEAR = {
     R(g, -66, -64, 132, 64, 6, '#3c4742');
     R(g, -58, -57, 116, 20, 3, '#141b19', 2.5);
     if (taught('plates')) T(g, 'SWITCH', 0, -46.5, 15, '#f5a92f');
-    const ks = ['up', 'console', 'tv', 'laptop', 'scanner', 'fridge', 'ap', 'helm', 'server', 'book'];
+    const ks = ['book', 'console', 'tv', 'laptop', 'scanner', 'fridge', 'ap', 'helm', 'server', 'up'];
     ks.forEach((k, i) => {
       const x = -55 + i * 11;
       R(g, x - 4.5, -14, 9, 12, 1.5, k === 'up' ? '#f5a92f' : HUE[k], 2);

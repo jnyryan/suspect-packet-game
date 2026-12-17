@@ -126,7 +126,7 @@ function eject(who) {
   goal = null;
   near = null;
   useBtn();
-  F = { who, a: 0, x: 2560, y: 1085, r: 0 };
+  F = { who, a: 0, x: 1470, y: 1350, r: 0 };
   cv.focus({ preventScroll: true });
   sfx.alarm();
   tone(900, 1.4, 0.5, 'sawtooth', 0.05, 60);
@@ -135,8 +135,8 @@ function eject(who) {
 function floatStep(dt) {
   F.a += dt;
   const p = Math.max(0, F.a - 0.6);
-  F.x = 2560 + Math.min(p, 0.5) * 260 + p * 62;
-  F.y = 1085 - p * 46;
+  F.x = 1470 + Math.min(p, 0.5) * 260 + p * 62;
+  F.y = 1350 - p * 46;
   F.r = still ? 0.4 : p * 1.5;
   F.s = Math.max(0.35, 1 - p * 0.11);
   focus = { x: F.x, y: F.y };
@@ -149,8 +149,8 @@ function floatEnd() {
   F = null;
   focus = null;
   mode = 'play';
-  S.x = 2490;
-  S.y = 1060;
+  S.x = 1330;
+  S.y = 1385;
   pet = { x: S.x - 44, y: S.y - 96 };
   sfx.up();
   cam.x = S.x;
@@ -172,7 +172,7 @@ function floatDraw() {
   if (F.a > 0.4) {
     g.globalAlpha = Math.max(0, 0.5 - (F.a - 0.4) * 0.4);
     for (let i = 0; i < 7; i++)
-      C(g, 2640 + i * 26 * (F.a * 0.8), 1085 + Math.sin(i * 2.3 + F.a * 3) * 26, 12 + i * 5, '#dfe9ea', 0);
+      C(g, 1550 + i * 26 * (F.a * 0.8), 1350 + Math.sin(i * 2.3 + F.a * 3) * 26, 12 + i * 5, '#dfe9ea', 0);
     g.globalAlpha = 1;
   }
   g.save();

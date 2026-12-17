@@ -474,10 +474,10 @@
     words: ['network', 'message', 'cable'],
     shuttle: true,
     night: 0.16,
-    places: { juno: [2270, 420] },
+    places: { juno: [2110, 430] },
     state: () => ({
-      x: 2540, // just inside the outer door
-      y: 1115,
+      x: 1290, // just inside the outer door
+      y: 1395,
       dir: -1,
       carry: 'laptop',
       off: { laptop: 1 },

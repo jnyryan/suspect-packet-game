@@ -173,8 +173,8 @@ The player steps out of the airlock carrying the field laptop and sets it up at 
 
 **Setting the scene**
 
-- Start just inside the airlock's outer door (2540, 1115), facing left, carrying the laptop. Any closer to the airlock button and the first thing offered is “Open airlock”.
-- Juno stands at the helm (2270, 420), because a message needs a device at the other end and the helm is on the network. The rest of the crew are in their usual places.
+- Start just inside the airlock's outer door (1290, 1395), facing left, carrying the laptop. Any closer to the airlock button and the first thing offered is “Open airlock”.
+- Juno stands at the helm (2110, 430), because a message needs a device at the other end and the helm is on the network. The rest of the crew are in their usual places.
 - Crew, Vega, the helm game, the captain's chair and the killbots work. Network devices other than the desk have no label, and nor do the ops table, the fridge, the wall screen, the games console and “Relay to Earth”. Each belongs to a later level.
 - Lights a little brighter than usual. No red alert. No Null.
 - The shuttle is parked at the airlock with its door shut.
@@ -200,7 +200,7 @@ When the panel closes, Pip says in the chat: “I’m Pip, your drone. Anything 
 
 ### Step 1. Walk to the desk
 
-- **Player does:** walks from the airlock through the cargo bay, the mess and the ops deck to the barracks. It takes 9 seconds by the shortest route.
+- **Player does:** walks from the airlock through the cargo bay, up the passageway and across the ops deck to the barracks. It takes about 7 seconds by the shortest route.
 - **Player sees:** an orange arrow at the edge of the screen, pointing along the walking route and not straight through the walls. Once the desk is in view, the arrow hangs over it. The desk is labelled “Your desk” and is empty. The button and the prompt over the desk say “Put it down”.
 - **If they get stuck:** after 8 seconds without moving, Pip says: “Tap the floor where you want to go. Arrow keys work too.” After 40 seconds of wandering: “Follow the orange arrow. Your desk is at the far left.”
 
@@ -440,7 +440,7 @@ Only Spool is here.
 | **`follow()`** | Now takes a speed and a size, and can end in a message that does not arrive |
 | **`keysFor()`, `choices()`** | Keyboard help for panels with big buttons |
 
-**The shuttle room.** It is one more room past the airlock, at x 2680 to 3160, y 900 to 1180. Its floor can only be walked on in a mission that happens there, and then the ship's cannot, so a tap never aims at a room nobody can reach. The shuttle is painted on a canvas of its own, so `W` is still 2660, the hull does not stretch and the ship's canvas is still 5134 by 2720, 14.0 million pixels. The shuttle's is at most 1750 by 1225, 2.1 million. Older iPads refuse anything over 16.7 million.
+**The shuttle room.** It is a room of its own off to the right of the ship, at x 2680 to 3160, y 900 to 1180. Its floor can only be walked on in a mission that happens there, and then the ship's cannot, so a tap never aims at a room nobody can reach. The shuttle is painted on a canvas of its own, so the ship's does not have to stretch to hold it. The ship's canvas is as sharp as 16 million pixels allow (`MAX_PIXELS`), and the shuttle's is at most 1750 by 1225, 2.1 million. Older iPads refuse anything over 16.7 million.
 
 The shuttle shows in levels 1 and 2 only: from outside in level 1, from inside in level 2. The airlock joke in `eject()` throws the player straight through the place where it parks.
 
@@ -453,7 +453,7 @@ The shuttle shows in levels 1 and 2 only: from outside in level 1, from inside i
 
 **Setting the scene**
 
-- Start on the ops deck (640, 700). Beacon is in the cargo bay (1840, 1010), near the access point. Crumb is in the barracks (300, 1050), sitting with the player's laptop. Everyone else is in their usual place.
+- Start on the ops deck (640, 700). Beacon is in the cargo bay (1080, 1395), near the access point. Crumb is in the barracks (300, 1050), sitting with the player's laptop. Everyone else is in their usual place.
 - The shuttle has gone, so the airlock button works. No red alert.
 - Labelled from this level on: router, modem and access point.
 
@@ -557,7 +557,7 @@ Nothing is marked wrong. A right answer stays right, and Done works once all thr
 
 ### Step 5. Unplug the modem
 
-- **Player does:** walks to the modem in the server bay (905, 200), about 6 seconds away. The signal there is 2 bars.
+- **Player does:** walks to the modem in the server bay (1440, 200), about 6 seconds away. The signal there is 1 bar: it is the far side of three steel walls, and the messages still get through.
 - Beacon, on the intercom: “Now the fun bit. Pull the plug on the modem.”
 - The modem panel asks for a guess, as in level 2. Then the tablet opens by itself, and the player sends two messages. The camera follows each one: waves as far as the access point, then along the cables. The one to Earth stops at the router.
 - Messages can be sent before this too, from anywhere on the ship. Both arrive, and nothing is ticked off.
@@ -612,7 +612,7 @@ Plugging the modem back in ends the level. Beacon: “Well done. Juno never noti
 
 `CLAUDE.md` says how to use them, under “Radio”.
 
-**Signal strength.** `100 − 0.036 × distance to the access point − 6 × walls`. Walls: cargo bay 0; airlock, bridge and mess 1; ops deck, server bay and barracks 2; rec deck 3. Four bars from 75, three from 50, two from 30, one from 8. On the real map that gives 99 beside the access point, about 45 at the ops table, 43 at the modem, 25 at the desk and 13 at the wall screen. The walls are counted from the cargo bay, so if level 6 moves the access point it needs its own list.
+**Signal strength.** `100 − 0.024 × distance to the access point − 17 × walls`. Walls: cargo bay 0; airlock and the passageway down to the cargo bay 1; mess, ops deck and the passageway up 2; everywhere else 3. Four bars from 75, three from 50, two from 30, one from 8. On the real map that gives 98 beside the access point, about 48 on the ops deck, 28 at the desk, 22 at the modem, 19 at the helm and 16 at the wall screen. Nowhere on the ship is out of range, so a message can be sent from anywhere. The walls are counted from the cargo bay, so if level 6 moves the access point it needs its own list.
 
 **Pip has an address.** Pip is on the Wi-Fi, so Pip is `.106`, in `FIXED`, the lease log and the access point panel. `arp-scan` in Stolen Address finds 14 devices.
 
@@ -840,7 +840,7 @@ Stolen Address has nearly the same field mission. Once level 8 is built, change 
 | --- | --- | --- |
 | 1 | Juno is at the helm, not just "on the ship" | A message has to arrive at a device that is on the network |
 | 1 | The laptop starts on a low battery | With no power it could not say “Not connected” |
-| 1 | The walk is about 9 seconds, not 11 | Measured on the shortest route |
+| 1 | The walk is about 7 seconds, not 11 | The route is about 2,080 long since the ship was rebuilt, and the player covers 285 a second |
 | 2 | “Internet” is taught here | It is what the modem leads to, and level 3 needs the word to say that Wi-Fi is not the internet |
 | 2 | “One computer's cable” is a third answer | With only two boxes to pick from, half the guesses would be right |
 | 2 | The shuttle is sealed off, and only there in levels 1 and 2 | No new doorway to build, and the airlock joke needs the space |

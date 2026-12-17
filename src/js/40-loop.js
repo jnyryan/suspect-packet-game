@@ -174,12 +174,12 @@ function step(dt) {
             ? 0.965
             : (mission().night ?? 0.3);
   night += (want - night) * (still ? 1 : 1 - Math.exp(-dt * (out() ? 14 : 3)));
-  const fx = focus ? focus.x : S && mode !== 'title' ? S.x : W / 2,
-    fy = focus ? focus.y : S && mode !== 'title' ? S.y - 30 : H / 2,
+  const fx = focus ? focus.x : S && mode !== 'title' ? S.x : MID.x,
+    fy = focus ? focus.y : S && mode !== 'title' ? S.y - 30 : MID.y,
     e = still ? 1 : 1 - Math.exp(-dt * 5);
   if (here.view || (mail && still && !mail.done)) {
     const under = Math.min(vh * 0.4, $('#job').getBoundingClientRect().bottom + 8),
-      [s, x, y] = here.view ? whole() : whole([-20, 20, W + 20, H - 20], 0, under); // the whole ship, for a message that does not move
+      [s, x, y] = here.view ? whole() : whole([SHIP.x0, SHIP.y0, SHIP.x1, SHIP.y1], 0, under); // the whole ship, for a message that does not move
     sc += (s - sc) * e;
     cam.x += (x - cam.x) * e;
     cam.y += (y - cam.y) * e;
@@ -190,12 +190,13 @@ function step(dt) {
     cam.y += (fy - cam.y) * e;
     return;
   }
-  cam.x += (hold(fx, vw / sc, W + (S && mission().shuttle ? 200 : 0), chatPad() / sc) - cam.x) * e;
+  cam.x += (hold(fx, vw / sc, SHIP.x0, SHIP.x1, chatPad() / sc) - cam.x) * e;
   cam.y +=
     (hold(
       fy,
       vh / sc,
-      H,
+      SHIP.y0,
+      SHIP.y1,
       vw <= 620 && !chat.hidden ? (chatH + 100) / sc : 0,
       S && mode !== 'title'
         ? (vw > 620 && vw < 1100 && !chat.hidden && !chat.classList.contains('shut')
@@ -214,8 +215,8 @@ function turn(a, b) {
   ang += d * 0.2;
 }
 const chatPad = () => (chat.hidden || vw <= 620 || chat.classList.contains('shut') ? 0 : 340); // how much of the right-hand side the chat covers
-const hold = (v, view, max, pad = 0, head = 0) => {
-  const lo = view / 2 - 60 - head,
+const hold = (v, view, min, max, pad = 0, head = 0) => {
+  const lo = min + view / 2 - 60 - head,
     hi = max + 60 + pad - view / 2;
   return hi < lo ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v));
 }; // pad: room for the chat window
@@ -344,14 +345,14 @@ function draw() {
     tf = () => g.setTransform(k, 0, 0, k, ox * k, oy * k);
   tf();
   sky(g, -ox, -oy, vw / sc - ox, vh / sc - oy);
-  g.drawImage(bg, -M, -M, W + 2 * M, H + 2 * M);
+  g.drawImage(bg, BG.x, BG.y, BG.w, BG.h);
   signs(g);
   if (S && mission().shuttle) shuttle(g);
   here.behind?.(g);
   if (S && S.wan !== false && !out()) {
     g.setLineDash([10, 12]);
     g.lineDashOffset = still ? 0 : t * 40;
-    P(g, 'M893 -61L1318 -96', null, 3, '#5cc8f288');
+    P(g, 'M1585 -155L1938 -186', null, 3, '#5cc8f288');
     g.setLineDash([]);
   }
   if (!out())
@@ -438,10 +439,10 @@ function draw() {
     g.globalAlpha = 1;
   }
   for (const a of air) {
-    const x0 = 1960,
-      y0 = 865,
-      x1 = a.b < 5 ? 2000 + BOTS[a.b] : S ? pet.x : x0,
-      y1 = a.b < 5 || !S ? 1050 : pet.y,
+    const x0 = STUFF.ap.x,
+      y0 = STUFF.ap.y - 60,
+      x1 = a.b < 5 ? STUFF.bots.x + BOTS[a.b] : S ? pet.x : x0,
+      y1 = a.b < 5 || !S ? STUFF.bots.y - 112 : pet.y,
       x = x0 + (x1 - x0) * a.a,
       y = y0 + (y1 - y0) * a.a;
     g.globalAlpha = 1 - a.a * 0.5;
@@ -455,8 +456,8 @@ function draw() {
   tf();
   if (out())
     for (const b of BOTS) {
-      const x = 2000 + b + (still ? 0 : Math.sin(t * 1.6 + b * 0.007) * 11);
-      led(g, x, 1058, 12, 6, '#ff3b20');
+      const x = STUFF.bots.x + b + (still ? 0 : Math.sin(t * 1.6 + b * 0.007) * 11);
+      led(g, x, STUFF.bots.y - 104, 12, 6, '#ff3b20');
     }
   if (S && mode !== 'title')
     for (const id in STUFF) {

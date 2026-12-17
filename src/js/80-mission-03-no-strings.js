@@ -76,8 +76,8 @@
   /* what else there is to hear. Each one fades in the same way as ours */
   const NETS = {
     ship: { name: 'Patrol Ship', lock: 1 },
-    other: { name: 'not_null', from: { x: 2600, y: 1085, power: 75, walls: 1 } },
-    karaoke: { name: 'K3 karaoke', lock: 1, from: { x: 2000, y: 1120, power: 70 } },
+    other: { name: 'not_null', from: { x: 1540, y: 1355, power: 70, walls: 1 } },
+    karaoke: { name: 'K3 karaoke', lock: 1, from: { x: 500, y: 1430, power: 80 } },
   };
   const padlock = (on) =>
     `<svg class="lock" viewBox="0 0 24 28" aria-hidden="true"><path d="${on ? 'M6 13V8a6 6 0 0 1 12 0v5' : 'M6 13V8a6 6 0 0 1 11.500 -2.500'}" fill="none" stroke="currentColor" stroke-width="3"/><rect x="3" y="13" width="18" height="13" rx="2" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.500"/></svg>${on ? 'Locked' : 'No lock'}`;
@@ -531,7 +531,7 @@
     learn: 'Messages can travel by radio, not only along a cable. And radio is not the same as the outside world.',
     words: ['Wi-Fi', 'access point', 'signal'],
     night: 0.2,
-    places: { beacon: [1840, 1010], crumb: [300, 1050] },
+    places: { beacon: [1080, 1395], crumb: [300, 1050] },
     state: () => ({
       heard: {}, // the last reading in each room
       told: {}, // what Pip and Beacon have said
@@ -616,9 +616,9 @@
     among(L) {
       if (S.tasks.tablet && (S.carry || !S.tasks.plug)) return;
       L.push({
-        y: 1013,
+        y: 1395,
         f() {
-          g.translate(1904, 1013);
+          g.translate(1144, 1395);
           C(g, 0, 1, 22, '#0005', 0, INK, 6);
           P(g, 'M0 0V-22M-14 0H14', null, 8);
           P(g, 'M0 0V-22M-14 0H14', null, 3.5, STEEL);

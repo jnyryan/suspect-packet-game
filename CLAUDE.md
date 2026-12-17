@@ -108,7 +108,7 @@ Call `finish('tv')` with whatever was repaired to win. It saves the best time, p
 - **Speech bubble:** `say('juno', 'Hello.', 'Loud and clear.')` draws one line per sentence over them and puts it in the chat. It stays until `settle()` or the end of the mission, or for 6 seconds if the player can walk about.
 - **A guess before a test:** `guess(title, question, answers, picked)`. Nobody is told they are wrong. The panel can be shut without answering, so ask again before the test.
 - **The shuttle's network:** turn things off in `S.off`. `links()` says which cables are alive, `trip('cargo')` and `trip('earth')` say how far a message gets, and everything drawn comes from them. Never write a result down by hand.
-- **Radio** (34-radio.js): `signal(x, y)` is the only place that works out how strong the Wi-Fi is, from 0 to 100. `bars()` and `strong()` turn it into bars and a word, and `barsPic()` draws them. Pass `from` as `{ x, y, power, walls }` for another radio. `WALLS` counts the walls from the cargo bay, so move the access point and it has to change too.
+- **Radio** (34-radio.js): `signal(x, y)` is the only place that works out how strong the Wi-Fi is, from 0 to 100. `bars()` and `strong()` turn it into bars and a word, and `barsPic()` draws them. Pass `from` as `{ x, y, power, walls }` for another radio. `WALLS` counts the walls from the cargo bay, so move the access point and it has to change too. Level 3 needs four bars in the cargo bay, two on the ops deck and one at the desk, and can say up to three walls.
 - **The tablet:** `S.carry = 'tablet'` puts it in the player's hands and, if the mission has a `tablet()`, the signal meter under the to-do list. The T key and a tap on the meter open it. Once `S.joined` is set it shows bars, and waves reach it from the access point.
 - **A message from the tablet:** `radioTrip('tv')` or `radioTrip('earth')` gives `{ path, radio, ok }` for `follow()`: the way it goes as far as it gets, and whether it arrives.
 - **The ship's modem:** `plugModem(false)` pulls the plug and `plugModem(true)` puts it back.
@@ -125,7 +125,8 @@ Call `finish('tv')` with whatever was repaired to win. It saves the best time, p
 - **Player names** can hold any character. `talk()` and Vega escape them. Use `esc()` in any other panel.
 - **Taps:** clicks in a panel are ignored for 400 ms after a tap opens it, or one tap would also press a button inside. If a panel opens by itself or replaces another, call `sprung()` so that a double tap does no harm. So a check has to wait 450 ms after a verdict in the debrief.
 - **Keyboard in a frame:** `wake()` asks for focus back after the player clicks elsewhere.
-- **Canvas size:** older iPads refuse a canvas over 16.7 million pixels. The ship's is 14.0 million, so do not make `W` or `H` much bigger: give a new place a canvas of its own, as the shuttle has.
+- **Canvas size:** older iPads refuse a canvas over 16.7 million pixels. `paintShip()` keeps the ship's under 16 million (`MAX_PIXELS`) by drawing it less sharp, so a bigger `SHIP` gets blurrier: give a new place a canvas of its own, as the shuttle has.
+- **Where the ship is:** x and y can be below zero, because the engine and the top flange stick out past the corner of the hull. `SHIP` is the box round all of it. The two flanges can only be reached by the two passageways (`PASS`).
 - **Saves** live in localStorage under `suspect-packet-null-v1`. Best times and play counts are per mission, in each player's `done`. Keep old saves loading if you change their shape.
 
 ## Hosting
