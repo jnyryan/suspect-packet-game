@@ -1,10 +1,10 @@
 /* ---------- modem: where the ship's network (LAN) meets everything outside it (WAN) ---------- */
 function modem() {
   const on = S.wan !== false,
-    sides = taught('sides'),
+    sides = taught('wan'),
     parcels = taught('packet') ? 'packets' : 'messages';
   show(
-    `${head('Modem')}<dl class="facts">${fact('Inside the hull', 'LAN, the ship’s own network', 'sides')}${fact('Outside the hull', 'WAN, the link to everyone else', 'sides')}${fact('Link to Earth', on ? 'Online' : 'Unplugged')}</dl><p class="tip">The modem is a translator. It turns what comes in from the dish outside into ${parcels} a cable can carry, and back again. At home, the “dish” is a fibre, cable or phone line from the street.</p><div class="row">${btn('plug', on ? 'Unplug it and see what breaks' : 'Plug it back in')}</div>${OK()}`,
+    `${head('Modem')}<dl class="facts">${fact('Inside the hull', 'LAN, the ship’s own network', 'wan')}${fact('Outside the hull', 'WAN, the link to everyone else', 'wan')}${fact('Link to Earth', on ? 'Online' : 'Unplugged')}</dl><p class="tip">The modem is a translator. It turns what comes in from the dish outside into ${parcels} a cable can carry, and back again. At home, the “dish” is a fibre, cable or phone line from the street.</p><div class="row">${btn('plug', on ? 'Unplug it and see what breaks' : 'Plug it back in')}</div>${OK()}`,
   );
   gearPic('modem', 1.05, 46);
   $('#ok').onclick = shut;

@@ -24,5 +24,5 @@ MISSIONS.loose = {
     };
     return true;
   },
-  card: () => ({ patch: 'Cable connected', learned: 'A cable carries messages between devices.' }),
+  card: () => ({ badge: 'Cable connected', learned: 'A cable carries messages between devices.' }),
 };

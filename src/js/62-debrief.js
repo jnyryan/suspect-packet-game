@@ -169,24 +169,25 @@ function finish(...ids) {
   });
   setTimeout(win, still ? 100 : ids.length * 2100);
 }
-const PATCH = {
+/* the badges on the win card: one for the mission, and one for each thing done well */
+const BADGE_ART = {
   tick: 'M19 30l8 8 14-17',
   plus: 'M30 18v22M19 29h22',
   up: 'M18 34l12-12 12 12M18 43l12-12 12 12',
 };
-const patch = ([won, label, art]) =>
-  `<div class="${won ? '' : 'off'}"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4l22 8v18c0 13-9 22-22 27C17 52 8 43 8 30V12z" fill="${won ? '#f5a92f' : '#2a3530'}" stroke="${won ? '#ffe3ae' : '#566459'}" stroke-width="3"/><path d="${PATCH[art]}" fill="none" stroke="${won ? '#1a1405' : '#566459'}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>${won ? label : 'Missed: ' + label.toLowerCase()}</div>`;
+const badge = ([won, label, art]) =>
+  `<div class="${won ? '' : 'off'}"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4l22 8v18c0 13-9 22-22 27C17 52 8 43 8 30V12z" fill="${won ? '#f5a92f' : '#2a3530'}" stroke="${won ? '#ffe3ae' : '#566459'}" stroke-width="3"/><path d="${BADGE_ART[art]}" fill="none" stroke="${won ? '#1a1405' : '#566459'}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>${won ? label : 'Missed: ' + label.toLowerCase()}</div>`;
 function win() {
   S.phase = 'won';
   const p = me(),
     old = record(p, S.mission),
     card = mission().card(),
     own = pro() ? card.own : card.ownEasy,
-    patches = [[true, card.patch, 'tick']];
-  if (mission().debrief) patches.push([!S.wrong, 'Clean call', 'plus']);
-  if (mission().hints) patches.push([!S.hints, 'No hints', 'up']);
+    badges = [[true, card.badge, 'tick']];
+  if (mission().debrief) badges.push([!S.wrong, 'Clean call', 'plus']);
+  if (mission().hints) badges.push([!S.hints, 'No hints', 'up']);
   const was = rank(p.xp),
-    gain = 50 + 50 * patches.filter(([won]) => won).length + (pro() ? 50 : 0);
+    gain = 50 + 50 * badges.filter(([won]) => won).length + (pro() ? 50 : 0);
   p.xp += gain;
   const r = rank(p.xp),
     rec = !old.best || S.time < old.best,
@@ -199,7 +200,7 @@ function win() {
   keep();
   sfx.win();
   show(
-    `<h2>Mission complete, ${esc(p.name)}</h2><div class="medals">${patches.map(patch).join('')}</div><div class="row" style="justify-content:space-between"><b>${RANKS[r][1]}${r > was ? ' (promoted)' : ''}</b><span>+${gain} XP${nx ? `, ${nx[0] - p.xp} to ${nx[1]}` : ''}</span></div><div class="xp"><i style="width:${nx ? Math.round((100 * (p.xp - RANKS[r][0])) / (nx[0] - RANKS[r][0])) : 100}%"></i></div><p>Time ${mmss(S.time)}${rec ? ', your new best.' : `. Your best is ${mmss(best)}.`}</p><p class="tip">${card.learned}</p>${own ? `<p><b>Own up:</b> ${own}</p>` : ''}${card.home ? `<p><b>Field mission:</b> ${card.home}</p>` : ''}${last ? (hacked() ? nq(last) : unknown(last)) : ''}<div class="row">${btn('ok', next ? 'Next mission' : mission().debrief ? 'Next case' : 'Play again', 1)}${btn('home', 'Back to base')}${READ()}</div>`,
+    `<h2>Mission complete, ${esc(p.name)}</h2><div class="medals">${badges.map(badge).join('')}</div><div class="row" style="justify-content:space-between"><b>${RANKS[r][1]}${r > was ? ' (promoted)' : ''}</b><span>+${gain} XP${nx ? `, ${nx[0] - p.xp} to ${nx[1]}` : ''}</span></div><div class="xp"><i style="width:${nx ? Math.round((100 * (p.xp - RANKS[r][0])) / (nx[0] - RANKS[r][0])) : 100}%"></i></div><p>Time ${mmss(S.time)}${rec ? ', your new best.' : `. Your best is ${mmss(best)}.`}</p><p class="tip">${card.learned}</p>${own ? `<p><b>Own up:</b> ${own}</p>` : ''}${card.home ? `<p><b>Field mission:</b> ${card.home}</p>` : ''}${last ? (hacked() ? nq(last) : unknown(last)) : ''}<div class="row">${btn('ok', next ? 'Next mission' : mission().debrief ? 'Next case' : 'Play again', 1)}${btn('home', 'Back to base')}${READ()}</div>`,
     { close: false },
   );
   $('#ok').onclick = () => {

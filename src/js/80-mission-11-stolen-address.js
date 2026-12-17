@@ -51,7 +51,7 @@
   }
   MISSIONS[STOLEN] = {
     name: 'Stolen Address',
-    level: 9,
+    level: 11,
     learn: 'Two devices cannot share one number. How to tell which one is the odd one out.',
     words: ['IP conflict'],
     hacked: true,
@@ -167,7 +167,7 @@
       fix,
     },
     card: () => ({
-      patch: 'Network secured',
+      badge: 'Network secured',
       learned: `<b>What you just fixed:</b> an IP address conflict. ${pro() ? 'Two devices on one network held the same address, so replies could go to either. Engineers avoid it by letting the router assign addresses with DHCP, or by keeping manual ones out of the range it uses.' : 'Every device needs its own IP address. When two share one, packets go to the wrong place and both cut out.'}`,
       home: 'with a parent, find the list of connected devices on your own router. Can you find the TV’s address?',
     }),

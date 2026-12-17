@@ -24,8 +24,8 @@ const ASK = [
   [
     'LAN or WAN?',
     () =>
-      'LAN is the network inside the hull. It is ours. WAN is everything outside, all the way to Earth. The router stands at the border, and the modem is the translator.',
-    'sides',
+      'LAN means Local Area Network. That is the small one, on board. WAN means Wide Area Network. That is the big one, outside.',
+    'wan',
   ],
   ['Who is Null?', () => 'Unknown. Null types in lower case and thinks turning the lights off is clever.', 'null'],
   ['Can I keep a killbot?', () => 'No. You asked yesterday as well.', 'yesterday'],

@@ -623,7 +623,7 @@
 
   MISSIONS.plug = {
     name: 'Plug It In',
-    level: 4,
+    level: 5,
     learn: 'How to find a fault: change one part at a time for one you know works.',
     words: ['swap test', 'hardware'],
     remind: ['network', 'cable', 'light'],
@@ -788,7 +788,7 @@
       fix: () => bench(true),
     },
     card: () => ({
-      patch: 'Fault found',
+      badge: 'Fault found',
       learned: both(
         `You changed <b>one part at a time</b> for one you knew worked. That is a <b>swap test</b>. The ${short()}, the cable and the socket are <b>hardware</b>: the parts you can touch.`,
         'A <b>swap test</b>: change one part for one you know works, and see if that fixes it. Change two at once and you cannot tell which one it was. <b>Hardware</b> is the parts you can touch, and it can break without looking broken.',

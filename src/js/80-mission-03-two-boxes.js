@@ -307,11 +307,11 @@
 
   MISSIONS.boxes = {
     name: 'Two Boxes',
-    level: 2,
+    level: 3,
     learn:
       'What the box that joins you to the outside does, and what the box in the middle does. Turn each one off and see.',
-    words: ['modem', 'router', 'internet'],
-    place: 'shuttle',
+    words: ['modem', 'router'],
+    place: 'twoBoxes',
     night: 0.1,
     places: { spool: [3076, 1128] },
     state: () => ({
@@ -360,7 +360,7 @@
     use(id) {
       if (id === 'hatch') talk('spool', 'Test first. Tour later.');
       else if (id === 'spool' && stage() === 'calls') callPanel();
-      else if (!(id in PLACES.shuttle.things)) return false;
+      else if (!(id in PLACES.twoBoxes.things)) return false;
       else if (behindCurtain()) say('spool', 'No peeking!');
       else if (id === 'pilot') pilotPanel();
       else if (id === 'cargo') {
@@ -433,12 +433,12 @@
         both('Turn it off, then send both messages again.', 'Change one thing, then test. Never two things at once.'),
     }),
     card: () => ({
-      patch: 'Two boxes',
+      badge: 'Two boxes',
       learned: both(
         'The <b>router</b> joins your own devices together and passes messages in and out. The <b>modem</b> joins them to the line outside, and so to the <b>internet</b>. In many homes, one box does both jobs.',
         'The <b>router</b> joins your own devices together and decides which messages go outside. The <b>modem</b> translates for the outside line, which leads to the <b>internet</b>. In many homes one box does both jobs.',
       ),
-      own: 'A home router has more than one machine inside it, and only one of them is really a router. Level 5 takes it apart.',
+      own: 'A home router has more than one machine inside it, and only one of them is really a router. Mission 7 takes it apart.',
       home: 'With a parent, find where the internet comes into your home. Is it one box or two? Look, but do not unplug: someone may be using it.',
     }),
   };

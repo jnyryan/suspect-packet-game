@@ -28,7 +28,7 @@ The first case on a device is always the games console stealing the wall screen'
 
 ## Not tested yet
 
-- A real tablet, including whether the on-screen keyboard covers the terminal or the Wi-Fi password in No Strings (level 3 in the game today). The checks only pretend to have one.
+- A real tablet, including whether the on-screen keyboard covers the terminal or the Wi-Fi password in No Strings (mission 4). The checks only pretend to have one.
 - Sound effects and read aloud, by ear.
 
 ## The ship
@@ -45,7 +45,7 @@ This is the big ship as it is in the game today. The plan calls it the Star Crui
 
 ## Ideas, not yet built
 
-The plan is in [levels.md](levels.md): 15 missions on three ships, a small shuttle, a cargo ship and this one, which it calls the **Star Cruiser**. Most of it is not built yet. In its numbering Stolen Address is mission 11, where the game today says level 9. Noisy Neighbours (mission 8) covers interference, so Radio Silence would build on it. The ideas below are not part of that plan.
+The plan is in [levels.md](levels.md): 15 missions on three ships, a small shuttle, a cargo ship and this one, which it calls the **Star Cruiser**. Most of it is not built yet: so far the shuttle and its two missions. Stolen Address is mission 11. Noisy Neighbours (mission 8) covers interference, so Radio Silence would build on it. The ideas below are not part of that plan.
 
 - **Clogged link:** a giant game update fills the link to Earth, and the player decides what goes first. Teaches broadband.
 - **Radio Silence:** Null jams the Wi-Fi and the killbots freeze. Choose Bluetooth (short range), Zigbee (each bot passes messages on) or LoRa (very long range, tiny messages) for each job.

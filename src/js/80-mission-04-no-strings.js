@@ -527,7 +527,7 @@
 
   MISSIONS.strings = {
     name: 'No Strings',
-    level: 3,
+    level: 4,
     learn: 'Messages can travel by radio, not only along a cable. And radio is not the same as the outside world.',
     words: ['Wi-Fi', 'access point', 'signal'],
     night: 0.2,
@@ -651,7 +651,7 @@
       crumb: 'I am guarding your laptop. Nobody has touched it. I have touched it a bit.',
     }),
     card: () => ({
-      patch: 'No strings',
+      badge: 'No strings',
       learned: both(
         '<b>Wi-Fi</b> carries messages by radio, and the <b>access point</b> passes them to a cable. Cables are steady but stay put. Wi-Fi roams but fades. And <b>Wi-Fi is not the internet</b>.',
         '<b>Wi-Fi</b> is radio between your device and the <b>access point</b>. After that it is cables. It fades with distance and walls, and it can work perfectly with no internet at all.',

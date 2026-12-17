@@ -26,7 +26,7 @@ function offer() {
     wide = s.wide || 0,
     [sx, sy] = toScreen(Math.max(s.x - wide, Math.min(s.x + wide, S.x)), s.y - TALL[near]), // the part nearest the player
     about =
-      near === 'router' && taught('sides')
+      near === 'router' && taught('wan')
         ? 'Joins the ship (LAN) to the outside (WAN)'
         : WHATIS[near] && taught(near) && !here.view
           ? WHATIS[near]
