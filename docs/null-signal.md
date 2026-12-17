@@ -28,10 +28,12 @@ The first case on a device is always the games console stealing the wall screen'
 
 ## Not tested yet
 
-- A real tablet, including whether the on-screen keyboard covers the terminal or the Wi-Fi password in level 3. The checks only pretend to have one.
+- A real tablet, including whether the on-screen keyboard covers the terminal or the Wi-Fi password in No Strings (level 3 in the game today). The checks only pretend to have one.
 - Sound effects and read aloud, by ear.
 
 ## The ship
+
+This is the big ship as it is in the game today. The plan calls it the Star Cruiser and leaves its rooms, cables and devices as they are.
 
 - **The hull:** rec deck and server bay at the top (from the back: lease log, switch, router, modem), ops deck across the middle, barracks and mess at the bottom.
 - **The nose, at the front:** the bridge, wide at the door and narrow at the window, with the helm facing the glass, the captain's chair and the projector that shows Vega. A short corridor, nearly all door, joins it to the ops deck.
@@ -43,7 +45,7 @@ The first case on a device is always the games console stealing the wall screen'
 
 ## Ideas, not yet built
 
-The 13 levels, what each one teaches and the scripts for the first three are in [levels.md](levels.md). Stolen Address is level 9 there, and Full Bars, No Internet is level 12. Noisy Neighbours (level 6) covers interference, so Radio Silence would build on it. The ideas below are not part of that plan.
+The plan is in [levels.md](levels.md): 15 missions on three ships, a small shuttle, a cargo ship and this one, which it calls the **Star Cruiser**. Most of it is not built yet. In its numbering Stolen Address is mission 11, where the game today says level 9. Noisy Neighbours (mission 8) covers interference, so Radio Silence would build on it. The ideas below are not part of that plan.
 
 - **Clogged link:** a giant game update fills the link to Earth, and the player decides what goes first. Teaches broadband.
 - **Radio Silence:** Null jams the Wi-Fi and the killbots freeze. Choose Bluetooth (short range), Zigbee (each bot passes messages on) or LoRa (very long range, tiny messages) for each job.

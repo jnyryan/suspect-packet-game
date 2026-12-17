@@ -2,7 +2,7 @@
 
 This is the request the game started from, word for word. It was written for Claude by a parent who wanted to teach their two children, aged 10 and 12, how home and business networks work.
 
-Everything else in this repository grew from it: the spec, the classic version, Null Signal and the 13-level plan. The airlock that sends you floating away, the killbots, the Intel chat and the rule that the same key opens and closes things are all in the first paragraph or two.
+Everything else in this repository grew from it: the spec, the classic version, Null Signal and the plan for what comes next. The airlock that sends you floating away, the killbots, the Intel chat and the rule that the same key opens and closes things are all in the first paragraph or two.
 
 ## The prompt
 
@@ -34,14 +34,14 @@ Then build one level I can play.
 
 | In the prompt | Where it ended up |
 | --- | --- |
-| A puzzle game that gets harder, with levels you can jump to | `docs/original-spec.md` has the 24-level plan. `docs/levels.md` has the 13 levels of Null Signal. Every level is open from the start |
+| A puzzle game that gets harder, with levels you can jump to | `docs/original-spec.md` has the 24-level plan. Null Signal has 13 levels today, and `docs/levels.md` plans 15 missions on three ships. Every one is open from the start |
 | "First, list the network components and concepts ... and write a spec" | `docs/original-spec.md` |
 | Works on a tablet and a laptop, single player | One HTML file with touch and keyboard controls, checked at tablet, laptop and phone sizes |
 | In space, with a crew | A patrol ship with a squad of robots. Spool, Juno, Ledger, Latch, Beacon and Crumb, plus Pip the drone and Vega the AI |
 | A bit military, with some edge, but not too edgy | Null Signal: a night-time ship, and a hacker called Null who is cheeky but never nasty |
 | A bridge with an AI server, and killbots in the cargo bay, all wireless | The bridge, Vega and the killbots are all on the ship. The killbots join by Wi-Fi |
 | An airlock that is just for fun | Still there. You float away, and carry on |
-| A network that makes sense, with a switch, a modem and broadband, and the difference between a LAN and a WAN | Every device needs a cable or a radio link. The modem comes in level 2, the switch in level 5, where LAN and WAN are taught |
+| A network that makes sense, with a switch, a modem and broadband, and the difference between a LAN and a WAN | Every device needs a cable or a radio link. The modem comes in Two Boxes. In the plan, LAN and WAN come in the first two missions and the switch in mission 7 |
 | Clues logged automatically in a chat window | The Intel chat |
 | The same key opens and closes things | E or Space opens and closes, and so does a tap |
 

@@ -11,6 +11,7 @@ A parent wanted to teach their two children, aged 10 and 12, how networks work, 
 There are two versions:
 
 - **Null Signal** (`src/`): the one being developed. Its title screen is a case-file board: your progress, all 13 missions (the unbuilt ones as Coming soon), what each one teaches, and a shelf of every word the game teaches. Night-time patrol ship, a hacker called Null, a real terminal. Five of its 13 levels are built: Welcome Aboard, Two Boxes, No Strings, Plug It In and Stolen Address.
+  **What comes next:** a plan to spread the game over three ships that grow, a shuttle, a cargo ship and the Star Cruiser, with 15 missions. It is written down in `docs/levels.md` and not built yet.
 - **Classic** (`classic/index.html`): the first, brighter version, with one level. Kept as it was.
 
 ## Play it
@@ -56,4 +57,4 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 - `docs/original-prompt.md`: the request this game started from, word for word, and how it grew from there.
 - `docs/original-spec.md`: the 24-level plan, concepts and crew. Written for the classic version.
 - `docs/null-signal.md`: what Null Signal changed, and ideas for later.
-- `docs/levels.md`: the 13 levels for Null Signal, with full scripts for the first three. Levels 1, 2, 3, 4 and 9 are built. Build the rest from this.
+- `docs/levels.md`: the plan for what comes next, with 15 missions on three ships, the new menus and the order to build them in. Its first table of numbers says how they match the 13 levels in the game today. Build from this.

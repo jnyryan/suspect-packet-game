@@ -1,6 +1,16 @@
 # Suspect Packet
 
-Browser game teaching networking to a 9-to-10-year-old (Recruit mode) and a 12-year-old (Operator mode). Read `docs/levels.md` for the level plan, `docs/null-signal.md` for the design and `docs/original-spec.md` for where it started.
+Browser game teaching networking to a 9-to-10-year-old (Recruit mode) and a 12-year-old (Operator mode). Read `docs/levels.md` for the plan, `docs/null-signal.md` for the design and `docs/original-spec.md` for where it started.
+
+## The plan is ahead of the code
+
+`docs/levels.md` plans 15 missions on three ships, and new menus. **None of that is built yet.** Everything else in this file describes the code as it is: 13 levels, nearly all on one big ship, and the old title screen. So until the plan's step 2 renumbers the code, a level number here or in `src/` is the old one:
+
+| In the code | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **In the plan** | 1 | 3 | 4 | 5 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+
+The plan's missions 2 and 6 are new. Mission ids and the localStorage key never change. Each step of the plan that gets built must bring this file up to date, and the last one removes this section.
 
 ## Commands
 
@@ -35,7 +45,7 @@ Some ids are older than their names:
 
 ## Adding a mission
 
-Shared code never names a mission. It asks `mission()`, the entry in `MISSIONS` for `S.mission`. To add one, write `src/js/80-mission-NN-name.js`, where NN is the level number in `docs/levels.md` (the title screen lists the 13 levels in level order, and the win card offers the next mission in file order), and set `MISSIONS.<id> = { ... }`. Wrap the file in `{ }` so its helpers stay private. Never change an id once it ships: saves use it. `tests/loose-cable.js` is the smallest example.
+Shared code never names a mission. It asks `mission()`, the entry in `MISSIONS` for `S.mission`. To add one, write `src/js/80-mission-NN-name.js`, where NN is its level number (the title screen lists the 13 levels in level order, and the win card offers the next mission in file order), and set `MISSIONS.<id> = { ... }`. Wrap the file in `{ }` so its helpers stay private. Never change an id once it ships: saves use it. `tests/loose-cable.js` is the smallest example.
 
 Every mission needs:
 
@@ -45,7 +55,7 @@ Every mission needs:
 | `learn` | One or two sentences for the title screen's mission page: what the player will learn, in plain words. Never what is wrong |
 | `words` | The words the mission brings in, for the title screen's “Words you pick up” and the “Words you know” shelf. Empty if none. A word is learned once the player has cleared a mission that has it |
 | `free` | Not a mission at all: 81-explore.js, “Explore the ship”. Kept off the mission list, out of progress and out of “next mission”. Started by `#explore` on the title screen |
-| `level` | Its number in `docs/levels.md`. Decides which words the ship may use |
+| `level` | Its number, in the code's numbering (see the table at the top). Decides which words the ship may use |
 | `state()` | What differs from `fresh()` in 13-missions.js: start `x`, `y`, `dir` (-1 faces left), `carry`, `tasks`, `off`, `c`, or anything of its own |
 | `open()` | Shows the opening panel. `CONTROLS` is the how-to-move list |
 | `todo()` | The to-do list, as `[done, text]` pairs |
@@ -95,7 +105,7 @@ Call `finish('tv')` with whatever was repaired to win. It saves the best time, p
 
 `titleScreen()` in 70-menus.js draws it, in one panel with the class `hub`: a header with the Recruit / Operator toggle (`data-m`), a strip about the player (avatar, rank, missions cleared of 13, words learned, best time, `#next` for Continue), the mission list (`[data-pick]`, and `data-mission` on the built ones), the page of the chosen mission (`.page`, with `#play`) and the “Words you know” shelf. Everything comes from `planRows()`, the player's save and the missions themselves.
 
-- **Levels that are not built** are in `PLAN` (13-missions.js): `name`, `learn`, `words`, from `docs/levels.md`. They show as Coming soon and cannot be started. When you build one, put its `learn` and `words` on the mission and delete its entry from `PLAN`. (If you forget, the built mission still wins.) `GROUPS` names the five groups.
+- **Levels that are not built** are in `PLAN` (13-missions.js): `name`, `learn`, `words`. They show as Coming soon and cannot be started. When you build one, put its `learn` and `words` on the mission and delete its entry from `PLAN`. (If you forget, the built mission still wins.) `GROUPS` names the five groups.
 - **Cleared** means `record(player, id).plays > 0`. **Continue** is the first built level, in level order, that is not cleared, or the last built one to replay if all are. A word is learned if any cleared mission has it.
 - **Word-gating exception:** the shelf, the “Words you pick up” pills, the mission names and the group names may use words before a level teaches them. All other title text keeps plain words, and none may say what is wrong: the `title` check looks for both.
 - The player's name, helmet, colour and which of the two players is playing are in `playerPanel()`, behind “Change player or look” (`#who`: `#nm`, `data-slot`, `data-t`, `data-c`, `#done`).
