@@ -192,7 +192,7 @@ function win() {
     rec = !old.best || S.time < old.best,
     best = rec ? Math.round(S.time) : old.best,
     nx = RANKS[r + 1],
-    all = Object.keys(MISSIONS),
+    all = Object.keys(MISSIONS).filter((id) => !MISSIONS[id].free),
     next = all[all.indexOf(S.mission) + 1],
     last = card.last || (hacked() ? 'you win this one. see you next time.' : '');
   p.done[S.mission] = { best, plays: old.plays + 1 };

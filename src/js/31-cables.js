@@ -1,76 +1,73 @@
-/* cables: every device has its own cable into the switch, so you can see where the network divides */
+/* cables: every device with a cable has its own into the switch, so you can see where the network divides. They go
+   through walls as well as along the floor, the short way, and collars() marks each hole */
 const CABLE = {
-  console: [
-    [1156, 205],
-    [1156, 572],
-    [436, 572],
-    [436, 300],
-    [610, 300],
-    [610, 200],
-  ],
+  // up the wall, and through it into the rec deck
   tv: [
-    [1167, 205],
-    [1167, 582],
-    [424, 582],
-    [424, 290],
+    [871, 205],
+    [871, 72],
+    [380, 72],
+    [380, 290],
     [230, 290],
     [230, 200],
   ],
+  // through two walls and across the ops deck, then along inside the second wall, and down into the barracks or the mess
   laptop: [
-    [1178, 205],
-    [1178, 592],
-    [400, 592],
-    [400, 1018],
+    [887, 205],
+    [887, 784],
+    [500, 784],
+    [500, 1018],
     [200, 1018],
     [200, 980],
   ],
   scanner: [
-    [1189, 205],
-    [1189, 602],
-    [412, 602],
-    [412, 1030],
-    [610, 1030],
-    [610, 980],
+    [903, 205],
+    [903, 800],
+    [610, 800],
+    [610, 925],
+  ],
+  // down the edge of the mess and through the wall below it, to the cargo bay
+  ap: [
+    [919, 205],
+    [919, 816],
+    [870, 816],
+    [870, 1195],
+    [1040, 1195],
+    [1040, 1270],
   ],
   fridge: [
-    [1200, 205],
-    [1200, 1025],
+    [935, 205],
+    [935, 800],
+    [1085, 800],
+    [1085, 1025],
     [960, 1025],
     [960, 980],
   ],
-  ap: [
-    [1211, 205],
-    [1211, 596],
-    [1760, 596],
-    [1760, 975],
-    [1960, 975],
-    [1960, 925],
-  ],
+  // through the wall, then along the ops deck and through the big door
   helm: [
-    [1222, 205],
-    [1222, 584],
-    [1790, 584],
-    [1790, 390],
-    [2120, 390],
-    [2120, 342],
-  ],
-  server: [
-    [1233, 205],
-    [1233, 572],
-    [1668, 572],
-    [1668, 400],
-    [1730, 400],
-    [1730, 342],
+    [951, 205],
+    [951, 579],
+    [2090, 579],
   ],
   book: [
-    [1244, 205],
-    [1244, 232],
-    [1410, 232],
-    [1410, 205],
+    [983, 205],
+    [983, 230],
+    [1130, 230],
+    [1130, 205],
+  ],
+  // straight up through the ceiling to the AI server
+  server: [
+    [999, 205],
+    [999, -50],
+    [1150, -50],
+    [1150, -103],
   ],
 };
+/* These have no cable. What is sent to them goes down the access point's cable and the rest of the way by radio, and a small
+   Wi-Fi sign beside each one says so */
+const AIRED = ['console', 'core'],
+  wireless = (k) => AIRED.includes(k),
+  wire = (k) => (wireless(k) ? 'ap' : k); // the cable a message for it goes along
 const HUE = {
-  console: '#d8a13a',
   tv: '#d9694f',
   laptop: '#8fb35a',
   scanner: '#6fc39a',
@@ -81,25 +78,25 @@ const HUE = {
   book: '#b9a888',
 };
 const UP = [
-    [1042, 205],
-    [1042, 228],
-    [1145, 228],
-    [1145, 205],
+    [1265, 205],
+    [1265, 252],
+    [967, 252],
+    [967, 205],
   ],
   MR = [
-    [905, 205],
-    [905, 228],
-    [1018, 228],
-    [1018, 205],
+    [1465, 205],
+    [1465, 228],
+    [1315, 228],
+    [1315, 205],
   ],
   WAN = [
-    [868, 8],
-    [868, 180],
-    [892, 180],
+    [1544, -112],
+    [1470, -112],
+    [1470, 178],
   ],
   SKY = [
-    [1330, -92],
-    [868, -38],
+    [1950, -190],
+    [1652, -143],
   ];
 const rev = (a) => [...a].reverse(),
   span = (c) => c.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - c[i][0], p[1] - c[i][1]), 0);
@@ -127,5 +124,5 @@ function route3(to) {
           ? pick(['tv', 'laptop', 'scanner', 'fridge', 'server', 'helm'].filter((k) => k !== to && linked(k)))
           : 'router';
   const head = from === 'wan' ? IN : from === 'router' ? UP : rev(CABLE[from]);
-  return { path: [...head, ...CABLE[to]], gate: from === 'wan' ? inWan : 0, sw: span(head), from };
+  return { path: [...head, ...CABLE[wire(to)]], gate: from === 'wan' ? inWan : 0, sw: span(head), from };
 }

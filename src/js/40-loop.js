@@ -36,17 +36,17 @@ function step(dt) {
   }
   nextPack -= dt;
   if (nextPack < 0 && !out() && !mail) {
-    nextPack = hub > t ? 1.1 : 0.5;
+    nextPack = hub > t ? 1.1 : 0.9;
     if (S) {
       const busy = S.c.victim ? [S.c.victim, S.c.victim] : [],
-        d = pick([...IDS, ...IDS, ...busy, 'scanner', 'server', 'helm', 'ap', 'ap'].filter(linked)),
+        d = pick([...IDS, ...IDS, ...busy, 'scanner', 'server', 'helm', 'core', 'ap', 'ap'].filter(linked)),
         own = S.c.addr[d] === undefined,
         bot = rnd(6), // who on the Wi-Fi it is for: a killbot, or Pip
-        n = own ? { scanner: TERM, server: 3, helm: 4, ap: 101 + bot }[d] : S.c.addr[d],
+        n = own ? { scanner: TERM, server: 3, helm: 4, core: 6, ap: 101 + bot }[d] : S.c.addr[d],
         to = S.fixed || own ? d : pick(answers(n)),
         way = route3(to);
       if (hub > t)
-        for (const k of [...IDS, 'scanner', 'server', 'helm', 'ap'].filter(linked))
+        for (const k of Object.keys(CABLE).filter((x) => x !== 'book' && linked(x)))
           packs.push({
             d: 0,
             path: [...UP, ...CABLE[k]],
@@ -54,10 +54,11 @@ function step(dt) {
             sw: span(UP),
             to: k,
             lost: false,
-            copy: k !== to,
+            copy: k !== wire(to),
             n,
             meant: k,
             bot,
+            air: k === wire(to) && wireless(to) && to,
           });
       else packs.push({ d: 0, ...way, to, lost: to !== d, n, meant: d, bot });
     }
@@ -67,12 +68,14 @@ function step(dt) {
       p.d += dt * (p.gate && p.d < p.gate ? 300 : 360);
       if (p.sw && p.d >= p.sw && !p.lit) {
         p.lit = 1;
-        lit[p.to] = t + 0.35;
+        lit[wire(p.to)] = t + 0.35;
       }
-      if (p.d >= (p.path ? p.len || (p.len = span(p.path)) : LEN[p.to])) {
+      if (p.d >= (p.path ? p.len || (p.len = span(p.path)) : LEN[wire(p.to)])) {
         p.end = 1;
-        const c = STUFF[p.to];
-        if (p.to === 'ap' && !p.copy) air.push({ a: 0, b: p.bot });
+        const c = STUFF[p.to],
+          by = p.air || (wireless(p.to) && p.to); // the last bit of the way is by radio
+        if (by) air.push({ a: 0, to: by });
+        else if (p.to === 'ap' && !p.copy) air.push({ a: 0, b: p.bot });
         puffs.push({ x: c.x, y: c.y - 70, a: 0, bad: p.lost, no: p.copy });
         if (p.lost) down[p.meant] = t + 1.1;
       }
@@ -174,12 +177,12 @@ function step(dt) {
             ? 0.965
             : (mission().night ?? 0.3);
   night += (want - night) * (still ? 1 : 1 - Math.exp(-dt * (out() ? 14 : 3)));
-  const fx = focus ? focus.x : S && mode !== 'title' ? S.x : W / 2,
-    fy = focus ? focus.y : S && mode !== 'title' ? S.y - 30 : H / 2,
+  const fx = focus ? focus.x : S && mode !== 'title' ? S.x : MID.x,
+    fy = focus ? focus.y : S && mode !== 'title' ? S.y - 30 : MID.y,
     e = still ? 1 : 1 - Math.exp(-dt * 5);
   if (here.view || (mail && still && !mail.done)) {
     const under = Math.min(vh * 0.4, $('#job').getBoundingClientRect().bottom + 8),
-      [s, x, y] = here.view ? whole() : whole([-20, 20, W + 20, H - 20], 0, under); // the whole ship, for a message that does not move
+      [s, x, y] = here.view ? whole() : whole([SHIP.x0, SHIP.y0, SHIP.x1, SHIP.y1], 0, under); // the whole ship, for a message that does not move
     sc += (s - sc) * e;
     cam.x += (x - cam.x) * e;
     cam.y += (y - cam.y) * e;
@@ -190,12 +193,13 @@ function step(dt) {
     cam.y += (fy - cam.y) * e;
     return;
   }
-  cam.x += (hold(fx, vw / sc, W + (S && mission().shuttle ? 200 : 0), chatPad() / sc) - cam.x) * e;
+  cam.x += (hold(fx, vw / sc, SHIP.x0, SHIP.x1, chatPad() / sc) - cam.x) * e;
   cam.y +=
     (hold(
       fy,
       vh / sc,
-      H,
+      SHIP.y0,
+      SHIP.y1,
       vw <= 620 && !chat.hidden ? (chatH + 100) / sc : 0,
       S && mode !== 'title'
         ? (vw > 620 && vw < 1100 && !chat.hidden && !chat.classList.contains('shut')
@@ -214,8 +218,8 @@ function turn(a, b) {
   ang += d * 0.2;
 }
 const chatPad = () => (chat.hidden || vw <= 620 || chat.classList.contains('shut') ? 0 : 340); // how much of the right-hand side the chat covers
-const hold = (v, view, max, pad = 0, head = 0) => {
-  const lo = view / 2 - 60 - head,
+const hold = (v, view, min, max, pad = 0, head = 0) => {
+  const lo = min + view / 2 - 60 - head,
     hi = max + 60 + pad - view / 2;
   return hi < lo ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v));
 }; // pad: room for the chat window
@@ -239,6 +243,20 @@ function go(a, b) {
   }
   if (S.x !== x || S.y !== y) moving = 1;
 }
+/* the little sign beside anything on the Wi-Fi: a dot and two waves, or crossed out if it is cut off */
+function wifiSign(g, x, y, on) {
+  const hue = on ? '#6fe3ff' : '#8b9a92';
+  C(g, x, y, 17, '#141b19', 2.5, hue);
+  C(g, x, y + 7, 2.8, hue, 0);
+  P(
+    g,
+    `M${x - 5} ${y + 1}Q${x} ${y - 4} ${x + 5} ${y + 1}M${x - 10} ${y - 4}Q${x} ${y - 13} ${x + 10} ${y - 4}`,
+    null,
+    3,
+    hue,
+  );
+  if (!on) P(g, `M${x - 11} ${y + 11}L${x + 11} ${y - 11}`, null, 3.5, '#ff5a3c');
+}
 function pill(s, x, y, hot) {
   g.font = '600 16px "Chakra Petch","Trebuchet MS",sans-serif';
   const w = g.measureText(s).width + 20;
@@ -253,7 +271,7 @@ const TALL = {
   router: 164,
   book: 118,
   scanner: 114,
-  plates: 92,
+  plates: 98,
   table: 92,
   juno: 142,
   spool: 112,
@@ -265,17 +283,37 @@ const TALL = {
   modem: 96,
   server: 160,
   core: 132,
-  helm: 66,
+  helm: 206,
   chair: 92,
   ap: 104,
   bots: 146,
   airlock: 80,
+  dock: 80,
   pilot: 114,
   srouter: 86,
   smodem: 104,
   cargo: 114,
   hatch: 66,
 };
+/* These are drawn a little small, so that there is room round them to see the cables and walk. Their place on the floor is the same */
+const SMALL = 0.84,
+  LITTLE = new Set([
+    'tv',
+    'console',
+    'laptop',
+    'fridge',
+    'router',
+    'book',
+    'scanner',
+    'modem',
+    'table',
+    'server',
+    'core',
+    'chair',
+    'ap',
+    ...Object.keys(CREW),
+  ]);
+for (const id of LITTLE) TALL[id] *= SMALL;
 function glow(x, y, r, a) {
   const q = lg.createRadialGradient(x, y, 0, x, y, r);
   q.addColorStop(0, `rgba(0,0,0,${a})`);
@@ -310,6 +348,7 @@ function lights(ox, oy) {
     lg.arc(S.x, S.y - 40, R_, ang - 0.42, ang + 0.42);
     lg.fill();
   }
+  if (!here.view) for (const y of DRIVES) glow(-150, y, 240, 0.9);
   if (!out()) {
     for (const id in STUFF)
       if (id !== 'breaker')
@@ -344,14 +383,17 @@ function draw() {
     tf = () => g.setTransform(k, 0, 0, k, ox * k, oy * k);
   tf();
   sky(g, -ox, -oy, vw / sc - ox, vh / sc - oy);
-  g.drawImage(bg, -M, -M, W + 2 * M, H + 2 * M);
+  g.drawImage(bg, BG.x, BG.y, BG.w, BG.h);
+  ions(g);
   signs(g);
-  if (S && mission().shuttle) shuttle(g);
+  showCables(g);
+  if (!here.view) innerDoors(g, frameDt);
+  if (!here.view) shuttle(g);
   here.behind?.(g);
   if (S && S.wan !== false && !out()) {
     g.setLineDash([10, 12]);
     g.lineDashOffset = still ? 0 : t * 40;
-    P(g, 'M893 -61L1318 -96', null, 3, '#5cc8f288');
+    P(g, 'M1664 -145L1938 -186', null, 3, '#5cc8f288');
     g.setLineDash([]);
   }
   if (!out())
@@ -377,6 +419,7 @@ function draw() {
       f() {
         g.translate(s.x, s.y);
         if (id === near && mode === 'play') C(g, 0, 0, (s.hw || 36) + 22, '#f5a92f44', 3, '#ffd257', 22);
+        if (LITTLE.has(id)) g.scale(SMALL, SMALL);
         if (s.kind === 'bot') {
           if (id === 'crumb' && crumbDir < 0) g.scale(-1, 1);
           if (said?.id === id && !still)
@@ -412,6 +455,7 @@ function draw() {
         y: S.y,
         f() {
           g.translate(S.x, S.y);
+          g.scale(SMALL, SMALL);
           operator(g, { t, color: COLORS[me().color][1], gear: me().gear, dir, move: moving, carry: S.carry });
         },
       },
@@ -419,6 +463,7 @@ function draw() {
         y: S.y + 1,
         f() {
           g.translate(pet.x, pet.y + (still ? 0 : Math.sin(t * 3) * 4));
+          g.scale(SMALL, SMALL);
           drone(g, { t, color: COLORS[me().color][1], dir, near: near && !S.seen[near] });
         },
       },
@@ -438,10 +483,10 @@ function draw() {
     g.globalAlpha = 1;
   }
   for (const a of air) {
-    const x0 = 1960,
-      y0 = 865,
-      x1 = a.b < 5 ? 2000 + BOTS[a.b] : S ? pet.x : x0,
-      y1 = a.b < 5 || !S ? 1050 : pet.y,
+    const x0 = STUFF.ap.x,
+      y0 = STUFF.ap.y - 60,
+      x1 = a.to ? STUFF[a.to].x : a.b < 5 ? STUFF.bots.x + BOTS[a.b] : S ? pet.x : x0,
+      y1 = a.to ? STUFF[a.to].y - 60 : a.b < 5 || !S ? STUFF.bots.y - 112 : pet.y,
       x = x0 + (x1 - x0) * a.a,
       y = y0 + (y1 - y0) * a.a;
     g.globalAlpha = 1 - a.a * 0.5;
@@ -455,8 +500,8 @@ function draw() {
   tf();
   if (out())
     for (const b of BOTS) {
-      const x = 2000 + b + (still ? 0 : Math.sin(t * 1.6 + b * 0.007) * 11);
-      led(g, x, 1058, 12, 6, '#ff3b20');
+      const x = STUFF.bots.x + b + (still ? 0 : Math.sin(t * 1.6 + b * 0.007) * 11);
+      led(g, x, STUFF.bots.y - 104, 12, 6, '#ff3b20');
     }
   if (S && mode !== 'title')
     for (const id in STUFF) {
@@ -464,6 +509,13 @@ function draw() {
         y = s.y - TALL[id] - 10,
         off = out();
       if (mode === 'float') break;
+      if ((wireless(id) || id === 'bots') && !off)
+        wifiSign(
+          g,
+          s.x + (s.hw || 36) * (id === 'bots' ? 1 : SMALL) + 20,
+          s.y - TALL[id] * 0.62,
+          linked(id) && linked('ap'),
+        );
       if ((off && id !== 'breaker' && id !== near) || (id === 'breaker' && !off)) continue;
       const name = mission().label?.(id) || (taught(id) && cap(s.name)),
         here = id === near && mode === 'play', // offer() has this one
@@ -491,8 +543,9 @@ function draw() {
   guide();
   offer();
 }
+let frameDt = 0;
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000 || 0);
+  const dt = (frameDt = Math.min(0.05, (now - last) / 1000 || 0));
   last = now;
   step(dt);
   draw();

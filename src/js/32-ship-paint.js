@@ -8,11 +8,16 @@ let vw = 0,
   sc = 1,
   bg = null,
   bk = 1;
-const cam = { x: W / 2, y: H / 2 },
-  M = 180;
+/* The painting of the ship goes on one canvas, a little way past the ship all round. Some phones refuse a canvas of more than
+   16.7 million pixels, so paintShip() makes it less sharp on a big ship instead of making it too big to draw */
+const M = 180,
+  BG = { x: SHIP.x0 - M, y: SHIP.y0 - M, w: SHIP.x1 - SHIP.x0 + 2 * M, h: SHIP.y1 - SHIP.y0 + 2 * M },
+  MAX_PIXELS = 16e6;
+const MID = { x: (SHIP.x0 + SHIP.x1) / 2, y: (SHIP.y0 + SHIP.y1) / 2 },
+  cam = { ...MID };
 const fit = () => {
   if (here.view) [sc, cam.x, cam.y] = whole();
-  else sc = Math.max(0.6, Math.min(1.5, Math.min(vw / 1050, vh / 640)));
+  else sc = Math.max(0.6, Math.min(1.5, Math.min(vw / 1260, vh / 770)));
 };
 /* a place with a `view` is small enough to show all at once: beside the chat, or between it and the action button if that leaves
    more room. Gives the scale and where to point the camera */
@@ -72,7 +77,7 @@ function hazard(g, x, y, w, h) {
 }
 /* Space goes straight onto the screen, behind the painted ship, so there is no edge to see however far out the camera looks.
    The painting has its own stars, and these carry on where it stops. x0 to x1 and y0 to y1 is what is in view */
-const PLANET = { x: W + 40, y: -40, r: 200 };
+const PLANET = { x: 2420, y: -240, r: 200 };
 const star = (g, x, y, a, b) => C(g, x, y, a * 2 + 0.5, b > 0.8 ? '#ffce8a' : '#b9cfd0', 0);
 function sky(g, x0, y0, x1, y1) {
   const cell = 215; // four stars in each, about as many as the painting has
@@ -85,17 +90,34 @@ function sky(g, x0, y0, x1, y1) {
           },
           x = (i + r(0)) * cell,
           y = (j + r(1)) * cell;
-        if (x < -M || x > W + M || y < -M || y > H + M) star(g, x, y, r(2), r(3));
+        if (x < BG.x || x > BG.x + BG.w || y < BG.y || y > BG.y + BG.h) star(g, x, y, r(2), r(3));
       }
   C(g, PLANET.x, PLANET.y, PLANET.r, '#4a2c22', 0);
   C(g, PLANET.x - 28, PLANET.y - 32, PLANET.r - 34, '#7a4630', 0);
+}
+/* the same floor tiles as the rooms have, for the doorways and passageways between them */
+function deck(g, x, y, w, h, f = '#66736b') {
+  g.save();
+  g.clip(path2(x, y, w, h));
+  g.fillStyle = f;
+  g.fillRect(x, y, w, h);
+  for (let j = Math.floor(y / 70); j * 70 < y + h; j++)
+    for (let i = Math.floor(x / 70) - 1; i * 70 < x + w; i++) {
+      const tx = i * 70 + (j % 2 ? 35 : 0);
+      if ((i * 7 + j * 3) % 5 === 0) {
+        g.fillStyle = '#00000016';
+        g.fillRect(tx, j * 70, 70, 70);
+      }
+      R(g, tx, j * 70, 70, 70, 0, null, 2, '#0000001c');
+    }
+  g.restore();
 }
 /* walls and floor, from a { x, y, w, h, f: floor colour, wall } */
 function paintRoom(g, q) {
   R(g, q.x, q.y, q.w, q.h, 8, q.f, 6);
   g.save();
   g.clip(path2(q.x + 3, q.y + 3, q.w - 6, q.h - 6));
-  for (let j = 0; j < 5; j++)
+  for (let j = 0; j < Math.max(5, q.h / 70 - 1); j++)
     for (let i = 0; i < 22; i++) {
       const x = q.x + i * 70 + (j % 2 ? -35 : 0),
         y = q.y + 70 + j * 70;
@@ -103,14 +125,7 @@ function paintRoom(g, q) {
         g.fillStyle = '#00000016';
         g.fillRect(x, y, 70, 70);
       }
-      R(g, x, y, 70, 70, 0, null, 2, '#00000030');
-      for (const [a, b] of [
-        [7, 7],
-        [63, 7],
-        [7, 63],
-        [63, 63],
-      ])
-        C(g, x + a, y + b, 1.8, '#ffffff30', 0);
+      R(g, x, y, 70, 70, 0, null, 2, '#0000001c');
     }
   g.fillStyle = q.wall;
   g.fillRect(q.x, q.y, q.w, 70);
@@ -141,95 +156,318 @@ function paintRoom(g, q) {
   }
   g.restore();
 }
+/* the two flanges, the airlock and the shuttle dock are not boxes, so each is painted inside its own outline */
+function paintPod(g, q) {
+  const d = 'M' + q.poly.map(([x, y]) => `${x} ${y}`).join('L') + 'Z';
+  g.save();
+  g.clip(path(d));
+  paintRoom(g, q);
+  if (q.lean) {
+    // the far wall slopes down towards the window, so it is the usual wall, painted on a slant
+    g.transform(1, q.lean / q.w, 0, 1, q.x, q.y);
+    g.clip(path2(0, 0, q.w, 74));
+    paintRoom(g, { ...q, x: 0, y: 0, h: 200 });
+  }
+  g.restore();
+  P(g, d, null, q.lean ? 6 : 10, q.lean ? INK : q.wall);
+}
+/* the comms array: a dish on a truss, bolted to the slanted front end of the top flange */
+function comms(g) {
+  P(g, 'M1428 -172L1474 -12', null, 26);
+  P(g, 'M1428 -172L1474 -12', null, 16, '#8b9a92'); // the plate against the hull
+  for (const k of [0.06, 0.36, 0.66, 0.94]) C(g, 1428 + 46 * k, -172 + 160 * k, 4, '#4c5952', 2.5);
+  P(g, 'M1442 -134L1556 -132M1464 -52L1556 -104M1462 -134L1488 -66L1506 -133L1526 -87L1540 -132', null, 15);
+  P(g, 'M1442 -134L1556 -132M1464 -52L1556 -104M1462 -134L1488 -66L1506 -133L1526 -87L1540 -132', null, 7, '#8b9a92');
+  // two whip aerials and a warning light on top of the plate
+  P(g, 'M1426 -176V-236M1410 -176V-212', null, 7);
+  P(g, 'M1426 -176V-236M1410 -176V-212', null, 2.5, '#c9d3c4');
+  C(g, 1426, -240, 6, '#e5482f', 3);
+  g.save();
+  g.translate(1580, -122);
+  g.rotate(-0.28);
+  R(g, -56, -26, 40, 52, 8, '#4c5952', 5);
+  R(g, -48, -14, 20, 28, 3, '#f5a92f', 3);
+  P(g, 'M6 -88Q-74 0 6 88Z', '#8b9a92', 6); // the back of the bowl
+  P(g, 'M-22 -44Q-40 0 -22 44M-4 -70Q-14 0 -4 70', null, 3, '#4c5952');
+  C(g, 6, 0, 20, '#dfe6da', 6, INK, 88);
+  C(g, 8, 0, 12, '#b9c6c0', 0, INK, 68);
+  C(g, 10, 0, 6, '#8b9a92', 0, INK, 36);
+  P(g, 'M8 -64L74 0L8 64M8 0H74', null, 8);
+  P(g, 'M8 -64L74 0L8 64M8 0H74', null, 3, '#c9d3c4');
+  C(g, 76, 0, 11, '#5cc8f2', 4.5);
+  C(g, 73, -3, 3.5, '#e6fbff', 0);
+  g.restore();
+}
+/* a wall of glass across the front of the bridge, and the bars that hold it */
+function paintGlass(g) {
+  const d = 'M2160 420L2214 446Q2290 620 2214 794L2160 820Z';
+  P(g, d, '#0d2f3c', 8);
+  g.save();
+  g.clip(path(d));
+  const c = g.createLinearGradient(2160, 0, 2255, 0);
+  c.addColorStop(0, '#6fe3ff22');
+  c.addColorStop(1, '#6fe3ff88');
+  g.fillStyle = c;
+  g.fillRect(2150, 410, 130, 420);
+  P(g, 'M2150 600L2270 480V520L2150 640ZM2150 660L2270 540V552L2150 672Z', '#ffffff3c', 0);
+  g.restore();
+  P(g, 'M2160 520L2238 504M2160 620H2252M2160 720L2238 736', null, 11);
+  P(g, 'M2160 520L2238 504M2160 620H2252M2160 720L2238 736', null, 5, '#8b9a92');
+  P(g, d, null, 4, '#8b9a92');
+  P(g, 'M2226 470Q2284 620 2226 770', null, 5, '#c9f6ff');
+}
+/* Three ion drives at the back. paintDrive() is the metal, and ions() the glow: a purple plume from each, as hot nitrogen gives */
+const DRIVES = [330, 620, 910];
+function paintDrive(g, y) {
+  g.save();
+  g.translate(0, y);
+  R(g, -8, -82, 50, 164, 10, '#4c5952', 6);
+  P(g, 'M0 -70Q-34 -78 -66 -112V112Q-34 78 0 70Z', '#8b9a92', 6);
+  P(g, 'M-14 -74V74M-34 -86V86', null, 4, '#4c5952');
+  P(g, 'M-52 -92Q-58 -30 -56 -10', null, 5, '#ffffff55');
+  for (const k of [-46, 0, 46]) R(g, -2, k - 9, 34, 18, 4, '#f5a92f', 4); // coils
+  C(g, -66, 0, 22, '#1a1030', 6, INK, 112);
+  C(g, -66, 0, 13, '#3a1f6b', 3, '#b58be0', 92);
+  P(g, 'M-72 -60H-60M-74 -30H-58M-76 0H-56M-74 30H-58M-72 60H-60', null, 3, '#b58be0');
+  g.restore();
+}
+function ions(g) {
+  if (here.view) return;
+  const was = g.globalCompositeOperation;
+  for (const [i, y] of DRIVES.entries()) {
+    const f = still ? 1 : 1 + Math.sin(t * 9 + i * 2) * 0.04 + Math.sin(t * 23 + i) * 0.025,
+      blob = (x, r, stops) => {
+        const c = g.createRadialGradient(x, 0, 0, x, 0, r);
+        stops.forEach((s, k) => c.addColorStop(k / (stops.length - 1), s));
+        g.fillStyle = c;
+        g.beginPath();
+        g.arc(x, 0, r, 0, 7);
+        g.fill();
+      },
+      plume = (w, l, stops) => {
+        const c = g.createLinearGradient(-60, 0, -60 - l, 0);
+        stops.forEach((s, k) => c.addColorStop(k / (stops.length - 1), s));
+        g.fillStyle = c;
+        g.beginPath();
+        g.moveTo(-64, -w);
+        g.quadraticCurveTo(-60 - l * 0.45, -w * 0.8, -60 - l, 0);
+        g.quadraticCurveTo(-60 - l * 0.45, w * 0.8, -64, w);
+        g.fill();
+      };
+    g.save();
+    g.translate(0, y);
+    g.globalCompositeOperation = 'lighter';
+    blob(-110, 230, ['#a24dff88', '#7a2bff33', '#5a1bff00']);
+    plume(98, 400 * f, ['#b44dffcc', '#8a3dffaa', '#5a2bff00']);
+    plume(62, 300 * f, ['#e88bff99', '#b45bff77', '#8a3dff00']);
+    plume(28, 210 * f, ['#ffffffb0', '#f3c9ff88', '#c36bff00']);
+    for (let k = 0; k < 3; k++) blob(-135 - k * 62 * f, 34 - k * 7, ['#ffffff88', '#f0b0ff44', '#c36bff00']); // bright knots
+    if (!still)
+      for (let k = 0; k < 9; k++) {
+        const a = (t * (0.7 + (k % 3) * 0.2) + k * 0.37 + i * 0.2) % 1;
+        C(
+          g,
+          -70 - a * 330,
+          Math.sin(k * 5.1 + i) * 70 * (1 - a * 0.7),
+          3.5 * (1 - a) + 1,
+          `rgba(240,190,255,${1 - a})`,
+          0,
+        );
+      }
+    blob(-66, 70, ['#ffffffaa', '#c36bff55', '#8a3dff00']);
+    g.restore();
+  }
+  g.globalCompositeOperation = was;
+}
+/* The cables lie in open channels in the floor: a steel edge, a dark bed, and a bar across now and then to walk on. Those that
+   run side by side share one. litCables() picks out one at a time */
+function gutters(g, all, line) {
+  for (const c of all) line(c, 34, INK);
+  for (const c of all) line(c, 29, '#6b7871');
+  for (const c of all) line(c, 22, '#151c1a');
+}
+function grating(g, all) {
+  const gap = 150;
+  for (const col of [INK, '#6b7871'])
+    for (const c of all)
+      for (let i = 1; i < c.length; i++) {
+        const [[x0, y0], [x1, y1]] = [c[i - 1], c[i]],
+          up = x0 === x1,
+          [a, b] = up ? [y0, y1].sort((m, n) => m - n) : [x0, x1].sort((m, n) => m - n),
+          [w, h] = col === INK ? [15, 5] : [14, 2.5];
+        g.fillStyle = col;
+        for (let k = Math.ceil((a + 30) / gap) * gap; k < b - 30; k += gap)
+          up ? g.fillRect(x0 - w, k - h, w * 2, h * 2) : g.fillRect(k - h, y0 - w, h * 2, w * 2);
+      }
+}
+/* where a cable goes through a wall: a steel collar with a bolt at each end, so it plainly goes in here and comes out there */
+function collars(g, all) {
+  const holes = [];
+  for (const q of ROOMS) {
+    if (q.plain || q.lean || q.n === 'Front passage') continue;
+    for (const c of all)
+      for (let i = 1; i < c.length; i++) {
+        const [[x0, y0], [x1, y1]] = [c[i - 1], c[i]],
+          inside = (v, a, b) => v > Math.min(a, b) && v < Math.max(a, b);
+        if (x0 === x1 && x0 > q.x && x0 < q.x + q.w)
+          for (const y of [q.y, q.y + q.h])
+            if (inside(y, y0, y1) && !DOORS.some(([dx, dy]) => x0 > dx && x0 < dx + 120 && y > dy - 10 && y < dy + 170))
+              holes.push([x0, y, 1]);
+        if (y0 === y1 && y0 > q.y && y0 < q.y + q.h)
+          for (const x of [q.x, q.x + q.w]) if (inside(x, x0, x1) && x < 1500) holes.push([x, y0, 0]);
+      }
+  }
+  // cables side by side go through one hole
+  holes.sort((m, n) => m[2] - n[2] || (m[2] ? m[1] - n[1] || m[0] - n[0] : m[0] - n[0] || m[1] - n[1]));
+  const plates = [];
+  for (const [x, y, flat] of holes) {
+    const z = plates[plates.length - 1],
+      [line, at] = flat ? [y, x] : [x, y];
+    if (z && z.flat === flat && z.line === line && at - z.to < 40) z.to = at;
+    else plates.push({ flat, line, from: at, to: at });
+  }
+  for (const { flat, line, from, to } of plates) {
+    const long = to - from + 56;
+    flat
+      ? R(g, from - 28, line - 9, long, 18, 4, '#8b9a92', 4.5)
+      : R(g, line - 9, from - 28, 18, long, 4, '#8b9a92', 4.5);
+    for (const k of [from - 21, to + 21]) C(g, flat ? k : line, flat ? line : k, 2.6, '#2b3531', 0);
+  }
+}
+function strand(g, c, w, col) {
+  g.beginPath();
+  c.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+  g.lineWidth = w;
+  g.strokeStyle = col;
+  g.stroke();
+}
+/* Whose cable is lit up: the thing in reach, the one a message is going along, or, at the switch, each in turn */
+function litCables() {
+  if (here.view || out() || !S || mode === 'title') return [];
+  const ks = Object.keys(CABLE);
+  if (mail) return ks.filter((k) => mail.path.includes(CABLE[k][1]));
+  if (near === 'plates') return still ? [] : [ks[Math.floor(t / 0.9) % ks.length]];
+  return wireless(near) ? ['ap'] : CABLE[near] ? [near] : []; // on the Wi-Fi, it is the access point's
+}
+function showCables(g) {
+  for (const k of litCables()) {
+    strand(g, CABLE[k], 24, HUE[k] + '50');
+    strand(g, CABLE[k], 11, '#fff6e0');
+    strand(g, CABLE[k], 7, linked(k) ? HUE[k] : '#8b9a92');
+  }
+}
+/* The inner door of the airlock and of the shuttle dock: where its middle is, where it starts and how long it is. It slides open for
+   somebody who walks up and shuts behind them. Never while the outer door is open: that is what two doors are for */
+const INNER = [
+    [300, 1306, 100],
+    [1230, 1310, 120],
+  ],
+  ajar = [0, 0];
+function innerDoors(g, dt) {
+  INNER.forEach(([x, y, h], i) => {
+    const want =
+      S && mode !== 'float' && mode !== 'title' && Math.abs(S.x - x) < 85 && S.y > y - 25 && S.y < y + h + 45 ? 1 : 0;
+    ajar[i] += (want - ajar[i]) * (still ? 1 : 1 - Math.exp(-dt * 11));
+    const half = (h / 2) * (1 - 0.86 * ajar[i]);
+    for (const top of [y, y + h - half]) R(g, x - 15, top, 30, half, 4, '#8b9a92', 4.5);
+    if (half > 34) P(g, `M${x} ${y + 14}V${y + half - 9}M${x} ${y + h - half + 9}V${y + h - 14}`, null, 4);
+    for (const k of [y - 6, y + h + 6]) C(g, x, k, 3.4, ajar[i] > 0.5 ? '#8ff0a0' : '#e5482f', 2);
+  });
+}
 function paintShip() {
-  bk = Math.min(sc * dpr, 1.7);
+  bk = Math.min(sc * dpr, 1.7, Math.sqrt(MAX_PIXELS / (BG.w * BG.h)));
   bg = bg || document.createElement('canvas');
-  bg.width = (W + 2 * M) * bk;
-  bg.height = (H + 2 * M) * bk;
+  bg.width = Math.ceil(BG.w * bk);
+  bg.height = Math.ceil(BG.h * bk);
   const g = bg.getContext('2d');
   g.lineCap = g.lineJoin = 'round';
   g.scale(bk, bk);
-  g.translate(M, M);
+  g.translate(-BG.x, -BG.y);
   let s = 7;
   const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 420; i++) {
-    const [x, y, a, b] = [r() * (W + 2 * M) - M, r() * (H + 2 * M) - M, r(), r()];
+    const [x, y, a, b] = [BG.x + r() * BG.w, BG.y + r() * BG.h, r(), r()];
     if (Math.hypot(x - PLANET.x, y - PLANET.y) > PLANET.r + 12) star(g, x, y, a, b); // not in front of the planet
   }
-  for (const y of [150, 900]) {
-    R(g, -70, y, 110, 190, 16, '#49554f', 6);
-    R(g, -110, y + 35, 60, 120, 10, '#2b3531', 6);
-    R(g, -118, y + 55, 22, 80, 6, '#f08a2c', 4);
-  }
-  P(g, `M120 12H1660L2440 130L${W - 12} 380V${H - 12}H120L12 ${H - 120}V120Z`, '#5b6962', 8);
-  P(g, `M130 34H1655L2428 152L${W - 34} 390V${H - 34}H130L34 ${H - 130}V130Z`, '#2a3430', 5);
+  // the hull outline: the tail, the hull, the corridor and nose, the two flanges and the passageways to them. Rim first, then the fill
+  const TAIL = 'M60 210L-6 262V978L60 1030Z',
+    NOSE = 'M1640 250L2160 420L2214 446Q2290 620 2214 794L2160 820L1640 990Z',
+    flange = (q) => 'M' + q.poly.map(([x, y]) => `${x} ${y}`).join('L') + 'Z',
+    pods = ROOMS.filter((q) => q.poly && !q.lean && !['Airlock', 'Shuttle dock'].includes(q.n)),
+    outline = (fill, lw) => {
+      P(g, TAIL, fill, lw, '#5b6962');
+      R(g, 30, 30, 1520, 1180, 40, fill, lw, '#5b6962');
+      R(g, 1530, 466, 130, 308, 0, fill, lw, '#5b6962');
+      P(g, NOSE, fill, lw, '#5b6962');
+      for (const q of pods) P(g, flange(q), fill, lw, '#5b6962');
+      for (const [x, a, b] of PASS) R(g, x, a, 80, b - a, 0, fill, lw, '#5b6962');
+    };
+  outline('#5b6962', 26);
+  outline('#2a3430', 0);
+  for (const y of DRIVES) paintDrive(g, y);
   for (const [x, y] of DOORS) R(g, x - 12, y - 6, 144, 96, 0, '#1d2623', 5);
-  for (const q of ROOMS) paintRoom(g, q);
+  for (const [x, a, b] of PASS) R(g, x - 12, a, 104, b - a, 0, '#1d2623', 5);
+  for (const q of ROOMS) if (!q.plain) (q.poly ? paintPod : paintRoom)(g, q);
   for (const [x, y] of DOORS) {
     const y1 = y - 4,
       y2 = y + 156;
-    g.fillStyle = '#59665f';
-    g.fillRect(x, y1, 120, y2 - y1);
-    g.fillStyle = '#0003';
-    for (let k = 0; k < 11; k++) g.fillRect(x + 8, y1 + 6 + k * 14, 104, 5);
-    hazard(g, x, y1, 120, 12);
-    hazard(g, x, y2 - 12, 120, 12);
+    deck(g, x, y1, 120, y2 - y1);
     P(g, `M${x} ${y1}V${y2}M${x + 120} ${y1}V${y2}`, null, 6);
     R(g, x - 12, y + 70, 16, 82, 3, '#b5672c', 4);
     R(g, x + 116, y + 70, 16, 82, 3, '#b5672c', 4);
   }
+  // the two passageways, one up and one down the middle line, and the only way into the flanges
+  for (const [x, a, b] of PASS) {
+    deck(g, x, a, 80, b - a);
+    P(g, `M${x} ${a}V${b}M${x + 80} ${a}V${b}`, null, 6);
+  }
   for (const [x, y, h] of HDOORS) {
+    if (y > 1200) continue; // these two have doors of their own, below
     R(g, x - 8, y - 8, 96, h + 16, 0, '#1d2623', 5);
-    g.fillStyle = '#59665f';
-    g.fillRect(x - 6, y, 92, h);
-    g.fillStyle = '#0003';
-    for (let k = 0; k < 6; k++) g.fillRect(x + 2 + k * 14, y + 8, 5, h - 16);
-    hazard(g, x - 6, y, 12, h);
-    hazard(g, x + 74, y, 12, h);
+    deck(g, x - 6, y, 92, h);
     P(g, `M${x - 6} ${y}H${x + 86}M${x - 6} ${y + h}H${x + 86}`, null, 6);
   }
-  hazard(g, 2584, 1010, 16, 150);
-  R(g, 2592, 1020, 22, 130, 5, '#8b9a92', 5);
-  P(g, 'M2603 1034V1136', null, 4);
-  hazard(g, 1770, 1102, 460, 10);
-  hazard(g, 1770, 1166, 460, 10);
-  R(g, 1770, 1112, 460, 54, 0, '#00000030', 0);
-  g.save();
-  g.beginPath();
-  g.moveTo(1900, 214);
-  g.lineTo(2360, 214);
-  g.lineTo(2340, 262);
-  g.lineTo(1920, 262);
-  g.closePath();
-  g.fillStyle = '#070c10';
-  g.fill();
-  g.lineWidth = 6;
-  g.strokeStyle = INK;
-  g.stroke();
-  g.clip();
-  for (let i = 0; i < 70; i++) C(g, 1900 + r() * 460, 212 + r() * 50, r() * 1.8 + 0.5, '#fff', 0);
-  C(g, 2300, 274, 42, '#7a4630', 0);
-  g.restore();
-  P(g, 'M2055 214L2050 262M2208 214L2212 262', null, 6);
-  R(g, 1970, 470, 300, 190, 20, '#3b4d51', 4);
-  R(g, 1982, 482, 276, 166, 14, null, 3, '#f5a92f66');
+  // the outer doors, each in a collar that sticks out of the flange: the shuttle is parked at one, and nothing at the other
+  R(g, 1422, 1283, 62, 134, 8, '#59665f', 5);
+  hazard(g, 1414, 1291, 14, 118);
+  R(g, 1438, 1295, 30, 110, 5, '#8b9a92', 5);
+  P(g, 'M1453 1311V1389', null, 4);
+  R(g, 106, 1283, 62, 134, 8, '#59665f', 5);
+  hazard(g, 162, 1291, 14, 118);
+  R(g, 122, 1295, 30, 110, 5, '#8b9a92', 5);
+  P(g, 'M137 1311V1389', null, 4);
+  // and the inner ones, the same, in the wall between the cargo bay and each lock. innerDoors() draws what slides
+  for (const [x, y, h] of INNER) {
+    R(g, x - 31, y - 12, 62, h + 24, 8, '#59665f', 5);
+    deck(g, x - 15, y, 30, h, '#4d4b41');
+    hazard(g, x - 31, y - 4, 13, h + 8);
+    hazard(g, x + 18, y - 4, 13, h + 8);
+  }
+  // the killbots' pen
+  hazard(g, 340, 1410, 430, 10);
+  hazard(g, 340, 1474, 430, 10);
+  R(g, 340, 1420, 430, 54, 0, '#00000030', 0);
+  // the bridge: the glass, and a rug for the captain's chair
+  paintGlass(g);
+  R(g, 1800, 612, 226, 150, 20, '#3b4d51', 4);
+  R(g, 1812, 624, 202, 126, 14, null, 3, '#f5a92f66');
   const win = (x, y, w) => {
     R(g, x, y, w, 30, 5, '#0b1316', 5);
     for (let i = 0; i < w / 9; i++) C(g, x + 8 + r() * (w - 16), y + 5 + r() * 20, r() * 1.4 + 0.5, '#fff', 0);
     P(g, `M${x + 12} ${y + 7}h${w * 0.3}`, null, 3, '#ffffff40');
   };
   win(400, 96, 120);
-  win(1150, 96, 140);
   win(560, 516, 190);
-  win(830, 516, 190);
+  win(990, 516, 110);
   win(1300, 516, 200);
   win(520, 876, 60);
   win(1050, 876, 60);
   for (const q of ROOMS) {
+    if (!LABEL[q.n]) continue;
     const [x, y] = LABEL[q.n];
     T(g, q.n.toUpperCase(), x, y, 25, '#ffffff66');
   }
-  C(g, 800, 668, 150, null, 5, '#f5a92f55', 66);
+  C(g, STUFF.table.x, 668, 150, null, 5, '#f5a92f55', 66);
   const line = (c, w, col) => {
     g.beginPath();
     c.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
@@ -237,10 +475,14 @@ function paintShip() {
     g.strokeStyle = col;
     g.stroke();
   };
+  const runs = Object.values(CABLE);
+  gutters(g, runs, line);
   for (const k in CABLE) {
     line(CABLE[k], 9, INK);
-    line(CABLE[k], 4.5, HUE[k]);
+    line(CABLE[k], 6, HUE[k]);
   }
+  grating(g, runs);
+  collars(g, runs);
   for (const c of [UP]) {
     line(c, 13, INK);
     line(c, 7, '#f5a92f');
@@ -249,23 +491,15 @@ function paintShip() {
     line(c, 13, INK);
     line(c, 7, '#5cc8f2');
   }
-  // the dish on the hull
-  R(g, 838, -6, 60, 20, 4, '#4c5952');
-  P(g, 'M868 -6V-26', null, 9);
-  P(g, 'M836 -62Q860 -14 906 -20Q880 -58 836 -62Z', '#8b9a92');
-  P(g, 'M870 -40L892 -60', null, 4);
-  C(g, 893, -61, 5, '#5cc8f2', 2.5);
-  R(g, 1318, -112, 24, 28, 4, '#c9d3c4');
-  R(g, 1276, -106, 36, 16, 2, '#2f5f8c', 3);
-  R(g, 1348, -106, 36, 16, 2, '#2f5f8c', 3);
+  comms(g);
+  // the relay it talks to
+  R(g, 1938, -202, 24, 28, 4, '#c9d3c4');
+  R(g, 1896, -196, 36, 16, 2, '#2f5f8c', 3);
+  R(g, 1968, -196, 36, 16, 2, '#2f5f8c', 3);
 }
-/* words on the floor that some levels have not taught yet, so they are not painted in */
+/* words out in space that level 1 has not taught yet, so they are not painted in */
 function signs(g) {
-  if (taught('sides')) {
-    T(g, 'LAN: everything inside the ship', 800, 444, 22, '#f5a92fcc');
-    T(g, 'WAN: everything outside', 1090, -34, 22, '#5cc8f2dd');
-  }
-  if (taught('relay')) T(g, 'Relay to Earth', 1330, -64, 17, '#cfe9f5cc');
+  if (taught('relay')) T(g, 'Relay to Earth', 1950, -146, 17, '#cfe9f5cc');
 }
 const crate = (g, x, y, w, h, c) => {
   R(g, x, y - h, w, h, 4, c);
@@ -326,6 +560,14 @@ const DECOR = [
       crate(g, 1440, 384, 50, 44, '#6b7a46');
       crate(g, 1468, 384, 52, 36, '#8a6f3a');
       crate(g, 1450, 340, 38, 34, '#5d6a3c');
+    },
+  },
+  {
+    y: -70,
+    d(g) {
+      crate(g, 330, -70, 62, 80, '#6b7a46');
+      crate(g, 420, -70, 62, 66, '#8a6f3a');
+      crate(g, 510, -70, 62, 74, '#5d6a3c');
     },
   },
   {

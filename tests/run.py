@@ -175,9 +175,13 @@ def playthrough(browser):
 
 def doors(browser):
     """Hold one arrow key from all across each doorway: the player must always get through."""
-    cases = {'ops>bridge': ('ArrowRight', 'x', 1500, 1650, range(570, 686, 16)), 'mess>cargo': ('ArrowRight', 'x', 1500, 1650, range(995, 1100, 16)),
-             'cargo>mess': ('ArrowLeft', 'x', 1660, 1530, range(995, 1100, 16)), 'cargo>airlock': ('ArrowRight', 'x', 2262, 2410, range(1000, 1100, 16)),
-             'bridge>cargo': ('ArrowDown', 'y', 725, 945, range(1705, 1818, 18)), 'ops>rec deck': ('ArrowUp', 'y', 575, 375, range(355, 468, 18)),
+    cases = {'ops>bridge': ('ArrowRight', 'x', 1500, 1720, range(574, 734, 16)), 'bridge>ops': ('ArrowLeft', 'x', 1700, 1490, range(574, 734, 16)),
+             'cargo>airlock': ('ArrowLeft', 'x', 400, 270, range(1318, 1398, 16)), 'airlock>cargo': ('ArrowRight', 'x', 235, 380, range(1356, 1398, 16)),
+             'cargo>dock': ('ArrowRight', 'x', 1150, 1290, range(1320, 1422, 16)),
+             'dock>cargo': ('ArrowLeft', 'x', 1290, 1150, range(1320, 1422, 16)), 'ops>passage up': ('ArrowUp', 'y', 590, 350, range(776, 826, 12)),
+             'passage up>flange': ('ArrowUp', 'y', 130, -90, range(776, 826, 12)), 'flange>passage up': ('ArrowDown', 'y', -60, 160, range(776, 826, 12)),
+             'ops>passage down': ('ArrowDown', 'y', 725, 960, range(776, 826, 12)), 'passage down>cargo': ('ArrowDown', 'y', 1180, 1400, range(776, 826, 12)),
+             'cargo>passage down': ('ArrowUp', 'y', 1420, 1200, range(776, 826, 12)), 'ops>rec deck': ('ArrowUp', 'y', 575, 375, range(355, 468, 18)),
              'ops>server bay': ('ArrowUp', 'y', 575, 375, range(1135, 1248, 18)), 'ops>barracks': ('ArrowDown', 'y', 725, 945, range(355, 468, 18)),
              'ops>mess': ('ArrowDown', 'y', 725, 945, range(1135, 1248, 18))}
     g = Game(browser, 'doors')
@@ -217,9 +221,16 @@ def network(browser):
         g.press(who)
         g.wait(2500)
         g.shot('airlock' + who[1:])
-        g.wait(4500)
+        if who == '#me':
+            g.pg.wait_for_selector('#shade:not([hidden])', timeout=9000)
+            assert 'Why did you fly out' in g.text() and 'air' in g.text()
+            g.shot('airlock-why')
+            g.wait(450)
+            g.close()
+        else:
+            g.wait(4500)
         assert g.mode() == 'play', 'the mission must carry on after the airlock'
-    for t in ['core', 'server', 'chair', 'ap', 'bots', 'helm']:
+    for t in ['core', 'server', 'chair', 'ap', 'bots', 'helm', 'dock']:
         g.use(t)
         assert g.mode() == 'panel', t
         g.close()
@@ -399,13 +410,13 @@ def missions(browser):
         g.press('#ok')
         g.wait(200)
         s = g.state()
-        assert s['mission'] == 'loose' and s['x'] == 2490 and 'culprit' not in s['c']
+        assert s['mission'] == 'loose' and s['x'] == 1274 and 'culprit' not in s['c']
         assert g.text('#job').split('\n')[0] == 'Loose Cable' and g.text('#list') == 'Plug in the smart fridge'
         assert 'clue' not in g.text('#count')
         g.shot('play')
 
         if name == 'laptop':  # nothing on the ship may expect a culprit, a debrief or a clue
-            for t in ['tv', 'router', 'book', 'plates', 'table', 'juno', 'spool', 'latch', 'core', 'server', 'ap', 'chair', 'bots', 'airlock']:
+            for t in ['tv', 'router', 'book', 'plates', 'table', 'juno', 'spool', 'latch', 'core', 'server', 'ap', 'chair', 'bots', 'airlock', 'dock']:
                 g.use(t)
                 assert g.mode() == 'panel', t
                 assert not re.search('undefined|Null|Saved to Intel', g.text().replace('Who is Null?', '')), (t, g.text())
@@ -415,7 +426,7 @@ def missions(browser):
                 g.pg.fill('#in', c)
                 g.pg.press('#in', 'Enter')
             out = g.text('#out')
-            assert '13 devices answered' in out and 'Pip' in out and 'no answer' in out and 'DUP' not in out and 'undefined' not in out, out
+            assert '14 devices answered' in out and 'Pip' in out and 'no answer' in out and 'DUP' not in out and 'undefined' not in out, out
             g.close()
             g.use('modem')
             g.press('#plug')
@@ -504,19 +515,19 @@ WELCOME = ['Your desk', 'Killbots', 'Put it down', 'Ethernet cable', 'link light
 
 # the way somewhere: points to tap on the floor, or which arrow key to hold until when
 WAYS = {
-    'airlock to desk': ('laptop', [(2290, 1050), (2200, 965), (1720, 970), (1650, 1045), (1200, 1030), (1190, 720), (800, 720), (430, 800), (410, 1000)],
-                        [('ArrowLeft', 'x', 1190), ('ArrowUp', 'y', 725), ('ArrowLeft', 'x', 410), ('ArrowDown', 'y', 1030), ('ArrowLeft', 'x', 205)]),
-    'ops deck to Beacon': ('beacon', [(1000, 715), (1190, 800), (1200, 1030), (1590, 1045)],
-                           [('ArrowRight', 'x', 1190), ('ArrowDown', 'y', 1030), ('ArrowRight', 'x', 1815)]),
-    'Beacon to desk': ('laptop', [(1650, 1045), (1200, 1030), (1190, 720), (800, 720), (430, 800), (410, 1000)],
-                       [('ArrowLeft', 'x', 1190), ('ArrowUp', 'y', 725), ('ArrowLeft', 'x', 410), ('ArrowDown', 'y', 1030), ('ArrowLeft', 'x', 205)]),
-    'desk to modem': ('modem', [(410, 1000), (410, 720), (800, 720), (1190, 700), (1190, 300)],
-                      [('ArrowRight', 'x', 410), ('ArrowUp', 'y', 715), ('ArrowRight', 'x', 1190), ('ArrowUp', 'y', 290), ('ArrowLeft', 'x', 905), ('ArrowUp', 'y', 250)]),
+    'airlock to desk': ('laptop', [(1000, 1390), (800, 1390), (800, 1200), (800, 1000), (800, 800), (800, 720), (430, 720), (430, 800), (410, 1000)],
+                        [('ArrowLeft', 'x', 800), ('ArrowUp', 'y', 725), ('ArrowLeft', 'x', 410), ('ArrowDown', 'y', 1030), ('ArrowLeft', 'x', 205)]),
+    'ops deck to Beacon': ('beacon', [(800, 720), (800, 900), (800, 1100), (800, 1300), (960, 1390)],
+                           [('ArrowRight', 'x', 795), ('ArrowDown', 'y', 1385), ('ArrowRight', 'x', 1050)]),
+    'Beacon to desk': ('laptop', [(1000, 1390), (800, 1390), (800, 1200), (800, 1000), (800, 800), (800, 720), (430, 720), (430, 800), (410, 1000)],
+                       [('ArrowLeft', 'x', 800), ('ArrowUp', 'y', 725), ('ArrowLeft', 'x', 410), ('ArrowDown', 'y', 1030), ('ArrowLeft', 'x', 205)]),
+    'desk to modem': ('modem', [(410, 1000), (410, 720), (800, 720), (1190, 700), (1190, 300), (1400, 290)],
+                      [('ArrowRight', 'x', 410), ('ArrowUp', 'y', 715), ('ArrowRight', 'x', 1190), ('ArrowUp', 'y', 290), ('ArrowRight', 'x', 1425), ('ArrowUp', 'y', 250)]),
     'ops deck to fridge': ('fridge', [(1000, 715), (1190, 800), (1190, 1030), (960, 1040)], [('ArrowRight', 'x', 1190), ('ArrowDown', 'y', 1020), ('ArrowLeft', 'x', 970)]),
     'fridge to its cable': ('cable', [(1085, 1060)], [('ArrowRight', 'x', 1075)]),
-    'cable to its socket': ('plates', [(1190, 1030), (1190, 800), (1190, 440), (1200, 260)], [('ArrowRight', 'x', 1190), ('ArrowUp', 'y', 250)]),
-    'socket to bench': ('bench', [(1040, 372)], [('ArrowDown', 'y', 365), ('ArrowLeft', 'x', 1050)]),
-    'bench to ops table': ('table', [(1190, 370), (1190, 600), (930, 725)], [('ArrowRight', 'x', 1190), ('ArrowDown', 'y', 705), ('ArrowLeft', 'x', 830)]),
+    'cable to its socket': ('plates', [(1190, 1030), (1190, 800), (1190, 440), (1190, 260), (940, 260)], [('ArrowRight', 'x', 1190), ('ArrowUp', 'y', 250), ('ArrowLeft', 'x', 945)]),
+    'socket to bench': ('bench', [(1085, 372)], [('ArrowDown', 'y', 365), ('ArrowRight', 'x', 1075)]),
+    'bench to ops table': ('table', [(1190, 370), (1190, 600), (1110, 725)], [('ArrowRight', 'x', 1190), ('ArrowDown', 'y', 705), ('ArrowLeft', 'x', 1065)]),
 }
 
 
@@ -630,8 +641,8 @@ def cables(browser):
 
 
 def whole_planet(g):
-    """The planet behind the bridge used to be cut off where the painted ship ends, 180 past the hull."""
-    for a, b in [((2830, 60), (2850, 60)), ((2620, -170), (2620, -190))]:  # either side of the old edges
+    """The planet off the bridge is drawn straight onto the screen, so it must not be cut off where the painted ship ends."""
+    for a, b in [((2330, -160), (2350, -160)), ((2250, -250), (2250, -270))]:
         (x, y), (u, v) = [g.pg.evaluate(f'suspectPacket.toScreen({p[0]}, {p[1]})') for p in (a, b)]
         seen = g.pg.evaluate("""p => p.map(([x, y]) => { const c = document.querySelector('#view'), k = c.width / innerWidth;
             return [...c.getContext('2d').getImageData(x * k, y * k, 1, 1).data] })""", [[x, y], [u, v]])
@@ -783,12 +794,15 @@ def quiet(browser):
             if t == 'ledger':
                 assert 'R&D <b>Bo' in g.text()
             if t == 'juno':
-                assert g.pg.evaluate('suspectPacket.things.juno.x') == 2270
+                assert g.pg.evaluate('suspectPacket.things.juno.x') == 1985
                 g.shot('juno')
             g.wait(450)
             g.close()
+        g.use('dock')
+        assert 'Sealed' in g.text() and not g.pg.query_selector('#me')
+        g.close()
         g.use('airlock')
-        assert 'Locked' in g.text() and not g.pg.query_selector('#me')
+        assert g.pg.query_selector('#me') and 'empty space' in g.text()
         g.close()
         g.use('bots')
         g.wait(450)
@@ -835,7 +849,7 @@ def quiet(browser):
         assert '✓ Cleared' in g.text('[data-pick]:has-text("Welcome Aboard")')
         g.press('[data-mission=stolen]')
         g.start()
-        assert g.pg.evaluate('suspectPacket.things.juno.x') == 965, 'the crew go back to their places'
+        assert g.pg.evaluate('suspectPacket.things.juno.x') == 1310, 'the crew go back to their places'
         g.done()
 
 
@@ -1154,16 +1168,19 @@ def shuttle(browser):
         assert len(orders) > 1 and all(sorted(o) == ['cable', 'modem', 'router'] for o in orders), orders
         g.press('[data-mission=stolen]')
         g.start()
-        assert g.pg.evaluate("suspectPacket.things.spool.x === 930 && !('pilot' in suspectPacket.things)"), 'the ship is as it was'
+        assert g.pg.evaluate("suspectPacket.things.spool.x === 1045 && !('pilot' in suspectPacket.things)"), 'the ship is as it was'
         g.done()
 
 
 def heard(x, y):
     """What docs/levels.md says the signal is, worked out again here: the rooms are where 30-ship-layout.js puts them."""
-    rooms = {(60, 60, 700, 340): 3, (840, 60, 700, 340): 2, (60, 480, 1480, 280): 2, (60, 840, 700, 340): 2,
-             (840, 840, 700, 340): 1, (1620, 200, 780, 560): 1, (1620, 840, 680, 340): 0, (2380, 900, 220, 280): 1}
-    walls = min(rooms, key=lambda r: (max(r[0] - x, 0, x - r[0] - r[2]) ** 2 + max(r[1] - y, 0, y - r[1] - r[3]) ** 2))
-    return max(0, round(100 - 0.036 * ((x - 1960) ** 2 + (y - 925) ** 2) ** .5 - 6 * rooms[walls]))
+    rooms = [((60, 60, 700, 340), 3), ((840, 60, 700, 340), 3), ((60, 480, 1480, 280), 2), ((60, 840, 700, 340), 3),
+             ((840, 840, 700, 340), 2), ((1540, 480, 100, 280), 3), ((1640, 250, 520, 740), 3), ((110, -250, 1370, 280), 3),
+             ((110, 1210, 1370, 280), 0), ((1230, 1222, 210, 260), 1), ((150, 1222, 150, 260), 1), ((760, 30, 80, 450), 2), ((760, 760, 80, 450), 1)]
+    off = lambda r: max(r[0] - x, 0, x - r[0] - r[2]) ** 2 + max(r[1] - y, 0, y - r[1] - r[3]) ** 2
+    near = min(off(r) for r, _ in rooms)
+    walls = [w for r, w in rooms if off(r) == near][-1]  # a tie goes to the later one, as roomAt() does
+    return max(0, round(100 - 0.024 * ((x - 1040) ** 2 + (y - 1300) ** 2) ** .5 - 17 * walls))
 
 
 def bars(s): return sum(s >= n for n in (75, 50, 30, 8))
@@ -1338,7 +1355,7 @@ def strings(browser):
             if to == 'laptop':
                 g.wait(450)
                 g.shot('17-tablet')
-                assert '✓ Patrol Ship' in g.text('.status') and 'Weak' in g.text('.status')
+                assert '✓ Patrol Ship' in g.text('.status') and 'Very weak' in g.text('.status')
             go(f'[data-to={to}]')
             g.wait(420)
             assert g.mode() == 'watch'
@@ -1418,7 +1435,7 @@ def radio(browser):
         def poke():
             """Everything that is not the next step. None of it may change anything."""
             before = {k: g.state().get(k) for k in ('tasks', 'picks', 'sent', 'guess', 'joined', 'wan', 'carry')}
-            for thing in ['tv', 'console', 'fridge', 'router', 'ap', 'juno', 'spool', 'ledger', 'latch', 'crumb', 'chair', 'helm', 'bots', 'airlock',
+            for thing in ['tv', 'console', 'fridge', 'router', 'ap', 'juno', 'spool', 'ledger', 'latch', 'crumb', 'chair', 'helm', 'bots', 'airlock', 'dock',
                           'beacon', 'laptop', 'modem']:
                 if thing == {'tablet': 'beacon', 'walk': 'laptop', 'choose': 'laptop', 'plug': 'modem'}.get(next(k for k, v in before['tasks'].items() if not v)):
                     continue
@@ -1469,7 +1486,7 @@ def radio(browser):
         assert 'Choose a network' in g.text()
         press('#x')
         reload('Choose a network')
-        g.put(200, 1015)  # a long way from everything else that can be heard
+        g.put(1440, 250)  # a long way from everything else that can be heard
         g.wait(300)
         kb.press('t')
         assert g.pg.locator('[data-net]').count() == 1 and ('one network' in g.text()) != easy, g.text()
@@ -1510,8 +1527,8 @@ def radio(browser):
         press('#ok')
 
         # the meter, the tablet and the formula in docs/levels.md agree wherever the player stands
-        for x, y in [(1960, 1010), (1700, 1010), (2490, 1060), (2300, 400), (1700, 700), (1500, 600), (1190, 1000), (900, 700), (640, 700), (100, 730), (410, 740),
-                     (905, 240), (1500, 300), (700, 240), (100, 240), (700, 1100), (300, 1050), (100, 1080), (410, 800), (1580, 1045)]:
+        for x, y in [(1040, 1400), (600, 1390), (1330, 1430), (2000, 650), (1640, 700), (800, 1100), (800, 200), (800, -80), (1300, -80), (1500, 600), (1190, 1000), (900, 700), (640, 700), (100, 730), (410, 740),
+                     (1440, 240), (905, 240), (1500, 300), (700, 240), (100, 240), (700, 1100), (300, 1050), (100, 1080), (410, 800), (800, 1250)]:
             g.put(x, y)
             g.wait(120)
             s = g.state()
@@ -1523,10 +1540,12 @@ def radio(browser):
         g.wait(1500)
         kb.press('t')
         assert g.mode() == 'float'
-        g.pg.wait_for_function("suspectPacket.mode === 'play'", timeout=12000)
+        g.pg.wait_for_function("suspectPacket.mode === 'panel'", timeout=12000)
+        assert 'fly out' in g.text()
+        press('#ok')
         assert g.state()['carry'] == 'tablet', 'a swim in space does it no harm'
         reload('Wi-Fi access point')
-        g.put(1700, 1010)
+        g.put(900, 1420)
         g.wait(300)
 
         # messages before the modem is unplugged: both arrive, and nothing is ticked off
@@ -1543,7 +1562,7 @@ def radio(browser):
         assert 'plug' not in tasks() and 'test' not in tasks()
 
         # the desk, shut half way twice
-        for x, y in [(1700, 1010), (410, 745)]:  # the two rooms on the way
+        for x, y in [(900, 1420), (410, 745)]:  # the two rooms on the way
             g.put(x, y)
             g.wait(200)
         g.use('laptop')
@@ -1623,7 +1642,7 @@ def radio(browser):
             g.wait(1500)
             s = g.state()
             assert g.mode() == 'play' and g.pg.is_hidden('#meter') and s.get('carry') != 'tablet' and 'wan' not in s, other
-            assert g.pg.evaluate('suspectPacket.things.beacon.x') == (1840 if other == 'strings' else 690), 'the crew go back to their places'
+            assert g.pg.evaluate('suspectPacket.things.beacon.x') == (1080 if other == 'strings' else 690), 'the crew go back to their places'
             press('#bMenu', '#home')
         g.done()
 
@@ -1688,7 +1707,7 @@ class Bench:
         return self.light()
 
 
-FAULTS = [*itertools.product(['fridge', 'tv', 'console', 'laptop'], ['device', 'cable', 'socket'])]
+FAULTS = [*itertools.product(['fridge', 'tv', 'laptop'], ['device', 'cable', 'socket'])]
 NAMES = {'fridge': 'smart fridge', 'tv': 'wall screen', 'console': 'games console', 'laptop': 'field laptop'}
 
 
@@ -1901,7 +1920,7 @@ def faults(browser):
         b, found = Bench(g, 'taps'), None
         order = [['device', 'cable', 'socket'], ['socket', 'device', 'cable'], ['cable', 'socket', 'device']][n % 3]
         spare = g.pg.get_attribute('[data-swap=device]', 'aria-label')
-        assert (NAMES['console' if device == 'laptop' else 'laptop'].capitalize() in spare) and name.capitalize() in spare, spare
+        assert (NAMES['tv' if device == 'laptop' else 'laptop'].capitalize() in spare) and name.capitalize() in spare, spare
         for k in order:
             b.swap(k)
             if b.plug():
@@ -2026,7 +2045,7 @@ def swaps(browser):
         stop()
 
         # everything that is not the next step
-        for thing in ['tv', 'console', 'laptop', 'router', 'modem', 'ap', 'juno', 'spool', 'ledger', 'latch', 'beacon', 'chair', 'helm', 'bots', 'airlock']:
+        for thing in ['tv', 'console', 'laptop', 'router', 'modem', 'ap', 'juno', 'spool', 'ledger', 'latch', 'beacon', 'chair', 'helm', 'bots', 'airlock', 'dock']:
             g.use(thing)
             assert g.mode() == 'panel', thing
             assert 'Saved' not in g.text()
@@ -2288,6 +2307,35 @@ def wording(browser):
         g.done()
 
 
+def explore(browser):
+    """Looking round with no mission: everything answers, nothing is marked, and the player's progress is left alone."""
+    for mode, w, h, touch in share([('recruit', 1280, 760, False), ('operator', 390, 780, True)]):
+        g = Game(browser, 'explore-' + mode, w, h, touch, mode, start=False)
+        g.press('#explore')
+        assert 'Nothing is broken' in g.text()
+        g.wait(450)
+        g.press('#ok')
+        assert g.state()['mission'] == 'explore'
+        g.shot('1')
+        for t in g.pg.evaluate('Object.keys(suspectPacket.things)'):
+            if t in ('breaker', 'table'):
+                continue
+            g.use(t)
+            assert g.mode() == 'panel', t
+            assert not re.search('undefined|NaN|Null|Saved to Intel', g.text().replace('Who is Null?', '')), (t, g.text())
+            if t in ('console', 'tv'):
+                assert ('Wi-Fi' if t == 'console' else 'Cable') in g.text('.facts'), t
+            g.wait(450)
+            g.close()
+        n = len(g.state()['seen'])
+        assert f'{n} of {n}' in g.text('#list') and g.pg.locator('#list li.done').count() == 1, g.text('#list')
+        g.press('#bMenu')
+        g.press('#home')
+        assert g.mode() == 'title' and g.pg.locator('[data-pick="explore"]').count() == 0
+        assert '0 of 13' in g.text('.who') and 'Start: Welcome Aboard' in g.text('#next'), 'looking round is not progress'
+        g.done()
+
+
 def title(browser):
     """The title screen: every mission page, Continue, the player panel, keyboard alone, and what an old save shows, at several sizes."""
     html, extra = PAGE.read_text(), (ROOT / 'tests' / 'loose-cable.js').read_text()
@@ -2386,7 +2434,7 @@ def title(browser):
     g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, boxes, shuttle, strings, radio, plug, faults, swaps, culprits, doors, network, keyboard, prompts, saves, missions, wording, title)}
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, boxes, shuttle, strings, radio, plug, faults, swaps, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore)}
 CUT = {'playthrough': 2, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'shuttle': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'wording': 2, 'doors': 3, 'prompts': 5, 'culprits': 2}  # how many parts to play side by side
 
 

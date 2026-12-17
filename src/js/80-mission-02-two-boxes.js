@@ -325,8 +325,8 @@
     open() {
       show(
         `${head('Shuttle check')}<p class="tip">“${both(
-          'I’m Spool. This shuttle leaves tonight. It has a tiny network of its own, like a house does. Help me test it!',
-          'I’m Spool. The shuttle leaves tonight and its network needs a safety check. It is set up like a house: two computers, two boxes, one line to Earth.',
+          'I’m Spool. This shuttle has to be ready to fly at any time. It has a tiny network of its own, like a house does. Help me test it!',
+          'I’m Spool. The shuttle has to be ready to fly at any time, so its network needs a safety check. It is set up like a house: two computers, two boxes, one line to Earth.',
         )}”</p>${OK(both('Let’s test it', 'Start the check'))}`,
         { play: 1 },
       );

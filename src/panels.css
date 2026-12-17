@@ -1027,6 +1027,11 @@ h1 {
   background: none;
   text-decoration-thickness: 3px;
 }
+.who .acts {
+  display: grid;
+  gap: 10px;
+  flex: 0 1 auto;
+}
 .who .prog {
   flex: 1 1 280px;
   display: grid;

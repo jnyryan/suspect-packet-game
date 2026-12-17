@@ -26,7 +26,8 @@ function board() {
   let i = 0,
     run = 0,
     best = 0,
-    msg = 'You are the switch. Send each packet down the right cable.',
+    msg =
+      'You are the switch. Send each packet down the right cable. The games console is on the Wi-Fi, so its packets go down the access point’s.',
     cls = '',
     hit = [],
     busy = false;

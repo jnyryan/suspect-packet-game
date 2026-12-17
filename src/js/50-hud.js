@@ -1,9 +1,9 @@
 /* ---------- HUD ---------- */
 const ready = () => !!S && !!mission().debrief && !out() && !mission().debrief.need().length;
-/* the red ! over something the player has not looked at yet. A mission can point at fewer things with mark(id) */
+/* the red ! over a device the player has not looked at yet. The crew get none, or the ship is full of them. A mission can point at fewer things with mark(id) */
 const todoMark = (id) => {
   const m = mission();
-  return m.mark ? m.mark(id) : !m.guide && !S.seen[id] && STUFF[id].kind !== 'spot';
+  return m.mark ? m.mark(id) : !m.guide && !S.seen[id] && !['spot', 'bot'].includes(STUFF[id].kind);
 };
 function list() {
   const li = (d, s, c = '') => `<li class="${d ? 'done' : c}">${s}</li>`,
@@ -49,7 +49,9 @@ function useBtn() {
                             ? 'Sit down'
                             : near === 'airlock'
                               ? 'Open airlock'
-                              : 'Inspect ' + s.name);
+                              : near === 'dock'
+                                ? 'Check the dock'
+                                : 'Inspect ' + s.name);
   }
 }
 const NULL = `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25" fill="#1d0f17" stroke="#ff4f8b" stroke-width="4"/><path d="M14 25l12 4M46 25l-12 4M17 38q13 12 26 0M53 7L7 53" fill="none" stroke="#ff4f8b" stroke-width="4" stroke-linecap="round"/></svg>`;

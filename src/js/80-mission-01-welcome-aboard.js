@@ -472,12 +472,11 @@
     level: 1,
     learn: 'Devices joined by a cable can send each other messages. You set up your own laptop and say hello.',
     words: ['network', 'message', 'cable'],
-    shuttle: true,
     night: 0.16,
-    places: { juno: [2270, 420] },
+    places: { juno: [1985, 530] },
     state: () => ({
-      x: 2540, // just inside the outer door
-      y: 1115,
+      x: 1274, // just inside the outer door
+      y: 1395,
       dir: -1,
       carry: 'laptop',
       off: { laptop: 1 },

@@ -75,14 +75,14 @@ function term() {
       const seen = {};
       say('', `Scanning from ${ip(TERM)} (this terminal)`);
       say('h', 'IP address      MAC address');
-      for (const x of [1, 3, 4, 5]) say('', ip(x).padEnd(16) + fmac(x) + '  ' + FIXED[x]);
+      for (const x of [1, 3, 4, 5, 6]) say('', ip(x).padEnd(16) + fmac(x) + '  ' + FIXED[x]);
       for (const x of S.c.street)
         for (const d of answers(x)) {
           seen[x] = (seen[x] || 0) + 1;
           say(seen[x] > 1 ? 'e' : '', ip(x).padEnd(16) + MAC[d] + (seen[x] > 1 ? `  (DUP: ${seen[x]})` : ''));
         }
       for (let x = 101; x < 107; x++) say('', ip(x).padEnd(16) + fmac(x) + '  ' + FIXED[x]);
-      say('', `${10 + IDS.filter(linked).length} devices answered`);
+      say('', `${11 + IDS.filter(linked).length} devices answered`);
     } else if (c === 'ping' && (a === 'earth' || a === 'wan')) {
       if (S.wan !== false) {
         for (const r of [642, 655, 639]) say('', `earth: reply, ${r} ms`);

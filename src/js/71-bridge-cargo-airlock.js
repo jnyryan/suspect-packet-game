@@ -67,7 +67,7 @@ function extra(id) {
       id,
       'AI server',
       `<dl class="facts">${fact('Runs', 'Vega, the ship AI')}${fact('IP address', ipH(3), 'address', 'num')}${fact('Status', 'Stable all day')}</dl>` +
-        '<p class="tip">A server is a computer that answers requests from other devices. When you talk to Vega, your question travels down a cable to this rack and the answer comes back.</p>',
+        '<p class="tip">A server is a computer that answers requests from other devices. When you talk to Vega, your question goes by Wi-Fi to the access point, then down a cable to this rack. The answer comes back the same way.</p>',
       0.64,
       50,
     );
@@ -79,7 +79,7 @@ function extra(id) {
     info(
       id,
       'Wi-Fi access point',
-      `<dl class="facts">${fact('IP address', ipH(5), 'address', 'num')}${fact('By radio', ['5 killbots', 'Pip', S.joined && 'your tablet'].filter(Boolean).join(', '))}</dl>` +
+      `<dl class="facts">${fact('IP address', ipH(5), 'address', 'num')}${fact('By radio', ['5 killbots', 'Pip', 'the games console', 'Vega’s projector', S.joined && 'your tablet'].filter(Boolean).join(', '))}</dl>` +
         `<p class="tip">This box turns ${taught('packet') ? 'packets' : 'messages'} from the cable into radio waves, and back again. That is how the killbots and Pip stay on the network with no cables.</p>`,
       0.95,
       44,
@@ -101,11 +101,17 @@ function extra(id) {
       $('#dep').disabled = true;
     };
   }
-  if (id === 'airlock' && mission().shuttle) {
-    info(id, 'Airlock', '<p class="tip">Locked. The shuttle is parked right outside.</p>', 1.1, 48);
-  } else if (id === 'airlock') {
+  if (id === 'dock')
+    info(
+      id,
+      'Shuttle dock',
+      `<p>Sealed. The shuttle is docked right outside.</p><p class="tip">Its door and ours fit together with a tight rubber seal, so no air can get out. That is why this end is safe.${pro() ? ' The airlock at the other end of the cargo bay has nothing outside it but space.' : ' The other airlock is not!'}</p>`,
+      1.1,
+      48,
+    );
+  if (id === 'airlock') {
     show(
-      `${head('Airlock')}<p>There is a big red button. Under it, a sign says <b>do not press</b>.</p><div class="row">${btn('me', 'Press it')}${btn('pip', 'Send Pip first')}</div>${OK('Walk away')}`,
+      `${head('Airlock')}<p>There is a big red button. Under it, a sign says <b>do not press</b>.</p><p class="tip">No shuttle is docked at this end. Behind the outer door is empty space. The inner door shuts first, to keep the air in the ship.</p><div class="row">${btn('me', 'Press it')}${btn('pip', 'Send Pip first')}</div>${OK('Walk away')}`,
     );
     gearPic('airlock', 1.1, 48);
     $('#ok').onclick = shut;
@@ -126,7 +132,7 @@ function eject(who) {
   goal = null;
   near = null;
   useBtn();
-  F = { who, a: 0, x: 2560, y: 1085, r: 0 };
+  F = { who, a: 0, x: 130, y: 1350, r: 0 };
   cv.focus({ preventScroll: true });
   sfx.alarm();
   tone(900, 1.4, 0.5, 'sawtooth', 0.05, 60);
@@ -135,9 +141,9 @@ function eject(who) {
 function floatStep(dt) {
   F.a += dt;
   const p = Math.max(0, F.a - 0.6);
-  F.x = 2560 + Math.min(p, 0.5) * 260 + p * 62;
-  F.y = 1085 - p * 46;
-  F.r = still ? 0.4 : p * 1.5;
+  F.x = 130 - Math.min(p, 0.5) * 260 - p * 62;
+  F.y = 1350 + p * 18; // down, and clear of the engines
+  F.r = still ? -0.4 : -p * 1.5;
   F.s = Math.max(0.35, 1 - p * 0.11);
   focus = { x: F.x, y: F.y };
   if (F.a > 6.2) floatEnd();
@@ -149,8 +155,8 @@ function floatEnd() {
   F = null;
   focus = null;
   mode = 'play';
-  S.x = 2490;
-  S.y = 1060;
+  S.x = 250;
+  S.y = 1390;
   pet = { x: S.x - 44, y: S.y - 96 };
   sfx.up();
   cam.x = S.x;
@@ -167,12 +173,32 @@ function floatEnd() {
       ][Math.min(n, 4) - 1],
     );
   if (n === 1 && hacked()) msg('null', 'even i would not press that.');
+  if (n === 1) whyOut(pipOut);
+}
+/* why that happened, the first time. Space does not pull: the air inside pushes */
+function whyOut(pipOut) {
+  const who = pipOut ? 'Pip' : 'you';
+  show(
+    `${head(pipOut ? 'Why did Pip fly out?' : 'Why did you fly out?')}<p>${
+      pro()
+        ? `Space did not pull ${who} out. The air pushed. The air in here presses on everything, with about the weight of ten tonnes on every square metre. Outside there is no air to press back.`
+        : `The ship is full of air. Space has none. Open the door, and all the air rushes out and takes ${who} with it.`
+    }</p><p>${
+      pro()
+        ? 'So when the door opened, the air rushed out and took everything loose with it.'
+        : 'It is like letting go of a balloon: the air inside wants to get out.'
+    }</p><p class="tip">A real airlock has two doors, and never opens both at once. It lets the air out slowly before the outside door opens, so nobody goes flying. The shuttle dock is safe, because the shuttle is sealed against the door.</p>${OK()}`,
+  );
+  gearPic('airlock', 1.1, 48);
+  $('#ok').onclick = shut;
+  sprung();
 }
 function floatDraw() {
   if (F.a > 0.4) {
+    R(g, 122, 1295, 30, 110, 5, '#05080a', 5); // the outer door, open
     g.globalAlpha = Math.max(0, 0.5 - (F.a - 0.4) * 0.4);
     for (let i = 0; i < 7; i++)
-      C(g, 2640 + i * 26 * (F.a * 0.8), 1085 + Math.sin(i * 2.3 + F.a * 3) * 26, 12 + i * 5, '#dfe9ea', 0);
+      C(g, 60 - i * 26 * (F.a * 0.8), 1350 + Math.sin(i * 2.3 + F.a * 3) * 26, 12 + i * 5, '#dfe9ea', 0);
     g.globalAlpha = 1;
   }
   g.save();

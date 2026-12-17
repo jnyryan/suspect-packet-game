@@ -160,7 +160,7 @@ Two things in it also stop being true once there are other levels:
 | Where | Now | Should be |
 | --- | --- | --- |
 | Switch panel, Operator (`61-switch.js`) | MAC addresses come “in a later level” | “You met those in level 8” |
-| `arp-scan`, lease log, access point panel | Done: 14 devices, .101 to .106, “5 killbots, Pip” | It was 13 until Pip got an address in level 3 |
+| `arp-scan`, lease log, access point panel | Done: 15 devices, .101 to .106, “5 killbots, Pip” | It was 13 until Pip got an address in level 3, and 14 until Vega's projector on the bridge joined the Wi-Fi |
 
 ---
 
@@ -169,15 +169,15 @@ Two things in it also stop being true once there are other levels:
 **Teaches:** network, Ethernet cable, link light. Also how to move, use things and read the Intel chat.
 **Length:** about 3 minutes. **Place:** the ship. **File:** `80-mission-01-welcome-aboard.js`.
 
-The player steps out of the airlock carrying the field laptop and sets it up at their desk. It is the same laptop that is a suspect in Stolen Address.
+The player steps in through the shuttle dock carrying the field laptop and sets it up at their desk. It is the same laptop that is a suspect in Stolen Address.
 
 **Setting the scene**
 
-- Start just inside the airlock's outer door (2540, 1115), facing left, carrying the laptop. Any closer to the airlock button and the first thing offered is “Open airlock”.
-- Juno stands at the helm (2270, 420), because a message needs a device at the other end and the helm is on the network. The rest of the crew are in their usual places.
+- Start just inside the shuttle dock's outer door (1274, 1395), facing left, carrying the laptop. Any closer to the panel on the wall and the first thing offered is “Check the dock”.
+- Juno stands at the helm (1985, 530), because a message needs a device at the other end and the helm is on the network. The rest of the crew are in their usual places.
 - Crew, Vega, the helm game, the captain's chair and the killbots work. Network devices other than the desk have no label, and nor do the ops table, the fridge, the wall screen, the games console and “Relay to Earth”. Each belongs to a later level.
 - Lights a little brighter than usual. No red alert. No Null.
-- The shuttle is parked at the airlock with its door shut.
+- The shuttle is docked with its door shut, as it is on every level.
 
 **Opening panel** (Juno's picture)
 
@@ -200,7 +200,7 @@ When the panel closes, Pip says in the chat: “I’m Pip, your drone. Anything 
 
 ### Step 1. Walk to the desk
 
-- **Player does:** walks from the airlock through the cargo bay, the mess and the ops deck to the barracks. It takes 9 seconds by the shortest route.
+- **Player does:** walks from the shuttle dock through the cargo bay, up the passageway and across the ops deck to the barracks. It takes about 7 seconds by the shortest route.
 - **Player sees:** an orange arrow at the edge of the screen, pointing along the walking route and not straight through the walls. Once the desk is in view, the arrow hangs over it. The desk is labelled “Your desk” and is empty. The button and the prompt over the desk say “Put it down”.
 - **If they get stuck:** after 8 seconds without moving, Pip says: “Tap the floor where you want to go. Arrow keys work too.” After 40 seconds of wandering: “Follow the orange arrow. Your desk is at the far left.”
 
@@ -260,7 +260,8 @@ Then the win card.
 | Vega | “Welcome aboard, {name}. I am Vega, the ship’s AI. Ask me anything. Except about the airlock.” | Same |
 | Vega, asked “What is a network?” | “Devices joined together so they can send each other messages. This ship has one. Plug your laptop in and it will be part of it.” | Same |
 | Vega, asked “Can I keep a killbot?” | “No. You have only been here a few minutes.” | Same |
-| Airlock button | “Locked. The shuttle is parked right outside.” | Same |
+| Shuttle dock | “Sealed. The shuttle is docked right outside.” It goes on to say why this end is safe | Same, in longer words |
+| Airlock button, at the other end of the cargo bay | The big red button. The first time, the player learns why they flew out: the air inside pushes, and space does not pull | Same, with the pressure: ten tonnes on every square metre |
 
 ### Win card
 
@@ -282,7 +283,7 @@ Carrying, the guide arrow, one message to follow, speech bubbles, crew positions
 **Teaches:** router, modem, internet. Also: change one thing, then test.
 **Length:** about 5 minutes. **Place:** the shuttle. **File:** `80-mission-02-two-boxes.js`.
 
-The shuttle that brought the player has a small network of its own, set up like one in a house. Spool wants it tested before it leaves tonight.
+The shuttle that brought the player has a small network of its own, set up like one in a house. It has to be ready to fly at any time, so Spool wants it tested.
 
 It has to be the shuttle and not the ship. On the ship the router and the switch are separate machines, so with the ship's router off its devices could still talk to each other. In a home router box both are in one case, and turning it off stops everything.
 
@@ -299,7 +300,7 @@ It has to be the shuttle and not the ship. On the ship the router and the switch
 | | Recruit | Operator |
 | --- | --- | --- |
 | Heading | Shuttle check | Shuttle check |
-| Spool | “I’m Spool. This shuttle leaves tonight. It has a tiny network of its own, like a house does. Help me test it!” | “I’m Spool. The shuttle leaves tonight and its network needs a safety check. It is set up like a house: two computers, two boxes, one line to Earth.” |
+| Spool | “I’m Spool. This shuttle has to be ready to fly at any time. It has a tiny network of its own, like a house does. Help me test it!” | “I’m Spool. The shuttle has to be ready to fly at any time, so its network needs a safety check. It is set up like a house: two computers, two boxes, one line to Earth.” |
 | Button | Let’s test it | Start the check |
 
 **To-do list**
@@ -440,9 +441,9 @@ Only Spool is here.
 | **`follow()`** | Now takes a speed and a size, and can end in a message that does not arrive |
 | **`keysFor()`, `choices()`** | Keyboard help for panels with big buttons |
 
-**The shuttle room.** It is one more room past the airlock, at x 2680 to 3160, y 900 to 1180. Its floor can only be walked on in a mission that happens there, and then the ship's cannot, so a tap never aims at a room nobody can reach. The shuttle is painted on a canvas of its own, so `W` is still 2660, the hull does not stretch and the ship's canvas is still 5134 by 2720, 14.0 million pixels. The shuttle's is at most 1750 by 1225, 2.1 million. Older iPads refuse anything over 16.7 million.
+**The shuttle room.** It is a room of its own off to the right of the ship, at x 2680 to 3160, y 900 to 1180. Its floor can only be walked on in a mission that happens there, and then the ship's cannot, so a tap never aims at a room nobody can reach. The shuttle is painted on a canvas of its own, so the ship's does not have to stretch to hold it. The ship's canvas is as sharp as 16 million pixels allow (`MAX_PIXELS`), and the shuttle's is at most 1750 by 1225, 2.1 million. Older iPads refuse anything over 16.7 million.
 
-The shuttle shows in levels 1 and 2 only: from outside in level 1, from inside in level 2. The airlock joke in `eject()` throws the player straight through the place where it parks.
+The shuttle is always docked at the front end of the cargo bay, and level 2 goes inside it. The airlock joke in `eject()` is at the other end, where nothing is docked. The first time, `whyOut()` says why it happened.
 
 ---
 
@@ -453,8 +454,8 @@ The shuttle shows in levels 1 and 2 only: from outside in level 1, from inside i
 
 **Setting the scene**
 
-- Start on the ops deck (640, 700). Beacon is in the cargo bay (1840, 1010), near the access point. Crumb is in the barracks (300, 1050), sitting with the player's laptop. Everyone else is in their usual place.
-- The shuttle has gone, so the airlock button works. No red alert.
+- Start on the ops deck (640, 700). Beacon is in the cargo bay (1080, 1395), near the access point. Crumb is in the barracks (300, 1050), sitting with the player's laptop. Everyone else is in their usual place.
+- The shuttle is docked and the airlock button at the back works. No red alert.
 - Labelled from this level on: router, modem and access point.
 
 **Opening panel** (Beacon's picture)
@@ -557,7 +558,7 @@ Nothing is marked wrong. A right answer stays right, and Done works once all thr
 
 ### Step 5. Unplug the modem
 
-- **Player does:** walks to the modem in the server bay (905, 200), about 6 seconds away. The signal there is 2 bars.
+- **Player does:** walks to the modem in the server bay (1440, 200), about 6 seconds away. The signal there is 1 bar: it is the far side of three steel walls, and the messages still get through.
 - Beacon, on the intercom: “Now the fun bit. Pull the plug on the modem.”
 - The modem panel asks for a guess, as in level 2. Then the tablet opens by itself, and the player sends two messages. The camera follows each one: waves as far as the access point, then along the cables. The one to Earth stops at the router.
 - Messages can be sent before this too, from anywhere on the ship. Both arrive, and nothing is ticked off.
@@ -612,9 +613,11 @@ Plugging the modem back in ends the level. Beacon: “Well done. Juno never noti
 
 `CLAUDE.md` says how to use them, under “Radio”.
 
-**Signal strength.** `100 − 0.036 × distance to the access point − 6 × walls`. Walls: cargo bay 0; airlock, bridge and mess 1; ops deck, server bay and barracks 2; rec deck 3. Four bars from 75, three from 50, two from 30, one from 8. On the real map that gives 99 beside the access point, about 45 at the ops table, 43 at the modem, 25 at the desk and 13 at the wall screen. The walls are counted from the cargo bay, so if level 6 moves the access point it needs its own list.
+**Signal strength.** `100 − 0.024 × distance to the access point − 17 × walls`. Walls: cargo bay 0; airlock, shuttle dock and the passageway down to the cargo bay 1; mess, ops deck and the passageway up 2; everywhere else 3. Four bars from 75, three from 50, two from 30, one from 8. On the real map that gives 98 beside the access point, about 48 on the ops deck, 28 at the desk, 22 at the modem, 19 at the helm and 16 at the wall screen. Nowhere on the ship is out of range, so a message can be sent from anywhere. The walls are counted from the cargo bay, so if level 6 moves the access point it needs its own list.
 
-**Pip has an address.** Pip is on the Wi-Fi, so Pip is `.106`, in `FIXED`, the lease log and the access point panel. `arp-scan` in Stolen Address finds 14 devices.
+**What is on the Wi-Fi.** The killbots, Pip, the games console and Vega's projector. Each has a small wave sign beside it (`AIRED` in 31-cables.js). Messages to them go down the access point's cable, then by radio. That is why the games console is never the broken one in level 4.
+
+**Pip has an address.** Pip is on the Wi-Fi, so Pip is `.106`, in `FIXED`, the lease log and the access point panel. `arp-scan` in Stolen Address finds 15 devices.
 
 ---
 
@@ -665,7 +668,7 @@ Once two parts are ruled out, Spool still asks for the third test: “That leave
 - **Own up.** Some broken cables still light the link light, but messages go missing on the way. Operators also read that really you carry the spares to the fault, not the parts to a bench.
 - **After the win.** One message from “unknown”: “nice cable.” Nobody says who it is.
 - **Field mission.** With a parent, find something at home that could be fixed by swapping one part. A torch with a flat battery will do.
-- **On replay.** The bad part is any of the three, on any of the four devices. Each device has its own story: the yoghurt, the star map, the score table, supper. If the device itself is broken, it gets a new part, not a replacement. If the socket is the broken part, the Operator's extra false lead is Latch instead, who says somebody moved the device yesterday. The last message names the part: “nice socket.”
+- **On replay.** The bad part is any of the three, on any of the three devices with a cable. Each has its own story: the yoghurt, the star map, supper. If the device itself is broken, it gets a new part, not a replacement. If the socket is the broken part, the Operator's extra false lead is Latch instead, who says somebody moved the device yesterday. The last message names the part: “nice socket.”
 
 ### What it added for later levels
 
@@ -684,6 +687,7 @@ Once two parts are ruled out, Spool still asks for the third test: “That leave
 
 **New:** the switch, and asking what the broken things share. At the very end, the labels LAN and WAN. **Place:** the rec deck and the server bay. **Crew:** Spool and Latch.
 
+- **To settle first.** The games console is on the Wi-Fi now, so it would not go quiet with the rec deck's small switch. Give it a cable for this level, or use another device.
 - **Symptom.** It is games night, and the whole rec deck goes quiet at the same moment: wall screen, games console, and the field laptop somebody borrowed. Every other room is fine.
 - **Suspects.** The games console, the main switch in the server bay, the small switch on the rec deck.
 - **Culprit.** The small switch. Its power lead has come out.
@@ -840,10 +844,10 @@ Stolen Address has nearly the same field mission. Once level 8 is built, change 
 | --- | --- | --- |
 | 1 | Juno is at the helm, not just "on the ship" | A message has to arrive at a device that is on the network |
 | 1 | The laptop starts on a low battery | With no power it could not say “Not connected” |
-| 1 | The walk is about 9 seconds, not 11 | Measured on the shortest route |
+| 1 | The walk is about 7 seconds, not 11 | The route is about 2,080 long since the ship was rebuilt, and the player covers 285 a second |
 | 2 | “Internet” is taught here | It is what the modem leads to, and level 3 needs the word to say that Wi-Fi is not the internet |
 | 2 | “One computer's cable” is a third answer | With only two boxes to pick from, half the guesses would be right |
-| 2 | The shuttle is sealed off, and only there in levels 1 and 2 | No new doorway to build, and the airlock joke needs the space |
+| 2 | The shuttle is sealed off, and always docked | No new doorway to build. The airlock joke has an airlock of its own at the back |
 | 4 | A “Plug it in” button on the test bench | Without it the light answered after every single swap, so nobody could ever change two parts at once and be fooled |
 | 5 | A small second switch, for this level only | With one switch, no fault could silence a single room |
 | 5 | LAN and WAN are taught here, in the reveal | Stolen Address uses both. They are printed on many home boxes, and the LAN sockets are the switch, so the two belong together. Level 2 already has three new words |

@@ -5,7 +5,7 @@ Browser game teaching networking to a 9-to-10-year-old (Recruit mode) and a 12-y
 ## Commands
 
 - Build: `python3 build.py` writes `dist/index.html`
-- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, boxes, shuttle, strings, radio, plug, faults, swaps, culprits, doors, network, keyboard, prompts, saves, missions, wording). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
+- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, boxes, shuttle, strings, radio, plug, faults, swaps, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
 - Storage check: `python3 tests/storage_keys.py` (no Playwright needed). Every localStorage key must start with `suspect-packet-` because the games hub serves all games from one origin. Never call `localStorage.clear()`
 - Format: `npx prettier@3.6.2 --print-width 120 --single-quote --write src/js/*.js src/*.css tests/*.js`
 
@@ -44,6 +44,7 @@ Every mission needs:
 | `name` | Shown on the title screen and over the to-do list |
 | `learn` | One or two sentences for the title screen's mission page: what the player will learn, in plain words. Never what is wrong |
 | `words` | The words the mission brings in, for the title screen's “Words you pick up” and the “Words you know” shelf. Empty if none. A word is learned once the player has cleared a mission that has it |
+| `free` | Not a mission at all: 81-explore.js, “Explore the ship”. Kept off the mission list, out of progress and out of “next mission”. Started by `#explore` on the title screen |
 | `level` | Its number in `docs/levels.md`. Decides which words the ship may use |
 | `state()` | What differs from `fresh()` in 13-missions.js: start `x`, `y`, `dir` (-1 faces left), `carry`, `tasks`, `off`, `c`, or anything of its own |
 | `open()` | Shows the opening panel. `CONTROLS` is the how-to-move list |
@@ -65,7 +66,6 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 | `label(id)`, `action(id)` | Another name over a thing, and another word on its button and on the prompt that pops up over it when it is in reach. Return nothing to keep the usual one. A label shows even if the ship's own word has not been taught |
 | `guide()` | The id of the next place to go. An orange arrow points the way there, and the to-do list shows only finished lines and the current one |
 | `place` | Where it happens, if not on the ship: `'shuttle'` |
-| `shuttle` | True to park the shuttle outside and lock the airlock |
 | `hacked` | True if Null is behind it. Brings the red alert, Null's remarks, and Null in the debrief and on the win card |
 | `things()` | Things that are only on the ship in this mission, in the shape of `STUFF`. Draw them in `GEAR`. `solid: true` means nobody can walk through it |
 | `remind` | Keys from `WORDS` (52-panels.js) for the “Remind me” button, from level 4 on. Open with `START('Let’s go')` instead of `OK()` |
@@ -108,7 +108,7 @@ Call `finish('tv')` with whatever was repaired to win. It saves the best time, p
 - **Speech bubble:** `say('juno', 'Hello.', 'Loud and clear.')` draws one line per sentence over them and puts it in the chat. It stays until `settle()` or the end of the mission, or for 6 seconds if the player can walk about.
 - **A guess before a test:** `guess(title, question, answers, picked)`. Nobody is told they are wrong. The panel can be shut without answering, so ask again before the test.
 - **The shuttle's network:** turn things off in `S.off`. `links()` says which cables are alive, `trip('cargo')` and `trip('earth')` say how far a message gets, and everything drawn comes from them. Never write a result down by hand.
-- **Radio** (34-radio.js): `signal(x, y)` is the only place that works out how strong the Wi-Fi is, from 0 to 100. `bars()` and `strong()` turn it into bars and a word, and `barsPic()` draws them. Pass `from` as `{ x, y, power, walls }` for another radio. `WALLS` counts the walls from the cargo bay, so move the access point and it has to change too.
+- **Radio** (34-radio.js): `signal(x, y)` is the only place that works out how strong the Wi-Fi is, from 0 to 100. `bars()` and `strong()` turn it into bars and a word, and `barsPic()` draws them. Pass `from` as `{ x, y, power, walls }` for another radio. `WALLS` counts the walls from the cargo bay, so move the access point and it has to change too. Level 3 needs four bars in the cargo bay, two on the ops deck and one at the desk, and can say up to three walls.
 - **The tablet:** `S.carry = 'tablet'` puts it in the player's hands and, if the mission has a `tablet()`, the signal meter under the to-do list. The T key and a tap on the meter open it. Once `S.joined` is set it shows bars, and waves reach it from the access point.
 - **A message from the tablet:** `radioTrip('tv')` or `radioTrip('earth')` gives `{ path, radio, ok }` for `follow()`: the way it goes as far as it gets, and whether it arrives.
 - **The ship's modem:** `plugModem(false)` pulls the plug and `plugModem(true)` puts it back.
@@ -119,13 +119,17 @@ Call `finish('tv')` with whatever was repaired to win. It saves the best time, p
 ## Easy things to break
 
 - **Doors:** `DOORS`/`HDOORS` draw them and `WALK` decides where you can walk. Change both together, then run the doors check. Furniture has a drawing (`DECOR`) and a separate collision box (`SOLID`/`BLOCK`).
-- **Cables:** `CABLE` routes are ordered so they never cross. Each device has its own cable to the switch, because a shared line teaches the wrong idea.
+- **Sizes:** what is in `LITTLE` (40-loop.js) is drawn at `SMALL` of its size, so there is room round it. Its place on the floor and its collision box are not changed.
+- **What a thing is:** `WHATIS` (41-guide.js) has the few words under a button, such as “All the cables meet here”. They only show once the thing has been taught.
+- **Two airlocks:** `dock` is where the shuttle is always docked. `airlock`, at the back, is the one to fall out of, and `whyOut()` says why. Each has an outer door and an inner one (`INNER`) that slides open for the player. Its place must match the gap in `WALK`.
+- **Cables:** `CABLE` routes are ordered so they never cross. They may go through walls and ceilings, and `collars()` marks the holes. Level 4 needs a stretch of the fridge's, the wall screen's and the laptop's on the floor of their room (`TALE` in that mission). They are 16 apart, like the sockets on the switch. The one belonging to the thing in reach lights up (`litCables()`). Each device has its own cable to the switch, because a shared line teaches the wrong idea. Those in `AIRED` have none: `wire(id)` is the cable their messages go along, the access point's.
 - **Anything that uses the network** needs a cable or radio link, an address in `FIXED` or `S.c.addr`, and a line in `arp-scan` and the lease log.
 - **Words too early:** the quiet, shuttle, radio and swaps checks poke everything in levels 1 to 4, and fail if any text uses a later word. The wording check does the same for the ship's own panels at levels 4 and 6, with a mission nobody has written. A new level needs one too: `words(g, 5, ...)` in `tests/run.py` knows which words come after level 5.
 - **Player names** can hold any character. `talk()` and Vega escape them. Use `esc()` in any other panel.
 - **Taps:** clicks in a panel are ignored for 400 ms after a tap opens it, or one tap would also press a button inside. If a panel opens by itself or replaces another, call `sprung()` so that a double tap does no harm. So a check has to wait 450 ms after a verdict in the debrief.
 - **Keyboard in a frame:** `wake()` asks for focus back after the player clicks elsewhere.
-- **Canvas size:** older iPads refuse a canvas over 16.7 million pixels. The ship's is 14.0 million, so do not make `W` or `H` much bigger: give a new place a canvas of its own, as the shuttle has.
+- **Canvas size:** older iPads refuse a canvas over 16.7 million pixels. `paintShip()` keeps the ship's under 16 million (`MAX_PIXELS`) by drawing it less sharp, so a bigger `SHIP` gets blurrier: give a new place a canvas of its own, as the shuttle has.
+- **Where the ship is:** x and y can be below zero, because the engine and the top flange stick out past the corner of the hull. `SHIP` is the box round all of it. The two flanges can only be reached by the two passageways (`PASS`).
 - **Saves** live in localStorage under `suspect-packet-null-v1`. Best times and play counts are per mission, in each player's `done`. Keep old saves loading if you change their shape.
 
 ## Hosting

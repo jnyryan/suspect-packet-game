@@ -6,7 +6,7 @@
     name = () => DEV[dev()].name,
     part = (k) => (k === 'device' ? dev() : k), // the suspect that belongs in a slot
     called = (d) => (DEV[d] ? DEV[d].name : d), // what people call a suspect
-    spare = () => (dev() === 'laptop' ? 'console' : 'laptop'); // a device that works, to test with
+    spare = () => (dev() === 'laptop' ? 'tv' : 'laptop'); // a device that works, to test with
   /* S.bench says which slots have a part that works in them. The link light is on if nothing in the line is broken, and this is
      the only place that decides it */
   const changed = () => SLOTS.filter((k) => S.bench[k]),
@@ -30,14 +30,6 @@
       cable: [348, 290],
       crumb: [440, 240],
     },
-    console: {
-      head: 'Game over?',
-      short: 'console',
-      why: 'Nobody can see who is top of the score table!',
-      back: 'The score table is back too. Latch is top. By a lot.',
-      cable: [525, 300],
-      crumb: [440, 240],
-    },
     laptop: {
       head: 'No supper',
       short: 'laptop',
@@ -53,7 +45,7 @@
     /* Operators hear about one more thing that has nothing to do with it: the old socket, or the device if it is the socket that is broken */
     gossip = () => (S.c.culprit === 'socket' ? 'latch' : 'ledger');
 
-  const SPARE = '#b58be0'; // the new cable, unlike any of the four old ones
+  const SPARE = '#b58be0'; // the new cable, unlike any of the old ones
   const lamp = (on) =>
     `<i class="lamp${on ? ' on' : ''}" role="img" aria-label="Link light ${on ? 'on' : 'off'}"></i>${on ? 'On' : 'Off'}`;
 
@@ -223,7 +215,7 @@
     );
     icon(panel.querySelector('.scene'), (g, w, h) => {
       const s = h / 150,
-        all = [...IDS.filter((d) => d !== dev()), 'helm', 'server', 'ap'],
+        all = [...IDS.filter((d) => d !== dev() && CABLE[d]), 'scanner', 'helm', 'server', 'ap'],
         n = Math.max(3, Math.min(7, Math.floor(w / s / 92))) | 1,
         row = all.slice(0, n - 1);
       row.splice(n >> 1, 0, dev());
@@ -495,8 +487,8 @@
           g.scale(1.4, 1.4);
           return laptop(g, t, { down: off });
         }
-        const s = { fridge: up ? 0.74 : 0.62, tv: up ? 0.84 : 0.7, console: 1 }[d];
-        g.translate(d === 'tv' ? -6 : 0, d === 'console' ? 32 : up ? 50 : 42);
+        const s = { fridge: up ? 0.74 : 0.62, tv: up ? 0.84 : 0.7 }[d];
+        g.translate(d === 'tv' ? -6 : 0, up ? 50 : 42);
         g.scale(s, s);
         GEAR[d](g, t, { down: off });
       },
@@ -637,7 +629,7 @@
     remind: ['network', 'cable', 'light'],
     state() {
       const first = !record(me(), 'plug').plays, // everybody starts with the same one
-        device = first ? 'fridge' : pick(IDS);
+        device = first ? 'fridge' : pick(Object.keys(TALE));
       return {
         c: { ...healthy(), device, culprit: first ? 'cable' : pick([device, 'cable', 'socket']) },
         off: { [device]: 1 },
@@ -646,11 +638,11 @@
       };
     },
     get places() {
-      return { crumb: tale().crumb };
+      return { crumb: tale().crumb, spool: [1330, 385] }; // the bench is where he usually stands
     },
     things: () => ({
       cable: { name: 'Ethernet cable', x: tale().cable[0], y: tale().cable[1], hw: 34, kind: 'spot', flat: true },
-      bench: { name: 'test bench', x: 1040, y: 330, hw: 48, kind: 'spot', solid: true },
+      bench: { name: 'test bench', x: 1085, y: 330, hw: 48, kind: 'spot', solid: true },
     }),
     open() {
       show(

@@ -1,5 +1,7 @@
-/* ---------- the shuttle, seen from outside, with its door shut against the airlock. A mission shows it with shuttle: true ---------- */
+/* ---------- the shuttle, seen from outside, with its door shut against the dock. It is always there ---------- */
 function shuttle(g) {
+  g.save();
+  g.translate(-1158, 265); // docked at the front end of the cargo bay
   for (const s of [-1, 1]) {
     g.save();
     g.translate(2850, 1085);
@@ -36,6 +38,7 @@ function shuttle(g) {
   P(g, 'M2984 1046V1124', null, 4);
   T(g, 'SHUTTLE', 2807, 1078, 25, '#39443f');
   for (let i = 0; i < 4; i++) R(g, 2766 + i * 23, 1100, 14, 12, 3, '#123a44', 3);
+  g.restore();
 }
 /* ---------- inside the shuttle, for a mission with place: 'shuttle'. Two computers, a router and a modem, set up like a home ---------- */
 const CABIN = { x: 2680, y: 900, w: 480, h: 280, f: '#66736b', wall: '#3f4b45' },
