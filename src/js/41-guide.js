@@ -17,7 +17,7 @@ function offer() {
     h = 46;
   g.save();
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.font = '600 19px "Chakra Petch","Trebuchet MS",sans-serif';
+  g.font = '600 19px "Trebuchet MS","Segoe UI",system-ui,sans-serif';
   const w = g.measureText(text).width + 64,
     x = Math.max(w / 2 + 8, Math.min(vw - w / 2 - 8, sx));
   // over it, or across it if the player walks behind it: above the killbots is the way to the mess, and it must stay free to tap
@@ -260,7 +260,7 @@ function settle() {
 /* over somebody's head, with its point at x, y. Or under their feet, in a room that is all on show: there the space over them
    is where everything else is */
 function bubble(x, y, lines, under) {
-  g.font = '600 22px "Chakra Petch","Trebuchet MS",sans-serif';
+  g.font = '600 22px "Trebuchet MS","Segoe UI",system-ui,sans-serif';
   const w = Math.max(...lines.map((s) => g.measureText(s).width)) + 36,
     h = lines.length * 28 + 18,
     k = under ? 0.82 / sc : Math.max(1, 0.85 / sc), // readable on a phone, and not huge in a small room

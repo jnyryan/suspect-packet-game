@@ -6,6 +6,7 @@ Browser game teaching networking to a 9-to-10-year-old (Recruit mode) and a 12-y
 
 - Build: `python3 build.py` writes `dist/index.html`
 - Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, boxes, shuttle, strings, radio, plug, faults, swaps, culprits, doors, network, keyboard, prompts, saves, missions, wording). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
+- Storage check: `python3 tests/storage_keys.py` (no Playwright needed). Every localStorage key must start with `suspect-packet-` because the games hub serves all games from one origin. Never call `localStorage.clear()`
 - Format: `npx prettier@3.6.2 --print-width 120 --single-quote --write src/js/*.js src/*.css tests/*.js`
 
 Edit `src/`, never `dist/`. Leave `classic/` alone unless asked.
@@ -112,6 +113,10 @@ Call `finish('tv')` with whatever was repaired to win. It saves the best time, p
 - **Keyboard in a frame:** `wake()` asks for focus back after the player clicks elsewhere.
 - **Canvas size:** older iPads refuse a canvas over 16.7 million pixels. The ship's is 14.0 million, so do not make `W` or `H` much bigger: give a new place a canvas of its own, as the shuttle has.
 - **Saves** live in localStorage under `suspect-packet-null-v1`. Best times and play counts are per mission, in each player's `done`. Keep old saves loading if you change their shape.
+
+## Hosting
+
+`game.json` and `cover.svg` at the repo root are read by the games hub deploy script (`./deploy.sh suspect-packet ../suspect-packet-game`), which stamps `version` and `updatedAt`. `build.py` does not copy them. The page must make no third-party requests: no web fonts, so font stacks use system fonts only.
 
 ## Content rules
 

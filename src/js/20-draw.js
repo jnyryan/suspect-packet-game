@@ -36,8 +36,8 @@ function C(g, x, y, r, fill, lw = 4, stroke = INK, ry = r) {
     g.stroke();
   }
 }
-function T(g, s, x, y, size, fill = INK, font = 'Chakra Petch') {
-  g.font = `600 ${size}px "${font}","Trebuchet MS",sans-serif`;
+function T(g, s, x, y, size, fill = INK, font = 'Trebuchet MS') {
+  g.font = `600 ${size}px "${font}","Segoe UI",system-ui,sans-serif`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.fillStyle = fill;
