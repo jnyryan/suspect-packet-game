@@ -103,14 +103,25 @@ const BLOCK = [
   [2070, 545, 2170, 604],
   [1762, 1096, 2238, 1172],
 ];
+/* Where the player can be: the ship, or somewhere else on the same map, such as 33-shuttle.js.
+   Only the floor of the place they are in can be walked on, so a tap never aims at a room nobody can reach */
+const PLACES = { ship: { floor: WALK, blocks: BLOCK } };
+let here = PLACES.ship;
 const free = (x, y) =>
-  WALK.some((r) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) &&
-  !BLOCK.some((r) => x > r[0] && x < r[2] && y > r[1] && y < r[3]);
+  here.floor.some((r) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) &&
+  !here.blocks.some((r) => x > r[0] && x < r[2] && y > r[1] && y < r[3]);
 const CELL = 20,
-  GW = W / CELL,
+  GW = 3220 / CELL, // past the end of the ship, as far as the shuttle's nose
   GH = H / CELL;
 const open = new Uint8Array(GW * GH);
-for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) open[j * GW + i] = free(i * CELL + 10, j * CELL + 10) ? 1 : 0;
+function arrive(place = 'ship') {
+  for (const k in here.things) delete STUFF[k];
+  here = PLACES[place];
+  Object.assign(STUFF, here.things);
+  for (let j = 0; j < GH; j++)
+    for (let i = 0; i < GW; i++) open[j * GW + i] = free(i * CELL + 10, j * CELL + 10) ? 1 : 0;
+}
+arrive();
 function nearCell(x, y) {
   let b = -1,
     bd = 1e9;

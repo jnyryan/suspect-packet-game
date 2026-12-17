@@ -331,6 +331,21 @@ function icon(cv, fn) {
   g.scale(d, d);
   fn(g, w, h);
 }
+/* like icon(), but for every frame: the canvas keeps its size, which costs far less */
+function redraw(cv, fn) {
+  const d = Math.min(devicePixelRatio || 1, 2),
+    w = cv.clientWidth,
+    h = cv.clientHeight,
+    g = cv.getContext('2d');
+  if (cv.width !== Math.round(w * d)) {
+    cv.width = Math.round(w * d);
+    cv.height = Math.round(h * d);
+  }
+  g.lineCap = g.lineJoin = 'round';
+  g.setTransform(d, 0, 0, d, 0, 0);
+  g.clearRect(0, 0, w, h);
+  fn(g, w, h);
+}
 function devIcon(cv, k, f) {
   icon(cv, (g, w, h) => {
     const s = Math.min(w, h) / (k === 'fridge' || k === 'router' ? 162 : 154);

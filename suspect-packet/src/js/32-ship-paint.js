@@ -10,7 +10,33 @@ let vw = 0,
   bk = 1;
 const cam = { x: W / 2, y: H / 2 },
   M = 180;
-const fit = () => (sc = Math.max(0.6, Math.min(1.5, Math.min(vw / 1050, vh / 640))));
+const fit = () => {
+  if (here.view) [sc, cam.x, cam.y] = whole();
+  else sc = Math.max(0.6, Math.min(1.5, Math.min(vw / 1050, vh / 640)));
+};
+/* a place with a `view` is small enough to show all at once: beside the chat, or between it and the action button if that leaves
+   more room. Gives the scale and where to point the camera */
+let low = 0; // how far down the screen such a place may go, before it meets the chat or the action button
+function whole() {
+  const [x0, y0, x1, y1] = here.view,
+    talk = !chat.hidden && !chat.classList.contains('shut'),
+    phone = vw <= 620,
+    tall = Math.min(vw <= 720 ? vh * 0.4 : vh * 0.46, vw <= 720 ? 320 : 370), // as in hud.css
+    gaps = $('#hud').hidden
+      ? [[0, 0, vw, vh]]
+      : phone
+        ? [[0, 150, vw, vh - (talk ? 318 : 110)]]
+        : [[0, 52, vw - (talk ? 340 : 0), vh], ...(talk ? [[0, tall + 16, vw, vh - 104]] : [])],
+    size = ([l, t, r, b]) => Math.min((r - l) / (x1 - x0), (b - t) / (y1 - y0)),
+    gap = gaps.reduce((a, b) => (size(b) > size(a) ? b : a)),
+    s = Math.max(0.5, Math.min(1.7, size(gap)));
+  low = gap[3];
+  return [
+    s,
+    (x0 + x1) / 2 - ((gap[0] + gap[2]) / 2 - vw / 2) / s,
+    (y0 + y1) / 2 - ((gap[1] + gap[3]) / 2 - vh / 2) / s,
+  ];
+}
 function size() {
   vw = innerWidth || 800;
   vh = innerHeight || 600;
@@ -22,6 +48,7 @@ function size() {
   lc.height = Math.ceil(vh / 4);
   g.lineCap = g.lineJoin = 'round';
   paintShip();
+  here.paint?.();
 }
 function path2(x, y, w, h) {
   const p = new Path2D();
@@ -64,6 +91,57 @@ function sky(g, x0, y0, x1, y1) {
   C(g, PLANET.x, PLANET.y, PLANET.r, '#4a2c22', 0);
   C(g, PLANET.x - 28, PLANET.y - 32, PLANET.r - 34, '#7a4630', 0);
 }
+/* walls and floor, from a { x, y, w, h, f: floor colour, wall } */
+function paintRoom(g, q) {
+  R(g, q.x, q.y, q.w, q.h, 8, q.f, 6);
+  g.save();
+  g.clip(path2(q.x + 3, q.y + 3, q.w - 6, q.h - 6));
+  for (let j = 0; j < 5; j++)
+    for (let i = 0; i < 22; i++) {
+      const x = q.x + i * 70 + (j % 2 ? -35 : 0),
+        y = q.y + 70 + j * 70;
+      if ((i * 7 + j * 3) % 5 === 0) {
+        g.fillStyle = '#00000016';
+        g.fillRect(x, y, 70, 70);
+      }
+      R(g, x, y, 70, 70, 0, null, 2, '#00000030');
+      for (const [a, b] of [
+        [7, 7],
+        [63, 7],
+        [7, 63],
+        [63, 63],
+      ])
+        C(g, x + a, y + b, 1.8, '#ffffff30', 0);
+    }
+  g.fillStyle = q.wall;
+  g.fillRect(q.x, q.y, q.w, 70);
+  g.fillStyle = '#00000030';
+  for (let i = 1; i < q.w / 116; i++) g.fillRect(q.x + i * 116, q.y, 4, 70);
+  g.fillStyle = '#ffffff14';
+  g.fillRect(q.x, q.y, q.w, 12);
+  g.fillStyle = '#0005';
+  g.fillRect(q.x, q.y + 70, q.w, 16);
+  g.fillStyle = INK;
+  g.fillRect(q.x, q.y + 67, q.w, 5);
+  for (let i = 0; i < q.w / 116; i++) {
+    const x = q.x + i * 116 + 14;
+    R(g, x, q.y + 18, 92, 42, 4, '#00000022', 2.5, '#00000055');
+    g.fillStyle = '#ffffff12';
+    g.fillRect(x + 3, q.y + 20, 86, 4);
+    if (i % 3 === 1) {
+      g.fillStyle = '#00000055';
+      for (let k = 0; k < 4; k++) g.fillRect(x + 12, q.y + 29 + k * 7, 68, 3);
+    } else
+      for (const [a, b] of [
+        [8, 26],
+        [84, 26],
+        [8, 52],
+        [84, 52],
+      ])
+        C(g, x + a, q.y + b, 2.2, '#ffffff2e', 0);
+  }
+  g.restore();
+}
 function paintShip() {
   bk = Math.min(sc * dpr, 1.7);
   bg = bg || document.createElement('canvas');
@@ -87,56 +165,7 @@ function paintShip() {
   P(g, `M120 12H1660L2440 130L${W - 12} 380V${H - 12}H120L12 ${H - 120}V120Z`, '#5b6962', 8);
   P(g, `M130 34H1655L2428 152L${W - 34} 390V${H - 34}H130L34 ${H - 130}V130Z`, '#2a3430', 5);
   for (const [x, y] of DOORS) R(g, x - 12, y - 6, 144, 96, 0, '#1d2623', 5);
-  for (const q of ROOMS) {
-    R(g, q.x, q.y, q.w, q.h, 8, q.f, 6);
-    g.save();
-    g.clip(path2(q.x + 3, q.y + 3, q.w - 6, q.h - 6));
-    for (let j = 0; j < 5; j++)
-      for (let i = 0; i < 22; i++) {
-        const x = q.x + i * 70 + (j % 2 ? -35 : 0),
-          y = q.y + 70 + j * 70;
-        if ((i * 7 + j * 3) % 5 === 0) {
-          g.fillStyle = '#00000016';
-          g.fillRect(x, y, 70, 70);
-        }
-        R(g, x, y, 70, 70, 0, null, 2, '#00000030');
-        for (const [a, b] of [
-          [7, 7],
-          [63, 7],
-          [7, 63],
-          [63, 63],
-        ])
-          C(g, x + a, y + b, 1.8, '#ffffff30', 0);
-      }
-    g.fillStyle = q.wall;
-    g.fillRect(q.x, q.y, q.w, 70);
-    g.fillStyle = '#00000030';
-    for (let i = 1; i < q.w / 116; i++) g.fillRect(q.x + i * 116, q.y, 4, 70);
-    g.fillStyle = '#ffffff14';
-    g.fillRect(q.x, q.y, q.w, 12);
-    g.fillStyle = '#0005';
-    g.fillRect(q.x, q.y + 70, q.w, 16);
-    g.fillStyle = INK;
-    g.fillRect(q.x, q.y + 67, q.w, 5);
-    for (let i = 0; i < q.w / 116; i++) {
-      const x = q.x + i * 116 + 14;
-      R(g, x, q.y + 18, 92, 42, 4, '#00000022', 2.5, '#00000055');
-      g.fillStyle = '#ffffff12';
-      g.fillRect(x + 3, q.y + 20, 86, 4);
-      if (i % 3 === 1) {
-        g.fillStyle = '#00000055';
-        for (let k = 0; k < 4; k++) g.fillRect(x + 12, q.y + 29 + k * 7, 68, 3);
-      } else
-        for (const [a, b] of [
-          [8, 26],
-          [84, 26],
-          [8, 52],
-          [84, 52],
-        ])
-          C(g, x + a, q.y + b, 2.2, '#ffffff2e', 0);
-    }
-    g.restore();
-  }
+  for (const q of ROOMS) paintRoom(g, q);
   for (const [x, y] of DOORS) {
     const y1 = y - 4,
       y2 = y + 156;

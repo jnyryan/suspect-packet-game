@@ -14,6 +14,7 @@ function show(html, o = {}) {
   canClose = o.close !== false;
   hush();
   panel.className = o.wide ? 'wide' : '';
+  panel.onkeydown = null;
   panel.innerHTML = (canClose ? '<button id="x" aria-label="Close">×</button>' : '') + html;
   shade.hidden = false;
   panel.scrollTop = 0;
@@ -23,6 +24,9 @@ function show(html, o = {}) {
   panel.focus({ preventScroll: true });
 }
 let tapped = -Infinity; // not 0, or clicks in the first 400 ms after loading are ignored too
+let sprang = -Infinity;
+/* call this when a panel opens by itself or replaces another: whoever was still tapping, or pressing keys, meant the last one */
+const sprung = () => (tapped = sprang = performance.now());
 panel.addEventListener(
   'click',
   (e) => {
@@ -55,7 +59,7 @@ function read() {
   hush();
   try {
     const u = new SpeechSynthesisUtterance(
-      [...panel.querySelectorAll('h2,p,dt,dd,li')].map((e) => e.innerText.trim()).join('. '),
+      [...panel.querySelectorAll('h2,p,dt,dd,li,th,td')].map((e) => e.innerText.trim()).join('. '),
     );
     u.lang = 'en-IE';
     speechSynthesis.speak(u);
@@ -80,6 +84,28 @@ const gearPic = (k, s, dy) =>
     g.scale((s * w) / 112, (s * w) / 112);
     GEAR[k](g, 1, {});
   });
+
+/* start the keyboard on the useful button, and do not let a held Enter press one button after another */
+function keysFor(first) {
+  if (first) $(first).focus({ preventScroll: true });
+  panel.querySelectorAll('button').forEach((b) =>
+    b.addEventListener('keydown', (e) => {
+      if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault();
+    }),
+  );
+}
+/* the arrow keys move between a panel's big answers, whether or not the keyboard is on one yet */
+function choices(sel) {
+  const all = [...panel.querySelectorAll(sel)];
+  panel.onkeydown = (e) => {
+    const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key],
+      on = all.filter((b) => b.isConnected && !b.disabled);
+    if (!d || !on.length) return;
+    e.preventDefault();
+    const i = on.indexOf(document.activeElement);
+    on[i < 0 ? (d > 0 ? 0 : on.length - 1) : (i + d + on.length) % on.length].focus({ preventScroll: true });
+  };
+}
 
 function use(id) {
   if (mode !== 'play') return;
