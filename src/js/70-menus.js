@@ -17,17 +17,17 @@ function title() {
 /* what the two modes mean at a level, from how help fades. `lvl` is a level number, and `hints` says whether the mission has any to give */
 function helpLine(r, op) {
   const lvl = r.lvl;
-  if (lvl <= 3)
+  if (lvl <= 4)
     return op
       ? 'The same job, with more detail. You can skip it if you know it.'
       : 'Short words, one step at a time, and an arrow to the next place. If something is wrong you are told why and can try again.';
   const types = lvl >= TAUGHT.scanner,
-    n = !r.hints || r.hl > 12 ? 0 : r.hl > 9 ? 1 : 2; // a mission with no level gets the most
+    n = !r.hints || r.hl > 14 ? 0 : r.hl > 11 ? 1 : 2; // a mission with no level gets the most
   return op
     ? `${types ? 'Type the commands yourself. ' : ''}One more false lead, no hints.`
     : `${types ? 'Command buttons' : 'Short words'}${['', ' and one hint', ' and two hints'][n]} to help you.`;
 }
-/* every row of the list: the 13 levels of the plan, a built mission where there is one, and what is still to come where there is not */
+/* every row of the list: the missions of the plan, a built mission where there is one, and what is still to come where there is not */
 function planRows() {
   const rows = [],
     ids = Object.keys(MISSIONS),
@@ -43,13 +43,13 @@ function planRows() {
       hl: m.level,
       hints: !!m.hints,
     });
-  for (let n = 1; n <= 13; n++) {
+  for (let n = 1; n <= LEVELS; n++) {
     const here = ids.filter((id) => MISSIONS[id].level === n);
     if (here.length) here.forEach((id) => rows.push(row(n, id, MISSIONS[id])));
     else if (PLAN[n]) rows.push({ n, id: 'n' + n, built: false, lvl: n, hl: n, hints: true, ...PLAN[n] });
   }
   for (const id of ids)
-    if (!(MISSIONS[id].level >= 1 && MISSIONS[id].level <= 13) && !MISSIONS[id].free)
+    if (!(MISSIONS[id].level >= 1 && MISSIONS[id].level <= LEVELS) && !MISSIONS[id].free)
       rows.push(row(0, id, MISSIONS[id]));
   return rows;
 }
@@ -77,13 +77,15 @@ function titleScreen() {
             )
             .join('')}</div>`
         : '',
-    nTxt = sel.n ? `Mission ${sel.n} of 13 · ${GROUPS.find((g) => sel.n >= g[1] && sel.n <= g[2])[0]}` : 'Extra case',
+    nTxt = sel.n
+      ? `Mission ${sel.n} of ${LEVELS} · ${GROUPS.find((g) => sel.n >= g[1] && sel.n <= g[2])[0]}`
+      : 'Extra case',
     rec = sel.built ? record(p, sel.id) : null;
   show(
     `<div id="set"><header class="bar"><div><h1>Suspect Packet</h1><p class="num">Null Signal · Case files</p></div><div class="row" role="group" aria-label="Mode"><button data-m="recruit" aria-pressed="${!pro()}">Recruit</button><button data-m="operator" aria-pressed="${pro()}">Operator</button></div></header>` +
       `<section class="who" aria-label="Your progress"><div class="id"><canvas id="av" aria-hidden="true"></canvas><div><b class="nm">${esc(p.name)}</b><div>${RANKS[rank(p.xp)][1]} · ${pro() ? 'Operator' : 'Recruit'} mode</div><button id="who" class="lnk">Change player or look</button></div></div>` +
-      `<div class="prog"><div class="cnt"><span>Missions cleared</span><b>${done} of 13</b></div><div class="pips" role="img" aria-label="${done} of 13 missions cleared">${Array.from(
-        { length: 13 },
+      `<div class="prog"><div class="cnt"><span>Missions cleared</span><b>${done} of ${LEVELS}</b></div><div class="pips" role="img" aria-label="${done} of ${LEVELS} missions cleared">${Array.from(
+        { length: LEVELS },
         (_, i) => {
           const r = plan.find((x) => x.n === i + 1 && x.built),
             k = r && cleared(p, r) ? 'on' : r === go && r && !all ? 'next' : '';

@@ -33,5 +33,5 @@ MISSIONS.faults = {
       shut();
     },
   },
-  card: () => ({ patch: 'Both found', learned: 'One thing at a time.', last: 'two of them.' }),
+  card: () => ({ badge: 'Both found', learned: 'One thing at a time.', last: 'two of them.' }),
 };
