@@ -370,7 +370,7 @@
     name: 'Two Boxes',
     level: 3,
     line: 'One box is now two. What does each do?',
-    words: ['modem', 'router'],
+    words: ['modem', 'router', 'ISP router'],
     place: 'cargo',
     night: 0.1,
     places: {
@@ -463,8 +463,8 @@
               ['Start with the boxes.', 'Everything on board plugs into one of them.'],
             ),
             send: [
-              'The shuttle has both of these,',
-              'squashed into one box. So do most homes.',
+              'The shuttle’s gateway is both of these in one.',
+              'Some call it an ISP router, or just the router.',
               both('Now try the helm.', 'Now the helm. Two messages.'),
             ],
             modem: ['Go on, turn the modem off.', 'That is what tests are for.'],
@@ -511,10 +511,10 @@
     card: () => ({
       badge: 'Two boxes',
       learned: both(
-        'The <b>router</b> joins your own devices together and passes messages in and out. The <b>modem</b> joins them to the line outside. In many homes, one box does both jobs.',
-        'The <b>router</b> joins your own devices together and decides which messages go outside. The <b>modem</b> translates for the outside line. In many homes one box does both jobs.',
+        'The <b>router</b> joins your own devices together and passes messages in and out. The <b>modem</b> joins them to the line outside. In many homes one box does both jobs: a <b>gateway</b>. People also call it an <b>ISP router</b> (ISP means your internet company), or just “the router”.',
+        'The <b>router</b> joins your own devices together and decides which messages go outside. The <b>modem</b> translates for the outside line. In many homes one box does both jobs: a <b>gateway</b>, also called an <b>ISP router</b> (the one your internet company gives you) or just “the router”.',
       ),
-      own: 'A home router has more than one machine inside it. The row of LAN sockets is a machine of its own, and mission 7 is about it.',
+      own: 'Some boxes from an internet company are only a router, with the modem separate. And a home router has more than one machine inside it. The row of LAN sockets is a machine of its own, and mission 7 is about it.',
       home: 'With a parent, find where the internet comes into your home. Is it one box or two? Look, but do not unplug: someone may be using it.',
     }),
   };

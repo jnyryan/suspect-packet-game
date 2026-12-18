@@ -170,7 +170,15 @@ Object.assign(PLACES, {
     view: [2628, 742, 3250, 1216], // the camera shows all of this at once and stays put
     things: {
       pilot: { name: 'pilot computer', x: 2764, y: 1000, hw: 46, kind: 'spot' },
-      box: { name: 'box', x: BOX.x, y: BOX.y, hw: 74, kind: 'spot' },
+      box: {
+        name: 'gateway',
+        x: BOX.x,
+        y: BOX.y,
+        hw: 74,
+        kind: 'spot',
+        // what is inside, once mission 3 has named the two halves
+        sub: () => (mission().free || record(me(), 'boxes').plays ? 'modem + router' : ''),
+      },
       cargo: { name: 'cargo computer', x: 3092, y: 1000, hw: 46, kind: 'spot' },
       desk: { name: 'table', x: DESK.x, y: DESK.y, hw: 58, kind: 'spot', ay: 38 },
       hatch: { name: 'door', x: 2692, y: 1072, hw: 16, kind: 'spot', flat: 1 },
