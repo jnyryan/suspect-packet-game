@@ -2,7 +2,7 @@
 
 The plan for Null Signal: 15 missions on three ships. It says what each mission teaches, in what order, and how it plays.
 
-**This is mostly a plan, not a description of the game.** Steps 2 to 5 are built: the game uses these numbers, missions 1 and 2 are on the shuttle, 3 to 6 on the cargo ship, and the menus are the new ones. The table in [What changes](#what-changes-old-number-and-new) says which parts are built. Missions 1 to 6 are written out here in enough detail to build from. The rest have about half a page each.
+**This is mostly a plan, not a description of the game.** Steps 2 to 5 are built, and step 6 has begun: the game uses these numbers, missions 1 and 2 are on the shuttle, 3 to 6 on the cargo ship, 7, 8 and 11 on the Star Cruiser, and the menus are the new ones. The table in [What changes](#what-changes-old-number-and-new) says which parts are built. Missions 1 to 8 are written out here in enough detail to build from. The rest have about half a page each.
 
 | To find out | Read |
 | --- | --- |
@@ -68,8 +68,8 @@ Every mission except Stolen Address changes its number, its ship, or both. **The
 | 3 | 4 | No Strings | `strings` | Cargo ship (was Star Cruiser) | Built on the cargo ship |
 | 4 | 5 | Plug It In | `plug` | Cargo ship (was Star Cruiser) | Built on the cargo ship |
 | | 6 | Autopilot Offline | `autopilot` | Cargo ship | Built |
-| 5 | 7 | The Sorting Room | Chosen when it is built | Star Cruiser | Not built |
-| 6 | 8 | Noisy Neighbours | Chosen when it is built | Star Cruiser | Not built |
+| 5 | 7 | The Sorting Room | `sorting` | Star Cruiser | Built |
+| 6 | 8 | Noisy Neighbours | `noisy` | Star Cruiser | Built |
 | 7 | 9 | House Numbers | Chosen when it is built | Star Cruiser | Not built |
 | 8 | 10 | Take a Ticket | Chosen when it is built | Star Cruiser | Not built |
 | 9 | 11 | Stolen Address | `stolen` | Star Cruiser | Built, numbered 11 |
@@ -97,7 +97,7 @@ Each step is built on its own branch, gets its own pull request, and leaves a ga
 | 3 | **The cargo ship.** The ship itself, and missions 3 to 5 moved to it | Missions 1 to 5 play in order, on two ships. **Built** |
 | 4 | **Autopilot Offline.** Mission 6 | Patch can fly the killbots to the Star Cruiser. **Built** |
 | 5 | **The new menus.** Start page, New game, ship page, up to four saves | A child can start, stop and come back, and no old save is lost. **Built** |
-| 6 | **The Star Cruiser missions.** 7 to 10, then 12 to 15 | All 15 missions play |
+| 6 | **The Star Cruiser missions.** 7 to 10, then 12 to 15 | All 15 missions play. **7 and 8 are built** |
 
 What each step has to watch for:
 
@@ -1041,6 +1041,12 @@ Ledger's Recruit line says “settings”, so it only shows after the word has b
 - Spool swaps the cable only when asked, and only after the first Go. The cable keeps its colour.
 - While it flies, the view reaches further forward and the Star Cruiser comes in from ahead of the nose, facing the cargo ship, rather than in the window, which is too small to see it in. Juno's call and Crumb's line are a panel with a Dock button, as well as in the chat.
 
+**Step 6a, missions 7 and 8** (built)
+
+- A mission can move a thing on the big ship by giving its id again in `things()`, and lay cables of its own with `cables()` and `via()`. Everything goes back where it was for the next mission.
+- Null only watches in both: no alert, and the last line of the win card is signed Null.
+- The ship's own switch panel and hub say “message” until mission 9 and leave out addresses, and the MAC note waits for mission 10.
+
 ---
 
 # The Star Cruiser missions
@@ -1053,7 +1059,7 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 
 **New:** why a big network needs a switch, what a switch does, and asking what the broken things share. **Place:** the rec deck and the server bay. **Crew:** Spool and Latch. Patch's first time on board the Star Cruiser.
 
-- **To settle first.** The games console is on the Wi-Fi now, so it would not go quiet with the rec deck's small switch. Give it a cable for this mission, or use another device.
+- **Settled.** The games console has a cable for this mission, into the small switch, and so do the wall screen and the field laptop, which sits on the rec deck for games night.
 - **On arrival.** The crew use the welcome lines Welcome Aboard had on the big ship, before it moved to the shuttle. Juno, if you try the captain's chair: “That is my chair.”
 
   | Who | Recruit | Operator |
@@ -1065,21 +1071,22 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
   | Crumb | I did not scratch that laptop. It came like that. | If anything here is broken, it was like that when I got here. |
   | Vega | Welcome aboard, {name}. I am Vega, the ship’s AI. Ask me anything. Except about the airlock. | Same |
 
-  They were written for a first walk to the barracks with a laptop, so change what no longer fits.
-- **Why a switch?** A short first puzzle. Spool has the cargo ship's router on the bench, with three LAN sockets, and a whole armful of cables to plug in. After three there is nowhere to put the next one. “A router only has a few sockets. So we use one of these.” The switch has a socket for everybody, and one cable from it goes to the router.
+  In the game they are changed to fit games night: Patch comes across from the shuttle dock, and nobody sends anybody to a desk.
+- **Why a switch?** A short first puzzle, with Spool in the server bay. Spool has the cargo ship's router on the bench, with three LAN sockets, and a whole armful of cables to plug in. After three there is nowhere to put the next one. “A router only has a few sockets. So we use one of these.” The switch has a socket for everybody, and one cable from it goes to the router.
 - **Symptom.** It is games night, and the whole rec deck goes quiet at the same moment: wall screen, games console, and the field laptop somebody borrowed. Every other room is fine.
 - **Suspects.** The games console, the main switch in the server bay, the small switch on the rec deck.
 - **Culprit.** The small switch. Its power lead has come out.
-- **The clue that proves it.** “All three dead devices plug into the small switch, and it has no lights.”
+- **The clue that proves it.** “All three quiet devices plug into the small switch, and it has no lights.” Pip saves it once Patch has answered “What do they share?” and looked at the small switch.
+- **Before the debrief.** Juno wants Spool's puzzle and the sorting done too, as well as the proof.
 - **False lead.** Latch blames the console, because it was the loudest. Operators also hear that all three devices use the router. So does everything that still works, and that rules it out.
-- **Main puzzle.** First, be the main switch: sort messages down the right cable by the name on the front. This is the existing game in `61-switch.js` with names instead of numbers. Then “What do they share?”: pick from same room, same switch, same router, same kind of cable. The answer has to be shared by every broken device and by no working one. “Same room” is the trap: Pip is in that room too, on the Wi-Fi, and Pip is fine.
+- **Main puzzle.** First, be the main switch: sort messages down the right cable by the name on the front. This is the existing game in `61-switch.js` with names instead of numbers. Messages for the rec deck come back with nothing, which is the first hint. Then “What do they share?”, a button in the panel of any quiet device: pick from same room, same switch, same router, same kind of cable. The answer has to be shared by every broken device and by no working one. “Same room” is the trap: Pip is in that room too, on the Wi-Fi, and Pip is fine.
 - **Tool.** Following cables by eye. “What if it was a hub?” moves here as an optional extra, with its text reworded to avoid addresses.
 - **The reveal.** After the fix and before the win card, Spool opens up the box from the shuttle: a modem, a router and the radio for the Wi-Fi, all in one case. And behind the sockets marked LAN is a small switch. “You have had one of these all along.”
   - Recruit: “See the sockets marked LAN? Behind them is a little **switch**.”
   - Operator: “The row of LAN sockets is a small **switch**, built in. That is how two computers on the shuttle could swap messages. The Star Cruiser needs a bigger one, so it has a box of its own.”
 - **Own up.** Our switch sorts by name. A real one uses a name each device is given in the factory, which comes in mission 10. You can also add a switch at home, when the box runs out of sockets.
 - **To build.** As drawn, every device runs to one switch, so no fault could silence a single room. For this mission only, Spool has put a small second switch on the rec deck for games night. Each device still has its own cable into it, so the rule about shared lines holds. The one cable between the two switches is how real networks do it. The reveal needs a drawing of a home box, open and from the back.
-- **On replay.** Which room has the small switch, and whether the fault is its power or the cable between the switches.
+- **On replay.** Whether the fault is its power or the cable between the switches, and whether Latch blames the console or the wall screen. The small switch stays on the rec deck: no other room has three devices to share one.
 - **Field mission.** With a parent, look at the sockets on the back of your internet box. How many are there for your own devices? How many are in use? Look, but do not unplug.
 
 ## Mission 8: Noisy Neighbours
@@ -1092,11 +1099,11 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 - **Culprit.** The microwave. Somebody moved the access point into the mess so the film would play better, right beside it.
 - **The clue that proves it.** “Microwave on: half the messages go missing. Microwave off: none.”
 - **False lead.** Flat batteries, says Beacon, but the killbots show 90%. The bars are the interesting part: they stay high while messages fail. The signal is strong, but the noise is louder.
-- **Main puzzle.** Placing the access point. Four spots, each with a live view of where the signal and the noise reach: the mess shelf (beside the microwave), behind the fridge (metal in the way), the rec deck (too far from the killbots), the cargo bay wall. The cargo bay wall wins, which is where the ship has it on every other mission.
-- **Tool.** The signal meter from mission 4, with a second needle for noise.
+- **Main puzzle.** Placing the access point, as the fix once Juno has heard the proof. First Patch tests the Wi-Fi from the tablet with the microwave on and off. Four spots, each with a live view of where the signal and the noise reach: the mess shelf (beside the microwave), behind the fridge (metal in the way), the rec deck (too far from the killbots), the cargo bay wall. The cargo bay wall wins, which is where the ship has it on every other mission.
+- **Tool.** The signal meter from mission 4, with a line for noise under the bars: Quiet, Some or Loud.
 - **A planted clue.** Beacon mentions that the Wi-Fi password was changed to something easy for the visitors. Nobody comments. See mission 13.
 - **Own up.** Microwave ovens and a lot of Wi-Fi share the same radio frequencies, around 2.4 GHz. The leak is tiny and safe for people, but loud to a radio. Most Wi-Fi can also use 5 GHz, well away from the microwave, and at home that is often the easiest fix.
-- **On replay.** The noisy thing is the microwave or an old cordless baby monitor for the ship's cat. Its position changes, and so does the best spot.
+- **On replay.** The noisy thing is the microwave or an old cordless baby monitor, which Crumb uses to listen to killbot 5 snoring. It stays in the mess, so the best spot is always the cargo bay wall.
 - **Field mission.** With a parent, look at where your internet box lives. Is it in the open, or behind a TV or inside a cupboard? Is the microwave close by?
 
 ## Mission 9: House Numbers
