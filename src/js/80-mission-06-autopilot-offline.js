@@ -12,9 +12,9 @@
     /* what a setting says on the screen */
     value = (k, id) =>
       k === 'cable' ? (id === 'chelm' ? 'Cable to the router' : 'Cable from the router') : `Wi-Fi: ${netName(k)}`,
-    later = (f, ms) => {
+    later = (f, ms, keep) => {
       const game = S; // the player may have gone back to base by then
-      setTimeout(() => S === game && f(), still ? Math.min(ms, 500) : ms);
+      setTimeout(() => S === game && f(), still && !keep ? Math.min(ms, 500) : ms); // `keep`: time to look, even standing still
     };
 
   /* An order from the helm, to 'autopilot' or 'cargo': the way it goes, as far as it gets, how many legs at each end are radio,
@@ -357,8 +357,12 @@
       { close: false },
     );
     faces();
-    const ok = $('#ok');
-    ok.hidden = true;
+    const ok = $('#ok'),
+      ready = (on) => {
+        ok.disabled = !on; // kept in its place, so that the panel never changes height
+        ok.style.visibility = on ? '' : 'hidden';
+      };
+    ready(false);
     ok.onclick = () => {
       canClose = true;
       shut();
@@ -378,7 +382,7 @@
         tell(yes[k]);
         sfx.up();
         panel.querySelectorAll('[data-set]').forEach((e) => (e.disabled = e !== b));
-        ok.hidden = false;
+        ready(true);
         sprung();
         ok.focus({ preventScroll: true });
       };
@@ -388,6 +392,7 @@
   }
 
   /* ---- away it goes: the engines to full, the stars streaming past, and the Star Cruiser ahead ---- */
+  const AHEAD = { x: CX + 1820, y: 560 }; // between the nose and the Star Cruiser
   function fly(again) {
     S.flying = 1;
     taskDone('fly');
@@ -395,15 +400,15 @@
     mode = 'watch';
     near = null;
     useBtn();
-    focus = { x: CX + 1700, y: 560 }; // where the camera follows the player, look ahead
     sfx.up();
-    say('beacon', both('We are moving!', 'And we are moving.'));
-    later(dock, again ? 1500 : 5000);
+    if (!again) say('beacon', both('We are moving!', 'And we are moving.'));
+    focus = AHEAD; // after say(), which would turn the camera to Beacon. On a phone, where the camera follows, look ahead
+    later(dock, again ? 1500 : still ? 3500 : 5000, true);
   }
   function dock() {
     const line = 'Cargo ship, this is Commander Juno on the Star Cruiser. You are clear to dock. Bring my killbots.';
     settle();
-    focus = { x: CX + 1700, y: 560 };
+    focus = AHEAD;
     if (!S.chat.some((m) => m.text === line)) {
       msg('juno', line);
       msg('crumb', 'My killbots, they said.');
@@ -437,7 +442,7 @@
         net = first ? 'other' : pick(['other', 'karaoke']);
       return {
         x: CX + 1232,
-        y: 690,
+        y: 700, // in the cockpit, just out of Spool's reach
         dir: 1,
         c: { culprit, net },
         set: { autopilot: culprit === 'aset' ? net : 'cable', chelm: culprit === 'hset' ? net : 'cable' },
@@ -448,7 +453,7 @@
     places: {
       beacon: [CX + 1370, 640],
       spool: [CX + 1250, 610],
-      crumb: [CX + 900, 560],
+      crumb: [CX + 980, 545], // where he stood in No Strings
       ledger: [CX + 700, 590],
     },
     open() {
@@ -483,12 +488,19 @@
     action: (id) =>
       ({
         chelm: 'Use the helm',
-        autopilot: 'Open its screen',
+        autopilot: S.tasks.go ? 'Open its screen' : 'Look at the autopilot',
         spool: S.tasks.go && !S.swapped && !S.tasks.right ? 'Ask for a new cable' : '',
       })[id] || undefined,
     use(id) {
       if (id === 'chelm') helmPanel();
-      else if (id === 'autopilot') screenPanel('autopilot');
+      else if (id === 'autopilot' && !S.tasks.go) {
+        // nothing to see until it has had an order
+        show(
+          `${head('Autopilot')}<p class="tip">${both('Asleep until it gets an order. Press Go at the helm first.', 'Asleep. It wakes up when the helm sends it an order. Press Go first.')}</p>${OK()}`,
+        );
+        gearPic('autopilot', 0.8, 48);
+        $('#ok').onclick = shut;
+      } else if (id === 'autopilot') screenPanel('autopilot');
       else if (id === 'spool' && S.tasks.go && !S.swapped && !S.tasks.right) swapPanel();
       else if (id === 'cargo') {
         show(
