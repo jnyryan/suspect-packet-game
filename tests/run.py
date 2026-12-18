@@ -307,7 +307,7 @@ def keyboard(browser):
 
 def prompts(browser):
     """Whatever is in reach has a prompt over it that says what you can do. It stays clear of the boxes, and can be pressed."""
-    for (name, (w, h)), mission in share([*zip(SIZES.items(), itertools.cycle(['stolen', 'welcome'])), *((z, m) for m in ['orders', 'boxes', 'strings', 'plug'] for z in SIZES.items())]):
+    for (name, (w, h)), mission in share([*zip(SIZES.items(), itertools.cycle(['stolen', 'welcome'])), *((z, m) for m in ['orders', 'boxes', 'strings', 'plug', 'autopilot'] for z in SIZES.items())]):
         touch = name != 'laptop'
         g = Game(browser, f'prompts-{name}-{mission}', w, h, touch, mission=mission)
         box = lambda: g.pg.evaluate('suspectPacket.hint?.box')
@@ -1522,7 +1522,7 @@ def strings(browser):
         s = g.state()
         want = [['Cargo Ship Locked', bars(heard(s['x'], s['y']))], ['not_null No lock', bars(heard(s['x'], s['y'], (CX + 1700, 840), 1, 140))],
                 ['K3 karaoke Locked', bars(heard(s['x'], s['y'], (CX + 810, 700), 0, 92))]]
-        assert nets == want and want[0][1] == 4 and want[1][1] == want[2][1] == 2, (nets, want)
+        assert nets == want and want[0][1] == want[1][1] == 4 and want[2][1] == 2, (nets, want)  # Null's radio is loud
         g.wait(450)
         g.shot('05-networks')
         tall = height()
@@ -2169,7 +2169,7 @@ def plug(browser):
         g.press('#ok') if touch else (g.pg.focus('#ok'), kb.press('Enter'))
         g.wait(300)
         things = g.pg.evaluate('Object.keys(suspectPacket.things)')
-        assert g.state()['mission'] == 'stolen' and 'attack' in g.text() and 'bench' not in things and 'crouter' not in things
+        assert g.state()['mission'] == 'autopilot' and 'Beacon' in g.text() and 'bench' not in things and 'crouter' in things
         g.done()
 
 
@@ -2506,6 +2506,497 @@ def swaps(browser):
         g.done()
 
 
+# Mission 6: where Null's network and killbot 3's karaoke machine are, as in CARGO_NETS (36-cargo-ship.js), and where each radio listens
+NETS = {'other': ('not_null', (CX + 1700, 840), 1, 140), 'karaoke': ('K3 karaoke', (CX + 810, 700), 0, 92)}
+RADIO = {'autopilot': (CX + 1490, 380), 'chelm': (CX + 1530, 640)}
+COUNT = ['No bars', 'One bar', 'Two bars', 'Three bars', 'Four bars']
+OWNER = {'aset': 'autopilot', 'hset': 'chelm'}
+WEAK = {'helm': 'the router work|did not get it either', 'hok': 'set right', 'aok': 'set right', 'cable': 'not the cable',
+        'crumb': 'Bumping a cable', 'ledger': 'Old is not the same', 'bars': 'from whom?'}
+
+
+def shown_bars(where, net):
+    """How many bars a radio at `where` hears from a network, as the screens must say."""
+    name, at, walls, power = NETS[net]
+    return bars(heard(*RADIO[where], at, walls, power))
+
+
+def all_lit(g):
+    """Every link light on the screen is lit. A lamp is looked at a few times, in case something was passing in front of it."""
+    for _ in range(6):
+        if all(lights(g).values()):
+            return True
+        g.wait(250)
+    return False
+
+
+def until(g, js, ms=25000):
+    g.pg.wait_for_function(js, timeout=ms)
+    g.wait(450)  # taps are ignored for 400 ms after a panel opens
+
+
+def autopilot(browser):
+    """Mission 6 from the opening panel to the win card: both modes, five sizes, with a finger, a mouse, taps or keys alone. Things tried
+    too early, the three tests, wrong calls and weak proof, Null's choices tried first, then the cable or our own Wi-Fi, and the flight."""
+    for size, mode, how, still, wrong, choose in share([
+            ('tablet', 'recruit', 'finger', False, True, 'cable'), ('tablet', 'operator', 'taps', False, False, 'ship'),
+            ('laptop', 'recruit', 'keys', False, False, 'ship'), ('laptop', 'operator', 'mouse', True, True, 'cable'),
+            ('upright', 'recruit', 'taps', True, False, 'cable'), ('upright', 'operator', 'keys', False, True, 'cable'),
+            ('phone', 'recruit', 'finger', False, True, 'ship'), ('phone', 'operator', 'taps', True, False, 'cable'),
+            ('pane', 'recruit', 'mouse', False, False, 'cable'), ('pane', 'operator', 'finger', False, True, 'ship')]):
+        touch, easy = how in ('finger', 'taps'), mode == 'recruit'
+        g = Game(browser, f'autopilot-{size}-{mode}', *SIZES[size], touch, mode, start=False, still=still, spy=SPY)
+        kb, go = g.pg.keyboard, Bench(g, how).go
+
+        def meet(who):
+            """Crumb and Ledger are close to the killbots here, so somebody at the keys stands just so and presses E"""
+            if touch:
+                return board(g, who, touch)
+            g.put(CX + {'crumb': 980, 'ledger': 700}[who], {'crumb': 570, 'ledger': 600}[who])
+            g.wait(300)
+            assert g.pg.evaluate('suspectPacket.near') == who, g.pg.evaluate('suspectPacket.near')
+            kb.press('e')
+            until(g, "suspectPacket.mode === 'panel'", 9000)
+        todo = lambda: [(li.get_attribute('class') == 'done') for li in g.pg.query_selector_all('#list li')]
+        shut = lambda: (g.wait(450), g.press('#ok') if touch else kb.press('e'), g.wait(150))
+        clues = lambda: g.state()['clues']
+        alert = lambda: g.pg.evaluate('suspectPacket.alert')
+        height = lambda: g.pg.evaluate("document.querySelector('#panel').getBoundingClientRect().height")
+
+        g.press(f'[data-m={mode}]')
+        g.pg.focus('[data-mission=autopilot]')
+        kb.press('Enter')
+        assert 'Autopilot Offline' in g.text('.page h2') and g.pg.locator('#play').count() == 1
+        g.press('#play') if touch else (g.pg.focus('#play'), kb.press('Enter'))
+        g.wait(450)
+        g.shot('01-opening')
+        assert ('Ready to go' if easy else 'Ready when it is') in g.text() and 'Beacon' in g.text() and 'Null' not in g.text()
+        g.press('[data-remind]') if touch else (g.pg.focus('[data-remind]'), kb.press('Enter'))
+        g.wait(100)
+        assert all(w in g.text() for w in ('Router', 'Link light', 'Wi-Fi', 'Swap test'))
+        shut()
+        s = g.state()
+        assert s['c'] == {'culprit': 'aset', 'net': 'other'} and s['set'] == {'autopilot': 'other', 'chelm': 'cable'}, 'the first play is always the same'
+        assert todo() == [False] * 5 and not alert(), 'the red alert waits for the first Go'
+        g.wait(600)
+        g.shot('02-cockpit')
+        assert all_lit(g), f'every link light is on, {lights(g)}'
+
+        # too early: the autopilot is asleep, Beacon wants Go pressed, Spool has nothing to swap yet
+        for thing, says in [('autopilot', 'Press Go'), ('beacon', 'Still to do: press Go at the helm'), ('spool', 'Press Go first')]:
+            board(g, thing, touch)
+            assert says in g.text() and 'not_null' not in g.text() and not g.pg.query_selector('[data-s]'), (thing, g.text())
+            shut()
+
+        # Go: the order gets to the autopilot's socket, and sits there
+        board(g, 'chelm', touch)
+        assert g.pg.locator('#send').count() == 0, 'one thing to do at first'
+        go('#go')
+        until(g, "suspectPacket.state.tasks.go && suspectPacket.mode === 'play'")
+        g.shot('03-going-somewhere')
+        feed = g.text('#feed')
+        assert '???' in feed and 'going somewhere?' in feed and 'Who is that?' in feed and 'Null' not in feed, feed
+        assert alert() and todo() == [True, False, False, False, False]
+        assert 'Waiting' in '\n'.join(g.pg.evaluate('[...seen]')), 'the autopilot’s own screen'
+
+        # test 1: the helm sends a message to the cargo computer, through the router
+        board(g, 'chelm', touch)
+        go('#send')
+        until(g, "suspectPacket.mode === 'panel' && !!document.querySelector('#send')")
+        assert ('It got there' if easy else 'Delivered') in g.text() and 'Got a message' in g.text() and 'helm' in clues()
+        go('#look')
+        assert 'The helm’s screen' in g.text() and 'Cable to the router' in g.text() and 'Not in use' in g.text()
+        go('[data-line=how]')
+        assert 'That is right' in g.text('#log') and 'hok' in clues()
+        shut()
+
+        # test 2: Spool swaps the autopilot's cable. Its light goes off, then on again, and Go still does nothing
+        board(g, 'spool', touch)
+        assert 'swap' in g.text().lower()
+        go('#swap')
+        assert g.state()['pulled'] == {'autopilot': 1}
+        until(g, "suspectPacket.state.swapped && suspectPacket.mode === 'play'", 9000)
+        assert g.state()['pulled'] == {} and all_lit(g), lights(g)
+        board(g, 'chelm', touch)
+        go('#go')
+        until(g, "suspectPacket.state.clues.includes('cable') && suspectPacket.mode === 'play'")
+        assert 'New cable, and still nothing' in g.text('#feed')
+        for who in ['crumb'] + ([] if easy else ['ledger']):
+            meet(who)
+            assert who in clues()
+            shut()
+        if easy:
+            meet('ledger')
+            assert 'settings' in g.text() and 'ledger' not in clues()
+            shut()
+
+        # test 3: the autopilot's screen. Every line can be tapped, and one is wrong
+        board(g, 'autopilot', touch)
+        assert 'The autopilot’s screen' in g.text() and 'Wi-Fi: not_null' in g.text() and ('Speed' in g.text()) != easy
+        assert COUNT[shown_bars('autopilot', 'other')] == 'Four bars' and 'Four bars' in g.text()
+        tall = height()
+        for line, says in [('power', 'That is fine'), ('link', 'awake at the other end'), ('signal', 'But who from?')]:
+            go(f'[data-line={line}]')
+            assert says in g.text('#log') and height() == tall, (line, g.text('#log'))
+        assert 'bars' in clues() and 'aset' not in clues() and not g.state()['tasks']['find']
+        g.shot('04-screen')
+        go('[data-line=how]')
+        assert 'setting' in g.text('#log') and height() == tall and 'aset' in clues() and g.state()['tasks']['find']
+        assert 'hi. i’m null. i changed one setting' in g.text('#feed')
+        g.shot('05-found')
+        shut()
+        assert todo() == [True, True, False, False, False] and alert()
+
+        # Beacon hears it
+        board(g, 'beacon', touch)
+        g.pg.wait_for_selector('[data-s]', timeout=9000)
+        g.wait(450)
+        g.shot('06-debrief')
+        assert [c.strip() for c in g.pg.locator('[data-s]').all_inner_texts()] == \
+            ['Autopilot’s cable', 'Router', 'Autopilot’s setting', *([] if easy else ['Helm'])]
+        if wrong:
+            go('[data-s=apcable]' if easy else '[data-s=chelm]')
+            go('[data-c="cable"]')
+            go('#acc')
+            g.shot('07-wrong-call')
+            assert 'It wasn’t the' in g.text() and ('Spool put a new one in' if easy else 'The helm sent it') in g.text() and g.state()['wrong'] == 1
+            assert re.search('wrong one|are you even looking|so close', g.text()), 'Null has something to say'
+            g.wait(450)
+            g.press('#ok') if touch else (g.pg.focus('#ok'), kb.press('Enter'))  # the shared panel, as in Plug It In
+        go('[data-s=aset]')
+        for c in clues():
+            if c == 'aset':
+                continue
+            go(f'[data-c="{c}"]')
+            go('#acc')
+            assert re.search(WEAK[c], g.text('#log')), (c, g.text('#log'))
+        assert g.state()['wrong'] == wrong, 'weak proof is not a wrong call'
+        go('[data-c="aset"]')
+        go('#acc')
+        g.wait(450)
+        g.shot('08-confirmed')
+        assert 'Confirmed: the autopilot’s setting' in g.text() and 'not_null' in g.text() and 'Crumb is in the clear' in g.text()
+        g.wait(450)
+        g.press('#ok') if touch else (g.pg.focus('#ok'), kb.press('Enter'))  # as in Plug It In
+        g.wait(200)
+        assert todo()[2], 'Beacon has been told'
+
+        # put it right: Null's choices are refused
+        g.wait(450)
+        tall = height()
+        assert g.pg.is_disabled('#ok') and g.pg.locator('#x').count() == 0, 'nothing to close until it is right'
+        go('[data-set=other]')
+        assert 'Null’s choice' in g.text('#log')
+        go('[data-set=karaoke]')
+        assert 'killbot 3 singing' in g.text('#log') and g.state()['set']['autopilot'] == 'other' and alert()
+        go(f'[data-set={choose}]')
+        assert ('It can hear us!' if choose == 'cable' else 'That works too') in g.text('#log') and height() == tall
+        assert g.state()['set']['autopilot'] == choose and not alert(), 'the red alert stops'
+        g.shot('09-right')
+        go('#ok')
+        g.wait(200)
+        assert todo() == [True, True, True, True, False]
+        board(g, 'beacon', touch)
+        assert 'Still to do: press Go' in g.text() and not g.pg.query_selector('[data-s]')
+        shut()
+
+        # Go, and away
+        board(g, 'chelm', touch)
+        assert g.pg.locator('#send').count() == 0
+        go('#go')
+        g.pg.wait_for_function('suspectPacket.state.flying', timeout=20000)
+        g.wait(2500)
+        g.shot('10-flying')
+        assert 'moving' in g.text('#feed') and g.mode() == 'watch'
+        until(g, "suspectPacket.mode === 'panel'", 20000)
+        g.shot('11-clear-to-dock')
+        assert 'clear to dock' in g.text() and 'killbots, they said' in g.text() and 'Commander Juno' in g.text('#feed')
+        go('#ok')
+        g.pg.wait_for_selector('.medals', timeout=12000)
+        g.wait(200)
+        g.shot('12-win')
+        won, s = g.text(), g.state()
+        assert 'Back on course' in won and ('Missed: clean call' in won) == wrong and 'No hints' in won and 'Own up' in won
+        assert ('somebody else’s Wi-Fi' if easy else 'look at the settings') in won and 'Field mission' in won
+        assert 'fine. fly. i will find something else to press.' in won and 'unknown' not in won
+        assert s['phase'] == 'won' and s['flying'] and s['tasks']['fly']
+        words(g, 6, 'not_null', 'Waiting', 'setting', 'Commander Juno', 'Autopilot’s setting', 'Four bars')
+        assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
+        me = g.saved()['slots'][0]
+        assert me['done']['autopilot']['plays'] == 1 and me['xp'] == (200 if easy else 250) - 50 * wrong, me['xp']
+        print(f"     autopilot {size} {mode} {how}: {s['time']:.0f} s on the clock")
+        assert g.text('#ok') == 'Next mission'
+        g.press('#ok') if touch else (g.pg.focus('#ok'), kb.press('Enter'))
+        g.wait(300)
+        assert g.state()['mission'] == 'stolen' and not g.state().get('flying')
+        g.done()
+
+
+def reach(g, thing):
+    """Use something, and wait until a tap in its panel counts."""
+    t = g.pg.evaluate(f'suspectPacket.things.{thing}')
+    g.put(t['x'], t['y'] + (t.get('ay') or (10 if t['kind'] == 'bot' else 40)))
+    g.pg.wait_for_selector('#use:visible', timeout=9000)  # not while somebody is still talking over the ship
+    g.press('#use')
+    g.wait(450)
+
+
+
+def settings(browser):
+    """Mission 6 played again: the wrong setting on the autopilot or the helm, set to Null's network or killbot 3's. Solved from what the
+    player can read, and every line has to be true of this case. Then every case is dealt in turn to somebody who has played before."""
+    CASES = [('aset', 'karaoke', 'recruit', 'cable'), ('hset', 'other', 'operator', 'cable'), ('hset', 'karaoke', 'recruit', 'ship'),
+             ('aset', 'other', 'operator', 'ship')]
+    for culprit, net, mode, choose in share(CASES):
+        easy, dev, name = mode == 'recruit', OWNER[culprit], NETS[net][0]
+        other = 'chelm' if dev == 'autopilot' else 'autopilot'
+        g = Game(browser, f'settings-{culprit}-{net}', 1180, 820, True, mode, start=False, spy=SPY)
+        g.load(f"""localStorage.setItem('suspect-packet-null-v1', JSON.stringify({{slot:0, sound:false, timer:true, read:false, slots:[{{name:'Raven',
+            color:3, gear:3, mode:'{mode}', xp:900, done:{{autopilot:{{best:400, plays:1}}}}}}, {{name:'Bo', color:4, gear:2, mode:'recruit', xp:0, done:{{}}}}]}}))""")
+        g.press('[data-mission=autopilot]')
+        g.start()
+        g.pg.evaluate(f"""Object.assign(suspectPacket.state.c, {{culprit: '{culprit}', net: '{net}'}});
+            suspectPacket.state.set = {{autopilot: '{net if dev == 'autopilot' else 'cable'}', chelm: '{net if dev == 'chelm' else 'cable'}'}}""")
+        g.resume()
+        reach(g, 'chelm')
+        g.press('#go')
+        until(g, "suspectPacket.state.tasks.go && suspectPacket.mode === 'play'")
+        assert 'going somewhere?' in g.text('#feed')
+        reach(g, 'chelm')
+        g.press('#send')
+        until(g, "suspectPacket.mode === 'panel' && !!document.querySelector('#send')")
+        assert ('never' in g.text().lower()) == (dev == 'chelm') and 'helm' in g.state()['clues']
+        g.shot('1-helm')
+        g.close()
+        for where in [other, dev]:  # the screen that is right, then the one that is wrong
+            if where == 'chelm':
+                reach(g, 'chelm')
+                g.press('#look')
+            else:
+                reach(g, 'autopilot')
+            g.wait(450)
+            text = g.text()
+            if where == other:
+                assert 'Cable' in text and 'Not in use' in text and name not in text, text
+                g.press('[data-line=how]')
+                assert 'That is right' in g.text('#log')
+            else:
+                n = shown_bars(dev, net)
+                assert f'Wi-Fi: {name}' in text and COUNT[n] in text, (text, n)
+                g.press('[data-line=signal]')
+                assert ('A strong signal' if n >= 3 else f'{COUNT[n]}. And who from?') in g.text('#log')
+                g.press('[data-line=how]')
+                assert 'setting' in g.text('#log') and culprit in g.state()['clues']
+                g.shot('2-found')
+            g.close()
+        reach(g, 'spool')
+        g.press('#swap')
+        until(g, "suspectPacket.state.swapped && suspectPacket.mode === 'play'", 9000)
+        reach(g, 'chelm')
+        g.press('#go')
+        until(g, "suspectPacket.state.clues.includes('cable') && suspectPacket.mode === 'play'")
+        reach(g, 'crumb')
+        g.close()
+        reach(g, 'beacon')
+        g.wait(450)
+        assert [c.strip() for c in g.pg.locator('[data-s]').all_inner_texts()] == ['Autopilot’s cable', 'Router', 'Autopilot’s setting', 'Helm’s setting']
+        # the other setting, and the router: what they say must be true here
+        wrongs = [('aset' if culprit == 'hset' else 'hset', 'listening to the cable' if culprit == 'hset' else 'all the way to the autopilot'),
+                  ('crouter', 'never even reached me' if culprit == 'hset' else 'The cargo computer heard us')]
+        for d, says in wrongs:
+            for s in [f'[data-s={d}]', '[data-c="cable"]', '#acc']:
+                g.press(s)
+            assert says in g.text(), (d, g.text())
+            g.wait(450)
+            g.press('#ok')
+        g.press(f'[data-s={culprit}]')
+        for c in g.state()['clues']:
+            if c != culprit:
+                g.press(f'[data-c="{c}"]')
+                g.press('#acc')
+                assert re.search(WEAK[c], g.text('#log')), (c, g.text('#log'))
+                if c == 'bars':
+                    assert f'{COUNT[shown_bars(dev, net)]} from whom?' in g.text('#log')
+        g.press(f'[data-c="{culprit}"]')
+        g.press('#acc')
+        g.wait(450)
+        g.shot('3-confirmed')
+        assert 'Confirmed' in g.text() and name in g.text() and ('helm' in g.text()) == (dev == 'chelm')
+        g.press('#ok')
+        g.wait(450)
+        assert ('How should the helm send' if easy else 'how the helm sends') in g.text() if dev == 'chelm' else 'autopilot' in g.text()
+        g.press('[data-set=karaoke]')
+        assert ('Killbot 3 would hear it' if dev == 'chelm' else 'killbot 3 singing') in g.text('#log')
+        g.press(f'[data-set={choose}]')
+        g.wait(450)
+        g.press('#ok')
+        reach(g, 'chelm')
+        g.press('#go')
+        until(g, "suspectPacket.mode === 'panel'", 25000)
+        assert 'clear to dock' in g.text() and g.state()['flying']
+        g.press('#ok')
+        g.pg.wait_for_selector('.medals', timeout=12000)
+        g.shot('4-win')
+        won = g.text()
+        n = shown_bars(dev, net)
+        if easy:
+            assert ('helm was sending to' if dev == 'chelm' else 'autopilot was listening to') in won
+            assert ('A strong signal does not mean' if n >= 3 else 'The bars do not say whose') in won
+        told = [m['text'] for m in g.state()['chat'] if m['clue']]
+        if net == 'karaoke':
+            assert not any('not_null' in t for t in told) and any('K3 karaoke' in t for t in told), told
+        assert not any('listening to a Wi-Fi' in t for t in told) if dev == 'chelm' else not any('sending its orders by Wi-Fi' in t for t in told)
+        assert any(('never reached' in t) == (dev == 'chelm') for t in told if t.startswith('Helm: its message'))
+        words(g, 6, name, 'Helm’s setting', 'Commander Juno')
+        assert not re.search(r'NaN|\[object|undefined', '\n'.join(g.pg.evaluate('[...seen]')))
+        g.done()
+
+    if PART == 0:  # somebody who has played before gets any of the four
+        g = Game(browser, 'settings-again', start=False)
+        g.load("""localStorage.setItem('suspect-packet-null-v1', JSON.stringify({slot:0, sound:false, timer:true, read:false, slots:[{name:'Raven',
+            color:3, gear:3, mode:'recruit', xp:250, mission:'autopilot', done:{autopilot:{best:400, plays:1}}}, {name:'Bo', color:4, gear:2, mode:'recruit', xp:0, done:{}}]}))""")
+        dealt = set()
+        for _ in range(14):
+            g.start()
+            s = g.state()
+            c, dev = s['c'], OWNER[s['c']['culprit']]
+            assert s['set'][dev] == c['net'] and s['set']['chelm' if dev == 'autopilot' else 'autopilot'] == 'cable', s['set']
+            dealt.add((c['culprit'], c['net']))
+            g.press('#bMenu')
+            g.press('#home')
+        assert len(dealt) >= 3, dealt
+        g.done()
+
+
+def hurry(browser):
+    """Mission 6 the impatient way: three taps on every button, the page loaded again at every step, during the message, the swap and
+    the flight, the tablet turned round, and off to another mission and back."""
+    for mode in share(['recruit', 'operator']):
+        easy, up, flat = mode == 'recruit', {'width': 820, 'height': 1180}, {'width': 1180, 'height': 820}
+        g = Game(browser, 'hurry-' + mode, 1180, 820, True, mode, start=False, spy=SPY)
+        kb = g.pg.keyboard
+
+        def thrice(q, wait=450):
+            g.wait(wait)
+            x, y = (lambda b: (b['x'] + b['width'] / 2, b['y'] + b['height'] / 2))(g.pg.query_selector(q).bounding_box())
+            for _ in range(3):
+                g.pg.touchscreen.tap(x, y)
+                g.wait(90)
+
+        def stop():
+            g.wait(200)
+            if g.mode() == 'panel':
+                g.wait(450)
+                g.press('#x')
+            kb.down('ArrowLeft')
+            g.wait(60)
+            kb.up('ArrowLeft')
+
+        def reload(*musts):
+            words(g, 6, *musts)
+            g.resume()
+
+        g.press(f'[data-m={mode}]')
+        g.press('[data-mission=autopilot]')
+        thrice('#play')
+        assert g.mode() == 'panel', 'the opening panel waits to be read'
+        thrice('[data-remind]')
+        thrice('#ok')
+        stop()
+        # off to another mission and straight back: nothing carries over
+        g.press('#bMenu')
+        g.press('#home')
+        g.press('[data-mission=boxes]')
+        g.start()
+        assert not g.state().get('flying') and 'set' not in g.state()
+        g.press('#bMenu')
+        g.press('#home')
+        g.press('[data-mission=autopilot]')
+        g.start()
+        assert g.state()['tasks'] == dict.fromkeys(['go', 'find', 'tell', 'right', 'fly'], False)
+
+        # Go three times, and the page loaded again while the message is on its way
+        g.use('chelm')
+        thrice('#go')
+        assert g.mode() == 'watch'
+        g.wait(800)
+        reload('Helm')
+        assert not g.state()['tasks']['go'] and g.mode() == 'play', 'it never got there, so nothing happened'
+        reach(g, 'chelm')
+        g.press('#go')
+        until(g, "suspectPacket.state.tasks.go && suspectPacket.mode === 'play'")
+        reload('going somewhere?')
+        assert g.pg.evaluate('suspectPacket.alert') and g.text('#feed').count('going somewhere?') == 1, 'the red alert stays on'
+
+        # the helm, three taps at a time
+        g.use('chelm')
+        thrice('#send')
+        until(g, "suspectPacket.mode === 'panel' && !!document.querySelector('#send')")
+        assert g.state()['clues'] == ['helm']
+        reload('Got a message')
+        # the swap, with the page loaded again half way
+        g.use('spool')
+        thrice('#swap')
+        g.wait(100)
+        assert g.state()['swapping']
+        g.resume()
+        until(g, "suspectPacket.state.swapped && !suspectPacket.state.swapping && suspectPacket.mode === 'play'", 9000)
+        assert g.state()['pulled'] == {} and all_lit(g), lights(g)
+
+        # the screen, turned round, and three taps on the line that is wrong
+        g.use('autopilot')
+        g.pg.set_viewport_size(up)
+        g.wait(700)
+        g.shot('1-turned')
+        assert fits(g)
+        thrice('[data-line=how]')
+        g.pg.set_viewport_size(flat)
+        g.wait(450)
+        assert g.state()['clues'].count('aset') == 1 and g.text('#feed').count('hi. i’m null') == 1
+        reload('setting')
+        assert g.mode() == 'play' and g.state()['tasks']['find']
+        if easy:  # the proof is found, so the hints say what to do with it
+            g.press('#ask')
+            assert 'Tell Beacon' in g.text('#feed')
+
+        # proof, then the page loaded again before the fix: Beacon goes straight back to it
+        g.use('beacon')
+        for s in ['[data-s=aset]', '[data-c="aset"]', '#acc']:
+            g.wait(450)
+            g.press(s)
+        g.wait(450)
+        assert 'Confirmed' in g.text()
+        reload('Confirmed')
+        assert g.mode() == 'play' and g.state()['proved'] == 'aset'
+        g.use('beacon')
+        g.wait(450)
+        assert g.pg.locator('[data-set]').count() == 4, 'straight back to the setting'
+        thrice('[data-set=cable]')
+        assert g.state()['set']['autopilot'] == 'cable' and g.state()['tasks']['right'] and not g.state().get('proved')
+        thrice('#ok')
+        stop()
+        reload('It can hear us!')
+        assert not g.pg.evaluate('suspectPacket.alert') and g.mode() == 'play'
+
+        # and away, with the page loaded again in the middle of the flight
+        g.use('chelm')
+        thrice('#go')
+        g.pg.wait_for_function('suspectPacket.state.flying', timeout=20000)
+        g.wait(300)
+        g.resume()
+        until(g, "suspectPacket.mode === 'panel'", 12000)
+        assert 'clear to dock' in g.text() and g.text('#feed').count('clear to dock') == 1
+        g.press('#x')  # closed without the button docks too
+        g.pg.wait_for_selector('.medals', timeout=12000)
+        assert g.saved()['slots'][0]['done']['autopilot']['plays'] == 1
+        g.press('#home')
+        g.press('[data-mission=boxes]')
+        g.start()
+        g.wait(600)
+        assert not g.state().get('flying') and g.pg.evaluate('suspectPacket.cruise') == 0, 'the Star Cruiser is not outside the cargo ship any more'
+        g.done()
+
+
 def culprits(browser):
     """The parts of a mystery that the levels share, with a mission only this check adds: two things broken at once, two clues for each, a
     suspect that is not on the ship, no Null, and as many hints as the level gives."""
@@ -2698,16 +3189,16 @@ def title(browser):
     g.pg.focus('[data-pick="boxes"]')
     kb.press('Enter')
     assert g.text('.page h2') == 'Two Boxes' and g.pg.evaluate('document.activeElement.dataset.pick') == 'boxes'
-    for _ in range(3):
+    for _ in range(4):
         kb.press('ArrowDown')
-    assert g.text('.page h2') == 'Autopilot Offline', 'the arrow keys move through the list, and show each page'
-    assert g.pg.evaluate('document.activeElement.dataset.pick') == 'n6'
+    assert g.text('.page h2') == 'The Sorting Room', 'the arrow keys move through the list, and show each page'
+    assert g.pg.evaluate('document.activeElement.dataset.pick') == 'n7'
     kb.press('Enter')
     assert g.mode() == 'title', 'a mission that is not built cannot be started'
     kb.press('ArrowUp')
-    assert g.text('.page h2') == 'Plug It In'
+    assert g.text('.page h2') == 'Autopilot Offline'
     kb.press(' ')
-    assert g.pg.evaluate('suspectPacket.state.mission') == 'plug', 'Space on the chosen mission starts it'
+    assert g.pg.evaluate('suspectPacket.state.mission') == 'autopilot', 'Space on the chosen mission starts it'
     g.done()
 
     # an old save: its best time, and no mission chosen
@@ -2718,8 +3209,8 @@ def title(browser):
     g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore)}
-CUT = {'playthrough': 2, 'orders': 5, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'wording': 3, 'doors': 3, 'prompts': 6, 'culprits': 2}  # how many parts to play side by side
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore)}
+CUT = {'playthrough': 2, 'orders': 5, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 6, 'culprits': 2}  # how many parts to play side by side
 
 
 def play(job):
