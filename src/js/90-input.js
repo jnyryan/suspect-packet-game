@@ -13,6 +13,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (typing) return;
+  if (e.target.classList?.contains('area') && (k === ' ' || k === 'Enter')) return; // that presses the ? on a word
   if (mail && !e.repeat) skipMail();
   if (mode !== 'play' || (e.target.id === 'meter' && (k === ' ' || k === 'Enter'))) return; // that presses the meter
   if (k.startsWith('Arrow') || k === ' ') e.preventDefault();

@@ -73,6 +73,62 @@
   background: var(--red);
   border-color: var(--red);
 }
+/* the ? on LAN and WAN: a clear button over the painted word, with room round it for a small finger */
+.area {
+  position: absolute;
+  padding: 0;
+  min-height: 0;
+  min-width: 0;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: help;
+}
+.area::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 48px);
+  height: max(100%, 48px);
+  transform: translate(-50%, -50%);
+}
+.area i {
+  position: absolute;
+  right: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #eef2e6;
+  color: #141b19;
+  border: 2px solid #141b19;
+  font:
+    700 12px/14px 'Chakra Petch',
+    sans-serif;
+}
+.area:focus-visible {
+  outline: 3px solid #6fe3ff;
+  outline-offset: 2px;
+}
+.areanote {
+  position: absolute;
+  z-index: 4;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 16px));
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #eef2e6;
+  color: #141b19;
+  border: 3px solid #141b19;
+  font-size: 16px;
+  pointer-events: none;
+}
+.areanote b,
+.areanote span {
+  display: block;
+}
+
 #use {
   position: absolute;
   right: 20px;

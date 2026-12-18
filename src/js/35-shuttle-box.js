@@ -147,6 +147,89 @@ function leads(g) {
     g.restore();
   }
 }
+/* where the two words stand, and what each one is short for */
+const AREAS = {
+  lan: {
+    x: 3104,
+    y: 1150,
+    long: 'Local Area Network',
+    means: 'The small one, on board.',
+    sides: ['down', 'right', 'up'],
+  },
+  wan: {
+    x: EARTH[0] + 76,
+    y: EARTH[1] + 4,
+    long: 'Wide Area Network',
+    means: 'The big one, outside.',
+    sides: ['up', 'under'],
+  },
+};
+/* A small ? on each word opens it out. The word is painted, so a real button lies over it: a tap on it never reaches the floor,
+   and the keyboard can find it. It shows with the word, never before. Point at it, or press it, to open; anything else closes it */
+const areaTips = Object.entries(AREAS).map(([k, a]) => {
+  const word = k.toUpperCase(),
+    b = document.createElement('button'),
+    note = document.createElement('div'),
+    tip = { k, a, b, note, over: false, held: false };
+  b.className = 'area';
+  b.hidden = note.hidden = true;
+  b.dataset.area = k;
+  b.setAttribute('aria-label', `${word}: what is it short for?`);
+  b.setAttribute('aria-expanded', 'false');
+  b.innerHTML = '<i aria-hidden="true">?</i>';
+  note.className = 'areanote';
+  note.setAttribute('role', 'status');
+  note.innerHTML = `<b>${word}: ${a.long}</b><span>${a.means}</span>`;
+  b.onpointerenter = (e) => e.pointerType === 'mouse' && (tip.over = true);
+  b.onpointerleave = () => (tip.over = false);
+  b.onclick = () => (tip.held = !tip.held);
+  document.getElementById('hud').append(b, note);
+  return tip;
+});
+const shutTips = (but) => areaTips.forEach((t) => t.b !== but && (t.held = t.over = false));
+addEventListener('pointerdown', (e) => shutTips(e.target.closest?.('.area')), true);
+addEventListener('keydown', (e) => e.key === 'Escape' && shutTips());
+/* called every frame: put each button over its word, or away */
+function areaHelp() {
+  for (const tip of areaTips) {
+    const { k, a, b, note } = tip,
+      on = !!S && (mode === 'play' || mode === 'watch') && here === PLACES.shuttle && tagged(k) > 1;
+    if (!on) tip.held = tip.over = false;
+    if (b.hidden === on) b.hidden = !on;
+    const open = on && (tip.held || tip.over);
+    if (note.hidden === open) {
+      note.hidden = !open;
+      b.setAttribute('aria-expanded', String(open));
+    }
+    if (!on) continue;
+    const [x, y] = toScreen(a.x, a.y),
+      w = 56 * sc,
+      h = 34 * sc;
+    Object.assign(b.style, { left: `${x - w / 2}px`, top: `${y - h / 2}px`, width: `${w}px`, height: `${h}px` });
+    if (!open) continue;
+    // the first side, in the order for this word, where the note is on the screen and clear of the to-do list and the chat
+    note.style.left = note.style.top = '0px';
+    const nw = note.offsetWidth,
+      nh = note.offsetHeight,
+      mid = Math.max(8, Math.min(vw - nw - 8, x - nw / 2)),
+      at = {
+        up: [mid, y - h / 2 - nh - 8],
+        down: [mid, y + h / 2 + 12],
+        right: [x + w / 2 + 12, y - nh / 2],
+        under: [Math.min(vw - nw - 8, x - w / 2), y + h / 2 + 12],
+      },
+      boxes = ['job', 'chat'].map((id) => document.getElementById(id).getBoundingClientRect()),
+      fits = ([l, top]) =>
+        l + nw <= vw - 4 &&
+        top >= 4 &&
+        top + nh <= vh - 4 &&
+        !boxes.some((q) => q.width && l < q.right && l + nw > q.left && top < q.bottom && top + nh > q.top),
+      [left, top] = at[a.sides.find((side) => fits(at[side])) || a.sides[0]];
+    note.style.left = `${left}px`;
+    note.style.top = `${top}px`;
+  }
+}
+
 /* the network on the floor: a dashed orange line round everything on board, and the word for it */
 function floorTags(g) {
   const tag = (s, x, y, c) => {
@@ -159,9 +242,9 @@ function floorTags(g) {
     g.setLineDash([12, 9]);
     R(g, 2716, 880, 428, 270, 14, null, 4, '#f5a92f');
     g.setLineDash([]);
-    tag('LAN', 3104, 1150, '#ffc766');
+    tag('LAN', AREAS.lan.x, AREAS.lan.y, '#ffc766');
   }
-  if (tagged('wan') > 1) tag('WAN', EARTH[0] + 76, EARTH[1] + 4, '#8fdcff');
+  if (tagged('wan') > 1) tag('WAN', AREAS.wan.x, AREAS.wan.y, '#8fdcff');
 }
 Object.assign(PLACES, {
   shuttle: {
