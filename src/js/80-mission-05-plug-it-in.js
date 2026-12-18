@@ -2,48 +2,57 @@
 {
   /* S.c.device is the one that is cut off, and S.c.culprit the part that is broken: that device, its 'cable' or its 'socket' */
   const SLOTS = ['device', 'cable', 'socket'], // the places on the test bench, from left to right
+    NAMES = { cargo: 'cargo computer', chelm: 'helm', autopilot: 'autopilot', laptop: 'your laptop' },
+    WIRE = { cargo: 'cargo', chelm: 'helm', autopilot: 'autopilot' }, // its cable, in cargoLinks()
     dev = () => S.c.device,
-    name = () => DEV[dev()].name,
+    name = () => NAMES[dev()],
     part = (k) => (k === 'device' ? dev() : k), // the suspect that belongs in a slot
-    called = (d) => (DEV[d] ? DEV[d].name : d), // what people call a suspect
-    spare = () => (dev() === 'laptop' ? 'tv' : 'laptop'); // a device that works, to test with
+    called = (d) => NAMES[d] || d, // what people call a suspect
+    spare = () => 'laptop', // the laptop from the shuttle, which works, to test with
+    linked = (d) => cargoLinks()[WIRE[d]],
+    hue = (d = dev()) => RHUE[WIRE[d]];
   /* S.bench says which slots have a part that works in them. The link light is on if nothing in the line is broken, and this is
      the only place that decides it */
   const changed = () => SLOTS.filter((k) => S.bench[k]),
     lit = () => SLOTS.every((k) => S.bench[k] || part(k) !== S.c.culprit),
     proves = (id) => id === 't:' + S.c.culprit || id === 'only:' + S.c.culprit;
 
+  /* each device, and a stretch of its cable on the floor, where the player can look at it */
   const TALE = {
-    fridge: {
-      head: 'The yoghurt mystery',
-      short: 'fridge',
-      why: 'Nobody can find out who ate the last yoghurt!',
-      back: 'Its list says the last yoghurt went at 02:14. To Ledger.',
-      cable: [1085, 1025],
-      crumb: [1005, 1128],
+    cargo: {
+      head: ['The missing list', 'What is in the box?'],
+      open: [
+        'I’m Spool. The cargo computer has gone quiet, so nobody knows what is in the crates. One part is broken. Let’s find out which!',
+        'I’m Spool. The cargo computer has dropped off the network, and one of those crates is ticking. One part is broken. I want to know which, not which might be.',
+      ],
+      short: 'computer',
+      why: 'Nobody knows what is in the crates!',
+      back: 'Its list is back. The ticking crate is full of alarm clocks.',
+      cable: [CX + 1110, 486],
+      crumb: [CX + 1060, 600],
     },
-    tv: {
-      head: 'Lost in space',
-      short: 'screen',
-      why: 'Nobody can see the star map!',
-      back: 'The star map is back. We were going the right way all along.',
-      cable: [348, 290],
-      crumb: [440, 240],
+    chelm: {
+      head: ['Hands off', 'Nobody at the wheel'],
+      short: 'helm',
+      why: 'Nobody can steer.',
+      back: 'Beacon can steer again. Not that we are going anywhere yet.',
+      cable: [CX + 1430, 510],
+      crumb: [CX + 1330, 600],
     },
-    laptop: {
-      head: 'No supper',
-      short: 'laptop',
-      why: 'Nobody can order supper!',
-      back: 'The supper order has gone off. Forty pancakes. Nobody will say who typed it.',
-      cable: [320, 1018],
-      crumb: [345, 1125],
+    autopilot: {
+      head: ['Lights out', 'Lights out'],
+      short: 'autopilot',
+      why: 'Its link light is out. It is asleep most of the time, but it should at least have a light.',
+      back: 'The autopilot has its light back. It is still asleep.',
+      cable: [CX + 1310, 488],
+      crumb: [CX + 1200, 600],
     },
   };
   const tale = () => TALE[dev()],
     short = () => tale().short,
-    where = () => (DEV[dev()].room === 'rec deck' ? 'on the ' : 'in the ') + DEV[dev()].room,
+    where = () => (dev() === 'cargo' ? 'in the cargo bay' : 'in the cockpit'),
     /* Operators hear about one more thing that has nothing to do with it: the old socket, or the device if it is the socket that is broken */
-    gossip = () => (S.c.culprit === 'socket' ? 'latch' : 'ledger');
+    gossip = () => (S.c.culprit === 'socket' ? 'spool' : 'ledger');
 
   const SPARE = '#b58be0'; // the new cable, unlike any of the old ones
   const lamp = (on) =>
@@ -85,13 +94,13 @@
     }
   }
   GEAR.cable = (g, t, o) => {
-    const hue = S ? HUE[dev()] : HUE.fridge,
+    const c = S?.c?.device ? hue() : RHUE.cargo,
       wire = (f) => {
-        for (const [w, c] of [
+        for (const [w, k] of [
           [11, INK],
-          [6, hue],
+          [6, c],
         ])
-          f(w, c);
+          f(w, k);
       };
     if (o.face) {
       // hung up in a ring, with a face in the middle
@@ -153,14 +162,9 @@
     const on = linked(id);
     if (id === dev()) learn('d:' + id);
     show(
-      `${head(cap(DEV[id].name))}<dl class="facts"><dt>Power</dt><dd>On</dd><dt>Network</dt><dd>${on ? 'Connected' : 'Not connected'}</dd><dt>Link light</dt><dd>${lamp(on)}</dd></dl><p class="tip">${
+      `${head(cap(NAMES[id]))}<dl class="facts"><dt>Power</dt><dd>On</dd><dt>Network</dt><dd>${on ? 'Connected' : 'Not connected'}</dd><dt>Link light</dt><dd>${lamp(on)}</dd></dl><p class="tip">${
         on
-          ? id === spare()
-            ? both(
-                'This one works. Spool uses it for tests.',
-                'Link light on, and never any trouble. That is why Spool uses it for tests.',
-              )
-            : both('This one works.', 'Link light on. Nothing wrong here.')
+          ? both('This one works.', 'Link light on. Nothing wrong here.')
           : both(
               `It has power, so it is awake. But its link light is off. ${tale().why}`,
               `It has power. It has no link light, so no message gets in or out. ${tale().why}`,
@@ -177,14 +181,14 @@
     );
     icon(panel.querySelector('.scene'), (g, w, h) => {
       const s = h / 150,
-        hue = HUE[dev()],
+        c = hue(),
         run = (k) => {
-          for (const [a, c] of [
+          for (const [a, q] of [
             [26, INK],
-            [18, hue],
+            [18, c],
             [5, '#ffffff66'],
           ])
-            P(g, 'M-900 22C-560 22 -420 -18 0 0S560 26 900 -10', null, a * k, c);
+            P(g, 'M-900 22C-560 22 -420 -18 0 0S560 26 900 -10', null, a * k, q);
         };
       g.translate(w / 2, h / 2);
       g.scale(s, s);
@@ -208,30 +212,28 @@
   function socketPanel() {
     learn('socket');
     show(
-      `<h2 style="padding-right:54px">The ${short()}’s socket</h2><canvas class="scene" role="img" aria-label="A row of sockets with a cable in each. One has its link light off"></canvas><p class="tip">${both(
-        `Every cable ends here, in its own socket. The ${short()}’s one is clean, and nothing is stuck in it. But its link light is off.`,
-        `Every cable on the ship ends here, each in a socket of its own. This one is clean, with nothing stuck in it. Its link light is off, like the one on the ${short()}.`,
+      `<h2 style="padding-right:54px">The ${short()}’s socket</h2><canvas class="scene" role="img" aria-label="The router’s row of sockets with a cable in each. One has its link light off"></canvas><p class="tip">${both(
+        `Every cable on board ends here, in the router. The ${short()}’s socket is clean, and nothing is stuck in it. But its link light is off.`,
+        `Every cable on board ends at the router, each in a socket of its own. This one is clean, with nothing stuck in it. Its link light is off, like the one on the ${short()}.`,
       )}</p>${SAVED('socket')}${OK()}`,
     );
     icon(panel.querySelector('.scene'), (g, w, h) => {
       const s = h / 150,
-        all = [...IDS.filter((d) => d !== dev() && CABLE[d]), 'scanner', 'helm', 'server', 'ap'],
-        n = Math.max(3, Math.min(7, Math.floor(w / s / 92))) | 1,
-        row = all.slice(0, n - 1);
-      row.splice(n >> 1, 0, dev());
+        L = cargoLinks(),
+        row = ['cargo', 'helm', 'autopilot', 'wan'];
       g.translate(w / 2, h / 2 + 42 * s);
       g.scale(s, s);
-      row.forEach((d, i) => {
+      row.forEach((k, i) => {
         g.save();
-        g.translate((i - (n >> 1)) * 94, 0);
-        GEAR.socket(g, 1, { on: linked(d) });
+        g.translate((i - 1.5) * 94, 0);
+        GEAR.socket(g, 1, { on: L[k] });
         for (const [a, c] of [
           [15, INK],
-          [9, HUE[d]],
+          [9, RHUE[k]],
         ])
           P(g, 'M0 -30V80', null, a, c);
         R(g, -17, -54, 34, 34, 4, '#dfe9dd', 3.5);
-        if (d === dev()) {
+        if (k === WIRE[dev()]) {
           R(g, -50, -114, 100, 120, 12, null, 5, '#f5a92f');
           R(g, -38, 10, 76, 22, 6, '#f5a92f', 3);
           T(g, cap(short()), 0, 22, 16, '#1a1405');
@@ -268,23 +270,23 @@
       ][n];
     if (!n)
       return o.tested
-        ? `That is how we found it. No light. ${o.known ? 'Go and tell Juno which part is broken.' : 'Now change one part.'}`
+        ? `That is how we found it. No light. ${o.known ? 'Go and tell Beacon which part is broken.' : 'Now change one part.'}`
         : both(
             'This is how we found it. No light. Swap <b>one</b> part for one with a ✓. Those all work. Then plug it in.',
             'Three old parts, no light. Time for a <b>swap test</b>: change one part for one you know works, and see if that fixes it. Everything with a ✓ works.',
           );
     if (n === 1 && on)
       return both(
-        'The light is on! And you changed only one part. So now you know which one. Go and tell Juno.',
-        'One change, and the light came on. That is proof. Take it to Juno.',
+        'The light is on! And you changed only one part. So now you know which one. Go and tell Beacon.',
+        'One change, and the light came on. That is proof. Take it to Beacon.',
       );
     if (n === 1)
       return (
         both(`No light. So it is not the ${x}. `, `No light, so the ${x} is not the problem. `) +
         (o.known
-          ? 'But you already know which part it is. Go and tell Juno.'
+          ? 'But you already know which part it is. Go and tell Beacon.'
           : o.ruled === 2
-            ? both('That leaves one. Try it, to be sure.', 'That leaves one. Test it before you tell Juno.')
+            ? both('That leaves one. Try it, to be sure.', 'That leaves one. Test it before you tell Beacon.')
             : both(
                 `Put the ${old} back, then try another part.`,
                 `Put the ${old} back before you change anything else.`,
@@ -292,10 +294,10 @@
       );
     if (n === 2 && !on)
       return both(
-        'Two good parts, and still no light. So it has to be the old one. Go and tell Juno.',
-        'Two parts that work, and still no light. That leaves one. Take it to Juno.',
+        'Two good parts, and still no light. So it has to be the old one. Go and tell Beacon.',
+        'Two parts that work, and still no light. That leaves one. Take it to Beacon.',
       );
-    if (o.known) return 'It works. But you already know which part was broken. Go and tell Juno.';
+    if (o.known) return 'It works. But you already know which part was broken. Go and tell Beacon.';
     return n === 2
       ? both(
           'Good! Which one was it? You changed two parts. Put one back, and plug it in again.',
@@ -348,7 +350,7 @@
         k !== 'device'
           ? { cable: ['Old cable', 'New cable'], socket: ['Old socket', 'Good socket'] }[k][i]
           : !fixing
-            ? cap(DEV[i ? spare() : dev()].name)
+            ? cap(i ? 'Your laptop' : name())
             : up
               ? cap(name())
               : i
@@ -374,7 +376,7 @@
       plugs.setAttribute('aria-disabled', plugged);
       plugs.className = fixing || !o.known ? 'go' : '';
       plugs.hidden = fixed();
-      ok.innerHTML = fixing ? 'Done' : (o.known ? 'Tell Juno' : 'Leave the bench') + '<kbd>E</kbd>';
+      ok.innerHTML = fixing ? 'Done' : (o.known ? 'Tell Beacon' : 'Leave the bench') + '<kbd>E</kbd>';
       ok.className = fixing || o.known ? 'go' : '';
       ok.hidden = !!fixing && !fixed();
     }
@@ -467,6 +469,7 @@
       if (!fixing) return shut();
       cured();
       delete S.off[dev()];
+      if (dev() === 'cargo') say('crumb', 'I KNEW it was clocks.');
       finish(dev());
     };
     if (fixing) sprung();
@@ -487,8 +490,8 @@
           g.scale(1.4, 1.4);
           return laptop(g, t, { down: off });
         }
-        const s = { fridge: up ? 0.74 : 0.62, tv: up ? 0.84 : 0.7 }[d];
-        g.translate(d === 'tv' ? -6 : 0, up ? 50 : 42);
+        const s = { cargo: up ? 0.8 : 0.66, chelm: up ? 0.5 : 0.42, autopilot: up ? 0.7 : 0.58 }[d];
+        g.translate(0, up ? 50 : 42);
         g.scale(s, s);
         GEAR[d](g, t, { down: off });
       },
@@ -556,7 +559,7 @@
         g.save();
         g.translate(q.x, q.y + dy);
         g.scale(s, s);
-        k === 'cable' ? lead(g, i ? SPARE : HUE[dev()], q.half) : art[k](g, i, up && !mine);
+        k === 'cable' ? lead(g, i ? SPARE : hue(), q.half) : art[k](g, i, up && !mine);
         g.restore();
       };
       for (const k of SLOTS)
@@ -621,35 +624,52 @@
     })();
   }
 
+  const BENCH = [CX + 930, 440]; // Spool's test bench, against the back wall of the cargo bay
+
   MISSIONS.plug = {
     name: 'Plug It In',
     level: 5,
     learn: 'How to find a fault: change one part at a time for one you know works.',
     words: ['swap test', 'hardware'],
-    remind: ['network', 'cable', 'light'],
+    remind: ['network', 'cable', 'light', 'router'],
+    place: 'cargo',
+    night: 0.15,
+    judge: 'beacon', // who hears the proof, by the captain's chair
     state() {
       const first = !record(me(), 'plug').plays, // everybody starts with the same one
-        device = first ? 'fridge' : pick(Object.keys(TALE));
+        device = first ? 'cargo' : pick(Object.keys(TALE));
       return {
-        c: { ...healthy(), device, culprit: first ? 'cable' : pick([device, 'cable', 'socket']) },
+        x: CX + 1090,
+        y: 700,
+        c: { device, culprit: first ? 'cable' : pick([device, 'cable', 'socket']) },
         off: { [device]: 1 },
         bench: {},
         tasks: { test: false }, // the bench has shown which part it is
       };
     },
     get places() {
-      return { crumb: tale().crumb, spool: [1330, 385] }; // the bench is where he usually stands
+      return {
+        crumb: tale().crumb,
+        spool: [BENCH[0] - 60, 570], // by the bench
+        beacon: [CX + 1370, 640],
+        ledger: [CX + 700, 590],
+      };
     },
     things: () => ({
       cable: { name: 'Ethernet cable', x: tale().cable[0], y: tale().cable[1], hw: 34, kind: 'spot', flat: true },
-      bench: { name: 'test bench', x: 1085, y: 330, hw: 48, kind: 'spot', solid: true },
+      bench: { name: 'test bench', x: BENCH[0], y: BENCH[1], hw: 48, kind: 'spot', solid: true },
     }),
     open() {
+      const t = tale();
       show(
-        `${head(tale().head)}<p class="tip">“${both(
-          `I’m Spool. The ${name()} says “Not connected”. ${tale().why} One part is broken. Help me find out which.`,
-          `I’m Spool. The ${name()} has dropped off the network. ${tale().why} It is the ${short()}, its cable or its socket. Find out which, and prove it.`,
-        )}”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> look at all three parts, then try them on my test bench. What you find out is saved in Intel.</li></ul>${START('Let’s go')}`,
+        `${head(both(...t.head))}<p class="tip">“${
+          t.open
+            ? both(...t.open)
+            : both(
+                `I’m Spool. The ${name()} says “Not connected”. ${t.why} One part is broken. Help me find out which.`,
+                `I’m Spool. The ${name()} has dropped off the network. ${t.why} It is the ${short()}, its cable or its socket. Find out which, and prove it.`,
+              )
+        }”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> look at all three parts, then try them on my test bench. What you find out is saved in Intel.</li></ul>${START('Let’s go')}`,
         { play: 1 },
       );
       botIcon($('#pic'), 'spool');
@@ -659,24 +679,24 @@
       const n = (S.seen[dev()] ? 1 : 0) + (S.seen.cable ? 1 : 0);
       return [
         [n === 2, `Look at the ${name()} and its cable ${where()} (${n} of 2)`],
-        [S.seen.plates, 'Look at its socket in the server bay'],
-        [S.tasks.test, 'Find the broken part at the test bench in the server bay'],
-        [S.fixed, 'Prove it to Juno at the ops table on the ops deck'],
+        [S.seen.crouter, 'Look at its socket on the router in the cockpit'],
+        [S.tasks.test, 'Find the broken part at the test bench in the cargo bay'],
+        [S.fixed, 'Prove it to Beacon by the captain’s chair'],
       ];
     },
-    mark: (id) => ([dev(), 'cable', 'plates'].includes(id) ? !S.seen[id] : id === 'bench' && !S.tasks.test),
-    label: (id) => ({ cable: `${cap(short())}’s cable`, plates: `${cap(short())}’s socket` })[id],
+    mark: (id) => ([dev(), 'cable', 'crouter'].includes(id) ? !S.seen[id] : id === 'bench' && !S.tasks.test),
+    label: (id) => ({ cable: `${cap(short())}’s cable` })[id],
     action: (id) =>
       ({
         [dev()]: `Look at the ${short()}`,
         cable: 'Look at the cable',
-        plates: 'Look at the socket',
+        crouter: 'Look at the socket',
         bench: 'Use the test bench',
       })[id],
     use(id) {
-      if (DEV[id]) devicePanel(id);
+      if (NAMES[id]) devicePanel(id);
       else if (id === 'cable') cablePanel();
-      else if (id === 'plates') socketPanel();
+      else if (id === 'crouter') socketPanel();
       else if (id === 'bench') bench();
       else {
         if (id === 'crumb' || (pro() && id === gossip())) learn(id);
@@ -684,35 +704,23 @@
       }
       return true;
     },
-    about: (id) =>
-      id === 'core' && {
-        status: `One device is missing: the ${name()}. Everything else is healthy. I can see that it is gone. I cannot see why.`,
-      },
     crew: () => ({
-      juno: both(
-        'Do not guess. Find the broken part, then prove it to me at the ops table.',
-        'Bring me a part and the proof. A hunch is not proof.',
+      beacon: both(
+        `I hear plenty from the crates. Nothing from the ${short()}. Find the broken part, then prove it to me.`,
+        'Bring me one test I can believe. I do not need a theory.',
       ),
-      spool: both(
-        `Three parts: the ${short()}, its cable and its socket. One of them is broken. Try them on my test bench.`,
-        'My spares all work. I checked them this morning. So change one thing, and watch the light.',
-      ),
+      spool:
+        pro() && gossip() === 'spool'
+          ? `Somebody moved that ${short()} yesterday. I do not like it when things get moved.`
+          : both(
+              `Three parts: the ${short()}, its cable and its socket. One of them is broken. Try them on my test bench.`,
+              'My spares all work. I checked them this morning. So change one thing, and watch the light.',
+            ),
       ledger:
         pro() && gossip() === 'ledger'
-          ? 'That socket is the oldest one in the server bay. I have asked for a new one four times.'
-          : dev() === 'fridge'
-            ? 'I count spare parts. I do not count yoghurts. Why do you ask?'
-            : 'I have counted the spare parts. I want them all back.',
-      latch:
-        pro() && gossip() === 'latch'
-          ? `Somebody moved the ${name()} yesterday, to clean behind it. Nobody asked me first.`
-          : 'Nobody broke in. I checked twice. Sometimes a thing just breaks.',
-      beacon: both(
-        'My Wi-Fi is fine. This one has a cable, so ask Spool.',
-        `The ${short()} has a cable, so this is nothing to do with my Wi-Fi. Ask Spool.`,
-      ),
+          ? 'That is the oldest socket on the router. I have the receipt.'
+          : 'I have counted the spare parts. I want them all back.',
       crumb: 'I know how this looks. I drove past that cable. I did not drive over it.',
-      core: `Something has dropped off the network: the ${name()}. The rest of us are fine. What do you need?`,
     }),
     clue(id) {
       const [test, d] = id.split(':'),
@@ -720,7 +728,7 @@
       if (test === 'only') return `Test bench: good parts everywhere except the ${it}. Still no light.`;
       if (test === 't' && d === S.c.culprit) return `Test bench: with only the ${it} changed, the link light came on.`;
       if (id === 't:' + dev())
-        return `Test bench: the ${DEV[spare()].name} on the ${short()}’s cable. No light, so it is not the ${short()}.`;
+        return `Test bench: your laptop on the ${short()}’s cable. No light, so it is not the ${short()}.`;
       return {
         't:cable': `Test bench: a new cable for the ${short()}. No light, so it is not the cable.`,
         't:socket': `Test bench: the ${short()}’s cable in a socket that works. No light, so it is not the socket.`,
@@ -728,14 +736,14 @@
         cable: 'The cable: no cuts, no kinks. Looks fine.',
         socket: 'The socket: clean, and nothing stuck in it. Its link light is off.',
         crumb: 'Crumb was seen near the cable.',
-        ledger: 'Ledger: that socket is the oldest one in the server bay.',
-        latch: `Latch: somebody moved the ${name()} yesterday.`,
+        ledger: 'Ledger: that is the oldest socket on the router.',
+        spool: `Spool: somebody moved the ${short()} yesterday.`,
       }[id];
     },
     hints: () =>
       S.tasks.test
         ? [
-            'You have the proof. Take it to Juno at the ops table.',
+            'You have the proof. Take it to Beacon by the captain’s chair.',
             'Pick the clue from the test bench that points at one part.',
           ]
         : [
@@ -747,7 +755,7 @@
       ask: 'Which part is broken?',
       names: { socket: 'socket' },
       suspects: () => [dev(), 'cable', 'socket'],
-      need: () => [!S.tasks.test && 'find the broken part at the test bench in the server bay'].filter(Boolean),
+      need: () => [!S.tasks.test && 'find the broken part at the test bench in the cargo bay'].filter(Boolean),
       problem: () => `The ${name()} is not connected. ${tale().why}`,
       alibi: (d) =>
         ({
@@ -766,7 +774,7 @@
                 : 'That is about the cable. Show me a test.',
             crumb: 'Driving past a cable does not break it. Show me a test.',
             ledger: 'Old is not the same as broken. Show me a test.',
-            latch: 'Moving a thing does not mean you broke it. Show me a test.',
+            spool: 'Moving a thing does not mean you broke it. Show me a test.',
           }[id] || 'That is what went wrong. It does not say which part did it. Show me a test.'
         );
       },
@@ -796,7 +804,7 @@
       ownEasy: 'Some broken cables still light the link light, but messages go missing on the way.',
       own: 'A damaged cable can leave the link light on while messages go missing. And really, you carry the spares to the fault, not the parts to a bench.',
       home: 'With a parent, find something at home that you could fix by swapping one part. A torch with a flat battery will do.',
-      last: `nice ${called(S.c.culprit) === S.c.culprit ? S.c.culprit : short()}.`,
+      last: `nice ${NAMES[S.c.culprit] ? 'part' : S.c.culprit}.`,
     }),
   };
 }

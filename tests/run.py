@@ -1069,7 +1069,8 @@ def lights(g):
 # where to stand to use each thing on the cargo ship, as it is drawn in the picture (x after CX, y)
 NEAR = {'crouter': (1240, 475), 'cmodem': (1366, 475), 'autopilot': (1490, 475), 'cargo': (1040, 475), 'chelm': (1480, 765),
         'spool': (1250, 640), 'beacon': (1370, 664), 'seal': (453, 552), 'kbots': (810, 626), 'cchair': (1440, 724),
-        'crumb': (900, 590), 'ledger': (700, 620), 'bench': (940, 480)}
+        'crumb': (900, 590), 'ledger': (700, 620), 'bench': (930, 488), 'cable': (1110, 522)}
+BUBBLE = "([x, y]) => (b => !!b && x > b[0] && x < b[0] + b[2] && y > b[1] && y < b[1] + b[3])(suspectPacket.hint?.box)"  # the prompt over what is in reach
 OVER = "([x, y]) => Object.entries(suspectPacket.things).some(([id, s]) => Math.abs(x - s.x) < (s.hw || 36) + 16 && y < s.y + 22 && y > s.y - (suspectPacket.tall[id] || 0) - 24)"  # a tap there picks a thing
 LANE = 620  # a way along the cargo ship that misses the crates, the killbots, the chair and the helm
 
@@ -1084,7 +1085,7 @@ def board(g, thing, touch, at=None):
         for _ in range(14):
             if at is None:
                 sx, sy = g.pg.evaluate(f'suspectPacket.toScreen(suspectPacket.things.{thing}.x, suspectPacket.things.{thing}.y - 40)')
-                if hits(sx, sy):  # it is in view: one tap walks there and uses it
+                if hits(sx, sy) and not g.pg.evaluate(BUBBLE, [sx, sy]):  # it is in view: one tap walks there and uses it
                     g.wait(120)
                     g.pg.touchscreen.tap(sx, sy)
                     g.pg.wait_for_function("suspectPacket.mode === 'panel'", timeout=9000)
@@ -1096,7 +1097,7 @@ def board(g, thing, touch, at=None):
             for k, dy in itertools.product([1, .8, .6, .45, .3, .2], [0, 70, -70, 130]):
                 wx, wy = s['x'] + (x - s['x']) * k, s['y'] + (y - s['y']) * k + dy
                 sx, sy = g.pg.evaluate(f"suspectPacket.toScreen({wx}, {wy})")
-                if hits(sx, sy) and not g.pg.evaluate(OVER, [wx, wy]):
+                if hits(sx, sy) and not g.pg.evaluate(OVER, [wx, wy]) and not g.pg.evaluate(BUBBLE, [sx, sy]):
                     break
             g.pg.touchscreen.tap(sx, sy)
             g.pg.wait_for_function(f"(s => Math.hypot(s.x - {s['x']}, s.y - {s['y']}) > 20 || suspectPacket.mode !== 'play')(suspectPacket.state)", timeout=3000)
@@ -1976,12 +1977,13 @@ class Bench:
         return self.light()
 
 
-FAULTS = [*itertools.product(['fridge', 'tv', 'laptop'], ['device', 'cable', 'socket'])]
-NAMES = {'fridge': 'smart fridge', 'tv': 'wall screen', 'console': 'games console', 'laptop': 'field laptop'}
+FAULTS = [*itertools.product(['cargo', 'chelm', 'autopilot'], ['device', 'cable', 'socket'])]
+NAMES = {'cargo': 'cargo computer', 'chelm': 'helm', 'autopilot': 'autopilot'}
+SHORT = {'cargo': 'computer', 'chelm': 'helm', 'autopilot': 'autopilot'}
 
 
 def plug(browser):
-    """Level 4 from the opening panel to the win card: both modes, five sizes, with a finger, a mouse, taps or keys alone, two parts changed
+    """Mission 5 from the opening panel to the win card: both modes, five sizes, with a finger, a mouse, taps or keys alone, two parts changed
     at once, wrong calls, weak proof and the wrong part mended."""
     for size, mode, how, still, order, wrong in share([
             ('tablet', 'recruit', 'finger', False, 'device cable', True), ('tablet', 'operator', 'taps', False, 'device+cable', False),
@@ -2004,21 +2006,20 @@ def plug(browser):
         g.press('#play') if touch else (g.pg.focus('#play'), kb.press('Enter'))
         g.wait(450)
         g.shot('01-opening')
-        assert 'yoghurt' in g.text() and 'Spool' in g.text() and 'Link light' not in g.text()
+        assert ('missing list' if easy else 'ticking') in g.text() and 'Spool' in g.text() and 'Link light' not in g.text()
         g.press('[data-remind]') if touch else (g.pg.focus('[data-remind]'), kb.press('Enter'))
         g.wait(100)
-        assert all(w in g.text() for w in ('Network', 'Ethernet cable', 'Link light')) and g.mode() == 'panel'
+        assert all(w in g.text() for w in ('Network', 'Ethernet cable', 'Link light', 'Router')) and g.mode() == 'panel'
         g.shot('02-remind-me')
         shut()
-        assert g.state()['c']['culprit'] == 'cable' and g.state()['c']['device'] == 'fridge', 'the first play is always the same one'
+        assert g.state()['c']['culprit'] == 'cable' and g.state()['c']['device'] == 'cargo', 'the first play is always the same one'
         g.wait(600)
-        g.shot('03-ops-deck')
+        g.shot('03-cargo-ship')
         assert todo() == [False] * 4
 
         # what can be seen without a test
-        for way, prompt, sign, seen in [('ops deck to fridge', 'Look at the fridge', 'Not connected', 'fridge'), ('fridge to its cable', 'Look at the cable', 'No cuts', 'cable'),
-                                        ('cable to its socket', 'Look at the socket', 'nothing', 'socket'), ('socket to bench', 'Use the test bench', 'Parts changed: 0', 'bench')]:
-            walk(g, touch, way, prompt)
+        for thing, sign, seen in [('cargo', 'Not connected', 'cargo'), ('cable', 'No cuts', 'cable'), ('crouter', 'nothing', 'socket'), ('bench', 'Parts changed: 0', 'bench')]:
+            board(g, thing, touch)
             g.pg.wait_for_selector('#panel h2', timeout=9000)
             g.wait(450)
             g.shot('04-' + seen)
@@ -2027,7 +2028,7 @@ def plug(browser):
                 assert 'Saved to Intel' in g.text()
                 shut()
         assert todo() == [True, True, False, False]
-        assert g.state()['clues'] == ['d:fridge', 'cable', 'socket']
+        assert g.state()['clues'] == ['d:cargo', 'cable', 'socket']
 
         # the bench
         tall = height()
@@ -2068,34 +2069,34 @@ def plug(browser):
                 g.shot('06-one-put-back')
             elif not on:
                 assert 'it is not the' in g.text('#log') or 'is not the problem' in g.text('#log')
-        assert g.state()['tasks']['test'] and 't:cable' in tests() and 'Tell Juno' in g.text('#ok')
+        assert g.state()['tasks']['test'] and 't:cable' in tests() and 'Tell Beacon' in g.text('#ok')
         assert height() == tall, f'the panel jumped, {g.name}'
         shut()
         g.wait(300)
         assert todo() == [True, True, True, False]
         if not easy:  # one more thing that has nothing to do with it, and Crumb
             g.use('ledger')
-            assert 'oldest one in the server bay' in g.text() and 'ledger' in g.state()['clues']
+            assert 'oldest socket on the router' in g.text() and 'ledger' in g.state()['clues']
             shut()
         g.use('crumb')
         assert 'I know how this looks' in g.text() and 'crumb' in g.state()['clues']
         shut()
         assert g.pg.is_hidden('#ask') != easy, 'hints are for Recruits'
-        g.put(1050, 372)
-        g.wait(1200)
 
-        # the debrief: one clue is enough if it is the right one
-        walk(g, touch, 'bench to ops table', 'Call debrief')
+        # the debrief, with Beacon: one clue is enough if it is the right one
+        if not touch:
+            assert g.pg.evaluate('suspectPacket.near') != 'beacon' or g.text('#use') == 'Call debrief'
+        board(g, 'beacon', touch)
         g.pg.wait_for_selector('[data-s]', timeout=9000)
         g.wait(450)
         g.shot('07-debrief')
-        assert [c.strip() for c in g.pg.locator('[data-s]').all_inner_texts()] == ['Smart fridge', 'Ethernet cable', 'Socket']
+        assert [c.strip() for c in g.pg.locator('[data-s]').all_inner_texts()] == ['Cargo computer', 'Ethernet cable', 'Socket']
         if wrong:
-            go('[data-s=fridge]')
+            go('[data-s=cargo]')
             go('[data-c="t:cable"]')
             go('#acc')
             g.shot('08-wrong-call')
-            assert 'It wasn’t the smart fridge' in g.text() and g.state()['wrong'] == 1
+            assert 'It wasn’t the cargo computer' in g.text() and g.state()['wrong'] == 1
             g.wait(450)
             g.press('#ok')
         go('[data-s=cable]')
@@ -2128,7 +2129,7 @@ def plug(browser):
             b.swap('socket')
         else:
             b.swap('cable')
-        assert b.plug() is True and 'The smart fridge is back' in g.text('#log') and 'Parts changed: 1' in g.text()
+        assert b.plug() is True and 'The cargo computer is back' in g.text('#log') and 'alarm clocks' in g.text('#log') and 'Parts changed: 1' in g.text()
         assert g.pg.is_hidden('#plug') and height() == tall, f'the panel jumped, {g.name}'
         g.wait(300)
         g.shot('11-mended')
@@ -2139,8 +2140,8 @@ def plug(browser):
         won, s = g.text(), g.state()
         assert 'Fault found' in won and ('Missed: clean call' in won) == wrong and 'No hints' in won and 'Own up' in won and 'Field mission' in won
         assert ('carry the spares' in won) != easy and 'unknown\nnice cable.' in won
-        assert s['c']['culprit'] == 'cable' and not s['off'] and s['phase'] == 'won'
-        words(g, 5, 'Spool', 'Smart fridge', 'swap test', 'hardware' if easy else 'Hardware', 'Plug it in', 'Link light on', 'Fridge’s socket', 'Crumb', 'Not plugged in', 'nice cable.')
+        assert s['c']['culprit'] == 'cable' and not s['off'] and s['phase'] == 'won' and 'I KNEW it was clocks' in g.text('#feed')
+        words(g, 5, 'Spool', 'Cargo computer', 'swap test', 'hardware' if easy else 'Hardware', 'Plug it in', 'Link light on', 'Computer’s cable', 'computer’s socket', 'Crumb', 'Not plugged in', 'nice cable.')
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
         me = g.saved()['slots'][0]
         assert me['done']['plug']['plays'] == 1 and me['xp'] == (200 if easy else 250) - 50 * wrong
@@ -2148,12 +2149,13 @@ def plug(browser):
         assert g.text('#ok') == 'Next mission'
         g.press('#ok') if touch else (g.pg.focus('#ok'), kb.press('Enter'))
         g.wait(300)
-        assert g.state()['mission'] == 'stolen' and 'attack' in g.text() and 'bench' not in g.pg.evaluate('Object.keys(suspectPacket.things)')
+        things = g.pg.evaluate('Object.keys(suspectPacket.things)')
+        assert g.state()['mission'] == 'stolen' and 'attack' in g.text() and 'bench' not in things and 'crouter' not in things
         g.done()
 
 
 def faults(browser):
-    """Level 4 played again: each of three parts broken, behind each of four devices. Solved from nothing but what the player can read,
+    """Mission 5 played again: each of three parts broken, behind each of three devices. Solved from nothing but what the player can read,
     and every line has to be true of this device and this part."""
     for n, (device, culprit) in share([*enumerate(FAULTS)]):
         mode, easy, part = ['recruit', 'operator'][(n + n // 3) % 2], (n + n // 3) % 2 == 0, lambda k: device if k == 'device' else k
@@ -2162,7 +2164,7 @@ def faults(browser):
         g.pg.evaluate(f"""Object.assign(suspectPacket.state, {{off: {{{device}: 1}}}}); Object.assign(suspectPacket.state.c, {{device: '{device}', culprit: '{broken}'}})""")
         g.resume()
         g.shot('1-ship')
-        short = {'tv': 'screen'}.get(device, device)
+        short = SHORT[device]
         assert name in g.text('#list') and g.state()['c']['culprit'] == broken
         others = [d for d in NAMES if d != device]
         for d in others:  # the others are fine, and say so
@@ -2170,26 +2172,26 @@ def faults(browser):
             assert 'Not connected' not in g.text() and ('This one works' if easy else 'Link light on') in g.text(), d
             assert 'Saved' not in g.text()
             g.close()
-        for thing, sign in [(device, 'Not connected'), ('cable', 'No cuts'), ('plates', f'{short}’s')]:
+        for thing, sign in [(device, 'Not connected'), ('cable', 'No cuts'), ('crouter', f'{short}’s')]:
             g.use(thing)
             assert sign in g.text() and 'Saved to Intel' in g.text(), (thing, g.text())
             g.shot('2-' + thing)
             g.close()
-        for who in ['juno', 'spool', 'ledger', 'latch', 'beacon', 'crumb', 'core']:
+        for who in ['spool', 'ledger', 'crumb']:
             g.use(who)
             g.close()
-        extra = [] if easy else ['latch' if culprit == 'socket' else 'ledger']
+        extra = [] if easy else ['spool' if culprit == 'socket' else 'ledger']
         assert g.state()['clues'] == ['d:' + device, 'cable', 'socket', *extra, 'crumb'], g.state()['clues']
 
         # change one part at a time, in an order that has nothing to do with the answer, until the light comes on
-        g.use('table')
+        g.use('beacon')
         assert 'Not yet' in g.text() or 'test bench' in g.text(), 'too early for a debrief'
         g.close()
         g.use('bench')
         b, found = Bench(g, 'taps'), None
         order = [['device', 'cable', 'socket'], ['socket', 'device', 'cable'], ['cable', 'socket', 'device']][n % 3]
         spare = g.pg.get_attribute('[data-swap=device]', 'aria-label')
-        assert (NAMES['tv' if device == 'laptop' else 'laptop'].capitalize() in spare) and name.capitalize() in spare, spare
+        assert 'Your laptop' in spare and name.capitalize() in spare, spare
         for k in order:
             b.swap(k)
             if b.plug():
@@ -2209,7 +2211,7 @@ def faults(browser):
         assert f'only:{broken}' in clues and f't:{broken}' in clues
         g.close()
 
-        g.use('table')
+        g.use('beacon')
         g.wait(450)
         g.shot('4-debrief')
         assert name in g.text()
@@ -2241,9 +2243,9 @@ def faults(browser):
         b.go('#ok')
         g.pg.wait_for_selector('.medals', timeout=9000)
         g.shot('7-win')
-        assert f'nice {short if culprit == "device" else culprit}.' in g.text()
+        assert f'nice {"part" if culprit == "device" else culprit}.' in g.text()
         words(g, 5, name, 'Crumb', 'Link light on', 'unknown')
-        stories = {'fridge': 'yoghurt', 'tv': 'star map', 'console': 'score table', 'laptop': 'supper'}
+        stories = {'cargo': 'alarm clocks', 'chelm': 'steer', 'autopilot': 'at least have a light'}
         told = '\n'.join(g.pg.evaluate('[...seen]'))
         assert [d for d in stories if stories[d] in told.lower()] == [device], 'a line from another device’s story'
         assert not re.search(r'NaN|\[object|null', told)
@@ -2266,7 +2268,7 @@ def faults(browser):
 
 
 def swaps(browser):
-    """Level 4 the impatient way: three taps on every button, panels shut half way, the page loaded again at each step, the tablet turned
+    """Mission 5 the impatient way: three taps on every button, panels shut half way, the page loaded again at each step, the tablet turned
     round, and off to another mission in the middle."""
     for mode in share(['recruit', 'operator']):
         easy, up, flat = mode == 'recruit', {'width': 820, 'height': 1180}, {'width': 1180, 'height': 820}
@@ -2314,29 +2316,21 @@ def swaps(browser):
         stop()
 
         # everything that is not the next step
-        for thing in ['tv', 'console', 'laptop', 'router', 'modem', 'ap', 'juno', 'spool', 'ledger', 'latch', 'beacon', 'chair', 'helm', 'bots', 'airlock', 'dock']:
+        for thing in ['chelm', 'autopilot', 'cmodem', 'kbots', 'cchair', 'seal', 'spool', 'ledger']:
             g.use(thing)
             assert g.mode() == 'panel', thing
             assert 'Saved' not in g.text()
             press('#x')
-        for thing in ['server', 'scanner', 'book']:
-            g.use(thing)
-            assert g.mode() == 'play' and 'another day' in g.text('#feed'), thing
-        g.use('core')
-        for i in range(g.pg.locator('[data-q]').count()):
-            press(f'[data-q="{i}"]')
-        assert 'What is a swap test?' in g.text('#feed') and 'One device is missing' in g.text('#feed')
-        press('#ok')
-        g.use('table')
+        g.use('beacon')
         assert 'test bench' in g.text() and not g.pg.query_selector('[data-s]'), 'no debrief without a test'
         press('#ok')
         assert [c for c in g.state()['clues'] if c != 'ledger'] == [] and not g.state()['tasks']['test']
         assert (g.pg.evaluate("suspectPacket.state.clues.includes('ledger')")) != easy
         assert not re.search('Null|alarm|red alert', g.text('#feed')) and not g.pg.evaluate("document.body.matches('.alert') || document.body.innerText.includes('Red alert')")
-        reload('Vega', 'hardware', 'Captain')
+        reload('Helm', 'Captain')
 
         # the three parts, each with the page loaded again after it
-        for thing, clue in [('fridge', 'd:fridge'), ('cable', 'cable'), ('plates', 'socket')]:
+        for thing, clue in [('cargo', 'd:cargo'), ('cable', 'cable'), ('crouter', 'socket')]:
             t = g.pg.evaluate(f'suspectPacket.things.{thing}')
             g.put(t['x'], t['y'] + 40)
             g.wait(400)
@@ -2354,7 +2348,7 @@ def swaps(browser):
         thrice('#plug')
         g.pg.set_viewport_size(up)
         g.wait(700)
-        assert g.state()['clues'].count('t:fridge') == 1 and b.light() is False
+        assert g.state()['clues'].count('t:cargo') == 1 and b.light() is False
         g.shot('1-turned')
         assert fits(g, '.bench ~ .row')
         b.up['device'], b.how = 1, 'finger'
@@ -2407,15 +2401,15 @@ def swaps(browser):
         assert 'link light came on' in g.text('#feed')
         reload('link light came on')
         bench()
-        assert 'which part is broken' in g.text('#log') and 'Tell Juno' in g.text('#ok')
+        assert 'which part is broken' in g.text('#log') and 'Tell Beacon' in g.text('#ok')
         b.swap('socket')
         assert b.plug() is False and 'already know' in g.text('#log')
         press('#x')
 
         # the debrief
-        g.use('table')
+        g.use('beacon')
         press('#ok')
-        g.use('table')
+        g.use('beacon')
         thrice('[data-s=socket]')
         if 'You named' not in g.text():
             press('[data-s=socket]')
@@ -2428,7 +2422,7 @@ def swaps(browser):
         press('#look')
         assert g.mode() == 'play'
         reload('Wrong call')
-        g.use('table')
+        g.use('beacon')
         press('[data-s=cable]', '[data-c="t:cable"]')
         thrice('#acc')
         assert 'Confirmed' in g.text()
@@ -2437,13 +2431,13 @@ def swaps(browser):
         g.wait(150)
         assert g.mode() == 'panel', 'it has to be fixed now'
         reload('Confirmed')
-        g.use('table')  # straight back to mending it
-        assert 'Fix the smart fridge' in g.text()
+        g.use('beacon')  # straight back to mending it
+        assert 'Fix the cargo computer' in g.text()
         press('[data-swap=cable]', '#plug')
         g.wait(800)
         reload('is back')
         assert not g.state().get('fixed'), 'Done was never pressed'
-        g.use('table')
+        g.use('beacon')
         b.up = dict.fromkeys(b.up, 0)
         assert g.state()['bench'] == b.up
         b.swap('device')
@@ -2470,7 +2464,7 @@ def swaps(browser):
             g.press('[data-mission=plug]')
             g.start()
             spot = g.pg.evaluate('suspectPacket.things.crumb.x')
-            assert spot in (1005, 440, 345), 'Crumb stays by the cable'
+            assert spot - CX in (1060, 1330, 1200), 'Crumb stays by the cable'
             g.use('bench')
             press('[data-swap=socket]', '#plug')
             g.press('#x')
@@ -2483,12 +2477,12 @@ def swaps(browser):
             s, things = g.state(), g.pg.evaluate('Object.keys(suspectPacket.things)')
             assert g.mode() == 'play' and s['mission'] == other
             assert ('bench' in things and 'cable' in things) == (other == 'plug') == ('bench' in s), other
-            if other in ('strings', 'stolen'):  # on the big ship; First Hello and Two Boxes are on shuttles
-                g.put(1040, 325)  # nothing stands there any more
+            if other in ('boxes', 'strings'):  # on the cargo ship, where the bench was
+                g.put(CX + 880, 470)  # nothing stands there any more
                 g.pg.keyboard.down('ArrowRight')
                 g.wait(250)
                 g.pg.keyboard.up('ArrowRight')
-                assert g.state()['x'] > 1050, f'something is in the way, {other}'
+                assert g.state()['x'] > CX + 890, f'something is in the way, {other}'
             press('#bMenu', '#home')
         g.done()
 

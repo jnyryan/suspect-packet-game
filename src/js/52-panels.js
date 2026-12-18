@@ -228,6 +228,13 @@ function use(id) {
       'We debrief when we have evidence, not before.',
       `Still to do: ${mission().debrief.need().join(', and ')}.`,
     );
+  else if (mission().judge && id === judge() && mission().debrief)
+    // somebody else hears the proof, in a mission that says so
+    talk(
+      id,
+      mission().crew?.()[id] || 'Bring me the evidence, not before.',
+      `Still to do: ${mission().debrief.need().join(', and ')}.`,
+    );
   else {
     const who = id === 'table' ? 'juno' : id;
     talk(who, mission().crew?.()[who] || 'All quiet here. Carry on.');
