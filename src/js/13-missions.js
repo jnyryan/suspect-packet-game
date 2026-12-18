@@ -1,53 +1,52 @@
 /* ---------- missions: CLAUDE.md lists what one can define ---------- */
-const MISSIONS = {}, // filled in by the 80-mission files, and shown on the title screen in that order
+const MISSIONS = {}, // filled in by the 80-mission files. The win card offers the next one in this order
   mission = () => MISSIONS[S.mission];
-/* The title screen's plan: the three ships, and, for each mission that is not built yet, what it will teach. Taken from docs/levels.md.
-   A built mission says its own `learn` (plain words) and `words` (the words it brings in, for the shelf). When a mission is built,
-   move its entry here into the mission file. Until then it shows as Coming soon. No entry here may name what is wrong. */
+/* The ship page's plan: the three ships, and, for each mission that is not built yet, its name, its one short line and the words it
+   brings in. Taken from docs/levels.md. A built mission says its own `line` and `words`. When a mission is built, move its entry
+   here into the mission file. Until then it shows as Coming soon. No line may name what is wrong. A ship's last item is its place */
 const LEVELS = 15,
   GROUPS = [
-    ['Shuttle', 1, 2],
-    ['Cargo ship', 3, 6],
-    ['Star Cruiser', 7, 15],
+    ['Shuttle', 1, 2, 'shuttle'],
+    ['Cargo ship', 3, 6, 'cargo'],
+    ['Star Cruiser', 7, 15, 'ship'],
   ];
 const PLAN = {
   7: {
     name: 'The Sorting Room',
-    learn: 'Why a big network needs a box that sorts messages, so each one goes down one cable only.',
+    line: 'So many cables, so few sockets.',
     words: ['switch', 'hub'],
   },
   8: {
     name: 'Noisy Neighbours',
-    learn: 'Other things in the room can drown out radio. And a box whose only job is the radio.',
+    line: 'The killbots keep freezing. Why?',
     words: ['interference', 'access point'],
   },
   9: {
     name: 'House Numbers',
-    learn: 'Every device has a number, and you can call it from a screen where you type commands.',
+    line: 'Every device has a number.',
     words: ['IP address', 'packet', 'terminal', 'ping'],
   },
   10: {
     name: 'Take a Ticket',
-    learn: 'Numbers are handed out like tickets, for a while. They can run out.',
+    line: 'Numbers can run out.',
     words: ['lease', 'MAC address'],
   },
   12: {
     name: 'The Way Out',
-    learn: 'A message for the outside needs to know which door to use.',
+    line: 'Which door leads outside?',
     words: ['gateway'],
   },
   13: {
     name: 'Stowaway',
-    learn:
-      'The longer a secret is, the harder it is to guess. And visitors should get a separate network of their own.',
+    line: 'Somebody extra is on board.',
     words: ['strong password', 'guest Wi-Fi'],
   },
   14: {
     name: 'Full Bars, No Internet',
-    learn: 'Not every fault is inside your home. Test one step at a time, in order, to find where it stops.',
+    line: 'Everything looks fine, but nothing loads.',
     words: [],
   },
-  15: { name: 'Lights Out', learn: 'Nothing new. Everything you have learned, at once.', words: [] },
+  15: { name: 'Lights Out', line: 'Everything at once.', words: [] },
 };
 /* The mission that teaches each thing, from docs/levels.md. Until then the ship draws it but never names it */
 const TAUGHT = {

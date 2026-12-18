@@ -2,7 +2,7 @@
 
 The plan for Null Signal: 15 missions on three ships. It says what each mission teaches, in what order, and how it plays.
 
-**This is mostly a plan, not a description of the game.** Steps 2 to 4 are built: the game uses these numbers, missions 1 and 2 are on the shuttle, and 3 to 6 on the cargo ship. The table in [What changes](#what-changes-old-number-and-new) says which parts are built. Missions 1 to 6 are written out here in enough detail to build from. The rest have about half a page each.
+**This is mostly a plan, not a description of the game.** Steps 2 to 5 are built: the game uses these numbers, missions 1 and 2 are on the shuttle, 3 to 6 on the cargo ship, and the menus are the new ones. The table in [What changes](#what-changes-old-number-and-new) says which parts are built. Missions 1 to 6 are written out here in enough detail to build from. The rest have about half a page each.
 
 | To find out | Read |
 | --- | --- |
@@ -96,7 +96,7 @@ Each step is built on its own branch, gets its own pull request, and leaves a ga
 | 2 | **The shuttle.** One combined box, missions 1 and 2, and the new numbers everywhere | Both missions play, and every old mission still does. **Built** |
 | 3 | **The cargo ship.** The ship itself, and missions 3 to 5 moved to it | Missions 1 to 5 play in order, on two ships. **Built** |
 | 4 | **Autopilot Offline.** Mission 6 | Patch can fly the killbots to the Star Cruiser. **Built** |
-| 5 | **The new menus.** Start page, New game, ship page, up to four saves | A child can start, stop and come back, and no old save is lost |
+| 5 | **The new menus.** Start page, New game, ship page, up to four saves | A child can start, stop and come back, and no old save is lost. **Built** |
 | 6 | **The Star Cruiser missions.** 7 to 10, then 12 to 15 | All 15 missions play |
 
 What each step has to watch for:
@@ -121,7 +121,7 @@ What each step has to watch for:
 
 - It is the first mission with Null in it and the first about a setting. It stands alone, so it cannot need missions 3 to 5 to have been played.
 
-**Step 5, the new menus**
+**Step 5, the new menus** (built)
 
 - Old saves are the risk. See [Keeping old saves](#keeping-old-saves).
 
@@ -154,7 +154,7 @@ What each step has to watch for:
 
 Operators get no hints from mission 5 on, type their own commands from mission 9 on, and have one more false lead.
 
-**In the code:** `helpful()` gives one hint from mission 12 and none at 15, and the title screen's help text calls missions 1 to 4 guided.
+**In the code:** `helpful()` gives one hint from mission 12 and none at 15.
 
 ### What the ship may say, and when
 
@@ -291,7 +291,7 @@ The big ship that is in the game today. Its rooms, cables and devices stay as th
 
 Step 5 builds these. The agreed pictures are design 3 (Meet the crew) for the start page and design 4 (Flight path) for the ship page.
 
-**Today** there is one title screen that does everything: two players, the mode, a list of 15 missions, a page about each one, and a shelf of words. `CLAUDE.md` describes it. All of it is replaced.
+**Built in step 5.** The old title screen, which did everything on one page, is gone. `CLAUDE.md` says how the code fits together. Where the game differs from this section, the “In the code” notes say so.
 
 ### The start page: Meet the crew
 
@@ -308,6 +308,8 @@ A hangar with a big window, stars and Earth. Patch and Pip stand in the middle, 
 - **Explore needs no save.** With none, you walk round as Patch with Recruit words, and nothing is kept. Nothing done in Explore counts as progress. A ship that is not built yet is not offered.
 - Tapping a crew member could make them say one line. Nice to have, not needed.
 
+**In the code:** not built: the crew do not speak on the start page. From the start page, Explore first shows the three ships to pick from. Back from Explore goes to the ship page, or to the start page if there is no save.
+
 ### The New game page
 
 One short page. It starts another save and never touches the ones that are there.
@@ -321,6 +323,8 @@ One short page. It starts another save and never touches the ones that are there
 
 - Recruit or Operator is asked here and nowhere else. A child who picked the wrong one can change it: the button at the top right of the ship page shows which it is and swaps it, and so does the menu inside a mission, as it does today.
 - Each new save gets its own helmet and colour, so two saves look different without a question. Tapping the name on the ship page changes the name, helmet or colour.
+
+**In the code:** a double tap on Start makes one save. Delete asks with “Keep it” picked, and “Delete it” smaller beside it.
 - **There can be four saves.** With four, New game says: “That is four games, which is the most. Delete one to start another.” It opens the same list as Continue, with a Delete button on each save. Delete asks once more, says whose game it is and how many missions are done, and says it cannot be undone. Nothing is ever deleted by starting a new game.
 
 ### The ship page: Flight path
@@ -341,6 +345,8 @@ The journey is the menu. It is the same page for a new game and for one in progr
 - Use shape as well as colour for done, next and coming soon.
 - Touch, keyboard and phone must all work. On a phone the three ships still fit in a row, and the numbered circles wrap.
 
+**In the code:** a done circle keeps its number and has a tick in its corner. Coming soon is written before the line, and Explore stays. Back to base from a mission opens the ship page on that mission, or on the next one if it was just won. The arrow keys go from one circle to the next, on to the next ship, and up to the ships.
+
 **What moves or goes.** The long “What you will learn” text, the “How help works here” text and the shelf of unfound words go. Rank and XP stay on the win card. Best times stay in the save and on the win card.
 
 **One short line for each mission.** These are on the ship page before a child has learned anything, so they keep to plain words and do not say what is wrong. That is why a few differ from the design pictures.
@@ -360,8 +366,10 @@ The journey is the menu. It is the same page for a new game and for one in progr
 | 11 | Two devices keep dropping out. |
 | 12 | Which door leads outside? |
 | 13 | Somebody extra is on board. |
-| 14 | Full bars, but nothing loads. |
+| 14 | Everything looks fine, but nothing loads. |
 | 15 | Everything at once. |
+
+The line for 14 was “Full bars, but nothing loads.”, but bars are taught in mission 4, so it uses plain words instead.
 
 ### Keeping old saves
 
@@ -373,6 +381,8 @@ Children have saves from the game as it is today. None may be lost.
 - **Cleared stays cleared.** Progress is kept by id, so it follows a mission to its new ship. Somebody who had finished old levels 1 to 4 finds 1, 3, 4 and 5 ticked, and Come In, Earth is next.
 - **The count of words can go down by one or two**, because “internet” and “access point” are taught in different missions now. That is fine. Cleared missions must not go down.
 - **An older copy of the page cannot read the new saves.** If one is left open in another tab, it could write over them. Before step 5 goes live, try it: open the old page, then the new one, then use the old one again.
+
+**In the code:** the page also keeps a spare copy of the save, under `suspect-packet-null-v1-spare`. If an older page has written its two players over the save, the next load puts back the saves it did not know about and keeps what it added to the ones it did. A player nobody used is one named “Operator 1” or “Operator 2” with no XP and nothing cleared, and only in a save an older page wrote. The `saves` check covers every case in the list above.
 - The `saves` and `title` checks cover this today. Add: no save at all, one, two, four, an old save with one unused player, an old save with both used, and one from before missions had ids.
 
 ## Null

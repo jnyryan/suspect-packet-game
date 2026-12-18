@@ -4,7 +4,7 @@ Browser game teaching networking to a 9-to-10-year-old (Recruit mode) and a 12-y
 
 ## The plan is ahead of the code
 
-`docs/levels.md` plans 15 missions on three ships, and new menus. The code uses its numbers: a level number here or in `src/` is the mission's number in the plan. Built so far: the shuttle with one box and missions 1 and 2 on it, the cargo ship with missions 3 to 6 on it, and mission 11 on the big ship, the Star Cruiser. Nothing before mission 7 happens on the Star Cruiser. The title screen is still the old one. Mission ids and the localStorage key never change. Each step of the plan that gets built must bring this file up to date, and the last one removes this section.
+`docs/levels.md` plans 15 missions on three ships, and new menus. The code uses its numbers: a level number here or in `src/` is the mission's number in the plan. Built so far: the shuttle with one box and missions 1 and 2 on it, the cargo ship with missions 3 to 6 on it, and mission 11 on the big ship, the Star Cruiser. Nothing before mission 7 happens on the Star Cruiser. The menus are the new ones: a start page, New game, and a ship page, with up to four saves. Mission ids and the localStorage key never change. Each step of the plan that gets built must bring this file up to date, and the last one removes this section.
 
 ## Commands
 
@@ -42,23 +42,23 @@ Some ids are older than their names:
 
 ## Adding a mission
 
-Shared code never names a mission. It asks `mission()`, the entry in `MISSIONS` for `S.mission`. To add one, write `src/js/80-mission-NN-name.js`, where NN is its level number (the title screen lists the 15 missions in level order, and the win card offers the next mission in file order), and set `MISSIONS.<id> = { ... }`. Wrap the file in `{ }` so its helpers stay private. Never change an id once it ships: saves use it. `tests/loose-cable.js` is the smallest example.
+Shared code never names a mission. It asks `mission()`, the entry in `MISSIONS` for `S.mission`. To add one, write `src/js/80-mission-NN-name.js`, where NN is its level number (the ship page lists the 15 missions in level order, and the win card offers the next mission in file order), and set `MISSIONS.<id> = { ... }`. Wrap the file in `{ }` so its helpers stay private. Never change an id once it ships: saves use it. `tests/loose-cable.js` is the smallest example.
 
 Every mission needs:
 
 | | |
 | --- | --- |
-| `name` | Shown on the title screen and over the to-do list |
-| `learn` | One or two sentences for the title screen's mission page: what the player will learn, in plain words. Never what is wrong |
-| `words` | The words the mission brings in, for the title screen's “Words you pick up” and the “Words you know” shelf. Empty if none. A word is learned once the player has cleared a mission that has it |
-| `free` | Not a mission at all: 81-explore.js, “Explore the ship”. Kept off the mission list, out of progress and out of “next mission”. Started by `#explore` on the title screen |
+| `name` | Shown on the ship page and over the to-do list |
+| `line` | One short line under its name on the ship page, from the plan's table. Plain words, and never what is wrong |
+| `words` | The words the mission brings in, for “My words” on the ship page. Empty if none. A word is learned once the player has cleared a mission that has it |
+| `free` | Not a mission at all: 81-explore.js, Explore. Kept off the mission list, out of progress and out of “next mission”. Started by `tour(place)`, from Explore on the start page or the ship page |
 | `level` | Its number in the plan, 1 to 15. Decides which words the ship may use |
 | `state()` | What differs from `fresh()` in 13-missions.js: start `x`, `y`, `dir` (-1 faces left), `carry`, `tasks`, `off`, `c`, or anything of its own |
 | `open()` | Shows the opening panel. `CONTROLS` is the how-to-move list |
 | `todo()` | The to-do list, as `[done, text]` pairs |
 | `card()` | The win card: `badge` (the name of the badge it gives), `learned` and, if wanted, `home` (something to try at home), `own` (what was simplified, for Operators) and `ownEasy` (the same for Recruits) |
 
-The mission's place on the title screen comes from `level` (1 to 15, `LEVELS`). A mission with no `level` goes under “More cases” at the end of the list and is never offered by Continue.
+The mission's place on the ship page comes from `level` (1 to 15, `LEVELS`). A mission with no `level` goes last, as a circle marked +, on the ship its `place` says, and is never the next mission.
 
 The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 
@@ -72,7 +72,7 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 | `tablet()`, `calls()` | What the carried tablet opens, and whether that is the next thing to do, which makes the meter pulse |
 | `label(id)`, `action(id)` | Another name over a thing, and another word on its button and on the prompt that pops up over it when it is in reach. Return nothing to keep the usual one. A label shows even if the ship's own word has not been taught |
 | `guide()` | The id of the next place to go. An orange arrow points the way there, and the to-do list shows only finished lines and the current one |
-| `place` | Where it happens, if not on the ship: `'shuttle'` or `'cargo'` |
+| `place` | Where it happens, if not on the ship: `'shuttle'` or `'cargo'`. Also decides its ship on the ship page if it has no `level` |
 | `judge` | Who hears the debrief, if not Juno at the ops table: a crew member on board, such as `'beacon'`. Before there is proof they say what is still to do |
 | `hacked` | True if Null is behind it. Brings the red alert, Null's remarks, and Null in the debrief and on the win card. It can be a getter, as in Autopilot Offline, where the alert starts with the first Go and stops once the setting is put right |
 | `things()` | Things that are only on the ship in this mission, in the shape of `STUFF`. Draw them in `GEAR`. `solid: true` means nobody can walk through it |
@@ -99,15 +99,17 @@ Call `finish('tv')` with whatever was repaired to win. It saves the best time, p
 
 `tests/two-faults.js` uses all of these.
 
-### The title screen
+### The menus
 
-`titleScreen()` in 70-menus.js draws it, in one panel with the class `hub`: a header with the Recruit / Operator toggle (`data-m`), a strip about the player (avatar, rank, missions cleared of 13, words learned, best time, `#next` for Continue), the mission list (`[data-pick]`, and `data-mission` on the built ones), the page of the chosen mission (`.page`, with `#play`) and the “Words you know” shelf. Everything comes from `planRows()`, the player's save and the missions themselves.
+70-menus.js draws them, each with `page()`, which fills the screen (`#panel.menu`) and keeps `mode` at `title`. A page's picture is a `canvas.scene`, drawn every frame by the function `page()` is given: `hangar()` and `fleetSky()` in 69-menu-art.js. `title()` opens the start page, and `home()` (Back to base) the ship page.
 
-- **Levels that are not built** are in `PLAN` (13-missions.js): `name`, `learn`, `words`. They show as Coming soon and cannot be started. When you build one, put its `learn` and `words` on the mission and delete its entry from `PLAN`. (If you forget, the built mission still wins.) `GROUPS` names the three ships and which missions are on each.
-- **Cleared** means `record(player, id).plays > 0`. **Continue** is the first built level, in level order, that is not cleared, or the last built one to replay if all are. A word is learned if any cleared mission has it.
-- **Word-gating exception:** the shelf, the “Words you pick up” pills, the mission names and the group names may use words before a level teaches them. All other title text keeps plain words, and none may say what is wrong: the `title` check looks for both.
-- The player's name, helmet, colour and which of the two players is playing are in `playerPanel()`, behind “Change player or look” (`#who`: `#nm`, `data-slot`, `data-t`, `data-c`, `#done`).
-- The arrow keys move through the list and show each page; Enter or Space on the chosen, built mission starts it.
+- **Start page** (`startPage()`, `#start`): the squad in the hangar, and `#new` (New game), `#cont` (Continue, only if there is a save) and `#explore` (`tourPage()`: `[data-tour]` for each ship). With more than one save Continue opens `whoPage()`: `[data-slot]` for each.
+- **New game** (`newPage()`): `#nm` (Patch, or Patch 2 and so on), `[data-m]` for Recruit or Operator, and `#begin`. It always adds a save (`addSave()`), and never more than `MOST`, four. With four it opens `whoPage(true)` instead, with `[data-del]` on each, and `dropPage()` asks again (`#keep`, `#bin`). Back is `#leave` on every page.
+- **Ship page** (`shipPage()`, `#fleet`): `#leave`, `#who` (`lookPage()`: `#nm`, `data-t`, `data-c`, `#done`), the count, `#words` (My words), `#mode` (swaps Recruit and Operator). The ships are `[data-ship]`, the missions of the chosen one `[data-pick]` circles, with `data-mission` on the built ones, and then the name, the line, `#tour` (Explore this ship) and `#play`. `fleet.pick` is the mission picked. It opens on the next mission, or on the one just played if it was not won. The arrow keys go from mission to mission and from ship to ship; Enter or Space on the chosen, built mission starts it.
+- **Levels that are not built** are in `PLAN` (13-missions.js): `name`, `line`, `words`. They show as Coming soon, with a dashed circle and no Play. When you build one, put its `line` and `words` on the mission and delete its entry from `PLAN`. (If you forget, the built mission still wins.) `GROUPS` names the three ships, which missions are on each, and its place.
+- **Cleared** means `record(player, id).plays > 0`. **Next** (`nextUp()`) is the first built level, in level order, that is not cleared, or the last built one if all are. Nothing is locked. A word is learned if any cleared mission has it.
+- **Word-gating exception:** My words, the mission names and the ship names may use words before a level teaches them. All other menu text keeps plain words, and none may say what is wrong: the `title` check looks for both.
+- **Saves** (10-saves.js): `save.slots` holds one to four players, and `me()` is the one playing, or `guest` (Patch, Recruit, never kept) when there is none, for Explore. `keep()` also writes a spare copy (`SPARE_KEY`). An older copy of the page, left open in another tab, writes its two players over the save: on the next load `mend()` puts back the saves it did not know about. An old save's players that nobody used (`unused()`) are left out.
 
 ### Pieces the levels share
 
@@ -137,11 +139,11 @@ Call `finish('tv')` with whatever was repaired to win. It saves the best time, p
 - **Anything that uses the network** needs a cable or radio link, an address in `FIXED` or `S.c.addr`, and a line in `arp-scan` and the lease log.
 - **Words too early:** the welcome, quiet, orders, shuttle, radio, swaps, autopilot, settings and hurry checks poke everything in missions 1 to 6, and fail if any text uses a later word. The wording check does the same for the ship's own panels at missions 2, 4 and 8, with a mission nobody has written. A new mission needs one too: `words(g, 6, ...)` in `tests/run.py` knows which words come after mission 6. “Setting”, “Null” and “hacker” wait for mission 6. LAN is taught in mission 1 and WAN in 2. “Access point” waits for mission 8: the cargo ship's Wi-Fi comes from its router.
 - **Player names** can hold any character. `talk()` and Vega escape them. Use `esc()` in any other panel.
-- **Taps:** clicks in a panel are ignored for 400 ms after a tap opens it, or one tap would also press a button inside. If a panel opens by itself or replaces another, call `sprung()` so that a double tap does no harm. So a check has to wait 450 ms after a verdict in the debrief.
+- **Taps:** clicks in a panel are ignored for 400 ms after a tap opens it, or one tap would also press a button inside. If a panel opens by itself or replaces another, call `sprung()` so that a double tap does no harm. So a check has to wait 450 ms after a verdict in the debrief. Every page of the menus calls `sprung()` too, so in the checks `g.press()` waits 450 ms after a button that opens another page (`Game.TURNS`). `Game(start=False)` stops on the ship page as a new player, and `start=None` on the start page; `g.ready()`, `g.pick(id)` and `g.ship_of(id)` get round the menus.
 - **Keyboard in a frame:** `wake()` asks for focus back after the player clicks elsewhere.
 - **Canvas size:** older iPads refuse a canvas over 16.7 million pixels. `paintShip()` keeps the ship's under 16 million (`MAX_PIXELS`) by drawing it less sharp, so a bigger `SHIP` gets blurrier: give a new place a canvas of its own, as the shuttle (`paintCabin()`) and the cargo ship (`paintHold()`) have.
 - **Where the ship is:** x and y can be below zero, because the engine and the top flange stick out past the corner of the hull. `SHIP` is the box round all of it. The two flanges can only be reached by the two passageways (`PASS`).
-- **Saves** live in localStorage under `suspect-packet-null-v1`. Best times and play counts are per mission, in each player's `done`. Keep old saves loading if you change their shape.
+- **Saves** live in localStorage under `suspect-packet-null-v1`. Best times and play counts are per mission, in each player's `done`. Keep old saves loading if you change their shape. `keep()` writes a spare copy under `suspect-packet-null-v1-spare`, which only `mend()` reads. A check that writes a save with `g.load()` loses the spare first, unless it puts one back itself.
 
 ## Hosting
 

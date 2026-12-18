@@ -1,7 +1,7 @@
 function start(d) {
   size();
   if (d && d.S && d.S.phase === 'play' && !d.S.fixed && MISSIONS[d.S.mission || STOLEN]) {
-    if (d.slot === 0 || d.slot === 1) save.slot = d.slot;
+    if (save.slots[d.slot]) save.slot = d.slot;
     S = { mission: STOLEN, ...d.S };
     S.go = 1;
     shade.hidden = true;
@@ -10,7 +10,10 @@ function start(d) {
     cam.y = S.y;
     pet = { x: S.x, y: S.y - 96 };
     enter();
-  } else title();
+  } else {
+    title();
+    tapped = sprang = -Infinity; // nobody has tapped anything yet
+  }
   requestAnimationFrame(frame);
 }
 try {
@@ -37,6 +40,9 @@ window.suspectPacket = {
   },
   get view() {
     return here.view; // set while the whole place fits on the screen, and the camera stays still
+  },
+  get aboard() {
+    return Object.keys(here.things || {}); // the things of the place the player is in, if it is not the big ship
   },
   things: STUFF,
   tall: TALL, // how far up a tap still picks each thing

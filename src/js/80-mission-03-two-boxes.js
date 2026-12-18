@@ -369,8 +369,7 @@
   MISSIONS.boxes = {
     name: 'Two Boxes',
     level: 3,
-    learn:
-      'What the box that joins you to the outside does, and what the box in the middle does. Turn each one off and see.',
+    line: 'One box is now two. What does each do?',
     words: ['modem', 'router'],
     place: 'cargo',
     night: 0.1,

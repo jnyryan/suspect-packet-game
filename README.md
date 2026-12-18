@@ -10,7 +10,7 @@ A parent wanted to teach their two children, aged 10 and 12, how networks work, 
 
 There are two versions:
 
-- **Null Signal** (`src/`): the one being developed. Its title screen is a case-file board: your progress, all 15 missions (the unbuilt ones as Coming soon), what each one teaches, and a shelf of every word the game teaches. Three ships at night, a hacker called Null, a real terminal. Seven of its 15 missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings, Plug It In and Autopilot Offline on a broken-down cargo ship, and Stolen Address on the Star Cruiser.
+- **Null Signal** (`src/`): the one being developed. It starts in a hangar with the squad, and up to four players each keep a game. The ship page shows the three ships from Earth, with every mission as a numbered circle (the unbuilt ones as Coming soon) and one short line about it. Three ships at night, a hacker called Null, a real terminal. Seven of its 15 missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings, Plug It In and Autopilot Offline on a broken-down cargo ship, and Stolen Address on the Star Cruiser.
   **What comes next:** the plan spreads the game over three ships that grow, the shuttle, a cargo ship and the Star Cruiser. It is written down in `docs/levels.md`, and the shuttle and the cargo ship are the parts built so far.
 - **Classic** (`classic/index.html`): the first, brighter version, with one level. Kept as it was.
 
@@ -51,8 +51,9 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 | `doors` | Every doorway, from all across it |
 | `network` | The modem, the hub and the airlock |
 | `keyboard`, `prompts` | Playing without a mouse, and the labels that say what you can do |
-| `saves`, `missions` | Old saves, and adding a mission |
-| `title` | The title screen: every mission page, Continue, the player panel, the keyboard, old saves |
+| `saves`, `missions` | Old saves, one to four saves, Delete, an older page in another tab, and adding a mission |
+| `title` | The start page and the ship page: every mission, Continue, My words, the mode, the name and look, the keyboard |
+| `explore` | Walking round each of the three ships with no mission, with and without a save |
 | `wording` | That the ship's own panels use no word too early in the missions still to come |
 
 ## Docs

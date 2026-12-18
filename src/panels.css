@@ -967,277 +967,7 @@ h1 {
   }
 }
 
-/* ---- the title screen: a strip about the player, the missions, one mission's page, and the words ---- */
-#panel.hub {
-  width: min(1180px, 100%);
-  padding-top: 26px;
-}
-.hub .bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 16px;
-  align-items: center;
-  justify-content: space-between;
-}
-.hub h1 {
-  font-size: 30px;
-}
-.hub .bar .num {
-  font-size: 16px;
-  color: var(--amber);
-}
-.hub h3 {
-  font:
-    600 15px 'Chakra Petch',
-    sans-serif;
-  color: var(--amber);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  margin: 0 0 6px;
-}
-.hub h3 span {
-  color: var(--quiet);
-}
-.hub .quiet,
-.hub .sub,
-.hub .meta span {
-  color: var(--quiet);
-}
-.who {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 28px;
-  align-items: center;
-  background: var(--deep);
-  border: 2px solid var(--line);
-  border-radius: 14px;
-  padding: 14px 18px;
-}
-.who .id {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-}
-.who canvas {
-  width: 76px;
-  height: 76px;
-  border-radius: 10px;
-  border: 2px solid var(--line);
-  flex: none;
-}
-.who .nm {
-  font:
-    700 22px 'Chakra Petch',
-    sans-serif;
-}
-.who .id > div > div {
-  color: var(--quiet);
-  font-size: 16px;
-}
-.lnk {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--amber);
-  text-decoration: underline;
-  font:
-    600 16px Barlow,
-    sans-serif;
-}
-.lnk:hover {
-  background: none;
-  text-decoration-thickness: 3px;
-}
-.who .acts {
-  display: grid;
-  gap: 10px;
-  flex: 0 1 auto;
-}
-.who .prog {
-  flex: 1 1 280px;
-  display: grid;
-  gap: 6px;
-}
-.cnt {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-.pips {
-  display: grid;
-  grid-template-columns: repeat(13, minmax(0, 1fr));
-  gap: 4px;
-}
-.pips i {
-  height: 22px;
-  border-radius: 4px;
-  background: #2a3530;
-  border: 2px solid #3d4741;
-  display: grid;
-  place-items: center;
-  font:
-    700 14px/1 'Chakra Petch',
-    sans-serif;
-  font-style: normal;
-  color: #0e1a10;
-}
-.pips i.on {
-  background: var(--ok);
-  border-color: var(--ok);
-}
-.pips i.next {
-  background: var(--amber);
-  border-color: var(--amber);
-}
-.who .go {
-  font-size: 21px;
-  min-height: 58px;
-  padding: 10px 26px;
-}
-.cols {
-  display: grid;
-  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
-  gap: 22px;
-  align-items: start;
-}
-.cols nav {
-  display: grid;
-  gap: 6px;
-}
-.grp {
-  display: grid;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-.grp h3 {
-  padding: 4px 4px 4px;
-  border-bottom: 2px solid #3d4741;
-}
-.mrow {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  width: 100%;
-  min-height: 52px;
-  padding: 6px 12px;
-  text-align: left;
-  font-size: 18px;
-  background: var(--panel);
-}
-.mrow .no {
-  flex: none;
-  display: grid;
-  place-items: center;
-  min-width: 36px;
-  height: 36px;
-  border: 2px solid currentColor;
-  border-radius: 8px;
-  font-size: 16px;
-}
-.mrow .nm {
-  flex: 1;
-}
-.mrow .st {
-  font-size: 15px;
-  white-space: nowrap;
-}
-.mrow.cleared {
-  background: #18211c;
-}
-.mrow.cleared .no,
-.mrow.cleared .st {
-  color: var(--ok);
-}
-.mrow.next-up {
-  background: #241f15;
-}
-.mrow.next-up .no,
-.mrow.next-up .st {
-  color: var(--amber);
-}
-.mrow.coming-soon {
-  background: #121815;
-  border-style: dashed;
-  border-color: #3d4741;
-}
-.mrow.coming-soon .no,
-.mrow.coming-soon .st {
-  color: var(--quiet);
-}
-.mrow[aria-pressed='true'] {
-  background: #2f3523;
-  color: var(--ink);
-  border: 3px solid var(--amber);
-}
-.mrow[aria-pressed='true'] .no,
-.mrow[aria-pressed='true'] .st {
-  color: var(--amber);
-}
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  background: var(--panel);
-  border: 2px solid var(--line);
-  border-radius: 14px;
-  padding: 22px;
-  min-height: 420px;
-}
-.page > * {
-  margin: 0 !important;
-}
-.page h2 {
-  font-size: clamp(30px, 5vw, 42px);
-}
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  align-items: center;
-}
-.meta .no {
-  min-width: 46px;
-  height: 46px;
-  padding: 0 6px;
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--quiet);
-  border-radius: 10px;
-  font-size: 21px;
-}
-.meta .st {
-  font-size: 17px;
-}
-.meta .st.cleared {
-  color: var(--ok);
-}
-.meta .st.next-up {
-  color: var(--amber);
-}
-.two {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px;
-}
-.two > div {
-  background: var(--deep);
-  border: 2px solid #3d4741;
-  border-radius: 12px;
-  padding: 12px 14px;
-}
-.two h3 {
-  color: var(--quiet);
-}
-.page .end {
-  margin-top: auto !important;
-  gap: 12px 18px;
-}
-.page .end .go {
-  min-height: 58px;
-  font-size: 22px;
-  padding: 10px 32px;
-}
+/* little rounded labels, for words */
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -1253,59 +983,6 @@ h1 {
   border: 2px solid var(--amber);
   background: #241f15;
 }
-.shelf {
-  background: var(--panel);
-  border: 2px solid var(--line);
-  border-radius: 14px;
-  padding: 18px;
-}
-.shelf .top2 {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 6px 24px;
-  margin-bottom: 12px;
-}
-.shelf h2 {
-  font-size: 24px;
-}
-.shelf h2 span {
-  color: var(--amber);
-  font-size: 18px;
-}
-.shelf p {
-  font-size: 15px;
-  color: var(--quiet);
-}
-.shelf .g {
-  color: var(--ok);
-}
-.shelf .a {
-  color: var(--amber);
-}
-.shelf .chips li {
-  font-size: 15px;
-  padding: 3px 12px;
-  border: 2px dashed var(--line);
-  background: none;
-  color: var(--quiet);
-}
-.shelf .chips li.got {
-  border: 2px solid var(--ok);
-  background: #18211c;
-  color: var(--ink);
-}
-.shelf .chips li.here {
-  border-color: var(--amber);
-  color: var(--ink);
-}
-.shelf .chips li.here.got {
-  background: #2a2f22;
-}
-.shelf .chips li.here.new {
-  background: #241f15;
-}
 .sr {
   position: absolute;
   width: 1px;
@@ -1314,29 +991,508 @@ h1 {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-@media (max-width: 759px) {
-  .cols {
-    grid-template-columns: 1fr;
+/* ---- the menus: each fills the screen. The start page, New game, Who is playing, and the ship page ---- */
+#shade.menu {
+  padding: 0;
+}
+#panel.menu {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: #0f1513;
+  display: flex;
+  flex-direction: column;
+}
+#panel.menu > * + * {
+  margin-top: 0;
+}
+#panel.menu > div {
+  flex: 1;
+  min-height: 0;
+}
+.menu button {
+  min-height: 48px;
+}
+.menu .scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* the start page */
+#start {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(24px, 6vh, 70px) 16px clamp(14px, 4vh, 34px);
+  overflow: hidden;
+}
+#start h1 {
+  position: relative;
+  text-align: center;
+  font:
+    700 clamp(34px, min(9vw, 11vh), 92px) / 0.95 'Chakra Petch',
+    sans-serif;
+  text-shadow: 0 5px 0 #0c1210;
+}
+#start h1 span {
+  display: block;
+  margin-top: 0.25em;
+  font-size: max(22px, 0.36em);
+  color: var(--amber);
+  text-shadow: 0 3px 0 #0c1210;
+}
+#start .acts {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 14px 18px;
+}
+#start .acts button {
+  font-size: clamp(22px, 3vw, 30px);
+  min-height: 72px;
+  min-width: 220px;
+  padding: 8px 26px;
+  border-width: 3px;
+  border-radius: 12px;
+  box-shadow: 0 6px 0 #0c1210;
+}
+#start .acts .go {
+  font-size: clamp(26px, 3.4vw, 36px);
+  min-height: 96px;
+  min-width: 300px;
+}
+#start #cont {
+  order: 0;
+}
+#start #new {
+  order: -1;
+}
+#start small {
+  display: block;
+  font:
+    600 18px Barlow,
+    sans-serif;
+  opacity: 0.85;
+}
+@media (max-height: 520px) and (min-width: 560px) {
+  #start .acts button,
+  #start .acts .go {
+    min-width: 170px;
+    min-height: 60px;
+    font-size: 22px;
   }
-  .page {
-    min-height: 0;
-    padding: 16px;
-  }
-  .who .go {
-    width: 100%;
+  #start small {
+    font-size: 15px;
   }
 }
+@media (max-width: 700px) and (min-height: 521px) {
+  #start .acts {
+    flex-direction: column;
+    width: min(100%, 360px);
+    align-items: stretch;
+  }
+  #start .acts button,
+  #start .acts .go {
+    min-width: 0;
+    min-height: 64px;
+  }
+  #start #cont,
+  #start .acts .go {
+    order: -2;
+    min-height: 84px;
+  }
+}
+/* a page with a few questions on it, in the middle of the screen */
+.sheet {
+  width: min(640px, 100%);
+  margin: auto;
+  padding: 28px 22px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: none !important;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 0 0 100vmax #0a0f10;
+}
+@media (max-width: 680px) {
+  .sheet {
+    border: 0;
+    border-radius: 0;
+  }
+}
+.sheet h2 {
+  font-size: clamp(28px, 5vw, 38px);
+}
+.sheet p {
+  margin: 0;
+  font-size: 19px;
+}
+.sheet label,
+.who2 .lbl {
+  color: var(--quiet);
+}
+.sheet input {
+  font-size: 24px;
+}
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.modes button {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  padding: 14px 16px;
+  min-height: 96px;
+}
+.modes b {
+  font-size: 24px;
+}
+.modes span {
+  font:
+    500 17px Barlow,
+    sans-serif;
+}
+.modes button[aria-pressed='true'] b::before {
+  content: '✓ ';
+}
+.sheet .row .go {
+  min-width: 160px;
+  min-height: 60px;
+  font-size: 24px;
+}
+.saves {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.saves li {
+  display: flex;
+  gap: 10px;
+}
+.save {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  grid-template-rows: auto auto;
+  gap: 2px 14px;
+  align-items: center;
+  text-align: left;
+  padding: 8px 14px 8px 8px;
+  min-height: 82px;
+}
+.save canvas,
+.who3 canvas {
+  grid-row: 1 / 3;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+}
+.save b {
+  font-size: 24px;
+}
+.save span {
+  font:
+    500 17px Barlow,
+    sans-serif;
+  color: var(--quiet);
+}
+.save:hover span {
+  color: inherit;
+}
+.del {
+  flex: none;
+  background: #3a201b;
+  border-color: #8a3a2e;
+}
+button.bad {
+  background: #8a2a1f;
+  border-color: var(--red);
+}
+.who3 {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.tours {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.tours button {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  font-size: 19px;
+}
+.tours canvas {
+  width: 100%;
+  height: 110px;
+  border-radius: 8px;
+}
+/* the ship page */
+#fleet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.fbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  background: #111715;
+  border-bottom: 3px solid var(--line);
+}
+.fbar .gap {
+  flex: 1;
+}
+.fbar .cnt {
+  font:
+    600 19px 'Chakra Petch',
+    sans-serif;
+  color: var(--quiet);
+}
+#who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 14px 4px 4px;
+  font-size: 22px;
+}
+#who canvas {
+  width: 40px;
+  height: 40px;
+  border-radius: 7px;
+}
+.sky {
+  position: relative;
+  flex: 1;
+  min-height: 150px;
+}
+.ships {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 1.5%;
+  padding: 10px 2% 8px 4%;
+}
+.ship {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 6px 10px;
+  background: none;
+  border-color: transparent;
+  font-size: clamp(16px, 2.4vw, 24px);
+}
+.ship:nth-child(1) {
+  flex: 28;
+}
+.ship:nth-child(2) {
+  flex: 35;
+}
+.ship:nth-child(3) {
+  flex: 56;
+}
+.ship[aria-pressed='true'] {
+  background: #f5a92f14;
+  border: 3px solid var(--amber);
+  color: var(--ink);
+}
+.ship .art {
+  flex: 1;
+  align-self: stretch;
+}
+.ship .nm {
+  text-shadow: 0 2px 0 #0a0f10;
+}
+.sq {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+/* done: filled. Next: a thick orange outline. Coming soon: dashed */
+.sq i {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 3px solid var(--line);
+  background: #111715;
+}
+.sq i.done {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.sq i.next {
+  border-color: var(--amber);
+  background: #f5a92f55;
+}
+.sq i.soon {
+  border-style: dashed;
+  border-width: 2px;
+}
+.dock {
+  background: #111715f2;
+  border-top: 3px solid var(--line);
+  padding: 14px clamp(12px, 3vw, 36px) 16px;
+  display: grid;
+  gap: 12px;
+}
+.nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.node {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  min-height: 60px;
+  padding: 0;
+  border-radius: 50%;
+  border-width: 3px;
+  font-size: 25px;
+}
+.node i {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font:
+    700 16px/1 'Chakra Petch',
+    sans-serif;
+  font-style: normal;
+  background: var(--ok);
+  color: #0e1a10;
+  border: 2px solid #0e1a10;
+}
+.node.done {
+  border-color: var(--ok);
+  background: #18211c;
+}
+.node.next {
+  border: 4px solid var(--amber);
+  background: #2a2213;
+}
+.node.soon {
+  border-style: dashed;
+  color: var(--quiet);
+  background: none;
+}
+.node[aria-pressed='true'] {
+  background: var(--amber);
+  border-color: #ffe3ae;
+  border-style: solid;
+  color: #1a1405;
+  box-shadow: 0 0 0 4px #f5a92f55;
+}
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.pick .say {
+  flex: 1 1 260px;
+}
+.pick h2 {
+  font-size: clamp(26px, 4vw, 36px);
+}
+.pick p {
+  margin: 4px 0 0;
+  font-size: clamp(18px, 2.2vw, 22px);
+}
+.pick .soon {
+  color: var(--amber);
+}
+.pick .acts {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.pick .acts button {
+  min-height: 60px;
+  font-size: 22px;
+  padding: 8px 22px;
+}
+.pick .acts .go {
+  min-height: 76px;
+  min-width: 190px;
+  font-size: 32px;
+}
+.wbox {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(560px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  flex: none !important;
+  display: grid;
+  gap: 16px;
+  background: var(--panel);
+  border: 4px solid var(--amber);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 0 0 100vmax #050908b0;
+}
+.wbox p {
+  margin: 0;
+  font-size: 19px;
+}
+.wbox .go {
+  justify-self: start;
+}
 @media (max-width: 620px) {
-  .hub h1 {
-    font-size: 26px;
+  .fbar .cnt {
+    font-size: 16px;
   }
-  .pips i {
-    height: 20px;
-    font-size: 12px;
+  .ships {
+    padding: 6px 1%;
+    gap: 1%;
   }
-  .mrow {
-    font-size: 17px;
-    gap: 10px;
+  .ship {
+    padding: 4px 2px 8px;
+  }
+  .sq i {
+    width: 12px;
+    height: 12px;
+    border-width: 2px;
+  }
+  .node {
+    width: 52px;
+    height: 52px;
+    min-height: 52px;
+    font-size: 22px;
+  }
+  .pick .acts {
+    width: 100%;
+  }
+  .pick .acts .go {
+    flex: 1;
   }
 }
 /* the box close up: one picture, with a see-through button over each socket and over the plug */
@@ -1405,4 +1561,47 @@ h1 {
 }
 .lines .odd {
   border-color: #ff4f8b;
+}
+/* a phone on its side: the ship page has to fit in very little height */
+@media (max-height: 460px) {
+  .fbar {
+    padding: 6px 12px;
+  }
+  .fbar button,
+  #who {
+    min-height: 40px;
+    font-size: 17px;
+  }
+  #who canvas {
+    width: 32px;
+    height: 32px;
+  }
+  .sky {
+    min-height: 96px;
+  }
+  .dock {
+    gap: 6px;
+    padding: 8px 14px 10px;
+  }
+  .node {
+    width: 46px;
+    height: 46px;
+    min-height: 46px;
+    font-size: 20px;
+  }
+  .pick h2 {
+    font-size: 22px;
+  }
+  .pick p {
+    font-size: 16px;
+  }
+  .pick .acts button {
+    min-height: 48px;
+    font-size: 19px;
+  }
+  .pick .acts .go {
+    min-height: 56px;
+    min-width: 150px;
+    font-size: 26px;
+  }
 }

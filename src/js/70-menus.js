@@ -1,6 +1,42 @@
-/* ---------- start and menu ---------- */
-let hubPick = null; // the row the title screen shows: a mission id, or 'n5' for a level that is not built yet
-function title() {
+/* ---------- the menus: the start page, New game, Who is playing, and the ship page. docs/levels.md, “The menus” ----------
+   Each is a page of its own that fills the screen. `mode` stays 'title' on all of them, and S is null */
+const fleet = { pick: null, words: false }; // the ship page: the mission picked (an id, or 'n7' for one not built), and My words open
+let menuArt = null, // draws the picture of the page on show, every frame
+  touring = 'ship'; // the place Explore walks round: 'shuttle', 'cargo' or 'ship'
+/* every mission of the plan, built or not, and any built one with no level. `g` is its ship, in GROUPS */
+function planRows() {
+  const rows = [],
+    ids = Object.keys(MISSIONS).filter((id) => !MISSIONS[id].free),
+    ship = (n, m) =>
+      n ? GROUPS.findIndex(([, a, z]) => n >= a && n <= z) : GROUPS.findIndex((x) => x[3] === (m.place || 'ship')),
+    row = (n, id, m) => ({
+      n,
+      id,
+      built: true,
+      m,
+      name: m.name,
+      line: m.line || '',
+      words: m.words || [],
+      g: ship(n, m),
+    });
+  for (let n = 1; n <= LEVELS; n++) {
+    const here = ids.filter((id) => MISSIONS[id].level === n);
+    if (here.length) here.forEach((id) => rows.push(row(n, id, MISSIONS[id])));
+    else if (PLAN[n]) rows.push({ n, id: 'n' + n, built: false, g: ship(n), line: '', words: [], ...PLAN[n] });
+  }
+  for (const id of ids)
+    if (!(MISSIONS[id].level >= 1 && MISSIONS[id].level <= LEVELS)) rows.push(row(0, id, MISSIONS[id]));
+  return rows;
+}
+const cleared = (p, r) => r.built && record(p, r.id).plays > 0,
+  doneOf = (p, rows = planRows()) => rows.filter((r) => r.n && cleared(p, r)).length;
+/* The next mission: the first built one, in number order, not cleared yet. If all are, the last one. `g` keeps to one ship */
+function nextUp(p, rows = planRows(), g) {
+  const built = rows.filter((r) => r.built && (g === undefined ? r.n : r.g === g));
+  return built.find((r) => !cleared(p, r)) || built[built.length - 1] || rows.find((r) => r.g === g);
+}
+/* back from a mission or from Explore: the ship and the map are reset, and nothing is on the screen */
+function base() {
   mode = 'title';
   S = null;
   arrive();
@@ -10,164 +46,290 @@ function title() {
   packs = [];
   $('#hud').hidden = true;
   chatOn(false);
-  hubPick = null;
-  titleScreen();
-  keysFor('#next');
 }
-/* what the two modes mean at a level, from how help fades. `lvl` is a level number, and `hints` says whether the mission has any to give */
-function helpLine(r, op) {
-  const lvl = r.lvl;
-  if (lvl <= 4)
-    return op
-      ? 'The same job, with more detail. You can skip it if you know it.'
-      : 'Short words, one step at a time, and an arrow to the next place. If something is wrong you are told why and can try again.';
-  const types = lvl >= TAUGHT.scanner,
-    n = !r.hints || r.hl > 14 ? 0 : r.hl > 11 ? 1 : 2; // a mission with no level gets the most
-  return op
-    ? `${types ? 'Type the commands yourself. ' : ''}One more false lead, no hints.`
-    : `${types ? 'Command buttons' : 'Short words'}${['', ' and one hint', ' and two hints'][n]} to help you.`;
+function title() {
+  base();
+  startPage();
 }
-/* every row of the list: the missions of the plan, a built mission where there is one, and what is still to come where there is not */
-function planRows() {
-  const rows = [],
-    ids = Object.keys(MISSIONS),
-    row = (n, id, m) => ({
-      n,
-      id,
-      built: true,
-      m,
-      name: m.name,
-      learn: m.learn || '',
-      words: m.words || [],
-      lvl: m.level || 99,
-      hl: m.level,
-      hints: !!m.hints,
-    });
-  for (let n = 1; n <= LEVELS; n++) {
-    const here = ids.filter((id) => MISSIONS[id].level === n);
-    if (here.length) here.forEach((id) => rows.push(row(n, id, MISSIONS[id])));
-    else if (PLAN[n]) rows.push({ n, id: 'n' + n, built: false, lvl: n, hl: n, hints: true, ...PLAN[n] });
-  }
-  for (const id of ids)
-    if (!(MISSIONS[id].level >= 1 && MISSIONS[id].level <= LEVELS) && !MISSIONS[id].free)
-      rows.push(row(0, id, MISSIONS[id]));
-  return rows;
+/* Back to base, from a mission or from Explore: the ship page, on the mission just played, or on the next one if it was just won */
+function home() {
+  const id = S?.mission,
+    won = S?.phase === 'won';
+  base();
+  if (me() === guest) return startPage();
+  fleet.pick = MISSIONS[id]?.free
+    ? nextUp(
+        me(),
+        planRows(),
+        GROUPS.findIndex((x) => x[3] === touring),
+      )?.id
+    : won
+      ? null
+      : id;
+  shipPage();
 }
-const cleared = (p, r) => r.built && record(p, r.id).plays > 0;
-function titleScreen() {
-  const p = me(),
-    rows = planRows(),
-    plan = rows.filter((r) => r.n),
-    built = plan.filter((r) => r.built),
-    go = built.find((r) => !cleared(p, r)) || built[built.length - 1] || rows.find((r) => r.built), // Continue
-    sel = rows.find((r) => r.id === hubPick) || rows.find((r) => r.id === p.mission) || go,
-    status = (r) => (cleared(p, r) ? 'Cleared' : !r.built ? 'Coming soon' : r === go && r.n ? 'Next up' : 'Ready'),
-    done = built.filter((r) => cleared(p, r)).length,
-    shelf = [...new Set(rows.flatMap((r) => r.words))],
-    known = new Set(rows.filter((r) => cleared(p, r)).flatMap((r) => r.words)),
-    times = built.filter((r) => record(p, r.id).best).map((r) => [record(p, r.id).best, r.name]),
-    best = times.sort((a, b) => a[0] - b[0])[0],
-    all = done === built.length && built.length > 0,
-    group = (name, list) =>
-      list.length
-        ? `<div class="grp" role="group" aria-label="${name}"><h3>${name}${list[0].n ? ` <span>${list[0].n}${list.length > 1 || list[0].n !== list[list.length - 1].n ? ' to ' + list[list.length - 1].n : ''}</span>` : ''}</h3>${list
-            .map(
-              (r) =>
-                `<button class="mrow ${status(r).replace(' ', '-').toLowerCase()}"${r.built ? ` data-mission="${r.id}"` : ''} data-pick="${r.id}" aria-pressed="${r === sel}"><b class="no">${r.n ? String(r.n).padStart(2, '0') : '·'}</b><span class="nm">${esc(r.name)}</span><span class="st">${r.built && cleared(p, r) ? '✓ ' : ''}${status(r)}</span></button>`,
-            )
-            .join('')}</div>`
-        : '',
-    nTxt = sel.n
-      ? `Mission ${sel.n} of ${LEVELS} · ${GROUPS.find((g) => sel.n >= g[1] && sel.n <= g[2])[0]}`
-      : 'Extra case',
-    rec = sel.built ? record(p, sel.id) : null;
-  show(
-    `<div id="set"><header class="bar"><div><h1>Suspect Packet</h1><p class="num">Null Signal · Case files</p></div><div class="row" role="group" aria-label="Mode"><button data-m="recruit" aria-pressed="${!pro()}">Recruit</button><button data-m="operator" aria-pressed="${pro()}">Operator</button></div></header>` +
-      `<section class="who" aria-label="Your progress"><div class="id"><canvas id="av" aria-hidden="true"></canvas><div><b class="nm">${esc(p.name)}</b><div>${RANKS[rank(p.xp)][1]} · ${pro() ? 'Operator' : 'Recruit'} mode</div><button id="who" class="lnk">Change player or look</button></div></div>` +
-      `<div class="prog"><div class="cnt"><span>Missions cleared</span><b>${done} of ${LEVELS}</b></div><div class="pips" role="img" aria-label="${done} of ${LEVELS} missions cleared">${Array.from(
-        { length: LEVELS },
-        (_, i) => {
-          const r = plan.find((x) => x.n === i + 1 && x.built),
-            k = r && cleared(p, r) ? 'on' : r === go && r && !all ? 'next' : '';
-          return `<i class="${k}">${k === 'on' ? '✓' : ''}</i>`;
-        },
-      ).join(
-        '',
-      )}</div><div class="sub">Words learned <b>${known.size} of ${shelf.length}</b>${best ? ` · Best time <b>${mmss(best[0])}</b> (${esc(best[1])})` : ''}</div></div>` +
-      `<div class="acts"><button id="next" class="go">${all ? 'Replay' : done || p.xp ? 'Continue' : 'Start'}: ${esc(go.name)}</button><button id="explore">Explore the ship</button></div></section>` +
-      `<div class="cols"><nav aria-label="Missions">${GROUPS.map(([name, a, z]) =>
-        group(
-          name,
-          rows.filter((r) => r.n >= a && r.n <= z),
-        ),
-      ).join('')}${group(
-        'More cases',
-        rows.filter((r) => !r.n),
-      )}</nav>` +
-      `<main class="page" aria-label="${esc(sel.name)}" tabindex="-1"><div class="meta"><b class="no">${sel.n ? String(sel.n).padStart(2, '0') : '·'}</b><b class="st ${status(sel).replace(' ', '-').toLowerCase()}">${status(sel)}</b><span>${nTxt}</span></div><h2>${esc(sel.name)}</h2>` +
-      (sel.learn ? `<div><h3>What you will learn</h3><p class="big">${sel.learn}</p></div>` : '') +
-      `<div><h3>Words you pick up</h3>${sel.words.length ? `<ul class="chips">${sel.words.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '<p>No new words here.</p>'}</div>` +
-      `<div class="two"><div><h3>How help works here</h3><p>${helpLine(sel, false)}</p></div><div><h3>In Operator mode</h3><p>${helpLine(sel, true)}</p></div></div>` +
-      `<div class="row end">${sel.built ? `<button id="play" class="go">${cleared(p, sel) ? 'Replay' : 'Start mission'}</button>` : '<span>This mission is still being built.</span>'}${rec && rec.best ? `<span class="quiet">Best time ${mmss(rec.best)}</span>` : ''}</div></main></div>` +
-      `<section class="shelf" aria-label="Words you know"><div class="top2"><h2>Words you know <span>${known.size} of ${shelf.length}</span></h2><p><b class="g">✓ Solid green</b>: learned · <b class="a">Amber</b>: in this mission · <b>Dashed</b>: still to find</p></div><ul class="chips">${shelf
-        .map((w) => {
-          const learned = known.has(w),
-            here = sel.words.includes(w);
-          return `<li class="${learned ? 'got' : 'new'}${here ? ' here' : ''}">${learned ? '✓ ' : ''}${esc(w)}<span class="sr"> (${learned ? 'learned' : 'still to find'}${here ? ', in this mission' : ''})</span></li>`;
-        })
-        .join('')}</ul></section></div>`,
-    { close: false },
+/* one page of the menus, filling the screen */
+function page(html, draw = null) {
+  show(html, { close: false });
+  panel.classList.add('menu');
+  shade.classList.add('menu');
+  menuArt = draw;
+  sprung(); // a double tap must not also press whatever is in the same place on the next page
+}
+(function loop() {
+  const cv = mode === 'title' && menuArt && panel.querySelector('canvas.scene');
+  if (cv && cv.clientWidth) redraw(cv, menuArt);
+  requestAnimationFrame(loop);
+})();
+/* ---- the start page: the hangar, the squad, and three buttons ---- */
+function startPage() {
+  fleet.words = false;
+  const n = save.slots.length,
+    p = me(),
+    go = n && nextUp(p);
+  page(
+    `<div id="start"><canvas class="scene" aria-hidden="true"></canvas><h1>Suspect Packet<span>Null Signal</span></h1><div class="acts">${btn('new', 'New game', !n)}${n ? `<button id="cont" class="go">Continue<small>${n > 1 ? 'Who is playing?' : `${GROUPS[go.g][0]}: ${esc(go.name)}`}</small></button>` : ''}<button id="explore">Explore</button></div></div>`,
+    (g, w, h) => {
+      const top = panel.querySelector('#start h1')?.getBoundingClientRect().bottom || 0,
+        acts = panel.querySelector('#start .acts')?.getBoundingClientRect().top || h;
+      hangar(g, w, h, p, Math.max(acts - 14, top + 120), top);
+    },
   );
-  panel.classList.add('hub');
-  icon($('#av'), (g, w, h) => heroPic(g, w, h, p));
-  panel.querySelectorAll('[data-m]').forEach(
+  $('#new').onclick = newPage;
+  $('#explore').onclick = tourPage;
+  if (n)
+    $('#cont').onclick = () => {
+      if (n > 1) return whoPage();
+      save.slot = 0;
+      fleet.pick = null;
+      shipPage();
+    };
+  keysFor(n ? '#cont' : '#new');
+}
+/* a small picture of one player, for the lists */
+const saveFaces = () =>
+  panel
+    .querySelectorAll('[data-slot] canvas')
+    .forEach((cv) => icon(cv, (g, w, h) => heroPic(g, w, h, save.slots[cv.closest('[data-slot]').dataset.slot])));
+/* ---- Who is playing: one big button for each save. From New game with four saves, each has a Delete button too ---- */
+function whoPage(full) {
+  const rows = planRows();
+  page(
+    `<div id="saves" class="sheet"><h2>${full ? 'New game' : 'Who is playing?'}</h2>${full ? '<p>That is four games, which is the most. Delete one to start another.</p>' : ''}<ul class="saves">${save.slots
+      .map(
+        (s, i) =>
+          `<li><button class="save" data-slot="${i}"><canvas aria-hidden="true"></canvas><b>${esc(s.name)}</b><span>${doneOf(s, rows)} of ${LEVELS} done</span></button>${full ? `<button class="del" data-del="${i}" aria-label="Delete the game of ${esc(s.name)}">Delete</button>` : ''}</li>`,
+      )
+      .join('')}</ul><div class="row">${btn('leave', 'Back')}</div></div>`,
+  );
+  saveFaces();
+  panel.querySelectorAll('[data-slot]').forEach(
     (b) =>
       (b.onclick = () => {
-        p.mode = b.dataset.m;
+        save.slot = +b.dataset.slot;
         keep();
-        sfx.tap();
-        titleScreen();
-        keysFor();
-        $(`[data-m="${b.dataset.m}"]`).focus({ preventScroll: true });
+        fleet.pick = null;
+        shipPage();
       }),
   );
-  const pick = (id, focus) => {
-    hubPick = id;
-    if (MISSIONS[id]) {
-      p.mission = id;
-      keep();
-    }
+  panel.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => dropPage(+b.dataset.del)));
+  $('#leave').onclick = startPage;
+  keysFor('[data-slot]');
+  choices('[data-slot], [data-del]');
+}
+/* asked once more, with whose game it is, how far they got, and that it cannot be undone */
+function dropPage(i) {
+  const s = save.slots[i],
+    n = doneOf(s);
+  page(
+    `<div id="dropping" class="sheet"><h2>Delete the game of ${esc(s.name)}?</h2><div class="who3" data-slot="${i}"><canvas aria-hidden="true"></canvas><p>${esc(s.name)} has done ${n} of ${LEVELS} missions.<br><b>This cannot be undone.</b></p></div><div class="row">${btn('keep', 'Keep it', 1)}<button id="bin" class="bad">Delete it</button></div></div>`,
+  );
+  saveFaces();
+  $('#keep').onclick = () => whoPage(true);
+  $('#bin').onclick = () => {
+    dropSave(i);
     sfx.tap();
-    titleScreen();
-    keysFor();
-    const q = $(`#set [data-pick="${id}"]`);
-    if (focus !== false && q) q.focus({ preventScroll: true });
-    if (matchMedia('(max-width:759px)').matches)
-      panel.querySelector('.page').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+    newPage();
   };
-  panel.querySelectorAll('[data-pick]').forEach((b) => {
-    b.onclick = () => pick(b.dataset.pick);
+  keysFor('#keep');
+}
+/* ---- New game: a name, Recruit or Operator, and Start. It always makes another save ---- */
+function newPage() {
+  if (save.slots.length >= MOST) return whoPage(true);
+  let m = 'recruit';
+  page(
+    `<div id="newgame" class="sheet"><h2>New game</h2><label for="nm">Name</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(newName())}"><div class="modes" role="group" aria-label="Mode">${[
+      ['recruit', 'Recruit', 'Short words and more help.'],
+      ['operator', 'Operator', 'More detail and less help.'],
+    ]
+      .map(([k, a, b]) => `<button data-m="${k}" aria-pressed="${k === m}"><b>${a}</b><span>${b}</span></button>`)
+      .join('')}</div><div class="row">${btn('leave', 'Back')}${btn('begin', 'Start', 1)}</div></div>`,
+  );
+  const modes = panel.querySelectorAll('[data-m]');
+  modes.forEach(
+    (b) =>
+      (b.onclick = () => {
+        m = b.dataset.m;
+        modes.forEach((x) => x.setAttribute('aria-pressed', x === b));
+        sfx.tap();
+      }),
+  );
+  let made = false;
+  $('#begin').onclick = () => {
+    if (made) return;
+    made = true;
+    addSave($('#nm').value.trim() || newName(), m);
+    fleet.pick = null;
+    shipPage();
+  };
+  $('#nm').onkeydown = (e) => e.key === 'Enter' && $('#begin').click();
+  $('#leave').onclick = startPage;
+  keysFor('#begin');
+}
+/* ---- Explore from the start page: pick a ship ---- */
+function tourPage() {
+  page(
+    `<div id="tours" class="sheet"><h2>Explore</h2><p>Pick a ship and walk round it. Nothing is broken.</p><div class="tours">${GROUPS.map(
+      ([name, , , k]) => `<button data-tour="${k}"><canvas aria-hidden="true"></canvas><b>${name}</b></button>`,
+    ).join('')}</div><div class="row">${btn('leave', 'Back')}</div></div>`,
+  );
+  panel.querySelectorAll('[data-tour] canvas').forEach((cv, i) =>
+    icon(cv, (g, w, h) => {
+      g.fillStyle = '#0a0f10';
+      g.fillRect(0, 0, w, h);
+      fewStars(g, w, h, 30);
+      hullIn(g, i, 8, 8, w - 16, h - 16, 1);
+    }),
+  );
+  panel.querySelectorAll('[data-tour]').forEach((b) => (b.onclick = () => tour(b.dataset.tour)));
+  $('#leave').onclick = startPage;
+  keysFor('[data-tour]');
+  choices('[data-tour]');
+}
+function tour(place) {
+  touring = place;
+  begin('explore');
+}
+/* ---- the ship page: three ships from Earth, the missions of one, and Play ---- */
+function shipPage() {
+  const p = me(),
+    rows = planRows(),
+    go = nextUp(p, rows),
+    sel =
+      rows.find((r) => r.id === fleet.pick) || rows.find((r) => r.id === p.mission && !cleared(p, r)) || go || rows[0],
+    all = rows.filter((r) => r.n && r.built).every((r) => cleared(p, r)),
+    st = (r) => (cleared(p, r) ? 'done' : !r.built ? 'soon' : r === go && !all ? 'next' : 'open'),
+    say = { done: ', done', next: ', next', soon: ', coming soon', open: '' },
+    known = [...new Set(rows.filter((r) => cleared(p, r)).flatMap((r) => r.words))];
+  fleet.pick = sel.id;
+  page(
+    `<div id="fleet"><header class="fbar"><button id="leave">Back</button><button id="who" aria-label="${esc(p.name)}: change name or look"><canvas aria-hidden="true"></canvas><b>${esc(p.name)}</b></button><span class="cnt">${doneOf(p, rows)} of ${LEVELS} done</span><span class="gap"></span><button id="words">My words</button><button id="mode" aria-label="${pro() ? 'Operator' : 'Recruit'}. Press to change">${pro() ? 'Operator' : 'Recruit'} <span aria-hidden="true">⇄</span></button></header>` +
+      `<div class="sky"><canvas class="scene" aria-hidden="true"></canvas><div class="ships">${GROUPS.map(
+        ([name], i) => {
+          const list = rows.filter((r) => r.g === i && r.n);
+          return `<button class="ship" data-ship="${i}" aria-pressed="${i === sel.g}" aria-label="${name}: ${list.filter((r) => cleared(p, r)).length} of ${list.length} done"><span class="art"></span><span class="nm">${name}</span><span class="sq" aria-hidden="true">${list.map((r) => `<i class="${st(r)}"></i>`).join('')}</span></button>`;
+        },
+      ).join('')}</div></div>` +
+      `<div class="dock"><div class="nodes" role="group" aria-label="Missions on the ${GROUPS[sel.g][0]}">${rows
+        .filter((r) => r.g === sel.g)
+        .map(
+          (r) =>
+            `<button class="node ${st(r)}" data-pick="${r.id}"${r.built ? ` data-mission="${r.id}"` : ''} aria-pressed="${r === sel}" aria-label="${r.n ? 'Mission ' + r.n : 'Extra mission'}: ${esc(r.name)}${say[st(r)]}">${r.n || '+'}${st(r) === 'done' ? '<i aria-hidden="true">✓</i>' : ''}</button>`,
+        )
+        .join(
+          '',
+        )}</div><div class="pick"><div class="say"><h2>${esc(sel.name)}</h2><p>${sel.built ? '' : '<b class="soon">Coming soon.</b> '}${sel.line}</p></div><div class="acts"><button id="tour">Explore</button>${sel.built ? `<button id="play" class="go">${cleared(p, sel) ? 'Play again' : 'Play'}</button>` : ''}</div></div></div>` +
+      (fleet.words
+        ? `<div class="wbox" role="dialog" aria-modal="true" aria-labelledby="wh"><h2 id="wh">My words</h2>${known.length ? `<ul class="chips">${known.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '<p>None yet. Play a mission to find some.</p>'}${btn('wshut', 'Close', 1)}</div>`
+        : '') +
+      '</div>',
+    (g, w, h) => {
+      const c = g.canvas.getBoundingClientRect();
+      fleetSky(
+        g,
+        w,
+        h,
+        [...panel.querySelectorAll('.ship .art')].map((a) => {
+          const r = a.getBoundingClientRect();
+          return [r.left - c.left, r.top - c.top, r.width, r.height];
+        }),
+      );
+    },
+  );
+  icon($('#who canvas'), (g, w, h) => heroPic(g, w, h, p));
+  const again = (focus) => {
+      shipPage();
+      tapped = sprang = -Infinity; // the same page again: the next tap counts
+      const q = focus && panel.querySelector(focus);
+      if (q) q.focus({ preventScroll: true });
+    },
+    choose = (id, focus = `[data-pick="${id}"]`) => {
+      fleet.pick = id;
+      sfx.tap();
+      again(focus);
+    },
+    ship = (i) => nextUp(p, rows, i).id,
+    nodes = rows; // the arrow keys go from one mission to the next, and on to the next ship
+  panel.querySelectorAll('[data-ship]').forEach((b) => {
+    const i = +b.dataset.ship;
+    b.onclick = () => choose(ship(i), `[data-ship="${i}"]`);
     b.onkeydown = (e) => {
-      const i = rows.findIndex((r) => r.id === b.dataset.pick),
-        d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-      if (d || e.key === 'Home' || e.key === 'End') {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (d) {
         e.preventDefault();
-        e.stopPropagation();
-        pick(rows[d ? (i + d + rows.length) % rows.length : e.key === 'Home' ? 0 : rows.length - 1].id);
-      } else if (e.key === 'Enter' || e.key === ' ') {
+        choose(
+          ship((i + d + GROUPS.length) % GROUPS.length),
+          `[data-ship="${(i + d + GROUPS.length) % GROUPS.length}"]`,
+        );
+      } else if (e.key === 'ArrowDown') {
         e.preventDefault();
-        if (rows[i].id === sel.id && sel.built && !e.repeat) startMission(sel.id);
-        else if (rows[i].id !== sel.id) pick(rows[i].id);
+        $('.node[aria-pressed=true]').focus();
       }
     };
   });
-  $('#next').onclick = () => startMission(go.id);
-  $('#explore').onclick = () => startMission('explore');
-  if ($('#play')) $('#play').onclick = () => startMission(sel.id);
-  $('#who').onclick = playerPanel;
-}
-function startMission(id) {
-  begin(id);
+  panel.querySelectorAll('[data-pick]').forEach((b) => {
+    const i = nodes.findIndex((r) => r.id === b.dataset.pick);
+    b.onclick = () => (nodes[i] === sel ? null : choose(nodes[i].id));
+    b.onkeydown = (e) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (d || e.key === 'Home' || e.key === 'End') {
+        e.preventDefault();
+        choose(nodes[d ? (i + d + nodes.length) % nodes.length : e.key === 'Home' ? 0 : nodes.length - 1].id);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        $(`[data-ship="${sel.g}"]`).focus();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        ($('#play') || $('#tour')).focus();
+      } else if ((e.key === 'Enter' || e.key === ' ') && nodes[i] === sel) {
+        e.preventDefault();
+        if (sel.built && !e.repeat) begin(sel.id);
+      }
+    };
+  });
+  $('#leave').onclick = startPage;
+  $('#who').onclick = lookPage;
+  $('#mode').onclick = () => {
+    p.mode = pro() ? 'recruit' : 'operator';
+    keep();
+    sfx.tap();
+    again('#mode');
+  };
+  $('#words').onclick = () => {
+    fleet.words = true;
+    sfx.tap();
+    again('#wshut');
+  };
+  if (fleet.words) {
+    $('#wshut').onclick = () => {
+      fleet.words = false;
+      again('#words');
+    };
+    panel.onkeydown = (e) => e.key === 'Escape' && $('#wshut').click();
+  }
+  $('#tour').onclick = () => tour(GROUPS[sel.g][3]);
+  if ($('#play')) $('#play').onclick = () => begin(sel.id);
+  keysFor(fleet.words ? '#wshut' : sel.built ? '#play' : `[data-pick="${sel.id}"]`);
 }
 /* the player, the helmet and the colour */
 function heroPic(g, w, h, p) {
@@ -177,7 +339,6 @@ function heroPic(g, w, h, p) {
   g.fillStyle = q;
   g.fillRect(0, 0, w, h);
   const s = Math.min(h / 158, w / 170);
-  mask(g, w * 0.84, h * 0.24, 24);
   C(g, w * 0.5, h * 1.02, w * 0.5, '#2a3530', 4, INK, h * 0.16);
   g.translate(w * 0.52, h * 0.93);
   g.scale(s, s);
@@ -185,45 +346,43 @@ function heroPic(g, w, h, p) {
   g.translate(-52, -96);
   drone(g, { t: 0.02, color: COLORS[p.color][1], dir: 1 });
 }
-function playerPanel() {
+/* ---- the name, the helmet and the colour, from the ship page ---- */
+function lookPage() {
   const p = me();
-  show(
-    `<div id="set"><h2>Change player or look</h2><div class="row" role="group" aria-label="Player">${save.slots.map((s, i) => `<button data-slot="${i}" aria-pressed="${i === save.slot}">${esc(s.name)}, ${RANKS[rank(s.xp)][1]}</button>`).join('')}</div><div class="who2"><canvas id="hero" aria-hidden="true"></canvas><div><label for="nm">Callsign</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(p.name)}"><div class="lbl">Helmet</div><div class="row">${GEARS.map((s, i) => `<button data-t="${i}" aria-pressed="${i === p.gear}">${s}</button>`).join('')}</div><div class="lbl">Suit colour</div><div class="row">${COLORS.map((c, i) => `<button class="sw" data-c="${i}" aria-label="${c[0]} suit" aria-pressed="${i === p.color}" style="background:${c[1]}"></button>`).join('')}</div></div></div><div class="row">${btn('done', 'Done', 1)}</div></div>`,
-    { close: false },
+  page(
+    `<div id="set" class="sheet"><h2>Name and look</h2><div class="who2"><canvas id="hero" aria-hidden="true"></canvas><div><label for="nm">Name</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(p.name)}"><div class="lbl">Helmet</div><div class="row">${GEARS.map((s, i) => `<button data-t="${i}" aria-pressed="${i === p.gear}">${s}</button>`).join('')}</div><div class="lbl">Suit colour</div><div class="row">${COLORS.map((c, i) => `<button class="sw" data-c="${i}" aria-label="${c[0]} suit" aria-pressed="${i === p.color}" style="background:${c[1]}"></button>`).join('')}</div></div></div><div class="row">${btn('done', 'Done', 1)}</div></div>`,
   );
   icon($('#hero'), (g, w, h) => heroPic(g, w, h, p));
+  tapped = sprang = -Infinity;
   const name = () => {
-    p.name = $('#nm').value.trim() || 'Operator ' + (save.slot + 1);
+    p.name = $('#nm').value.trim() || p.name;
     keep();
   };
-  const on = (a, f) =>
-    panel.querySelectorAll(`[data-${a}]`).forEach(
-      (b) =>
-        (b.onclick = () => {
-          name();
-          f(b.dataset[a]);
-          sfx.tap();
-          keep();
-          playerPanel();
-          const q = $(`#set [data-${a}="${b.dataset[a]}"]`);
-          if (q) q.focus({ preventScroll: true });
-        }),
-    );
-  on('slot', (v) => ((save.slot = +v), (hubPick = null)));
-  on('t', (v) => (p.gear = +v));
-  on('c', (v) => (p.color = +v));
+  panel.querySelectorAll('[data-t], [data-c]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        name();
+        if (b.dataset.t) p.gear = +b.dataset.t;
+        else p.color = +b.dataset.c;
+        sfx.tap();
+        keep();
+        lookPage();
+        const q = $(`#set [data-${b.dataset.t ? 't' : 'c'}="${b.dataset.t || b.dataset.c}"]`);
+        if (q) q.focus({ preventScroll: true });
+      }),
+  );
   $('#nm').onchange = name;
+  $('#nm').onkeydown = (e) => e.key === 'Enter' && $('#done').click();
   $('#done').onclick = () => {
     name();
-    titleScreen();
+    shipPage();
     keysFor('#who');
   };
   keysFor('#done');
 }
 function begin(id) {
-  const i = $('#nm');
-  if (i) {
-    me().name = i.value.trim() || me().name;
+  if (me() !== guest && !MISSIONS[id].free) {
+    me().mission = id; // the ship page opens on it next time, unless it is cleared by then
     keep();
   }
   S = fresh(id);
@@ -277,5 +436,5 @@ function menu() {
       }),
   );
   $('#re').onclick = () => begin(S.mission);
-  $('#home').onclick = title;
+  $('#home').onclick = home;
 }

@@ -26,7 +26,8 @@ SHOTS = ROOT / 'tests' / 'shots'
 KEY = 'suspect-packet-null-v1'
 # the first shape a save had: one best time and one play count, from when Stolen Address was the only mission
 SAVE = """localStorage.setItem('suspect-packet-null-v1', JSON.stringify({slot:0, sound:false, timer:true, read:false,
-  slots:[{name:'Raven',color:3,gear:3,mode:'%s',xp:250,best:400,plays:2},{name:'Bo',color:4,gear:2,mode:'recruit',xp:0,best:0,plays:0}]}))"""
+  slots:[{name:'Raven',color:3,gear:3,mode:'%s',xp:250,best:400,plays:2},{name:'Bo',color:4,gear:2,mode:'recruit',xp:0,best:0,plays:0}]}));
+  localStorage.removeItem('suspect-packet-null-v1-spare')"""
 
 
 PART, PARTS = 0, 1  # a long check is cut up, and this process plays one part of it
@@ -38,8 +39,12 @@ def share(cases):
 
 
 class Game:
-    """A browser page with the game running, plus the few moves the checks need. Starting one closes the one before it."""
+    """A browser page with the game running, plus the few moves the checks need. Starting one closes the one before it.
+    start=True plays `mission` as a new player in `mode`. start=False stops on the ship page, as that player. start=None stays on
+    the start page as it first loads."""
     last = None
+    # these open another page of the menus, and a tap is ignored for 400 ms after that, so a check waits a little after them
+    TURNS = ('#home', '#leave', '#cont', '#new', '#begin', '#bin', '#keep', '#who', '#done', '#explore', '[data-slot', '[data-del', '[data-tour')
 
     def __init__(self, browser, name, w=1280, h=760, touch=False, mode='recruit', random_case=False, page=PAGE, start=True,
                  mission='stolen', still=False, spy=None):
@@ -53,20 +58,73 @@ class Game:
         if spy:
             self.pg.add_init_script(spy)
         self.pg.goto(page.as_uri(), wait_until='commit')
-        self.pg.wait_for_selector('#play')
+        self.pg.wait_for_selector('#panel.menu')
         if random_case:  # a returning player gets a random culprit instead of the fixed first case
             self.load(SAVE % mode)
-        self.press = (lambda s: self.pg.tap(s, timeout=5000)) if touch else (lambda s: self.pg.click(s, timeout=5000))
+        tap = (lambda s: self.pg.tap(s, timeout=5000)) if touch else (lambda s: self.pg.click(s, timeout=5000))
+
+        def press(s):
+            tap(s)
+            if s.startswith(Game.TURNS):
+                self.wait(450)
+        self.press = press
+        if start is not None:
+            self.ready(mode)
         if start:
-            self.press(f'[data-m={mode}]')
-            self.press(f'[data-mission={mission}]')
+            self.pick(mission)
             self.start()
 
+    def ready(self, mode=None):
+        """From the start page to the ship page: the first save there is, or a new game. In this mode, if one is given."""
+        if self.pg.locator('#cont').count():
+            self.press('#cont')
+            if self.pg.locator('#saves').count():
+                self.press('[data-slot="0"]')
+        else:
+            self.press('#new')
+            self.press(f'[data-m={mode or "recruit"}]')
+            self.press('#begin')
+        if mode:
+            self.mode_to(mode)
+
+    def mode_to(self, mode):
+        """On the ship page: Recruit or Operator."""
+        if (mode == 'operator') != ('Operator' in self.text('#mode')):
+            self.press('#mode')
+
+    def ship_of(self, mission):
+        """The ship page shows one ship's missions at a time: show the one with this mission."""
+        for i in range(3):
+            if self.pg.locator(f'[data-mission={mission}]').count():
+                return
+            self.press(f'[data-ship="{i}"]')
+        assert self.pg.locator(f'[data-mission={mission}]').count(), mission
+
+    def cleared(self, mission):
+        """On the ship page: whether a mission is ticked."""
+        self.ship_of(mission)
+        return 'done' in self.pg.get_attribute(f'[data-mission={mission}]', 'class').split()
+
+    def pick_keys(self, mission):
+        """On the ship page, by keyboard: the arrow keys and Enter pick a mission, without starting it."""
+        self.ship_of(mission)
+        self.pg.focus(f'[data-mission={mission}]')
+        if self.pg.get_attribute(f'[data-mission={mission}]', 'aria-pressed') != 'true':
+            self.pg.keyboard.press('Enter')
+        assert self.pg.get_attribute(f'[data-mission={mission}]', 'aria-pressed') == 'true'
+
+    def pick(self, mission):
+        """On the ship page: pick a mission, ready to play."""
+        self.ship_of(mission)
+        if self.pg.get_attribute(f'[data-mission={mission}]', 'aria-pressed') != 'true':
+            self.press(f'[data-mission={mission}]')
+
     def load(self, js):
-        """Change the save, then open the game again."""
+        """Change the save, then open the game again. The page's spare copy of the save goes first, unless `js` puts one back."""
+        self.pg.evaluate(f"localStorage.removeItem('{KEY}-spare')")
         self.pg.evaluate(js)
         self.pg.reload(wait_until='commit')
-        self.pg.wait_for_selector('#play')
+        self.pg.wait_for_selector('#panel.menu')
 
     def resume(self):
         """Load the page again in the middle of a game, as the page that holds the game does: everything but the state is lost."""
@@ -85,7 +143,7 @@ class Game:
     def state(self): return self.pg.evaluate('suspectPacket.state')
     def mode(self): return self.pg.evaluate('suspectPacket.mode')
     def text(self, s='#panel'): return self.pg.inner_text(s)
-    def saved(self): return json.loads(self.pg.evaluate(f"localStorage.getItem('{KEY}')"))
+    def saved(self): return json.loads(self.pg.evaluate(f"localStorage.getItem('{KEY}')") or "null")
 
     def shot(self, n):
         SHOTS.mkdir(exist_ok=True)
@@ -250,6 +308,10 @@ def keyboard(browser):
     pg.goto('http://host.test/', wait_until='commit')
     pg.wait_for_timeout(1500)
     f = next(x for x in pg.frames if 'game.test' in x.url)
+    for b in ['#new', '#begin']:
+        f.click(b)
+        pg.wait_for_timeout(450)
+    f.click('[data-ship="2"]')
     f.click('[data-mission=stolen]')
     f.click('#play')
     f.click('#ok')
@@ -349,29 +411,110 @@ def prompts(browser):
         g.done()
 
 
+def put_save(slot, *players, v=2, key=KEY, spare=False):
+    """JavaScript that stores a save with these players, in today's shape or, with v=None, an old one. The page keeps a spare
+    copy too, and it goes unless `spare` says to keep it."""
+    d = {'slot': slot, 'sound': False, 'timer': False, 'read': False, 'slots': list(players)}
+    if v:
+        d['v'] = v
+    return f"localStorage.setItem('{key}', {json.dumps(json.dumps(d))});" + ('' if spare else f"localStorage.removeItem('{KEY}-spare')")
+
+
+def player(name, done=(), xp=None, mode='recruit', color=0, gear=0):
+    return {'name': name, 'color': color, 'gear': gear, 'mode': mode, 'xp': 100 * len(done) if xp is None else xp,
+            'done': {k: {'best': 300, 'plays': 1} for k in done}}
+
+
 def saves(browser):
-    """An old save keeps everything, with its best time and plays under Stolen Address. An old game in progress carries on."""
-    g = Game(browser, 'saves', start=False)
+    """docs/levels.md, Keeping old saves: no save, one, two, four, old saves with players nobody used, one from before missions had
+    ids, and an older page left open in another tab. New game never wipes a save, and Delete asks twice. A game in progress carries on."""
+    g = Game(browser, 'saves', start=None)
+    assert g.saved() is None and g.pg.locator('#cont').count() == 0 and g.pg.locator('#new.go').count() == 1, 'a first visit'
+
+    # from before missions had ids, both players used: Raven has played Stolen Address twice, and Bo has a name of their own
     g.load(SAVE % 'operator')
-    g.shot('title')
-    assert 'Raven' in g.text('.who') and 'Rookie' in g.text('.who') and '1 of 15' in g.text('.who')
-    g.press('#who')
-    assert 'Raven, Rookie' in g.text('#set') and 'Bo, Rookie' in g.text('#set')
-    g.press('#done')
-    assert 'First Hello' in g.text('#next') and 'First Hello' in g.text('.page h2'), 'whoever has not chosen a mission starts with mission 1'
-    assert '✓ Cleared' in g.text('[data-mission=stolen]') and 'Best time' not in g.text('.page')
-    g.press('[data-mission=stolen]')
-    assert 'Best time 6:40' in g.text('.page') and 'Replay' in g.text('#play')
+    g.shot('start')
+    assert 'Who is playing?' in g.text('#cont')
+    g.press('#cont')
+    g.shot('who')
+    assert g.pg.locator('[data-slot]').count() == 2 and g.pg.locator('[data-del]').count() == 0
+    assert 'Raven' in g.text('[data-slot="0"]') and '1 of 15 done' in g.text('[data-slot="0"]') and '0 of 15' in g.text('[data-slot="1"]')
+    g.press('[data-slot="0"]')
+    assert 'Raven' in g.text('#who') and '1 of 15 done' in g.text('.fbar') and 'Operator' in g.text('#mode')
+    assert g.text('.pick h2') == 'First Hello', 'whoever has not played mission 1 starts there'
+    g.pick('stolen')
+    assert 'done' in g.pg.get_attribute('[data-mission=stolen]', 'aria-label') and g.text('#play') == 'Play again'
     g.start()
     s = g.saved()
-    assert s == {'slot': 0, 'sound': False, 'timer': True, 'read': False, 'slots': [
+    assert s == {'v': 2, 'slot': 0, 'sound': False, 'timer': True, 'read': False, 'slots': [
         {'name': 'Raven', 'color': 3, 'gear': 3, 'mode': 'operator', 'xp': 250, 'mission': 'stolen',
          'done': {'stolen': {'best': 400, 'plays': 2}}},
         {'name': 'Bo', 'color': 4, 'gear': 2, 'mode': 'recruit', 'xp': 0, 'done': {}}]}, s
     g.done()
+    old = g.state()
+
+    # an old save with one player nobody used: only the other is kept, so Continue goes straight to them
+    g.load(put_save(1, player('Operator 1'), player('Kit', ['welcome', 'boxes', 'strings', 'plug'], mode='operator'), v=None))
+    assert 'Shuttle: Come In, Earth' in g.text('#cont'), 'old levels 1 to 4 are missions 1, 3, 4 and 5 now, so 2 is next'
+    g.press('#cont')
+    assert 'Kit' in g.text('#who') and g.text('.pick h2') == 'Come In, Earth' and '4 of 15 done' in g.text('.fbar')
+    assert [g.pg.get_attribute(f'[data-pick={k}]', 'class').split()[1] for k in ['welcome', 'orders']] == ['done', 'next']
+    g.press('[data-ship="1"]')
+    assert [g.pg.get_attribute(f'[data-pick={k}]', 'class').split()[1] for k in ['boxes', 'strings', 'plug', 'autopilot']] == ['done', 'done', 'done', 'open']
+    g.press('#mode')
+    s = g.saved()
+    assert s['v'] == 2 and [p['name'] for p in s['slots']] == ['Kit'] and s['slot'] == 0 and s['slots'][0]['mode'] == 'recruit'
+
+    # an old save that nobody used at all is a first visit
+    g.load(put_save(0, player('Operator 1'), player('Operator 2', mode='operator', color=1, gear=1), v=None))
+    assert g.pg.locator('#cont').count() == 0, 'two players nobody used are not saves'
+
+    # one save of today's: Continue says where it goes
+    g.load(put_save(0, player('Ana', ['welcome', 'orders', 'boxes'])))
+    assert 'Cargo ship: No Strings' in g.text('#cont')
+
+    # New game never wipes a save: it makes another, called Patch 2 if there is a Patch, with a look nobody else has
+    g.load(put_save(0, player('Patch', ['welcome'])))
+    g.press('#new')
+    assert g.pg.input_value('#nm') == 'Patch 2' and g.pg.get_attribute('[data-m=recruit]', 'aria-pressed') == 'true'
+    g.press('[data-m=operator]')
+    g.pg.dblclick('#begin')  # an impatient double click makes one save, and presses nothing on the next page
+    g.wait(450)
+    s = g.saved()
+    assert [p['name'] for p in s['slots']] == ['Patch', 'Patch 2'] and s['slot'] == 1 and s['slots'][0]['done'] == {'welcome': {'best': 300, 'plays': 1}}
+    assert s['slots'][1]['mode'] == 'operator' and s['slots'][1]['color'] != s['slots'][0]['color'] and s['slots'][1]['gear'] != s['slots'][0]['gear']
+    assert g.text('.pick h2') == 'First Hello' and '0 of 15' in g.text('.fbar'), 'a new game has nothing done'
+
+    # four saves is the most: New game opens the list with Delete, and Delete asks once more
+    four = [player(n, ['welcome'] * (i > 0), color=i, gear=i) for i, n in enumerate(['Ana', 'Bo', 'Cy', '<b>Di'])]
+    four[2]['done'] = {k: {'best': 1, 'plays': 1} for k in ['welcome', 'orders', 'boxes']}
+    g.load(put_save(3, *four))
+    g.press('#new')
+    g.shot('four')
+    assert 'four games' in g.text('#saves') and g.pg.locator('[data-del]').count() == 4 and g.pg.locator('#nm').count() == 0
+    assert '<b>Di' in g.text('[data-slot="3"]'), 'a name is text, never HTML'
+    g.press('[data-del="2"]')
+    g.shot('delete')
+    assert 'Cy' in g.text('#dropping') and '3 of 15' in g.text('#dropping') and 'cannot be undone' in g.text('#dropping')
+    g.press('#keep')
+    assert g.pg.locator('[data-del]').count() == 4 and len(g.saved()['slots']) == 4, 'Keep it keeps it'
+    g.press('[data-del="2"]')
+    g.press('#bin')
+    assert [p['name'] for p in g.saved()['slots']] == ['Ana', 'Bo', '<b>Di'] and g.saved()['slot'] == 2, 'the player who was playing still is'
+    assert g.pg.input_value('#nm') == 'Patch', 'then the New game page'
+    g.press('#leave')
+    g.press('#cont')
+    assert g.pg.locator('[data-slot]').count() == 3
+
+    # an older copy of the page, still open in another tab, writes its two players over a save of four
+    g.load(put_save(0, *four, key=KEY + '-spare', spare=True) +
+           put_save(1, player('Operator 1'), {**player('Bo', ['welcome', 'orders']), 'xp': 999, 'color': 1, 'gear': 1}, v=None, spare=True))
+    g.press('#cont')
+    assert g.pg.locator('[data-slot]').count() == 4, 'the saves it did not know about are back'
+    assert '2 of 15' in g.text('[data-slot="1"]'), 'and what it did to the ones it knew is kept'
+    g.done()
 
     # a game from before missions, handed over by the page that held it: no mission, no list of unplugged devices
-    old = g.state()
     del old['mission'], old['off']
     old['tasks']['scan'], old['clues'] = True, ['scan']
     pg = browser.new_page(viewport={'width': 1280, 'height': 760})
@@ -398,20 +541,18 @@ def missions(browser):
     for name, w, h, touch, mode in [('laptop', 1280, 720, False, 'recruit'), ('tablet', 1024, 768, True, 'operator'),
                                     ('pane', 665, 800, False, 'recruit'), ('phone', 390, 780, True, 'recruit')]:
         g = Game(browser, 'missions-' + name, w, h, touch, mode, page=page, start=False)
-        g.press(f'[data-m={mode}]')
         if touch:
-            g.press('[data-mission=loose]')
-        else:  # by keyboard alone: the arrow keys move through the list, and the Start button is next in line
-            g.pg.focus('[data-mission=stolen]')
+            g.pick('loose')
+        else:  # by keyboard alone: the arrow keys go from one mission to the next, and on to the next ship
+            g.pg.focus('[data-pick=welcome]')
             g.pg.keyboard.press('End')
-        assert g.pg.get_attribute('[data-mission=loose]', 'aria-pressed') == 'true'
+        assert g.pg.get_attribute('[data-mission=loose]', 'aria-pressed') == 'true' and '+' in g.text('[data-mission=loose]')
         g.shot('title')
-        assert 'Loose Cable' in g.text('.page h2')
+        assert 'Loose Cable' in g.text('.pick h2')
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
         if touch:
             g.press('#play')
         else:
-            g.pg.keyboard.press('Tab')
             g.pg.keyboard.press('Enter')
         g.wait(450)
         g.press('#ok')
@@ -456,9 +597,12 @@ def missions(browser):
         assert list(me['done']) == ['loose'] and me['done']['loose']['plays'] == 1 and me['xp'] == (150 if mode == 'operator' else 100)
 
         g.press('#home')
-        assert '✓ Cleared' in g.text('[data-mission=loose]') and 'Best time' in g.text('.page')
-        g.press('[data-mission=stolen]')
-        assert 'Best time' not in g.text('.page'), 'a best time belongs to one mission'
+        assert g.text('.pick h2') == 'First Hello', 'after a win, the ship page opens on the next mission'
+        g.pick('loose')
+        assert g.cleared('loose') and g.text('#play') == 'Play again'
+        assert '0 of 15' in g.text('.fbar'), 'a mission with no number is not one of the 15'
+        g.pick('stolen')
+        assert g.text('#play') == 'Play', 'cleared belongs to one mission'
         for _ in range(2):  # playing another mission does not use up the fixed first case
             g.start()
             assert case() == first
@@ -467,7 +611,8 @@ def missions(browser):
         g.done()
 
     g.load(SAVE % 'recruit')
-    g.press('[data-mission=stolen]')
+    g.ready()
+    g.pick('stolen')
     cases = []
     for _ in range(6):
         g.start()
@@ -731,8 +876,7 @@ def welcome(browser):
             ('phone', 'recruit', True, 'power', False, True), ('phone', 'operator', True, 'net', True, False)]):
         g = Game(browser, f'welcome-{size}-{mode}', *SIZES[size], touch, mode, start=False, still=still, spy=SPY)
         easy, kb = mode == 'recruit', g.pg.keyboard
-        assert 'First Hello' in g.text('.page h2'), 'a new player starts with mission 1'
-        g.press(f'[data-m={mode}]')
+        assert 'First Hello' in g.text('.pick h2'), 'a new player starts with mission 1'
         if touch:
             g.press('#play')
         else:
@@ -848,7 +992,7 @@ def welcome(browser):
         assert 'First hello' in won and 'Missed' not in won and 'network' in won and 'Local Area Network' in won and ('Own up' in won) != easy
         words(g, 1, *WELCOME)
         me, s = g.saved()['slots'][0], g.state()
-        assert me['done']['welcome']['plays'] == 1 and 'mission' not in me
+        assert me['done']['welcome']['plays'] == 1 and me['mission'] == 'welcome'
         print(f"     welcome {size} {mode}: {s['time']:.0f} s on the clock")
         assert g.text('#ok') == 'Next mission'
         if touch:
@@ -870,7 +1014,6 @@ def quiet(browser):
         g.press('#who')
         g.pg.fill('#nm', 'R&D <b>Bo')  # a name the page must not read as HTML
         g.press('#done')
-        g.press(f'[data-m={mode}]')
         g.start()
         # wait for Pip, not for the clock: the game runs slow when the computer is busy
         tip = lambda words: g.pg.wait_for_function("w => document.querySelector('#feed').innerText.includes(w)", arg=words, timeout=90000)
@@ -913,8 +1056,8 @@ def quiet(browser):
         words(g, 1, 'Loud and clear', 'Mission complete')  # what was read before the page was loaded again is not in the list
         g.press('#home')
         g.wait(200)
-        assert '✓ Cleared' in g.text('[data-pick]:has-text("First Hello")')
-        g.press('[data-mission=stolen]')
+        assert g.cleared('welcome')
+        g.pick('stolen')
         g.start()
         assert g.pg.evaluate('suspectPacket.things.spool.x') != 2722, 'the crew go back to their places'
         g.done()
@@ -939,9 +1082,9 @@ def orders(browser):
         if replay is True:  # somebody who has cleared it before
             g.load(f"""localStorage.setItem('{KEY}', JSON.stringify({{slot:0,sound:false,timer:false,read:false,slots:[{{name:'Patch',color:0,gear:0,
               mode:'{mode}',xp:200,done:{{welcome:{{best:60,plays:1}},orders:{{best:90,plays:1}}}}}},{{name:'Bo',color:1,gear:1,mode:'recruit',xp:0,done:{{}}}}]}}))""")
+            g.ready()
         easy, kb = mode == 'recruit', g.pg.keyboard
-        g.press(f'[data-m={mode}]')
-        g.press('[data-mission=orders]')
+        g.pick('orders')
         g.press('#play')
         g.wait(300)
         assert ('No news' if easy else 'Very quiet') in g.text()
@@ -1198,13 +1341,10 @@ def boxes(browser):
             assert fits(), f'the button is off the screen, {g.name}'
 
         if touch:
-            g.press(f'[data-m={mode}]')
-            g.press('[data-mission=boxes]')
+            g.pick('boxes')
             g.press('#play')
         else:
-            g.press(f'[data-m={mode}]')
-            g.pg.focus('[data-mission=boxes]')
-            kb.press('Enter')
+            g.pick_keys('boxes')
             g.pg.focus('#play')
             kb.press('Enter')
         g.wait(450)
@@ -1424,9 +1564,10 @@ def cockpit(browser):
 
         press('#home')
         g.wait(200)
-        assert '✓ Cleared' in g.text('[data-pick]:has-text("Two Boxes")')
+        assert g.cleared('boxes')
         orders = set()
         for _ in range(5):  # on replay the calls come in any order
+            g.pick('boxes')
             g.start()
             g.pg.evaluate("Object.assign(suspectPacket.state.tasks, {look: true, send: true, modem: true, router: true})")
             g.wait(200)
@@ -1434,7 +1575,7 @@ def cockpit(browser):
             orders.add(tuple(g.state()['calls']['order']))
             press('#x', '#bMenu', '#home')
         assert len(orders) > 1 and all(sorted(o) == ['cable', 'modem', 'router'] for o in orders), orders
-        g.press('[data-mission=stolen]')
+        g.pick('stolen')
         g.start()
         assert g.pg.evaluate("suspectPacket.things.spool.x === 1045 && !('crouter' in suspectPacket.things)"), 'the ship is as it was'
         g.done()
@@ -1495,9 +1636,7 @@ def strings(browser):
             words_ = ['None', 'Very weak', 'Weak', 'Good', 'Strong'][bars(p)] + ('' if easy else f' {p}%')
             assert n == bars(p) and text.startswith(words_), f"at {s['x']:.0f}, {s['y']:.0f} the meter says {n} {text}, not {bars(p)} {words_}, {g.name}"
 
-        g.press(f'[data-m={mode}]')
-        g.pg.focus('[data-mission=strings]')
-        kb.press('Enter')
+        g.pick_keys('strings')
         g.press('#play') if touch else (g.pg.focus('#play'), kb.press('Enter'))
         g.wait(450)
         g.shot('01-opening')
@@ -1915,17 +2054,17 @@ def radio(browser):
         words(g, 4, 'Mission complete')
         press('#home')
         g.wait(200)
-        assert '✓ Cleared' in g.text('[data-pick]:has-text("No Strings")')
+        assert g.cleared('strings')
 
         # go back to base in the middle, and start something else
         for other in ['welcome', 'boxes', 'strings']:
-            g.press('[data-mission=strings]')
+            g.pick('strings')
             g.start()
             g.use('beacon')
             press('#take')
             g.pg.wait_for_selector('[data-net]', timeout=9000)
             press('#x', '#bMenu', '#home')
-            g.press(f'[data-mission={other}]')
+            g.pick(other)
             g.start()
             g.wait(1500)
             s = g.state()
@@ -2018,10 +2157,8 @@ def plug(browser):
         height = lambda: g.pg.evaluate("document.querySelector('#panel').getBoundingClientRect().height")
         shut = lambda: (g.wait(450), g.press('#ok') if touch else kb.press('e'), g.wait(150))
 
-        g.press(f'[data-m={mode}]')
-        g.pg.focus('[data-mission=plug]')
-        kb.press('Enter')
-        assert ('two hints' if easy else 'no hints') in g.text('#set') and 'commands' not in g.text('#set').lower()
+        g.pick_keys('plug')
+        assert g.text('.pick h2') == 'Plug It In' and g.text('.pick p') == 'Find the broken part.'
         g.press('#play') if touch else (g.pg.focus('#play'), kb.press('Enter'))
         g.wait(450)
         g.shot('01-opening')
@@ -2274,6 +2411,8 @@ def faults(browser):
         g = Game(browser, 'faults-again', start=False)
         g.load("""localStorage.setItem('suspect-packet-null-v1', JSON.stringify({slot:0, sound:false, timer:true, read:false, slots:[{name:'Raven',
             color:3, gear:3, mode:'recruit', xp:250, mission:'plug', done:{plug:{best:400, plays:1}}}, {name:'Bo', color:4, gear:2, mode:'recruit', xp:0, done:{}}]}))""")
+        g.ready()
+        g.pick('plug')
         dealt = set()
         for _ in range(12):
             g.start()
@@ -2325,8 +2464,7 @@ def swaps(browser):
             b.up = dict.fromkeys(b.up, 0)
             assert g.state()['bench'] == b.up, 'Spool puts the old parts back'
 
-        g.press(f'[data-m={mode}]')
-        g.press('[data-mission=plug]')
+        g.pick('plug')
         thrice('#play')
         assert g.mode() == 'panel', 'the opening panel waits to be read'
         thrice('[data-remind]')
@@ -2476,11 +2614,11 @@ def swaps(browser):
         g.shot('5-win')
         press('#home')
         g.wait(200)
-        assert '✓ Cleared' in g.text('[data-pick]:has-text("Plug It In")')
+        assert g.cleared('plug')
 
         # back to base in the middle, and off to something else
         for other in ['welcome', 'boxes', 'strings', 'stolen', 'plug']:
-            g.press('[data-mission=plug]')
+            g.pick('plug')
             g.start()
             spot = g.pg.evaluate('suspectPacket.things.crumb.x')
             assert spot - CX in (1060, 1330, 1200), 'Crumb stays by the cable'
@@ -2490,7 +2628,7 @@ def swaps(browser):
             press('#bMenu')
             assert 'New case' in g.text()
             press('#home')
-            g.press(f'[data-mission={other}]')
+            g.pick(other)
             g.start()
             g.wait(700)
             s, things = g.state(), g.pg.evaluate('Object.keys(suspectPacket.things)')
@@ -2563,10 +2701,8 @@ def autopilot(browser):
         alert = lambda: g.pg.evaluate('suspectPacket.alert')
         height = lambda: g.pg.evaluate("document.querySelector('#panel').getBoundingClientRect().height")
 
-        g.press(f'[data-m={mode}]')
-        g.pg.focus('[data-mission=autopilot]')
-        kb.press('Enter')
-        assert 'Autopilot Offline' in g.text('.page h2') and g.pg.locator('#play').count() == 1
+        g.pick_keys('autopilot')
+        assert 'Autopilot Offline' in g.text('.pick h2') and g.pg.locator('#play').count() == 1
         g.press('#play') if touch else (g.pg.focus('#play'), kb.press('Enter'))
         g.wait(450)
         g.shot('01-opening')
@@ -2753,7 +2889,8 @@ def settings(browser):
         g = Game(browser, f'settings-{culprit}-{net}', 1180, 820, True, mode, start=False, spy=SPY)
         g.load(f"""localStorage.setItem('suspect-packet-null-v1', JSON.stringify({{slot:0, sound:false, timer:true, read:false, slots:[{{name:'Raven',
             color:3, gear:3, mode:'{mode}', xp:900, done:{{autopilot:{{best:400, plays:1}}}}}}, {{name:'Bo', color:4, gear:2, mode:'recruit', xp:0, done:{{}}}}]}}))""")
-        g.press('[data-mission=autopilot]')
+        g.ready()
+        g.pick('autopilot')
         g.start()
         g.pg.evaluate(f"""Object.assign(suspectPacket.state.c, {{culprit: '{culprit}', net: '{net}'}});
             suspectPacket.state.set = {{autopilot: '{net if dev == 'autopilot' else 'cable'}', chelm: '{net if dev == 'chelm' else 'cable'}'}}""")
@@ -2855,6 +2992,8 @@ def settings(browser):
         g = Game(browser, 'settings-again', start=False)
         g.load("""localStorage.setItem('suspect-packet-null-v1', JSON.stringify({slot:0, sound:false, timer:true, read:false, slots:[{name:'Raven',
             color:3, gear:3, mode:'recruit', xp:250, mission:'autopilot', done:{autopilot:{best:400, plays:1}}}, {name:'Bo', color:4, gear:2, mode:'recruit', xp:0, done:{}}]}))""")
+        g.ready()
+        g.pick('autopilot')
         dealt = set()
         for _ in range(14):
             g.start()
@@ -2896,8 +3035,7 @@ def hurry(browser):
             words(g, 6, *musts)
             g.resume()
 
-        g.press(f'[data-m={mode}]')
-        g.press('[data-mission=autopilot]')
+        g.pick('autopilot')
         thrice('#play')
         assert g.mode() == 'panel', 'the opening panel waits to be read'
         thrice('[data-remind]')
@@ -2906,12 +3044,12 @@ def hurry(browser):
         # off to another mission and straight back: nothing carries over
         g.press('#bMenu')
         g.press('#home')
-        g.press('[data-mission=boxes]')
+        g.pick('boxes')
         g.start()
         assert not g.state().get('flying') and 'set' not in g.state()
         g.press('#bMenu')
         g.press('#home')
-        g.press('[data-mission=autopilot]')
+        g.pick('autopilot')
         g.start()
         assert g.state()['tasks'] == dict.fromkeys(['go', 'find', 'tell', 'right', 'fly'], False)
 
@@ -2990,7 +3128,7 @@ def hurry(browser):
         g.pg.wait_for_selector('.medals', timeout=12000)
         assert g.saved()['slots'][0]['done']['autopilot']['plays'] == 1
         g.press('#home')
-        g.press('[data-mission=boxes]')
+        g.pick('boxes')
         g.start()
         g.wait(600)
         assert not g.state().get('flying') and g.pg.evaluate('suspectPacket.cruise') == 0, 'the Star Cruiser is not outside the cargo ship any more'
@@ -3006,11 +3144,7 @@ def culprits(browser):
         page.write_text(html.replace(spot, extra.replace("name: 'Two Faults',", f"name: 'Two Faults', {f'level: {level},' if level else ''}") + spot))
         g = Game(browser, f'culprits-{level}-{mode}', 1180, 820, True, mode, page=page, start=False)
         press = lambda *sels: [(g.wait(450), g.press(q)) for q in sels]
-        g.press(f'[data-m={mode}]')
-        g.press('[data-mission=faults]')
-        box = g.text('.two > div:nth-child(%d)' % (1 if mode == 'recruit' else 2))  # the help for the mode being played
-        assert ({2: 'two hints', 1: 'one hint'}.get(hints, 'to help you') if mode == 'recruit' else 'no hints') in box, box
-        assert hints or 'hint to' not in box and 'hints to' not in box
+        g.pick('faults')
         g.press('#play')
         press('[data-remind]')
         assert 'Joins your own devices' in g.text('#words') and 'radio' in g.text('#words') and 'Link light' not in g.text('#words')
@@ -3083,36 +3217,55 @@ def wording(browser):
 
 
 def explore(browser):
-    """Looking round with no mission: everything answers, nothing is marked, and the player's progress is left alone."""
-    for mode, w, h, touch in share([('recruit', 1280, 760, False), ('operator', 390, 780, True)]):
-        g = Game(browser, 'explore-' + mode, w, h, touch, mode, start=False)
-        g.press('#explore')
+    """Explore, from the start page with no save (as Patch, and nothing is kept) or from the ship page, round each of the three ships:
+    everything answers, nothing is marked, and nothing counts as progress."""
+    crew = {'shuttle': ['spool'], 'cargo': ['beacon', 'spool', 'crumb', 'ledger'], 'ship': []}
+    for place, mode, w, h, touch, start in share([('shuttle', 'recruit', 1280, 760, False, True), ('cargo', 'operator', 390, 780, True, False),
+                                                  ('ship', 'recruit', 1280, 760, False, False), ('cargo', 'recruit', 820, 1180, True, True),
+                                                  ('ship', 'operator', 390, 780, True, True), ('shuttle', 'operator', 1180, 820, True, False)]):
+        g = Game(browser, f'explore-{place}-{mode}', w, h, touch, mode, start=None if start else False)
+        if start:
+            g.press('#explore')
+            g.shot('0-ships')
+            assert g.pg.locator('[data-tour]').count() == 3
+            g.press(f'[data-tour={place}]')
+        else:
+            g.press(f'[data-ship="{["shuttle", "cargo", "ship"].index(place)}"]')
+            g.press('#tour')
         assert 'Nothing is broken' in g.text()
         g.wait(450)
         g.press('#ok')
-        assert g.state()['mission'] == 'explore'
+        s = g.state()
+        assert s['mission'] == 'explore' and s['where'] == place
+        assert g.text('#job').split('\n')[0] == 'Explore the ' + {'shuttle': 'shuttle', 'cargo': 'cargo ship', 'ship': 'Star Cruiser'}[place]
         g.shot('1')
-        for t in g.pg.evaluate('Object.keys(suspectPacket.things)'):
-            if t in ('breaker', 'table'):
-                continue
+        things = (g.pg.evaluate('suspectPacket.aboard') + crew[place]) if place != 'ship' else [
+            t for t in g.pg.evaluate('Object.keys(suspectPacket.things)') if t not in ('breaker', 'table')]
+        for t in things:
             g.use(t)
             assert g.mode() == 'panel', t
             assert not re.search('undefined|NaN|Null|Saved to Intel', g.text().replace('Who is Null?', '')), (t, g.text())
             if t in ('console', 'tv'):
                 assert ('Wi-Fi' if t == 'console' else 'Cable') in g.text('.facts'), t
             g.wait(450)
-            g.close()
-        n = len(g.state()['seen'])
+            g.press('#x') if g.pg.locator('#x').count() else g.close()
+            g.wait(120)
+        n = len(things)
         assert f'{n} of {n}' in g.text('#list') and g.pg.locator('#list li.done').count() == 1, g.text('#list')
         g.press('#bMenu')
         g.press('#home')
-        assert g.mode() == 'title' and g.pg.locator('[data-pick="explore"]').count() == 0
-        assert '0 of 15' in g.text('.who') and 'Start: First Hello' in g.text('#next'), 'looking round is not progress'
+        assert g.mode() == 'title'
+        if start:
+            assert g.pg.locator('#start').count() and g.saved() is None, 'with no save, nothing is kept'
+        else:
+            assert '0 of 15 done' in g.text('.fbar') and g.saved()['slots'][0]['done'] == {}, 'looking round is not progress'
+            assert g.pg.get_attribute(f'[data-ship="{["shuttle", "cargo", "ship"].index(place)}"]', 'aria-pressed') == 'true', 'back to the ship it was on'
         g.done()
 
 
 def title(browser):
-    """The title screen: every mission page, Continue, the player panel, keyboard alone, and what an old save shows, at several sizes."""
+    """The start page and the ship page: every mission's circle and line, Continue, My words, Recruit or Operator, the name and the look,
+    and the keyboard alone, at several sizes. docs/levels.md, The menus."""
     html, extra = PAGE.read_text(), (ROOT / 'tests' / 'loose-cable.js').read_text()
     spot = '/* ---------- input ---------- */'
     page = Path(tempfile.mkdtemp()) / 'index.html'
@@ -3121,91 +3274,118 @@ def title(browser):
       color:3,gear:3,mode:'recruit',xp:350,done:{welcome:{best:222,plays:1},boxes:{best:365,plays:2},strings:{best:318,plays:1}}},
       {name:'Bo',color:4,gear:2,mode:'operator',xp:0,done:{}}]}))"""
     later_words = re.compile(r'\b(%s)\b' % '|'.join(w for n, w in WORDS.items() if n > 1), re.I)
-    # what is not a label of its own: the words shelf, the pills, the names of missions and of their groups, and the title, are allowed to use any word
-    plain = """(() => { const c = document.querySelector('#set').cloneNode(true);
-      c.querySelectorAll('.shelf, .chips, .nm, .page h2, .bar, .grp h3, .meta span, [data-pick]').forEach((e) => e.remove()); return c.innerText; })()"""
+    # The names of missions and ships, and My words, may use any word. Everything else on the menus keeps to plain ones
+    plain = """(() => { const c = document.querySelector('#panel').cloneNode(true);
+      c.querySelectorAll('.chips, .ship .nm, .pick h2, #cont small').forEach((e) => e.remove());
+      return c.innerText + [...c.querySelectorAll('[aria-label]:not(.node, .ship, #who)')].map((e) => e.getAttribute('aria-label').split(':').pop()).join(' '); })()"""
     for name, w, h, touch, fresh in share([('laptop', 1280, 760, False, True), ('tablet', 820, 1180, True, False),
-                                           ('phone', 390, 780, True, True), ('land', 780, 390, True, False)]):
-        g = Game(browser, 'title-' + name, w, h, touch, page=page, start=False)
+                                           ('phone', 390, 780, True, True), ('land', 780, 390, True, False), ('wide', 1180, 820, False, False)]):
+        g = Game(browser, 'title-' + name, w, h, touch, page=page, start=None)
         if not fresh:
             g.load(three)
-        g.shot('1')
+        g.shot('1-start')
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
-        rows = g.pg.locator('[data-pick]')
-        n = rows.count()
-        assert n == 16, n  # 15 missions and the case with no level
-        assert g.pg.locator('.pips i').count() == 15
+        assert not later_words.search(g.pg.evaluate(plain))
+        if fresh:
+            assert g.pg.locator('#cont').count() == 0
+            g.ready()
+        else:
+            assert 'Who is playing?' in g.text('#cont')
+            g.press('#cont')
+            g.shot('2-who')
+            assert g.pg.locator('[data-slot]').count() == 2 and 'R&D <b>Raven' in g.text('[data-slot="0"]')
+            g.press('[data-slot="0"]')
+        g.shot('3-ship')
+        assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
+        assert not g.pg.evaluate('document.documentElement.scrollHeight > innerHeight'), 'the ship page fits the screen'
         cleared = 0 if fresh else 3
-        assert f'{cleared} of 15' in g.text('.who')
-        assert g.pg.locator('.pips i.on').count() == cleared
-        assert ('Start' if fresh else 'Continue') in g.text('#next') and ('First Hello' if fresh else 'Come In, Earth') in g.text('#next')
-        # every mission in turn: its page says what it is, and only a built one can be started
-        for i in range(n):
-            row = rows.nth(i)
-            nm = row.locator('.nm').inner_text()
-            g.press(f'[data-pick]:nth-of-type({i + 1})') if False else row.click() if not touch else row.tap()
-            assert g.text('.page h2') == nm, (g.text('.page h2'), nm)
-            built = row.get_attribute('data-mission') is not None
-            assert (g.pg.locator('#play').count() == 1) == built and ('still being built' in g.text('.page')) == (not built), nm
-            assert 'Coming soon' in g.text('.meta') if not built else True
-            assert row.get_attribute('aria-pressed') == 'true'
-            assert g.pg.locator('.shelf li.here').count() == g.pg.locator('.page .chips li').count()
-            assert not later_words.search(g.pg.evaluate(plain)), (nm, later_words.search(g.pg.evaluate(plain)))
-            bad = re.search(r'culprit|null|microwave|kettle|fridge|console|hacker', g.text('.page'), re.I)
-            assert not bad, (nm, bad)
-            assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), nm
-        g.shot('2')
-        # the words shelf follows what has been cleared
-        learned = g.pg.locator('.shelf li.got').count()
-        assert learned == (0 if fresh else 8), learned  # No Strings no longer teaches access point
-        # the player panel
+        assert g.pg.locator('.ship').count() == 3 and g.pg.locator('.sq i').count() == 15
+        assert f'{cleared} of 15 done' in g.text('.fbar') and g.pg.locator('.sq i.done').count() == cleared
+        nxt = 'welcome' if fresh else 'orders'
+        assert g.pg.get_attribute(f'[data-pick={nxt}]', 'aria-pressed') == 'true' and 'next' in g.pg.get_attribute(f'[data-pick={nxt}]', 'class')
+        assert g.text('#play') == 'Play'
+        # every mission in turn, ship by ship: its name and line, and only a built one has Play
+        seen = []
+        for i in range(3):
+            g.press(f'[data-ship="{i}"]')
+            assert g.pg.get_attribute(f'[data-ship="{i}"]', 'aria-pressed') == 'true'
+            for k in g.pg.eval_on_selector_all('.nodes [data-pick]', 'bs => bs.map((b) => b.dataset.pick)'):
+                if g.pg.get_attribute(f'[data-pick="{k}"]', 'aria-pressed') != 'true':
+                    g.press(f'[data-pick="{k}"]')
+                assert g.pg.get_attribute(f'[data-pick="{k}"]', 'aria-pressed') == 'true', k
+                built = g.pg.get_attribute(f'[data-pick="{k}"]', 'data-mission') is not None
+                line = g.text('.pick p')
+                assert (g.pg.locator('#play').count() == 1) == built and ('Coming soon' in line) == (not built), k
+                assert len(line) > 12 and g.pg.locator('#tour').count() == 1, k
+                assert not later_words.search(g.pg.evaluate(plain)), (k, later_words.search(g.pg.evaluate(plain)))
+                bad = re.search(r'culprit|null|microwave|kettle|fridge|console|hacker|wrong setting', g.text('.pick'), re.I)
+                assert not bad, (k, bad)
+                assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), k
+                seen.append(k)
+        assert len(seen) == 16 and seen[-1] == 'loose' and seen[:2] == ['welcome', 'orders'], seen  # the case with no level goes last
+        g.shot('4-cruiser')
+        # My words: the words of the cleared missions
+        g.press('#words')
+        g.shot('5-words')
+        assert g.pg.locator('.wbox .chips li').count() == (0 if fresh else 8)  # No Strings no longer teaches access point
+        assert ('None yet' in g.text('.wbox')) == fresh
+        g.pg.keyboard.press('Escape') if name == 'wide' else g.press('#wshut')
+        assert g.pg.locator('.wbox').count() == 0
+        # the name and the look
         g.press('#who')
-        assert g.pg.locator('#set [data-slot]').count() == 2
         g.pg.fill('#nm', 'R&D <b>Bo')
         g.press('[data-t="1"]')
         g.press('[data-c="2"]')
-        g.shot('player')
+        g.shot('6-look')
         g.press('#done')
-        assert 'R&D <b>Bo' in g.text('.who') and g.pg.locator('.who .nm b').count() == 0, 'a name is text, never HTML'
+        assert 'R&D <b>Bo' in g.text('#who') and g.pg.locator('#who b b').count() == 0, 'a name is text, never HTML'
         s = g.saved()['slots'][0]
         assert s['name'] == 'R&D <b>Bo' and s['gear'] == 1 and s['color'] == 2, s
-        g.press('#who')
-        g.press('[data-slot="1"]')
-        g.press('#done')
-        assert 'Operator mode' in g.text('.who') and '0 of 15' in g.text('.who')
-        g.press('[data-m=recruit]')
-        assert 'Recruit mode' in g.text('.who') and g.saved()['slots'][1]['mode'] == 'recruit'
-        # Continue starts the first mission that has not been cleared
-        g.press('#next')
-        g.press('#ok')
-        assert g.state()['mission'] == 'welcome'  # the second player has cleared nothing
+        # Recruit or Operator, swapped from the ship page
+        was = s['mode']
+        g.press('#mode')
+        now = g.saved()['slots'][0]['mode']
+        assert now != was and ('Operator' in g.text('#mode')) == (now == 'operator')
+        # Play starts the picked mission
+        g.press('[data-ship="1"]')
+        g.pick('boxes')
+        assert g.text('#play') == ('Play' if fresh else 'Play again')
+        g.start()
+        assert g.state()['mission'] == 'boxes'
         g.done()
 
     # by keyboard alone
-    g = Game(browser, 'title-keys', 1280, 760, page=page, start=False)
+    g = Game(browser, 'title-keys', 1280, 760, page=page, start=None)
     g.load(three)
     kb = g.pg.keyboard
-    assert g.pg.evaluate('document.activeElement.id') == 'next', 'the keyboard starts on Continue'
-    g.pg.focus('[data-pick="boxes"]')
+    assert g.pg.evaluate('document.activeElement.id') == 'cont', 'the keyboard starts on Continue'
     kb.press('Enter')
-    assert g.text('.page h2') == 'Two Boxes' and g.pg.evaluate('document.activeElement.dataset.pick') == 'boxes'
+    g.wait(450)
+    assert g.pg.evaluate('document.activeElement.dataset.slot') == '0'
+    kb.press('ArrowDown')
+    assert g.pg.evaluate('document.activeElement.dataset.slot') == '1'
+    kb.press('ArrowUp')
+    kb.press('Enter')
+    g.wait(450)
+    assert g.pg.evaluate('document.activeElement.id') == 'play' and g.text('.pick h2') == 'Come In, Earth', 'the keyboard starts on Play'
+    g.pg.focus('[data-pick="orders"]')
+    kb.press('ArrowRight')
+    assert g.text('.pick h2') == 'Two Boxes' and g.pg.evaluate('document.activeElement.dataset.pick') == 'boxes', 'on to the next ship'
     for _ in range(4):
-        kb.press('ArrowDown')
-    assert g.text('.page h2') == 'The Sorting Room', 'the arrow keys move through the list, and show each page'
-    assert g.pg.evaluate('document.activeElement.dataset.pick') == 'n7'
+        kb.press('ArrowRight')
+    assert g.text('.pick h2') == 'The Sorting Room' and g.pg.evaluate('document.activeElement.dataset.pick') == 'n7'
     kb.press('Enter')
     assert g.mode() == 'title', 'a mission that is not built cannot be started'
+    kb.press('ArrowLeft')
+    assert g.text('.pick h2') == 'Autopilot Offline'
     kb.press('ArrowUp')
-    assert g.text('.page h2') == 'Autopilot Offline'
+    assert g.pg.evaluate('document.activeElement.dataset.ship') == '1'
+    kb.press('ArrowRight')
+    assert g.pg.evaluate('document.activeElement.dataset.ship') == '2' and g.text('.pick h2') == 'Stolen Address', 'a ship opens on its next mission'
+    kb.press('ArrowDown')
+    assert g.pg.evaluate('document.activeElement.dataset.pick') == 'stolen'
     kb.press(' ')
-    assert g.pg.evaluate('suspectPacket.state.mission') == 'autopilot', 'Space on the chosen mission starts it'
-    g.done()
-
-    # an old save: its best time, and no mission chosen
-    g = Game(browser, 'title-old', 1024, 768, True, page=page, start=False)
-    g.load(SAVE % 'operator')
-    assert 'Stolen Address' in g.text('.who') and 'Best time' in g.text('.who') and '6:40' in g.text('.who')
-    assert '1 of 15' in g.text('.who')
+    assert g.pg.evaluate('suspectPacket.state.mission') == 'stolen', 'Space on the chosen mission starts it'
     g.done()
 
 

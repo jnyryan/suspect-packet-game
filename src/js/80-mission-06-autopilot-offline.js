@@ -426,7 +426,7 @@
   MISSIONS.autopilot = {
     name: 'Autopilot Offline',
     level: 6,
-    learn: 'The ship will not fly itself, and every part of it looks fine. Find out why.',
+    line: 'The ship will not fly itself. Why?',
     words: ['setting'],
     remind: ['router', 'light', 'wifi', 'swap'],
     place: 'cargo',
