@@ -1392,3 +1392,17 @@ h1 {
   inset: 0;
   clip-path: inset(50%);
 }
+/* a device's own screen: one line for each thing it is set to, each a button */
+.lines button {
+  min-height: 48px;
+  padding: 8px 16px;
+  font-size: 18px;
+}
+.lines .has {
+  color: var(--ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+}
+.lines .odd {
+  border-color: #ff4f8b;
+}

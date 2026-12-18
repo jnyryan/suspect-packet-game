@@ -11,11 +11,6 @@ const LEVELS = 15,
     ['Star Cruiser', 7, 15],
   ];
 const PLAN = {
-  6: {
-    name: 'Autopilot Offline',
-    learn: 'The ship will not fly itself, and every part of it looks fine. Find out why.',
-    words: ['setting'],
-  },
   7: {
     name: 'The Sorting Room',
     learn: 'Why a big network needs a box that sorts messages, so each one goes down one cable only.',
@@ -69,6 +64,7 @@ const TAUGHT = {
   hardware: 5,
   swap: 5,
   null: 6,
+  setting: 6, // the word
   plates: 7,
   scanner: 9,
   server: 9,

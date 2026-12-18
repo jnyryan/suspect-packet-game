@@ -1520,7 +1520,7 @@ def strings(browser):
         g.pg.wait_for_selector('[data-net]', timeout=9000)
         nets = g.pg.evaluate("[...document.querySelectorAll('[data-net]')].map(b => [b.innerText.replace(/\\s+/g, ' ').trim(), b.querySelectorAll('.bars rect:not([fill=none])').length])")
         s = g.state()
-        want = [['Cargo Ship Locked', bars(heard(s['x'], s['y']))], ['not_null No lock', bars(heard(s['x'], s['y'], (CX + 1720, 900), 1))],
+        want = [['Cargo Ship Locked', bars(heard(s['x'], s['y']))], ['not_null No lock', bars(heard(s['x'], s['y'], (CX + 1700, 840), 1, 140))],
                 ['K3 karaoke Locked', bars(heard(s['x'], s['y'], (CX + 810, 700), 0, 92))]]
         assert nets == want and want[0][1] == 4 and want[1][1] == want[2][1] == 2, (nets, want)
         g.wait(450)
@@ -1772,7 +1772,7 @@ def radio(browser):
         g.wait(300)
         kb.press('t')
         nets = g.pg.evaluate("[...document.querySelectorAll('[data-net]')].map(b => b.querySelectorAll('.bars rect:not([fill=none])').length)")
-        assert nets == [bars(heard(CX + 1530, 560)), bars(heard(CX + 1530, 560, (CX + 1720, 900), 1)), bars(heard(CX + 1530, 560, (CX + 810, 700), 0, 92))], nets
+        assert nets == [bars(heard(CX + 1530, 560)), bars(heard(CX + 1530, 560, (CX + 1700, 840), 1, 140)), bars(heard(CX + 1530, 560, (CX + 810, 700), 0, 92))], nets
         press('#x')
         poke()
 
