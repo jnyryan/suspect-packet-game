@@ -76,7 +76,7 @@
   const NETS = {
     ship: { name: 'Cargo Ship', lock: 1 },
     other: { name: 'not_null', from: { x: CX + 1720, y: 900, walls: 1 } }, // somewhere outside
-    karaoke: { name: 'K3 karaoke', lock: 1, from: { x: CX + 810, y: 700 } }, // killbot 3's own
+    karaoke: { name: 'K3 karaoke', lock: 1, from: { x: CX + 810, y: 700, power: 92 } }, // killbot 3's own, and not a loud one
   };
   const padlock = (on) =>
     `<svg class="lock" viewBox="0 0 24 28" aria-hidden="true"><path d="${on ? 'M6 13V8a6 6 0 0 1 12 0v5' : 'M6 13V8a6 6 0 0 1 11.500 -2.500'}" fill="none" stroke="currentColor" stroke-width="3"/><rect x="3" y="13" width="18" height="13" rx="2" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.500"/></svg>${on ? 'Locked' : 'No lock'}`;
@@ -630,7 +630,7 @@
     );
   }
 
-  const STAND = [CX + 1314, 604]; // the tablet's stand, beside Beacon
+  const STAND = [CX + 1296, 566]; // the tablet's stand, behind Beacon and to one side
 
   MISSIONS.strings = {
     name: 'No Strings',
@@ -641,7 +641,7 @@
     night: 0.2,
     places: {
       beacon: [CX + 1370, 640],
-      spool: [CX + 1300, 520],
+      spool: [CX + 1196, 600], // by the cockpit door, near the router and clear of its cables
       crumb: [CX + 980, 545],
       ledger: [CX + 700, 590],
     },

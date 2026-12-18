@@ -123,8 +123,8 @@ Object.assign(GEAR, {
     R(g, -48, -126, 96, 88, 10, '#37433e');
     R(g, -40, -118, 80, 56, 4, '#101a17', 3);
     if (o.face) face(g, 0, -90, t, o.face);
-    else if (S?.autopilot)
-      S.autopilot(g, t); // what it is set to, once a mission shows it
+    else if (S && mission().screen)
+      mission().screen(g, t); // what it is set to, once a mission shows it. The screen is 80 by 56, centred on 0, -90
     else T(g, 'z z z', 0, -90, 13, '#3d5a52');
     led(g, -20, -50, 22, 7, '#3d5a52');
     socket(g, 22, -48, RHUE.autopilot);

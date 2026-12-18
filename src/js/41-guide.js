@@ -42,7 +42,8 @@ function offer() {
   const w = room,
     x = Math.max(w / 2 + 8, Math.min(vw - w / 2 - 8, sx));
   // over it, or across it if the player walks behind it: above the killbots is the way to the mess, and it must stay free to tap
-  let y = s.ay < 0 ? sy + TALL[near] * sc - h + 10 : Math.max(8, sy - h - 6);
+  // and never at the height of the player's feet, which can be close to it when the view is small
+  let y = s.ay < 0 ? Math.max(sy + TALL[near] * sc - h + 10, toScreen(S.x, S.y)[1] + 8) : Math.max(8, sy - h - 6);
   for (const q of ['#job', '#chat']) {
     const b = $(q).getBoundingClientRect();
     if (b.width && x - w / 2 < b.right + 4 && x + w / 2 > b.left - 4 && y < b.bottom + 6 && y + h > b.top)

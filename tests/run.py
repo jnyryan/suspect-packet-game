@@ -8,6 +8,7 @@ Screenshots go to tests/shots/ so you can look at the result too.
 """
 import itertools
 import json
+import math
 import os
 import re
 import subprocess
@@ -319,9 +320,9 @@ def prompts(browser):
         if mission != 'orders':  # which starts at the laptop
             assert not box(), 'nothing is in reach at the start'
         if mission == 'strings':  # with the signal meter under the to-do list
-            g.pg.evaluate("Object.assign(suspectPacket.state, {carry: 'tablet', joined: 'Patrol Ship', tasks: {...suspectPacket.state.tasks, tablet: true, join: true}})")
+            g.pg.evaluate("Object.assign(suspectPacket.state, {carry: 'tablet', joined: 'Cargo Ship', tasks: {...suspectPacket.state.tasks, tablet: true, join: true}})")
         for thing, x in g.pg.evaluate('Object.entries(suspectPacket.things).map(([k, s]) => [k, s.x])'):
-            if thing == 'breaker' or (mission in ('boxes', 'welcome', 'orders')) != (x > 2660):  # only in a blackout, or out of reach
+            if thing == 'breaker' or (mission != 'stolen') != (x > 2660):  # only in a blackout, or out of reach: the small ships are past the big one
                 continue
             stand_by(thing)
             assert box(), f'no prompt at {thing}, {g.name}'
@@ -333,7 +334,7 @@ def prompts(browser):
                 b = g.pg.query_selector(q).bounding_box()
                 assert not b or x + wide <= b['x'] or x >= b['x'] + b['width'] or y + high <= b['y'] or y >= b['y'] + b['height'], \
                     f'the prompt at {thing} is over {q}, {g.name}'
-        who = 'spool' if mission in ('boxes', 'welcome', 'orders') else 'latch'
+        who = 'latch' if mission == 'stolen' else 'spool'
         stand_by(who)
         g.shot(who)
         x, y, wide, high = box()
@@ -479,12 +480,12 @@ def missions(browser):
 
 # The networking words in docs/levels.md, under the mission that teaches them. "Server bay" is the name of a room, so it may stay.
 # LAN is taught in mission 1, so it is never too early. "Access point" moves to mission 8 once the cargo ship is built
-WORDS = {2: 'WAN|internet|earth', 3: 'router|modem', 4: r'wi-?fi|access point|signal|bars|password', 5: 'swap test|hardware',
-         6: r'settings?|null|hacker|hacked', 7: r'switch\w*|hub', 8: r'interference|noise|[\d.]*GHz',
+WORDS = {2: 'WAN|internet|earth', 3: 'router|modem', 4: r'wi-?fi|signal|bars|password', 5: 'swap test|hardware',
+         6: r'settings?|null|hacker|hacked', 7: r'switch\w*|hub', 8: r'interference|noise|[\d.]*GHz|access point',
          9: r'IP|address\w*|192\.168[\d.]*|packets?|terminal|ping|reply|replies|timed out|\d*ms|servers?(?! bay)',
          10: r'DHCP|leases?|range|by hand|manual entry|arp-scan|MAC|169\.254', 11: r'conflict|flag\w*|DUP|duplicate',
          12: 'gateway', 13: 'guest', 14: 'provider|ISP|hops?|traceroute|broadband'}
-TAUGHT = {'tv': 3, 'fridge': 3, 'router': 4, 'modem': 4, 'ap': 4}  # from 13-missions.js: before these, the ship says it is for another day
+TAUGHT = {'tv': 3, 'fridge': 3, 'router': 4, 'modem': 4, 'ap': 8}  # from 13-missions.js: before these, the ship says it is for another day
 
 
 def later(level):
@@ -1040,7 +1041,7 @@ def orders(browser):
         print(f"     orders {size} {mode}: {g.state()['time']:.0f} s on the clock")
         g.press('#ok')
         g.wait(300)
-        assert g.state()['mission'] == 'boxes' and 'Shuttle check' in g.text()
+        assert g.state()['mission'] == 'boxes' and 'Beacon' in g.text()
         g.done()
 
 
@@ -1058,12 +1059,17 @@ SOCKETS = {'cargo': (CX + 1028, 415), 'helm': (CX + 1225, 381), 'autopilot': (CX
 
 
 def lights(g):
-    """Which link lights are really lit in the picture, of those on the screen. The player must not be standing in front of one."""
-    at = {k: g.pg.evaluate(f'suspectPacket.toScreen({x + 1.2}, {y + 1})') for k, (x, y) in SOCKETS.items()}  # beside the white glint
+    """Which link lights are really lit in the picture, of those on the screen. The player must not be standing in front of one.
+    Only where the whole ship is on the screen: where the camera follows the player, a speech bubble can be over a lamp"""
+    if not g.pg.evaluate('!!suspectPacket.view'):
+        return {}
+    at = {k: g.pg.evaluate(f'suspectPacket.toScreen({x}, {y})') for k, (x, y) in SOCKETS.items()}
     at = {k: p for k, p in at.items() if 0 < p[0] < g.pg.viewport_size['width'] and 0 < p[1] < g.pg.viewport_size['height']}
-    seen = g.pg.evaluate("""p => p.map(([x, y]) => { const c = document.querySelector('#view'), k = c.width / innerWidth;
-        return [...c.getContext('2d').getImageData(x * k, y * k, 1, 1).data] })""", list(at.values()))
-    return {k: c[1] > 190 and c[0] < 150 for k, c in zip(at, seen)}
+    zoom = g.pg.evaluate('suspectPacket.toScreen(1, 0)[0] - suspectPacket.toScreen(0, 0)[0]')  # screen pixels to one unit on the ship
+    # a lit lamp is bright green somewhere in a small patch round where it should be. Its glow is paler, and an unlit one is dark
+    return {k: g.pg.evaluate("""([x, y, r]) => { const c = document.querySelector('#view'), k = c.width / innerWidth,
+        d = c.getContext('2d').getImageData((x - r) * k, (y - r) * k, 2 * r * k + 1, 2 * r * k + 1).data;
+        for (let i = 0; i < d.length; i += 4) if (d[i + 1] > 190 && d[i] < 150) return true; return false }""", [*p, 4 * zoom]) for k, p in at.items()}
 
 
 # where to stand to use each thing on the cargo ship, as it is drawn in the picture (x after CX, y)
@@ -1085,7 +1091,8 @@ def board(g, thing, touch, at=None):
         for _ in range(14):
             if at is None:
                 sx, sy = g.pg.evaluate(f'suspectPacket.toScreen(suspectPacket.things.{thing}.x, suspectPacket.things.{thing}.y - 40)')
-                if hits(sx, sy) and not g.pg.evaluate(BUBBLE, [sx, sy]):  # it is in view: one tap walks there and uses it
+                # it is in view: one tap walks there and uses it. Or it is in reach, and its own prompt is over it
+                if hits(sx, sy) and (not g.pg.evaluate(BUBBLE, [sx, sy]) or g.pg.evaluate('suspectPacket.near') == thing):
                     g.wait(120)
                     g.pg.touchscreen.tap(sx, sy)
                     g.pg.wait_for_function("suspectPacket.mode === 'panel'", timeout=9000)
@@ -1093,14 +1100,26 @@ def board(g, thing, touch, at=None):
             s = g.state()
             if at and abs(s['x'] - x) + abs(s['y'] - y) < 30:
                 return
+            if not at and g.pg.evaluate('suspectPacket.near') == thing and g.pg.is_visible('#use'):  # in reach, but hidden by a box on a phone
+                g.press('#use')
+                g.pg.wait_for_function("suspectPacket.mode === 'panel'", timeout=9000)
+                return g.wait(450)
             # the spot, or as far towards it as is on screen, not under a panel and not on something else
             for k, dy in itertools.product([1, .8, .6, .45, .3, .2], [0, 70, -70, 130]):
                 wx, wy = s['x'] + (x - s['x']) * k, s['y'] + (y - s['y']) * k + dy
                 sx, sy = g.pg.evaluate(f"suspectPacket.toScreen({wx}, {wy})")
-                if hits(sx, sy) and not g.pg.evaluate(OVER, [wx, wy]) and not g.pg.evaluate(BUBBLE, [sx, sy]):
+                far = math.hypot(wx - s['x'], wy - s['y']) > 40  # a tap where the player already is goes nowhere
+                if far and hits(sx, sy) and not g.pg.evaluate(OVER, [wx, wy]) and not g.pg.evaluate(BUBBLE, [sx, sy]):
                     break
+            else:  # the way there is under the chat, as it can be on a phone: fold it away
+                g.press('#fold')
+                g.wait(200)
+                continue
             g.pg.touchscreen.tap(sx, sy)
-            g.pg.wait_for_function(f"(s => Math.hypot(s.x - {s['x']}, s.y - {s['y']}) > 20 || suspectPacket.mode !== 'play')(suspectPacket.state)", timeout=3000)
+            try:
+                g.pg.wait_for_function(f"(s => Math.hypot(s.x - {s['x']}, s.y - {s['y']}) > 20 || suspectPacket.mode !== 'play')(suspectPacket.state)", timeout=3000)
+            except Exception:  # something opened over the ship just then, such as the chat on a phone when somebody speaks. Look again
+                continue
             g.pg.wait_for_function("(() => { const a = suspectPacket.state, b = [a.x, a.y]; return new Promise(r => setTimeout(() => r(a.x === b[0] && a.y === b[1]), 120)) })()", timeout=9000)
             if g.mode() == 'panel':  # the tap landed on something else on the way, such as the killbots
                 g.wait(450)
@@ -1196,7 +1215,7 @@ def boxes(browser):
         g.shot('02-cargo-ship')
         assert todo() == [False], 'only the first step shows'
         assert all(lights(g).values()), f'everything is on at the start: {lights(g)}, {g.name}'
-        assert size in ('phone', 'pane') or len(lights(g)) == 4, f'the whole ship is on the screen: {lights(g)}, {g.name}'
+        assert (len(lights(g)) == 4) == (size in ('tablet', 'laptop', 'upright')), f'the whole ship is on the screen: {lights(g)}, {g.name}'
         seen = '\n'.join(g.pg.evaluate('[...seen]'))
         assert ('Box 1' in seen) == easy and ('Router' in seen) != easy, 'a Recruit finds out what the boxes are called by looking'
         assert 'Autopilot' not in seen, 'the autopilot has no label until it matters'
@@ -1421,7 +1440,7 @@ def cockpit(browser):
         g.done()
 
 
-def heard(x, y, at=(CX + 1240, 440), walls=0):
+def heard(x, y, at=(CX + 1240, 440), walls=0, power=100):
     """What docs/levels.md says the signal is on the cargo ship, worked out again here: the rooms are where 36-cargo-ship.js puts them.
     `at` and `walls` are for a radio somewhere else"""
     x -= CX
@@ -1429,7 +1448,7 @@ def heard(x, y, at=(CX + 1240, 440), walls=0):
     off = lambda r: max(r[0] - x, 0, x - r[0] - r[2]) ** 2 + max(r[1] - y, 0, y - r[1] - r[3]) ** 2
     near = min(off(r) for r, _ in rooms)
     walls += [w for r, w in rooms if off(r) == near][-1]  # a tie goes to the later one, as roomAt() does
-    return max(0, round(100 - 0.09 * ((x + CX - at[0]) ** 2 + (y - at[1]) ** 2) ** .5 - 17 * walls))
+    return max(0, round(power - 0.09 * ((x + CX - at[0]) ** 2 + (y - at[1]) ** 2) ** .5 - 17 * walls))
 
 
 def bars(s): return sum(s >= n for n in (75, 50, 30, 8))
@@ -1502,8 +1521,8 @@ def strings(browser):
         nets = g.pg.evaluate("[...document.querySelectorAll('[data-net]')].map(b => [b.innerText.replace(/\\s+/g, ' ').trim(), b.querySelectorAll('.bars rect:not([fill=none])').length])")
         s = g.state()
         want = [['Cargo Ship Locked', bars(heard(s['x'], s['y']))], ['not_null No lock', bars(heard(s['x'], s['y'], (CX + 1720, 900), 1))],
-                ['K3 karaoke Locked', bars(heard(s['x'], s['y'], (CX + 810, 700)))]]
-        assert nets == want and want[0][1] == 4, (nets, want)
+                ['K3 karaoke Locked', bars(heard(s['x'], s['y'], (CX + 810, 700), 0, 92))]]
+        assert nets == want and want[0][1] == 4 and want[1][1] == want[2][1] == 2, (nets, want)
         g.wait(450)
         g.shot('05-networks')
         tall = height()
@@ -1753,7 +1772,7 @@ def radio(browser):
         g.wait(300)
         kb.press('t')
         nets = g.pg.evaluate("[...document.querySelectorAll('[data-net]')].map(b => b.querySelectorAll('.bars rect:not([fill=none])').length)")
-        assert nets == [bars(heard(CX + 1530, 560)), bars(heard(CX + 1530, 560, (CX + 1720, 900), 1)), bars(heard(CX + 1530, 560, (CX + 810, 700)))], nets
+        assert nets == [bars(heard(CX + 1530, 560)), bars(heard(CX + 1530, 560, (CX + 1720, 900), 1)), bars(heard(CX + 1530, 560, (CX + 810, 700), 0, 92))], nets
         press('#x')
         poke()
 

@@ -382,7 +382,7 @@
     },
     state: () => ({
       x: CX + 452,
-      y: 640,
+      y: 670,
       rows: {}, // what arrived, for each row of the chart
       guess: {},
       inbox: 0,

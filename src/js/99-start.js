@@ -29,6 +29,9 @@ window.suspectPacket = {
   get near() {
     return near;
   },
+  get view() {
+    return here.view; // set while the whole place fits on the screen, and the camera stays still
+  },
   things: STUFF,
   tall: TALL, // how far up a tap still picks each thing
   toScreen,
