@@ -163,23 +163,43 @@ const AREAS = {
     means: 'The big one, outside.',
     sides: ['up', 'under'],
   },
+  /* the gateway itself: what is inside it, once Two Boxes has named the halves */
+  gate: {
+    x: BOX.x - 82,
+    y: BOX.y - 62,
+    w: 40,
+    h: 30,
+    title: 'Gateway',
+    ask: 'Gateway: what is inside it?',
+    means: () =>
+      mission().free || record(me(), 'boxes').plays
+        ? ['Modem: connects to the WAN.', 'Router: connects to the LAN.']
+        : ['One box that joins the LAN on board to the WAN outside.'],
+    when: () => tagged('lan') > 1 && tagged('wan') > 1,
+    sides: ['right', 'up', 'down'],
+  },
 };
 /* A small ? on each word opens it out. The word is painted, so a real button lies over it: a tap on it never reaches the floor,
    and the keyboard can find it. It shows with the word, never before. Point at it, or press it, to open; anything else closes it */
 const areaTips = Object.entries(AREAS).map(([k, a]) => {
   const word = k.toUpperCase(),
+    title = a.title || `${word}: ${a.long}`,
     b = document.createElement('button'),
     note = document.createElement('div'),
     tip = { k, a, b, note, over: false, held: false };
   b.className = 'area';
   b.hidden = note.hidden = true;
   b.dataset.area = k;
-  b.setAttribute('aria-label', `${word}: what is it short for?`);
+  b.setAttribute('aria-label', a.ask || `${word}: what is it short for?`);
   b.setAttribute('aria-expanded', 'false');
   b.innerHTML = '<i aria-hidden="true">?</i>';
   note.className = 'areanote';
   note.setAttribute('role', 'status');
-  note.innerHTML = `<b>${word}: ${a.long}</b><span>${a.means}</span>`;
+  tip.fill = () =>
+    (note.innerHTML = `<b>${title}</b>${[]
+      .concat(typeof a.means === 'function' ? a.means() : a.means)
+      .map((m) => `<span>${m}</span>`)
+      .join('')}`);
   b.onpointerenter = (e) => e.pointerType === 'mouse' && (tip.over = true);
   b.onpointerleave = () => (tip.over = false);
   b.onclick = () => (tip.held = !tip.held);
@@ -193,18 +213,20 @@ addEventListener('keydown', (e) => e.key === 'Escape' && shutTips());
 function areaHelp() {
   for (const tip of areaTips) {
     const { k, a, b, note } = tip,
-      on = !!S && (mode === 'play' || mode === 'watch') && here === PLACES.shuttle && tagged(k) > 1;
+      on =
+        !!S && (mode === 'play' || mode === 'watch') && here === PLACES.shuttle && (a.when ? a.when() : tagged(k) > 1);
     if (!on) tip.held = tip.over = false;
     if (b.hidden === on) b.hidden = !on;
     const open = on && (tip.held || tip.over);
     if (note.hidden === open) {
+      if (open) tip.fill();
       note.hidden = !open;
       b.setAttribute('aria-expanded', String(open));
     }
     if (!on) continue;
     const [x, y] = toScreen(a.x, a.y),
-      w = 56 * sc,
-      h = 34 * sc;
+      w = (a.w || 56) * sc,
+      h = (a.h || 34) * sc;
     Object.assign(b.style, { left: `${x - w / 2}px`, top: `${y - h / 2}px`, width: `${w}px`, height: `${h}px` });
     if (!open) continue;
     // the first side, in the order for this word, where the note is on the screen and clear of the to-do list and the chat
