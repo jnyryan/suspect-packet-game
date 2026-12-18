@@ -179,7 +179,7 @@ If a player tries something that has no label yet, Pip says: “That is a job fo
 
 **Why LAN and WAN are split between two missions.** The box has both words on its case, as many real ones do. Teaching both in mission 1 would make five new words in three minutes. So in mission 1 the player only meets the LAN end, because that is where their cable goes. The WAN end is behind a small metal door, with the outside line running in behind it. In mission 2 the door hangs open because the line has come out, and the word is there to be read.
 
-**In the code:** LAN and WAN are taught in missions 1 and 2, on the shuttle's gateway, and are on the cargo ship's router from mission 3.
+**In the code:** LAN and WAN are taught in missions 1 and 2, on the shuttle's gateway, and are on the cargo ship's router from mission 3. Once a word is on the floor or beside Earth it has a small **?**: point at it or press it, and it opens out to what it is short for.
 
 ## Who is where
 

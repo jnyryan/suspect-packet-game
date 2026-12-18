@@ -569,6 +569,7 @@ function draw() {
   }
   guide();
   offer();
+  areaHelp();
 }
 let frameDt = 0;
 function frame(now) {

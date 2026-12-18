@@ -892,6 +892,7 @@ def welcome(browser):
         g.wait(700)
         g.shot('2-door')
         assert len(g.text('#list').split('\n')) == 1, 'only the first step shows'
+        assert areas(g) == [], 'no ? before LAN or WAN is taught'
         assert not g.pg.evaluate('suspectPacket.hint'), 'nothing is in reach at the start'
         inside(g, 'desk', touch)
         g.pg.wait_for_selector('.lap', timeout=12000)
@@ -1094,6 +1095,7 @@ def orders(browser):
         g.shot('2-quiet')
         s = g.state()
         assert s['ports'] == {'pilot': 'lan1', 'cargo': 'lan4', 'laptop': 'lan2'} and s['tags']['wan'] == 0 and s['door'] == 'open'
+        assert areas(g) == ['lan'], 'the ? comes with its word'
         assert len(g.text('#list').split('\n')) == 1
         assert not any('WAN' in t for t in g.pg.evaluate('[...seen]')), 'the word WAN waits until the box has been looked at'
         inside(g, 'desk', touch)
@@ -1137,6 +1139,7 @@ def orders(browser):
         assert g.state()['tags']['wan'] == 1
         g.close()
         assert g.state()['tags']['wan'] == 2, 'WAN goes up beside Earth once the panel is shut'
+        assert areas(g) == ['lan', 'wan']
         inside(g, 'spool', touch)
         g.press('#q')
         assert 'LAN means Local Area Network. That is the small one, on board. WAN means Wide Area Network. That is the big one, outside.' in g.text()
@@ -3221,6 +3224,42 @@ def wording(browser):
         g.done()
 
 
+def areas(g):
+    """The words on the floor and beside Earth that have a ? showing."""
+    return g.pg.evaluate("[...document.querySelectorAll('.area')].filter(b => !b.hidden).map(b => b.dataset.area)")
+
+
+def area_help(g, touch):
+    """The ? on LAN and on WAN opens it out by tap, click or keys, closes again, and never walks Patch or presses what is near."""
+    kb, notes = g.pg.keyboard, g.pg.locator('.areanote:visible')
+    assert areas(g) == ['lan', 'wan']
+    stood = lambda: (g.state()['x'], g.state()['y'])
+    start = stood()
+    for k, long in [('lan', 'Local Area Network'), ('wan', 'Wide Area Network')]:
+        g.press(f'.area[data-area={k}]')
+        g.wait(300)
+        assert long in notes.inner_text() and notes.count() == 1, k
+        g.shot(f'2-{k}')
+        inside = g.pg.evaluate("(r => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight)"
+                               "(document.querySelector('.areanote:not([hidden])').getBoundingClientRect())")
+        assert inside, f'the note for {k} is off the screen'
+        g.press(f'.area[data-area={k}]')
+        if not touch:  # the pointer is still over it
+            g.pg.mouse.move(5, 300)
+        g.wait(200)
+        assert notes.count() == 0, f'{k} did not close'
+    for key in [' ', 'Enter']:
+        g.pg.focus('.area[data-area=lan]')
+        kb.press(key)
+        g.wait(200)
+        assert notes.count() == 1 and g.mode() == 'play', key
+        kb.press('Escape')
+        g.wait(200)
+        assert notes.count() == 0
+    assert stood() == start, 'using the ? must not walk'
+    g.pg.evaluate('document.activeElement.blur()')
+
+
 def explore(browser):
     """Explore, from the start page with no save (as Patch, and nothing is kept) or from the ship page, round each of the three ships:
     everything answers, nothing is marked, and nothing counts as progress."""
@@ -3244,6 +3283,10 @@ def explore(browser):
         assert s['mission'] == 'explore' and s['where'] == place
         assert g.text('#job').split('\n')[0] == 'Explore the ' + {'shuttle': 'shuttle', 'cargo': 'cargo ship', 'ship': 'Star Cruiser'}[place]
         g.shot('1')
+        if place == 'shuttle':
+            area_help(g, touch)
+        else:
+            assert areas(g) == [], 'the ? is on the shuttle only'
         things = (g.pg.evaluate('suspectPacket.aboard') + crew[place]) if place != 'ship' else [
             t for t in g.pg.evaluate('Object.keys(suspectPacket.things)') if t not in ('breaker', 'table')]
         for t in things:
