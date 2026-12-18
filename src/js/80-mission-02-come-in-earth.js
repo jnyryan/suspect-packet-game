@@ -243,7 +243,7 @@
     words: ['WAN', 'internet'],
     place: 'shuttle',
     night: 0.1,
-    places: { spool: [2722, 1046] },
+    places: { spool: [3086, 1112] },
     state: () => ({
       x: 2972, // by the laptop's table
       y: 1150,

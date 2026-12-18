@@ -1059,7 +1059,7 @@ def quiet(browser):
         assert g.cleared('welcome')
         g.pick('stolen')
         g.start()
-        assert g.pg.evaluate('suspectPacket.things.spool.x') != 2722, 'the crew go back to their places'
+        assert g.pg.evaluate('suspectPacket.things.spool.x') != 3086, 'the crew go back to their places'
         g.done()
 
 
