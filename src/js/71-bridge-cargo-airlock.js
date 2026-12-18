@@ -11,8 +11,27 @@ const ASK = [
   [
     'What is Wi-Fi?',
     () =>
-      `Messages carried by radio. ${taught('ap') ? 'The access point' : 'A box on the wall'} in the cargo bay listens for them.`,
+      `Messages carried by radio. ${taught('ap') ? 'The access point' : 'A box on the wall'} in the ${STUFF.ap.x === ORIGIN.ap.x ? 'cargo bay' : 'mess'} listens for them.`,
     'wifi',
+  ],
+  [
+    'What is a switch?',
+    () =>
+      'A box with a socket for every device. It reads who each message is for, and sends it down one cable only. Ours is in the server bay.',
+    'plates',
+  ],
+  ['What is a hub?', () => 'An old box that copied every message to every cable. Very busy. Very rude.', 'plates'],
+  [
+    'What is an access point?',
+    () =>
+      `A box whose only job is to join the Wi-Fi to the cables. ${STUFF.ap.x === ORIGIN.ap.x ? 'Ours is on the cargo bay wall, where the killbots are.' : 'Ours has been moved into the mess, for the film.'}`,
+    'ap',
+  ],
+  [
+    'What is interference?',
+    () =>
+      'Other things making a racket on the same radio as the Wi-Fi. The bars can look fine while messages go missing.',
+    'noise',
   ],
   [
     'What is an IP address?',

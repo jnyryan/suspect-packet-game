@@ -87,6 +87,7 @@ const WORDS = {
   modem: ['Modem', 'Joins them to the line outside.'],
   internet: ['Internet', 'Everything outside, joined together.'],
   wifi: ['Wi-Fi', 'Messages carried by radio.'],
+  switch: ['Switch', 'Sends each message down the one cable that leads to whoever it is for.'],
   ap: ['Access point', 'The box that joins Wi-Fi to the cables.'],
   signal: ['Signal', 'How well the radio gets through. The bars show it.'],
   swap: ['Swap test', 'Change one part for one you know works, and see if that fixes it.'],
@@ -220,7 +221,7 @@ function use(id) {
     gearPic('book', 0.95, 48);
     $('#ok').onclick = shut;
   } else if (id === 'scanner') term();
-  else if (id === 'plates') swInfo('<p>Every packet is going to the right place.</p>');
+  else if (id === 'plates') swInfo(`<p>Every ${parcel(1)} is going to the right place.</p>`);
   else if (ready() && (id === 'table' || id === judge())) debrief();
   else if (id === 'table' && mission().debrief)
     talk(

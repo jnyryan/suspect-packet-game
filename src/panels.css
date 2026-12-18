@@ -575,6 +575,39 @@ h1 {
   text-align: left;
   padding: 12px 20px;
 }
+/* four places to choose from, two by two */
+.picks.spots {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.picks.spots button {
+  min-height: 48px;
+  font-size: 17px;
+  padding: 8px 12px;
+}
+.picks.spots [aria-pressed='true'] {
+  border-color: #6fe3ff;
+  background: #123a44;
+}
+/* ten messages, each with a tick or a cross, so nobody has to go by colour */
+.tens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+.tens span {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  font-weight: 700;
+  background: #2f8f4e;
+  color: #fff;
+}
+.tens .bad {
+  background: #8a2a1c;
+}
 .big {
   font-size: 22px;
   line-height: 1.3;

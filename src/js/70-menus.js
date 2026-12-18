@@ -403,6 +403,7 @@ const CONTROLS =
   '<li><b>Move:</b> tap or click where you want to go, or use the arrow keys.</li><li><b>Inspect:</b> tap a device or squad member, or press E or Space when you are close. Press it again to close.</li>'; // for a mission's opening panel
 function enter() {
   arrive(mission().place, mission().things?.());
+  lay(mission().cables?.(), mission().via?.());
   for (const k in CREW) [STUFF[k].x, STUFF[k].y] = mission().places?.[k] || HOME[k];
   $('#hud').hidden = false;
   $('#mission').textContent = mission().name;
