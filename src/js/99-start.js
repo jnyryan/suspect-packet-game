@@ -26,7 +26,11 @@ window.suspectPacket = {
   get hint() {
     return hint;
   },
+  get near() {
+    return near;
+  },
   things: STUFF,
+  tall: TALL, // how far up a tap still picks each thing
   toScreen,
 };
 if (window.claude?.hot?.ready) window.claude.hot.ready(start);

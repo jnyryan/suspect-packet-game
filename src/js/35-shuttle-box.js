@@ -176,6 +176,7 @@ Object.assign(PLACES, {
       hatch: { name: 'door', x: 2692, y: 1072, hw: 16, kind: 'spot', flat: 1 },
     },
     lit: () => boxLinks().lit, // for the two computers in 33-shuttle.js
+    plugged: (id) => !!ports()[id],
     hue: LEAD_HUE,
     paint: paintCabin,
     behind(g) {

@@ -396,8 +396,12 @@ function redraw(cv, fn) {
 }
 function devIcon(cv, k, f, down) {
   icon(cv, (g, w, h) => {
-    const s = Math.min(w, h) / (k === 'fridge' || k === 'router' ? 162 : 154);
-    g.translate(w / 2, h * 0.5 + (k === 'fridge' ? 68 : k === 'router' ? 74 : k === 'console' ? 32 : 54) * s);
+    const [tall, feet] = GEAR[k].fit || [
+        k === 'fridge' || k === 'router' ? 162 : 154,
+        k === 'fridge' ? 68 : k === 'router' ? 74 : k === 'console' ? 32 : 54,
+      ],
+      s = Math.min(w, h) / tall;
+    g.translate(w / 2, h * 0.5 + feet * s);
     g.scale(s, s);
     GEAR[k](g, 1, { face: f, down });
   });

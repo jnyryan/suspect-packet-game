@@ -12,7 +12,7 @@ function cured() {
 function scene(star, mood) {
   icon($('#scene'), (g, w, h) => {
     const s = h / 178,
-      ks = Object.keys(CREW),
+      ks = here.crew || Object.keys(CREW),
       shown = w < 480 ? ks.slice(0, 4) : ks,
       gap = w / (shown.length + 1 + (star ? 1.5 : 0));
     const q = g.createLinearGradient(0, 0, 0, h);

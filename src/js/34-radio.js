@@ -23,17 +23,34 @@ const WALLS = {
     [8, 1, 'Very weak'],
     [0, 0, 'None'],
   ];
-/* the room somebody is in. In a doorway it is the nearer of the two */
+/* the room somebody is in, on the big ship or in the place they are. In a doorway it is the nearer of the two */
 const roomAt = (x, y) => {
   const off = (q) => Math.hypot(Math.max(q.x - x, 0, x - q.x - q.w), Math.max(q.y - y, 0, y - q.y - q.h));
-  return ROOMS.reduce((a, b) => (off(b) <= off(a) ? b : a)).n; // a tie goes to the later one: the airlock is inside the cargo bay's box
+  return (here.rooms || ROOMS).reduce((a, b) => (off(b) <= off(a) ? b : a)).n; // a tie goes to the later one: the airlock is inside the cargo bay's box
 };
+/* Where the Wi-Fi comes from: the access point on the big ship, or the place's own radio, such as the cargo ship's router.
+   `fade` is how much it loses for each step away, and `walls` (in the place, or WALLS) how many walls each room is behind */
+const SHIP_RADIO = {
+    get x() {
+      return STUFF.ap.x;
+    },
+    get y() {
+      return STUFF.ap.y;
+    },
+    fade: 0.024,
+    get aerial() {
+      return [STUFF.ap.x, STUFF.ap.y - 62];
+    },
+    on: () => linked('ap'),
+  },
+  radio = () => here.radio || SHIP_RADIO,
+  wallsAt = (x, y) => (here.walls || WALLS)[roomAt(x, y)];
 /* How well a spot on the floor can hear a radio, from 0 to 100. This is the only place that works it out: the meter, the waves,
    the tablet and what Pip says all ask here. `from` is another radio: where it is, how loud, and any extra wall in the way */
 function signal(x, y, from) {
-  if (!from && (!linked('ap') || out())) return 0;
-  const r = from || STUFF.ap,
-    s = (r.power || 100) - 0.024 * Math.hypot(x - r.x, y - r.y) - 17 * (WALLS[roomAt(x, y)] + (r.walls || 0));
+  if (!from && (!radio().on() || out())) return 0;
+  const r = from || radio(),
+    s = (r.power || 100) - radio().fade * Math.hypot(x - r.x, y - r.y) - 17 * (wallsAt(x, y) + (r.walls || 0));
   return Math.max(0, Math.round(s));
 }
 const bars = (s) => STRENGTH.find(([least]) => s >= least)[1],
@@ -88,7 +105,7 @@ CARRY.tablet = (g, t, o) => {
 };
 
 /* ---- waves ---- */
-const aerial = () => [STUFF.ap.x, STUFF.ap.y - 62],
+const aerial = () => radio().aerial,
   inHand = () => [S.x + 7 * dir, S.y - 34];
 /* one wave, on its way in the direction a. s is how strong it is, from 0 to 1 */
 function ripple(g, x, y, a, s, hue = '#6fe3ff') {
@@ -110,7 +127,8 @@ function waves(g) {
     gap = 76;
   for (let d = 34 + (still ? 0 : (t * 120) % gap); d < far - 30; d += gap) {
     const k = d / far,
-      s = signal(STUFF.ap.x + (S.x - STUFF.ap.x) * k, STUFF.ap.y + (S.y - STUFF.ap.y) * k) / 100;
+      r = radio(),
+      s = signal(r.x + (S.x - r.x) * k, r.y + (S.y - r.y) * k) / 100;
     g.globalAlpha = Math.min(1, 0.2 + s * 0.6, (far - d) / 60, d / 60);
     ripple(g, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, a, s);
   }
@@ -120,6 +138,7 @@ function waves(g) {
 /* A message from the tablet to a device on board, or to 'earth': by radio to the access point, then by cable. This is the way it
    goes, as far as it gets, and whether it arrives. `radio` is for follow(): how many legs of it have no cable */
 function radioTrip(to) {
+  if (here.radioTrip) return here.radioTrip(to);
   const box = (c) => [c[0], 170], // in at one socket of the box in the server bay, and out of another
     way = [inHand(), aerial(), ...rev(CABLE.ap), box(CABLE.ap[0])];
   if (!signal(S.x, S.y)) return { path: [way[0], [way[0][0], way[0][1] - 1]], radio: 1, ok: false }; // nothing can hear it

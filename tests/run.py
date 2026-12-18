@@ -1053,35 +1053,76 @@ def whole_planet(g):
         assert seen[0][0] > 40 and max(abs(m - n) for m, n in zip(*seen)) < 12, f'the planet is cut off: {seen}'
 
 
-SOCKETS = {'pilot': (2776, 975), 'cargo': (3080, 975), 'router': (2846, 943), 'modem': (2954, 944)}  # the link lights on the wall of the shuttle
+CX = 3400  # the cargo ship is this far along the map from the big ship (36-cargo-ship.js)
+SOCKETS = {'cargo': (CX + 1028, 415), 'helm': (CX + 1225, 381), 'autopilot': (CX + 1496, 392), 'modem': (CX + 1342, 384)}  # link lights on the cargo ship's back wall
 
 
 def lights(g):
-    """Which link lights are really lit in the picture. The player must not be standing in front of one."""
-    at = [g.pg.evaluate(f'suspectPacket.toScreen({x}, {y + 2})') for x, y in SOCKETS.values()]
+    """Which link lights are really lit in the picture, of those on the screen. The player must not be standing in front of one."""
+    at = {k: g.pg.evaluate(f'suspectPacket.toScreen({x + 1.2}, {y + 1})') for k, (x, y) in SOCKETS.items()}  # beside the white glint
+    at = {k: p for k, p in at.items() if 0 < p[0] < g.pg.viewport_size['width'] and 0 < p[1] < g.pg.viewport_size['height']}
     seen = g.pg.evaluate("""p => p.map(([x, y]) => { const c = document.querySelector('#view'), k = c.width / innerWidth;
-        return [...c.getContext('2d').getImageData(x * k, y * k, 1, 1).data] })""", at)
-    return {k: c[1] > 190 and c[0] < 150 for k, c in zip(SOCKETS, seen)}
+        return [...c.getContext('2d').getImageData(x * k, y * k, 1, 1).data] })""", list(at.values()))
+    return {k: c[1] > 190 and c[0] < 150 for k, c in zip(at, seen)}
 
 
-def aboard(g, thing, touch):
-    """Go to something in the shuttle the way a child would, and use it: tap it, or walk there with the arrow keys and press E."""
-    x, y = g.pg.evaluate(f'(s => [s.x, s.y])(suspectPacket.things.{thing})')
+# where to stand to use each thing on the cargo ship, as it is drawn in the picture (x after CX, y)
+NEAR = {'crouter': (1240, 475), 'cmodem': (1366, 475), 'autopilot': (1490, 475), 'cargo': (1040, 475), 'chelm': (1480, 765),
+        'spool': (1250, 640), 'beacon': (1370, 664), 'seal': (453, 552), 'kbots': (810, 626), 'cchair': (1440, 724),
+        'crumb': (900, 590), 'ledger': (700, 620), 'bench': (940, 480)}
+OVER = "([x, y]) => Object.entries(suspectPacket.things).some(([id, s]) => Math.abs(x - s.x) < (s.hw || 36) + 16 && y < s.y + 22 && y > s.y - (suspectPacket.tall[id] || 0) - 24)"  # a tap there picks a thing
+LANE = 620  # a way along the cargo ship that misses the crates, the killbots, the chair and the helm
+
+
+def board(g, thing, touch, at=None):
+    """Go to something on the cargo ship the way a child would, and use it: tap it, or tap the floor on the way there until it is in view.
+    Or walk with the arrow keys, along the middle of the ship and then up or down to it, and press E. `at` is somewhere to stand instead"""
+    x, y = at or NEAR[thing]
+    x += CX
     if touch:
-        g.wait(120)
-        g.pg.touchscreen.tap(*g.pg.evaluate(f'suspectPacket.toScreen({x}, {y - 45})'))
-        g.pg.wait_for_function("suspectPacket.mode === 'panel'", timeout=9000)
-        return g.wait(450)  # taps are ignored for 400 ms after a panel opens
-    for axis, to, keys in [('y', 1030 if y == 1000 else 1060, ('ArrowUp', 'ArrowDown')), ('x', x, ('ArrowLeft', 'ArrowRight')), ('y', y + 30, ('ArrowUp', 'ArrowDown'))]:
-        at = g.state()[axis]
-        if abs(at - to) > 14:
-            key = keys[to > at]
+        hits = lambda x, y: g.pg.evaluate(f"document.elementFromPoint({x}, {y})?.id === 'view'")
+        for _ in range(14):
+            if at is None:
+                sx, sy = g.pg.evaluate(f'suspectPacket.toScreen(suspectPacket.things.{thing}.x, suspectPacket.things.{thing}.y - 40)')
+                if hits(sx, sy):  # it is in view: one tap walks there and uses it
+                    g.wait(120)
+                    g.pg.touchscreen.tap(sx, sy)
+                    g.pg.wait_for_function("suspectPacket.mode === 'panel'", timeout=9000)
+                    return g.wait(450)  # taps are ignored for 400 ms after a panel opens
+            s = g.state()
+            if at and abs(s['x'] - x) + abs(s['y'] - y) < 30:
+                return
+            # the spot, or as far towards it as is on screen, not under a panel and not on something else
+            for k, dy in itertools.product([1, .8, .6, .45, .3, .2], [0, 70, -70, 130]):
+                wx, wy = s['x'] + (x - s['x']) * k, s['y'] + (y - s['y']) * k + dy
+                sx, sy = g.pg.evaluate(f"suspectPacket.toScreen({wx}, {wy})")
+                if hits(sx, sy) and not g.pg.evaluate(OVER, [wx, wy]):
+                    break
+            g.pg.touchscreen.tap(sx, sy)
+            g.pg.wait_for_function(f"(s => Math.hypot(s.x - {s['x']}, s.y - {s['y']}) > 20 || suspectPacket.mode !== 'play')(suspectPacket.state)", timeout=3000)
+            g.pg.wait_for_function("(() => { const a = suspectPacket.state, b = [a.x, a.y]; return new Promise(r => setTimeout(() => r(a.x === b[0] && a.y === b[1]), 120)) })()", timeout=9000)
+            if g.mode() == 'panel':  # the tap landed on something else on the way, such as the killbots
+                g.wait(450)
+                g.press('#x')
+                g.wait(150)
+        g.shot('lost-' + thing)
+        raise AssertionError(f"tapping never reached {thing}, stuck at {s['x']:.0f}, {s['y']:.0f}")
+    s = g.state()
+    legs = [('x', CX + 1482)] if s['x'] > CX + 1474 and s['y'] > 650 else []  # out from beside the helm first
+    legs += [('y', LANE), ('x', x), ('y', y)]
+    for axis, to in legs:
+        at_ = g.state()[axis]
+        if abs(at_ - to) > 10:
+            key = {'x': ('ArrowLeft', 'ArrowRight'), 'y': ('ArrowUp', 'ArrowDown')}[axis][to > at_]
             g.pg.keyboard.down(key)
-            g.pg.wait_for_function(f"suspectPacket.state.{axis} {'>' if to > at else '<'} {to + (-8 if to > at else 8)}", timeout=9000)
+            g.pg.wait_for_function(f"suspectPacket.state.{axis} {'>' if to > at_ else '<'} {to + (-6 if to > at_ else 6)}", timeout=9000)
             g.pg.keyboard.up(key)
-    g.wait(120)
+    if at:
+        return
+    g.wait(150)
+    assert g.pg.evaluate('suspectPacket.near') == thing, f"keys took the player next to {g.pg.evaluate('suspectPacket.near')}, not {thing}"
     g.pg.keyboard.press('e')
-    g.pg.wait_for_function("suspectPacket.mode === 'panel'")
+    g.pg.wait_for_function("suspectPacket.mode === 'panel'", timeout=9000)
     g.wait(450)
 
 
@@ -1089,7 +1130,7 @@ CALLS = {'modem': ('cannot reach Earth|can reach Earth', 'modem'), 'router': ('N
 
 
 def boxes(browser):
-    """Level 2 from the shuttle's floor to the win card: both modes, five sizes, touch or keys alone, right and wrong guesses, with and without motion."""
+    """Mission 3 from the airlock of the cargo ship to the win card: both modes, five sizes, touch or keys alone, right and wrong guesses, with and without motion."""
     for size, mode, touch, order, guess, still, skip in share([
             ('tablet', 'recruit', True, ('cargo', 'earth'), 'right', False, False), ('tablet', 'operator', True, ('earth', 'cargo'), 'wrong', False, True),
             ('laptop', 'recruit', False, ('earth', 'cargo'), 'wrong', False, True), ('laptop', 'operator', False, ('cargo', 'earth'), 'right', False, False),
@@ -1148,34 +1189,36 @@ def boxes(browser):
             kb.press('Enter')
         g.wait(450)
         g.shot('01-opening')
-        assert 'Spool' in g.text(), 'the opening panel says who is speaking'
+        assert 'Beacon' in g.text(), 'the opening panel says who is speaking'
         g.press('#ok') if touch else kb.press('e')
         g.wait(900)
-        g.shot('02-shuttle')
+        g.shot('02-cargo-ship')
         assert todo() == [False], 'only the first step shows'
         assert all(lights(g).values()), f'everything is on at the start: {lights(g)}, {g.name}'
+        assert size in ('phone', 'pane') or len(lights(g)) == 4, f'the whole ship is on the screen: {lights(g)}, {g.name}'
         seen = '\n'.join(g.pg.evaluate('[...seen]'))
         assert ('Box 1' in seen) == easy and ('Router' in seen) != easy, 'a Recruit finds out what the boxes are called by looking'
+        assert 'Autopilot' not in seen, 'the autopilot has no label until it matters'
 
-        for box, means, facts in [('srouter', 'This is the router', ['Pilot computer', 'Cargo computer', 'Modem']), ('smodem', 'This is the modem', ['On', 'On'])]:
-            aboard(g, box, touch)
+        for box, means, facts in [('crouter', 'This is the router', ['Cargo computer', 'Helm', 'Autopilot', 'Modem']), ('cmodem', 'This is the modem', ['On', 'On'])]:
+            board(g, box, touch)
             g.shot(f'03-{box}')
             assert means in g.text() and not g.pg.query_selector('#off'), 'nothing to turn off yet'
             assert g.pg.locator('.facts dd').all_inner_texts() == facts
-            assert g.pg.locator('.lamp.on').count() == (3 if box == 'srouter' else 0)
+            assert g.pg.locator('.lamp.on').count() == (4 if box == 'crouter' else 0)
             g.press('#ok') if touch else kb.press('e')
         g.wait(300)
         assert todo() == [True, False]
-        assert 'one to Earth' in g.text('#feed') or 'two messages' in g.text('#feed')
+        assert 'squashed into one box' in g.text('#feed')
 
-        aboard(g, 'pilot', touch)
+        board(g, 'chelm', touch)
         send_both('all', {'cargo': True, 'earth': True})
         g.press('#ok') if touch else kb.press('Space')
         g.wait(300)
-        for row, box, arrives, truth, off in [('modem', 'smodem', {'cargo': True, 'earth': False}, 1, {'modem'}),
-                                              ('router', 'srouter', {'cargo': False, 'earth': False}, 2, {'pilot', 'cargo', 'router', 'modem'})]:
+        for row, box, arrives, truth, off in [('modem', 'cmodem', {'cargo': True, 'earth': False}, 1, {'modem'}),
+                                              ('router', 'crouter', {'cargo': False, 'earth': False}, 2, {'cargo', 'helm', 'autopilot', 'modem'})]:
             assert g.state()['off'] == {} and g.mode() == 'play'
-            aboard(g, box, touch)
+            board(g, box, touch)
             go('#off')
             assert g.state()['off'] == {box: 1}
             assert f'The {row} is off' in g.text()
@@ -1186,19 +1229,19 @@ def boxes(browser):
             g.shot(f'{row}-off')
             assert 'Let’s find out.' in g.text('#feed')
             lit = lights(g)  # the player is in front of the box that is off, so leave that one out
-            assert all(lit[k] == (k not in off) for k in lit if k != row), f'the lights with the {row} off: {lit}, {g.name}'
-            aboard(g, 'pilot', touch)
+            assert all(lit[k] == (k not in off) for k in lit if k != {'modem': 'modem', 'router': 'helm'}[row]), f'the lights with the {row} off: {lit}, {g.name}'
+            board(g, 'chelm', touch)
             send_both(row, arrives)
             assert ('called it' if guess == 'right' else 'Surprised?') in g.text().replace('Called', 'called'), g.text()
             assert 'wrong' not in g.text().lower()
             g.press('#ok') if touch else kb.press('e')
             g.wait(400)
             assert g.state()['off'] == {}, f'the {row} comes back on by itself'
-            lit = lights(g)  # at the end the big arrow over Spool hangs in front of the cargo computer
-            assert all(lit[k] for k in lit if k not in ('pilot', 'cargo')), f'and so do its lights: {lit}, {g.name}'
+            lit = lights(g)
+            assert all(lit.values()), f'and so do its lights: {lit}, {g.name}'
         assert todo() == [True] * 4 + [False]
 
-        aboard(g, 'spool', touch)
+        board(g, 'spool', touch)
         shape = lambda: g.pg.evaluate("(r => [r.top, r.height])(document.querySelector('#panel').getBoundingClientRect())")
         for n, k in enumerate(['modem', 'router', 'cable']):  # in this order the first time
             assert f'{n + 1} of 3' in g.text() and re.search(CALLS[k][0], g.text('.big')), g.text()
@@ -1225,16 +1268,17 @@ def boxes(browser):
             assert 'Yes.' in g.text('#log') and re.search(CALLS[k][1], g.text('#log')), g.text('#log')
             assert shape() == before, f'the panel jumped, {g.name}'
             assert fits(), f'the button is off the screen, {g.name}'
-            assert list(g.state()['off']) == [{'modem': 'smodem', 'router': 'srouter', 'cable': 'cargo'}[k]], 'what the curtain shows is what is broken'
+            broken = [*g.state()['off'], *g.state()['pulled']]
+            assert broken == [{'modem': 'cmodem', 'router': 'crouter', 'cable': 'cargo'}[k]], f'what the curtain shows is what is broken: {broken}'
             go('#next')
             g.wait(100)
         g.pg.wait_for_selector('.medals', timeout=9000)
         g.wait(200)
         g.shot('win')
         won = g.text()
-        assert 'Two boxes' in won and 'Missed' not in won and 'internet' in won and ('Own up' in won) != easy
+        assert 'Two boxes' in won and 'Missed' not in won and 'modem' in won and ('Own up' in won) != easy
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
-        words(g, 3, 'Pilot computer', 'Earth', 'This is the modem', 'What will still arrive', 'find out', 'Where do you look first', 'Mission complete',
+        words(g, 3, 'Helm', 'Earth', 'This is the modem', 'What will still arrive', 'find out', 'Where do you look first', 'Mission complete', 'LAN 3',
               *(['Box 2', 'You called it' if guess == 'right' else 'Most people are'] if easy else ['translator']))
         me, s = g.saved()['slots'][0], g.state()
         assert me['done']['boxes']['plays'] == 1 and me['xp'] == (100 if easy else 150)
@@ -1246,19 +1290,18 @@ def boxes(browser):
             g.pg.focus('#ok')
             kb.press('Enter')
         g.wait(300)
-        assert g.state()['mission'] == 'strings' and 'Beacon' in g.text(), 'the next one is on the ship again'
+        assert g.state()['mission'] == 'strings' and 'Beacon' in g.text(), 'the next one is on the cargo ship too'
         g.press('#ok')
-        g.use('tv')
-        assert 'Wall screen' in g.text()
+        assert g.pg.evaluate("'crouter' in suspectPacket.things"), 'and the cargo ship is where it happens'
         g.done()
 
 
-def shuttle(browser):
+def cockpit(browser):
     """Poke everything in mission 3 at the wrong moment, leave things half way, and peek. No later word shows, and it always picks up where it was."""
     spy = SPY + """;(() => { const make = document.createElement; window.canvases = [];
         document.createElement = function (k) { const e = make.apply(this, arguments); if (k === 'canvas') canvases.push(e); return e } })()"""
     for mode in share(['recruit', 'operator']):
-        g = Game(browser, 'shuttle-' + mode, 1180, 820, True, mode, mission='boxes', spy=spy)
+        g = Game(browser, 'cockpit-' + mode, 1180, 820, True, mode, mission='boxes', spy=spy)
         easy = mode == 'recruit'
 
         def press(*buttons):
@@ -1268,11 +1311,14 @@ def shuttle(browser):
 
         def poke():
             """Everything that is not the next step. None of it may change anything."""
-            before = {k: v for k, v in g.state().items() if k in ('tasks', 'rows', 'off', 'guess', 'calls')}
-            g.use('hatch')
-            assert 'Test first. Tour later.' in g.text()
+            before = {k: v for k, v in g.state().items() if k in ('tasks', 'rows', 'off', 'pulled', 'guess', 'calls')}
+            g.use('seal')
+            assert 'Sealed. The shuttle is right outside.' in g.text()
             press('#ok')
-            for thing in ['cargo', 'spool', 'srouter', 'smodem', 'pilot']:
+            g.use('autopilot')
+            assert 'Asleep. That is a job for another day.' in g.text()
+            press('#ok')
+            for thing in ['cargo', 'spool', 'crouter', 'cmodem', 'chelm', 'kbots', 'cchair', 'beacon', 'crumb', 'ledger']:
                 if thing == 'spool' and g.state()['tasks']['router']:
                     continue
                 g.use(thing)
@@ -1283,29 +1329,29 @@ def shuttle(browser):
 
         tip = "document.querySelector('#feed').innerText.includes('Tap the floor')"
         g.pg.wait_for_function(tip, timeout=90000)  # Pip helps somebody who is stuck
-        g.use('pilot')
+        g.use('chelm')
         assert 'oxes first' in g.text() or 'two boxes first' in g.text()
         press('#ok')
-        g.use('smodem')  # the second box first
+        g.use('cmodem')  # the second box first
         press('#ok')
-        g.use('hatch')
+        g.use('seal')
         press('#ok')
         assert not g.state()['tasks']['look']
-        g.use('srouter')
+        g.use('crouter')
         press('#ok')
         poke()
-        g.use('pilot')
+        g.use('chelm')
         press('[data-to=earth]')
         g.pg.wait_for_selector('[data-to]', state='visible', timeout=9000)
         press('#x')
         poke()  # one message sent
-        g.use('pilot')
+        g.use('chelm')
         assert 'It arrived' in g.text('[data-to=earth]') and 'arrived' not in g.text('[data-to=cargo]')
         press('[data-to=cargo]')
         g.pg.wait_for_selector('#ok', state='visible', timeout=9000)
         press('#ok')
         poke()
-        for row, box in [('modem', 'smodem'), ('router', 'srouter')]:
+        for row, box in [('modem', 'cmodem'), ('router', 'crouter')]:
             g.use(box)
             press('#off')
             g.wait(450)
@@ -1318,7 +1364,7 @@ def shuttle(browser):
             g.use('cargo')
             assert ('Not connected' in g.text()) == (row == 'router'), 'the cargo computer knows whether it is connected'
             press('#ok')
-            g.use('pilot')
+            g.use('chelm')
             assert 'What will still arrive' in g.text(), 'so it is asked again here'
             press('[data-pick="0"]')
             assert ('Not connected' in g.text('.status')) == (row == 'router')
@@ -1337,7 +1383,7 @@ def shuttle(browser):
         press('#x')
         g.wait(300)
         g.shot('curtain')
-        for thing in ['pilot', 'srouter', 'smodem', 'cargo']:
+        for thing in ['chelm', 'crouter', 'cmodem', 'cargo', 'autopilot']:
             g.use(thing)
             assert g.mode() == 'play' and 'No peeking!' in g.text('#feed'), thing
         g.use('spool')
@@ -1347,12 +1393,14 @@ def shuttle(browser):
         assert '2 of 3' in g.text()
         press('[data-pick=router]', '#next', '[data-pick=cable]')
         assert '3 of 3' in g.text()
+        g.shot('cable-out')
         g.wait(450)
         g.pg.keyboard.press('e')
         g.pg.wait_for_selector('.medals', timeout=9000)
-        words(g, 3, 'Pilot computer', 'No peeking!', 'Tour later', 'Last message', 'Mission complete')
+        words(g, 3, 'Helm', 'No peeking!', 'Sealed', 'Last message', 'LAN 2', 'Mission complete')
         big = g.pg.evaluate('canvases.map(c => c.width * c.height)')
         assert len(big) >= 3 and max(big) <= 16777216, f'an older iPad refuses a canvas this big: {big}'
+        assert not g.state()['off'] and not g.state()['pulled'], 'everything is put back at the end'
 
         press('#home')
         g.wait(200)
@@ -1368,7 +1416,7 @@ def shuttle(browser):
         assert len(orders) > 1 and all(sorted(o) == ['cable', 'modem', 'router'] for o in orders), orders
         g.press('[data-mission=stolen]')
         g.start()
-        assert g.pg.evaluate("suspectPacket.things.spool.x === 1045 && !('pilot' in suspectPacket.things)"), 'the ship is as it was'
+        assert g.pg.evaluate("suspectPacket.things.spool.x === 1045 && !('crouter' in suspectPacket.things)"), 'the ship is as it was'
         g.done()
 
 
@@ -2636,8 +2684,8 @@ def title(browser):
     g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, boxes, shuttle, strings, radio, plug, faults, swaps, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore)}
-CUT = {'playthrough': 2, 'orders': 5, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'shuttle': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'wording': 3, 'doors': 3, 'prompts': 6, 'culprits': 2}  # how many parts to play side by side
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore)}
+CUT = {'playthrough': 2, 'orders': 5, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'wording': 3, 'doors': 3, 'prompts': 6, 'culprits': 2}  # how many parts to play side by side
 
 
 def play(job):

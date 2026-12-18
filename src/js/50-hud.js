@@ -1,5 +1,6 @@
 /* ---------- HUD ---------- */
-const ready = () => !!S && !!mission().debrief && !out() && !mission().debrief.need().length;
+const ready = () => !!S && !!mission().debrief && !out() && !mission().debrief.need().length,
+  judge = () => mission().judge || 'juno'; // who hears the evidence: Juno, at the ops table, unless the mission says otherwise
 /* the red ! over a device the player has not looked at yet. The crew get none, or the ship is full of them. A mission can point at fewer things with mark(id) */
 const todoMark = (id) => {
   const m = mission();
@@ -23,6 +24,8 @@ function useBtn() {
     const s = STUFF[near];
     b.textContent =
       mission().action?.(near) ||
+      (judge() !== 'juno' && near === judge() && ready() && 'Call debrief') ||
+      here.action?.(near) ||
       (!taught(near)
         ? 'Inspect'
         : s.kind === 'bot'

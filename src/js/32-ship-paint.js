@@ -22,7 +22,7 @@ const fit = () => {
 /* a place with a `view` is small enough to show all at once: beside the chat, or between it and the action button if that leaves
    more room. Gives the scale and where to point the camera */
 let low = 0; // how far down the screen such a place may go, before it meets the chat or the action button
-function whole([x0, y0, x1, y1] = here.view, least = 0.5, top = 52) {
+function whole([x0, y0, x1, y1] = here.view, least = here.least || 0.5, top = 52) {
   const talk = !chat.hidden && !chat.classList.contains('shut'),
     phone = vw <= 620,
     tall = Math.min(vw <= 720 ? vh * 0.4 : vh * 0.46, vw <= 720 ? 320 : 370), // as in hud.css
@@ -232,7 +232,7 @@ function paintDrive(g, y) {
   g.restore();
 }
 function ions(g) {
-  if (here.view) return;
+  if (!onShip()) return;
   const was = g.globalCompositeOperation;
   for (const [i, y] of DRIVES.entries()) {
     const f = still ? 1 : 1 + Math.sin(t * 9 + i * 2) * 0.04 + Math.sin(t * 23 + i) * 0.025,
@@ -343,7 +343,7 @@ function strand(g, c, w, col) {
 }
 /* Whose cable is lit up: the thing in reach, the one a message is going along, or, at the switch, each in turn */
 function litCables() {
-  if (here.view || out() || !S || mode === 'title') return [];
+  if (!onShip() || out() || !S || mode === 'title') return [];
   const ks = Object.keys(CABLE);
   if (mail) return ks.filter((k) => mail.path.includes(CABLE[k][1]));
   if (near === 'plates') return still ? [] : [ks[Math.floor(t / 0.9) % ks.length]];

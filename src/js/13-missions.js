@@ -59,8 +59,11 @@ const TAUGHT = {
   tv: 3, // plain things on the big ship, but the shuttle's missions are about one laptop
   console: 3,
   fridge: 3,
-  router: 4,
+  router: 4, // on the big ship. Its panel says more than mission 3 does
   modem: 4,
+  crouter: 3, // the cargo ship's router and modem
+  cmodem: 3,
+  autopilot: 6, // the word itself is fine before that, but the label waits until the autopilot matters
   ap: 4, // moves to mission 8 once the cargo ship is built
   table: 5, // where debriefs happen
   hardware: 5,

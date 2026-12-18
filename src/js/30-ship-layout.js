@@ -197,10 +197,11 @@ const BLOCK = [
   [345, 1404, 764, 1480], // the killbots
   [314, -130, 588, -62], // spare crates
 ];
-/* Where the player can be: the ship, or somewhere else on the same map, such as 33-shuttle.js.
+/* Where the player can be: the ship, or somewhere else on the same map, such as 35-shuttle-box.js and 36-cargo-ship.js.
    Only the floor of the place they are in can be walked on, so a tap never aims at a room nobody can reach */
 const PLACES = { ship: { floor: WALK, blocks: BLOCK } };
 let here = PLACES.ship,
+  onShip = () => here === PLACES.ship, // the big ship itself, with its engines, airlocks and cables
   placed = {}, // what is in STUFF only for now: the place's own things, and the mission's
   blocks = BLOCK;
 const free = (x, y) =>
@@ -209,7 +210,7 @@ const free = (x, y) =>
 const CELL = 20,
   GX = -200, // the grid starts a little past the ship's tail and roof...
   GY = -400,
-  GW = (3220 - GX) / CELL, // ...and goes as far as the shuttle's nose
+  GW = (5200 - GX) / CELL, // ...and goes past the shuttle to the far end of the cargo ship
   GH = (1700 - GY) / CELL;
 const open = new Uint8Array(GW * GH);
 function arrive(place = 'ship', things = {}) {
