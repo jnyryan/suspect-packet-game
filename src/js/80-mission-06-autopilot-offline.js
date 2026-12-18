@@ -454,7 +454,6 @@
       beacon: [CX + 1370, 640],
       spool: [CX + 1250, 610],
       crumb: [CX + 980, 545], // where he stood in No Strings
-      ledger: [CX + 700, 590],
     },
     open() {
       show(
@@ -509,7 +508,8 @@
         gearPic('cargo', 0.8, 46);
         $('#ok').onclick = shut;
       } else {
-        if (id === 'crumb' || (pro() && id === 'ledger')) learn(id);
+        if (id === 'crumb') learn(id);
+        if (id === 'spool' && pro()) learn('ledger'); // the clue about the old helm. Games saved half way have this name for it
         return false;
       }
       return true;
@@ -546,14 +546,13 @@
               'Nothing is broken, and nothing works. I find that very annoying.',
             ),
       spool: !S.tasks.go
-        ? 'Press Go first. Then we will know what we are fixing.'
+        ? pro()
+          ? 'Press Go first. For the record, the helm is the oldest thing on this ship. I would start there.'
+          : 'Press Go first. Then we will know what we are fixing.'
         : S.tasks.right
           ? 'Go on, press Go.'
           : both('New cable, light on. So that is not it.', 'New cable, same result. I lost the bet, and I am glad.'),
       crumb: 'I bumped that cable yesterday. Gently. It was like that when I bumped it.',
-      ledger: pro()
-        ? 'The helm is the oldest thing on this ship. I would start there.'
-        : 'I wrote down every part of that autopilot. Nobody asked me to write down the settings.',
     }),
     clue(id) {
       const n = netName(S.c.net),
@@ -570,7 +569,7 @@
         aok: 'Autopilot: listening to the cable from the router.',
         hok: 'Helm: sending its orders down the cable.',
         crumb: 'Crumb bumped the autopilot’s cable yesterday.',
-        ledger: 'Ledger: the helm is the oldest thing on the ship.',
+        ledger: 'Spool: the helm is the oldest thing on the ship.',
       }[id];
     },
     hints: () =>

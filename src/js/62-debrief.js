@@ -12,7 +12,8 @@ function cured() {
 function scene(star, mood) {
   icon($('#scene'), (g, w, h) => {
     const s = h / 178,
-      ks = here.crew || Object.keys(CREW),
+      // on a smaller ship, only those the mission has put aboard
+      ks = here.crew ? here.crew.filter((k) => !mission().places || mission().places[k]) : Object.keys(CREW),
       shown = w < 480 ? ks.slice(0, 4) : ks,
       gap = w / (shown.length + 1 + (star ? 1.5 : 0));
     const q = g.createLinearGradient(0, 0, 0, h);

@@ -376,8 +376,6 @@
     places: {
       beacon: [CX + 1370, 640],
       spool: [CX + 1250, 610],
-      crumb: [CX + 900, 560],
-      ledger: [CX + 700, 590],
     },
     state: () => ({
       x: CX + 452,
@@ -501,11 +499,6 @@
       beacon: both(
         'I listen to space all day. At the moment it is very good at being quiet.',
         'If the line to Earth works, somebody will tell us how late we are. I am in two minds about it.',
-      ),
-      crumb: 'I did not touch the boxes. I looked at them. From quite close.',
-      ledger: both(
-        'Twelve crates. Five killbots. One of you. I am keeping a list.',
-        'Twelve crates, five killbots, two visitors. It all adds up, which is more than I can say for the ship.',
       ),
     }),
     card: () => ({

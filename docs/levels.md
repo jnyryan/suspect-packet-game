@@ -198,11 +198,11 @@ The crew are robots. None of them is ever the culprit.
 | **Vega** | The Star Cruiser's AI | No | No | On the bridge |
 | **The killbots** | Cargo, and very polite about it | No | Standing in a row in the cargo bay | Standing in a row in the cargo bay |
 
-- Beacon, Crumb and Ledger come across to the Star Cruiser with the killbots, so from mission 7 the whole squad is on one ship.
+- Beacon and Crumb come across to the Star Cruiser with the killbots, where Ledger is already aboard, so from mission 7 the whole squad is on one ship.
 - Vega lives on the Star Cruiser only. On the two small ships, Spool and Pip explain the words.
 - A mission can move somebody for its own story, as `places` does today.
 
-**In the code** `STUFF` gives everybody's places on the Star Cruiser. A place says who is on board (`crew` in `PLACES`): only Spool on the shuttle, and Beacon, Spool, Crumb and Ledger on the cargo ship, where each mission's `places` says where they stand.
+**In the code** `STUFF` gives everybody's places on the Star Cruiser. A place says who is on board (`crew` in `PLACES`): only Spool on the shuttle, and on the cargo ship Beacon, Spool and Crumb, each only in the missions that need them. A mission’s `places` says who is there and where they stand.
 
 ## The three ships
 
@@ -261,7 +261,7 @@ Agreed as design 8, and built (`36-cargo-ship.js`). Three rooms in a line, so yo
 | Doorways | x 527, y 590 to 700, and x 1155, y 590 to 720 |
 | Cargo computer, router, modem, autopilot | (1040, 440), (1240, 440), (1366, 440), (1490, 440) |
 | Helm, captain's chair | (1530, 730), (1440, 690) |
-| Killbots, middle of the row | (810, 700). K-1 is furthest from the router, K-5 is nearest |
+| Killbots, middle of the row | (846, 762), in cradles against the near wall. K-1 is furthest from the router, K-5 is nearest |
 | Crates | x 560 to 842, y 420 to 504 |
 | Engines | (740, 246) and (740, 874) |
 | Dish, Earth | (1386, 268), (1590, 96) |
@@ -672,7 +672,7 @@ Beacon's face is on the panel. Pressing the button wins the mission. The stars o
 
 # The cargo ship missions
 
-All four happen on the cargo ship, with the shuttle docked at the back. Beacon, Spool, Crumb and Ledger are on board. See [Who is where](#who-is-where) and [The cargo ship](#the-cargo-ship).
+All four happen on the cargo ship, with the shuttle docked at the back. Beacon, Spool and Crumb come aboard, each only where they have a part. See [Who is where](#who-is-where) and [The cargo ship](#the-cargo-ship).
 
 ## Mission 3: Two Boxes
 

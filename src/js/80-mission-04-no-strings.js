@@ -234,7 +234,7 @@
   }
 
   /* ---- the roll call. Each killbot answers if it can hear the router well enough: that is worked out from where it stands ---- */
-  const BOT = (i) => [CX + 810 + (i ? BOTS[i] : (S.k1 ?? BOTS[0])), 690], // where killbot i + 1 is, K-1 first
+  const BOT = (i) => [CX + 846 + (i ? BOTS[i] : (S.k1 ?? BOTS[0])), 752], // where killbot i + 1 is, K-1 first
     heard = (i) => bars(signal(...BOT(i))), // its bars
     HELP = {
       shout: { name: 'Shout louder', says: '<b>K-1:</b> “I heard THAT. The radio did not.”' },
@@ -637,9 +637,7 @@
     night: 0.2,
     places: {
       beacon: [CX + 1370, 640],
-      spool: [CX + 1196, 600], // by the cockpit door, near the router and clear of its cables
       crumb: [CX + 980, 545],
-      ledger: [CX + 700, 590],
     },
     state: () => ({
       x: CX + 1080,
@@ -683,7 +681,7 @@
       else if (id === 'kbots' && at === 'walk') {
         if (spot(S.x) === 'far') checkPanel();
         else {
-          path_ = route(CX + 664, 740); // along to K-1, watching the bars, and then the check
+          path_ = route(CX + 700, 714); // along to K-1, watching the bars, and then the check
           goal = 'kbots';
         }
       } else if (id === 'cmodem') at === 'plug' ? plugBack() : modemPanel();
@@ -743,14 +741,6 @@
       beacon: both(
         'Watch the bars as you walk. I can still hear you. Just about.',
         'Distance and steel. Those are the two things that eat a radio signal.',
-      ),
-      spool: both(
-        'No cable? At all? I need to sit down.',
-        'Radio. Fine. But when it fades, you will come back to me and my cables.',
-      ),
-      ledger: both(
-        'One tablet, borrowed. I would like it back with no jam on it.',
-        `One tablet, signed out to ${me().name}. I do not have a column for sticky fingerprints.`,
       ),
       crumb: 'I am guarding the cargo computer. Nobody has touched it. I have touched it a bit.',
     }),

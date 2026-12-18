@@ -77,7 +77,7 @@ const CARGO_RADIO = { x: CX + 1240, y: 440, fade: 0.09, aerial: [CX + 1240, 330]
 const CARGO_NETS = {
   ship: { name: 'Cargo Ship', lock: 1 },
   other: { name: 'not_null', from: { x: CX + 1700, y: 840, walls: 1, power: 140 } },
-  karaoke: { name: 'K3 karaoke', lock: 1, from: { x: CX + 810, y: 700, power: 92 } },
+  karaoke: { name: 'K3 karaoke', lock: 1, from: { x: CX + 846, y: 762, power: 92 } },
 };
 /* a message from the tablet: by radio to the router's aerials, then by cable */
 function cargoRadioTrip(to) {
@@ -198,6 +198,32 @@ function sideEngine(g, x, y, s) {
   for (let i = 0; i < 3; i++) P(g, `M${-10 + i * 20} -12V14`, null, 5, '#0005');
   g.restore();
 }
+/* The two doors that slide: the airlock's inner one, and a sturdier one for the cockpit, which the ship is flown from.
+   They open for somebody who walks up and shut behind them. Neither ever locks */
+const CDOORS = [
+    { x: CX + 527, y: 590, h: 110 },
+    { x: CX + 1155, y: 590, h: 130, strong: true },
+  ],
+  cajar = [0, 0];
+function cargoDoors(g, dt) {
+  CDOORS.forEach(({ x, y, h, strong }, i) => {
+    const want = S && mode !== 'title' && Math.abs(S.x - x) < 85 && S.y > y - 25 && S.y < y + h + 45 ? 1 : 0;
+    cajar[i] += (want - cajar[i]) * (still ? 1 : 1 - Math.exp(-dt * 11));
+    const half = (h / 2) * (1 - 0.86 * cajar[i]),
+      w = strong ? 40 : 30;
+    for (const top of [y, y + h - half]) {
+      R(g, x - w / 2, top, w, half, 4, strong ? '#4c5952' : '#8b9a92', 4.5);
+      if (strong && half > 24) hazard(g, x - w / 2 + 5, top === y ? top + half - 16 : top + 7, w - 10, 9);
+    }
+    if (!strong && half > 34) P(g, `M${x} ${y + 14}V${y + half - 9}M${x} ${y + h - half + 9}V${y + h - 14}`, null, 4);
+    if (strong) {
+      // a heavy frame and a lamp over it: red shut, green open
+      P(g, `M${x - 24} ${y - 2}H${x + 24}M${x - 24} ${y + h + 2}H${x + 24}`, null, 9);
+      R(g, x - 9, y - 30, 18, 14, 4, '#1a1f1d', 3);
+      C(g, x, y - 23, 4.5, cajar[i] > 0.5 ? '#8ff0a0' : '#e5482f', 0);
+    } else for (const k of [y - 6, y + h + 6]) C(g, x, k, 3.4, cajar[i] > 0.5 ? '#8ff0a0' : '#e5482f', 2);
+  });
+}
 /* a doorway between two rooms, at x, from y down h */
 function cargoDoor(g, x, y, h, f) {
   R(g, x - 14, y, 28, h, 0, f, 0);
@@ -236,10 +262,18 @@ function paintHold() {
   cargoDoor(g, 1155, 590, 130, '#66736b');
   for (const [s, x, y] of [
     ['AIRLOCK', 453, 690],
-    ['CARGO BAY', 690, 764],
+    ['CARGO BAY', 1050, 598],
     ['COCKPIT', 1260, 764],
   ])
     T(g, s, x, y, 26, '#ffffff66');
+  // a shallow cradle against the near wall for each killbot, as it is being delivered
+  for (const b of BOTS) {
+    const x = 846 + b;
+    R(g, x - 38, 700, 76, 82, 8, '#00000033', 0);
+    P(g, `M${x - 38} 708V782H${x + 38}V708`, null, 9);
+    P(g, `M${x - 38} 708V782H${x + 38}V708`, null, 4, '#8b9a92');
+    R(g, x - 30, 768, 60, 10, 3, '#f5a92f', 3);
+  }
   cargoCrate(g, 560, 420, 92, 84, '#7d8f4e');
   cargoCrate(g, 664, 436, 74, 68, '#f5a92f');
   cargoCrate(g, 750, 420, 92, 84, '#4f7f8c');
@@ -263,7 +297,7 @@ Object.assign(PLACES, {
     walls: { Cockpit: 0, 'Cargo bay': 1, Airlock: 2 }, // steel walls between each room and the router
     radio: CARGO_RADIO,
     radioTrip: cargoRadioTrip,
-    crew: ['beacon', 'spool', 'crumb', 'ledger'], // who is on board
+    crew: ['beacon', 'spool', 'crumb'], // who can be on board. Each mission's places says who is
     /* the camera stays inside this. While the ship flies there is room ahead of it for the Star Cruiser */
     get bounds() {
       return S?.flying ? [HOLD[0], HOLD[1], CX + 2400, HOLD[3]] : HOLD;
@@ -285,7 +319,7 @@ Object.assign(PLACES, {
     ],
     blocks: [
       [CX + 552, 400, CX + 850, 512], // crates
-      [CX + 684, 676, CX + 1016, 712], // the killbots, all but K-1
+      [CX + 720, 734, CX + 1052, 774], // the killbots, all but K-1
       [CX + 1500, 670, CX + 1580, 745], // the helm
       [CX + 1408, 650, CX + 1474, 700], // the captain's chair
     ],
@@ -296,7 +330,7 @@ Object.assign(PLACES, {
       autopilot: { name: 'autopilot', x: CX + 1490, y: 440, hw: 48, kind: 'spot' },
       chelm: { name: 'helm', x: CX + 1530, y: 730, hw: 40, kind: 'spot', ay: 40, wide: 20 },
       cchair: { name: 'captain’s chair', x: CX + 1440, y: 690, hw: 30, kind: 'spot' },
-      kbots: { name: 'killbots', x: CX + 810, y: 700, hw: 196, kind: 'spot', ay: -82, wide: 150, aired: 1 },
+      kbots: { name: 'killbots', x: CX + 846, y: 762, hw: 196, kind: 'spot', ay: -82, wide: 120, aired: 1 },
       seal: { name: 'airlock', x: CX + 453, y: 520, hw: 30, kind: 'spot' },
     },
     lit: cargoLinks, // for the cargo computer, which 33-shuttle.js draws
@@ -311,6 +345,7 @@ Object.assign(PLACES, {
       if (cruise > 0.01) starCruiser(g, CX + 2090 + 700 * (1 - cruise) ** 2, 560, 0.24 + 0.16 * cruise);
       for (const s of [-1, 1]) sideEngine(g, CX + 740, s < 0 ? 246 : 874, s);
       g.drawImage(holdArt, ...holdArt.box);
+      cargoDoors(g, frameDt);
       const on = cargoLinks(),
         [x, y] = CEARTH;
       if (taught('wifi') && on.router && !mail) {

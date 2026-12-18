@@ -51,7 +51,8 @@
   const tale = () => TALE[dev()],
     short = () => tale().short,
     where = () => (dev() === 'cargo' ? 'in the cargo bay' : 'in the cockpit'),
-    /* Operators hear about one more thing that has nothing to do with it: the old socket, or the device if it is the socket that is broken */
+    /* Operators hear from Spool about one more thing that has nothing to do with it: the old socket, or the device if it is the socket
+       that is broken. The name is the clue's: games saved half way have it */
     gossip = () => (S.c.culprit === 'socket' ? 'spool' : 'ledger');
 
   const SPARE = '#b58be0'; // the new cable, unlike any of the old ones
@@ -652,7 +653,6 @@
         crumb: tale().crumb,
         spool: [BENCH[0] - 60, 570], // by the bench
         beacon: [CX + 1370, 640],
-        ledger: [CX + 700, 590],
       };
     },
     things: () => ({
@@ -699,7 +699,8 @@
       else if (id === 'crouter') socketPanel();
       else if (id === 'bench') bench();
       else {
-        if (id === 'crumb' || (pro() && id === gossip())) learn(id);
+        if (id === 'crumb') learn(id);
+        if (id === 'spool' && pro()) learn(gossip());
         return false;
       }
       return true;
@@ -712,14 +713,12 @@
       spool:
         pro() && gossip() === 'spool'
           ? `Somebody moved that ${short()} yesterday. I do not like it when things get moved.`
-          : both(
-              `Three parts: the ${short()}, its cable and its socket. One of them is broken. Try them on my test bench.`,
-              'My spares all work. I checked them this morning. So change one thing, and watch the light.',
-            ),
-      ledger:
-        pro() && gossip() === 'ledger'
-          ? 'That is the oldest socket on the router. I have the receipt.'
-          : 'I have counted the spare parts. I want them all back.',
+          : pro()
+            ? 'Change one thing on my test bench, and watch the light. That is the oldest socket on the router, mind.'
+            : both(
+                `Three parts: the ${short()}, its cable and its socket. One of them is broken. Try them on my test bench.`,
+                'My spares all work. I checked them this morning. So change one thing, and watch the light.',
+              ),
       crumb: 'I know how this looks. I drove past that cable. I did not drive over it.',
     }),
     clue(id) {
@@ -736,7 +735,7 @@
         cable: 'The cable: no cuts, no kinks. Looks fine.',
         socket: 'The socket: clean, and nothing stuck in it. Its link light is off.',
         crumb: 'Crumb was seen near the cable.',
-        ledger: 'Ledger: that is the oldest socket on the router.',
+        ledger: 'Spool: that is the oldest socket on the router.',
         spool: `Spool: somebody moved the ${short()} yesterday.`,
       }[id];
     },

@@ -253,6 +253,21 @@ def doors(browser):
             got = g.state()[axis]
             assert (got - goal) * (goal - start) > 0, f'stuck at {name}, offset {o}, got to {got:.0f}'
     g.done()
+    # the cargo ship's two sliding doors, which open for the player both ways
+    g = Game(browser, 'doors-cargo', start=False)
+    g.pick('strings')
+    g.start()
+    for name, (key, start, goal, offsets) in share({
+            'airlock>bay': ('ArrowRight', 450, 590, range(610, 690, 13)), 'bay>airlock': ('ArrowLeft', 590, 470, range(610, 690, 13)),
+            'bay>cockpit': ('ArrowRight', 1080, 1220, range(615, 696, 13)), 'cockpit>bay': ('ArrowLeft', 1220, 1090, range(615, 696, 13))}.items()):
+        for o in offsets:
+            g.put(CX + start, o)
+            g.pg.keyboard.down(key)
+            g.wait(1150)
+            g.pg.keyboard.up(key)
+            got = g.state()['x'] - CX
+            assert (got - goal) * (goal - start) > 0, f'stuck at {name}, offset {o}, got to {got:.0f}'
+    g.done()
 
 
 def network(browser):
@@ -1220,8 +1235,8 @@ def lights(g):
 
 # where to stand to use each thing on the cargo ship, as it is drawn in the picture (x after CX, y)
 NEAR = {'crouter': (1240, 475), 'cmodem': (1366, 475), 'autopilot': (1490, 475), 'cargo': (1040, 475), 'chelm': (1480, 765),
-        'spool': (1250, 640), 'beacon': (1370, 664), 'seal': (453, 552), 'kbots': (810, 626), 'cchair': (1440, 724),
-        'crumb': (900, 590), 'ledger': (700, 620), 'bench': (930, 488), 'cable': (1110, 522)}
+        'spool': (1250, 640), 'beacon': (1370, 664), 'seal': (453, 552), 'kbots': (846, 700), 'cchair': (1440, 724),
+        'crumb': (900, 590), 'bench': (930, 488), 'cable': (1110, 522)}
 BUBBLE = "([x, y]) => (b => !!b && x > b[0] && x < b[0] + b[2] && y > b[1] && y < b[1] + b[3])(suspectPacket.hint?.box)"  # the prompt over what is in reach
 OVER = "([x, y]) => Object.entries(suspectPacket.things).some(([id, s]) => Math.abs(x - s.x) < (s.hw || 36) + 16 && y < s.y + 22 && y > s.y - (suspectPacket.tall[id] || 0) - 24)"  # a tap there picks a thing
 LANE = 620  # a way along the cargo ship that misses the crates, the killbots, the chair and the helm
@@ -1481,7 +1496,7 @@ def cockpit(browser):
             g.use('autopilot')
             assert 'Asleep. That is a job for another day.' in g.text()
             press('#ok')
-            for thing in ['cargo', 'spool', 'crouter', 'cmodem', 'chelm', 'kbots', 'cchair', 'beacon', 'crumb', 'ledger']:
+            for thing in ['cargo', 'spool', 'crouter', 'cmodem', 'chelm', 'kbots', 'cchair', 'beacon', 'crumb']:
                 if thing == 'spool' and g.state()['tasks']['router']:
                     continue
                 g.use(thing)
@@ -1663,7 +1678,7 @@ def strings(browser):
         nets = g.pg.evaluate("[...document.querySelectorAll('[data-net]')].map(b => [b.innerText.replace(/\\s+/g, ' ').trim(), b.querySelectorAll('.bars rect:not([fill=none])').length])")
         s = g.state()
         want = [['Cargo Ship Locked', bars(heard(s['x'], s['y']))], ['not_null No lock', bars(heard(s['x'], s['y'], (CX + 1700, 840), 1, 140))],
-                ['K3 karaoke Locked', bars(heard(s['x'], s['y'], (CX + 810, 700), 0, 92))]]
+                ['K3 karaoke Locked', bars(heard(s['x'], s['y'], (CX + 846, 762), 0, 92))]]
         assert nets == want and want[0][1] == want[1][1] == 4 and want[2][1] == 2, (nets, want)  # Null's radio is loud
         g.wait(450)
         g.shot('05-networks')
@@ -1742,9 +1757,9 @@ def strings(browser):
         go('#call')
         g.pg.wait_for_selector('[data-help]', state='visible', timeout=9000)
         roll = g.pg.evaluate("[...document.querySelectorAll('[data-bot]')].map(d => [d.querySelector('b').innerText, d.querySelectorAll('rect:not([fill=none])').length, d.querySelector('span').innerText])")
-        want = [[f'K-{i + 1}', bars(heard(CX + 810 + x, 690)), 'Here!'] for i, x in reversed([*enumerate([-168, -84, 0, 84, 168])])]
+        want = [[f'K-{i + 1}', bars(heard(CX + 846 + x, 752)), 'Here!'] for i, x in reversed([*enumerate([-168, -84, 0, 84, 168])])]
         want[-1][2] = '...ere!'
-        assert roll == want and want[-1][1] == 1 and want[0][1] == 3, (roll, want)
+        assert roll == want and want[-1][1] == 1 and want[0][1] == 2, (roll, want)
         g.shot('13-half-an-answer')
         for k, says in [('shout', 'I heard THAT'), ('lights', 'does not mind the dark')]:
             go(f'[data-help={k}]')
@@ -1871,7 +1886,7 @@ def radio(browser):
             """Everything that is not the next step. None of it may change anything."""
             before = {k: g.state().get(k) for k in ('tasks', 'picks', 'sent', 'guess', 'joined', 'wan', 'carry', 'k1', 'roll')}
             nxt = next(k for k, v in before['tasks'].items() if not v)
-            for thing in ['cargo', 'crouter', 'chelm', 'autopilot', 'kbots', 'cchair', 'seal', 'spool', 'ledger', 'crumb', 'beacon', 'cmodem']:
+            for thing in ['cargo', 'crouter', 'chelm', 'autopilot', 'kbots', 'cchair', 'seal', 'spool', 'crumb', 'beacon', 'cmodem']:
                 if thing == {'tablet': 'beacon', 'walk': 'kbots', 'plug': 'cmodem'}.get(nxt):
                     continue
                 g.use(thing)
@@ -1914,7 +1929,7 @@ def radio(browser):
         g.wait(300)
         kb.press('t')
         nets = g.pg.evaluate("[...document.querySelectorAll('[data-net]')].map(b => b.querySelectorAll('.bars rect:not([fill=none])').length)")
-        assert nets == [bars(heard(CX + 1530, 560)), bars(heard(CX + 1530, 560, (CX + 1700, 840), 1, 140)), bars(heard(CX + 1530, 560, (CX + 810, 700), 0, 92))], nets
+        assert nets == [bars(heard(CX + 1530, 560)), bars(heard(CX + 1530, 560, (CX + 1700, 840), 1, 140)), bars(heard(CX + 1530, 560, (CX + 846, 762), 0, 92))], nets
         press('#x')
         poke()
 
@@ -2234,7 +2249,7 @@ def plug(browser):
         g.wait(300)
         assert todo() == [True, True, True, False]
         if not easy:  # one more thing that has nothing to do with it, and Crumb
-            g.use('ledger')
+            g.use('spool')
             assert 'oldest socket on the router' in g.text() and 'ledger' in g.state()['clues']
             shut()
         g.use('crumb')
@@ -2336,7 +2351,7 @@ def faults(browser):
             assert sign in g.text() and 'Saved to Intel' in g.text(), (thing, g.text())
             g.shot('2-' + thing)
             g.close()
-        for who in ['spool', 'ledger', 'crumb']:
+        for who in ['spool', 'crumb']:
             g.use(who)
             g.close()
         extra = [] if easy else ['spool' if culprit == 'socket' else 'ledger']
@@ -2476,7 +2491,7 @@ def swaps(browser):
         stop()
 
         # everything that is not the next step
-        for thing in ['chelm', 'autopilot', 'cmodem', 'kbots', 'cchair', 'seal', 'spool', 'ledger']:
+        for thing in ['chelm', 'autopilot', 'cmodem', 'kbots', 'cchair', 'seal', 'spool']:
             g.use(thing)
             assert g.mode() == 'panel', thing
             assert 'Saved' not in g.text()
@@ -2648,7 +2663,7 @@ def swaps(browser):
 
 
 # Mission 6: where Null's network and killbot 3's karaoke machine are, as in CARGO_NETS (36-cargo-ship.js), and where each radio listens
-NETS = {'other': ('not_null', (CX + 1700, 840), 1, 140), 'karaoke': ('K3 karaoke', (CX + 810, 700), 0, 92)}
+NETS = {'other': ('not_null', (CX + 1700, 840), 1, 140), 'karaoke': ('K3 karaoke', (CX + 846, 762), 0, 92)}
 RADIO = {'autopilot': (CX + 1490, 380), 'chelm': (CX + 1530, 640)}
 COUNT = ['No bars', 'One bar', 'Two bars', 'Three bars', 'Four bars']
 OWNER = {'aset': 'autopilot', 'hset': 'chelm'}
@@ -2690,10 +2705,10 @@ def autopilot(browser):
         kb, go = g.pg.keyboard, Bench(g, how).go
 
         def meet(who):
-            """Crumb and Ledger are close to the killbots here, so somebody at the keys stands just so and presses E"""
+            """Crumb is close to the killbots here, so somebody at the keys stands just so and presses E"""
             if touch:
                 return board(g, who, touch)
-            g.put(CX + {'crumb': 980, 'ledger': 700}[who], {'crumb': 570, 'ledger': 600}[who])
+            g.put(CX + 980, 570)
             g.wait(300)
             assert g.pg.evaluate('suspectPacket.near') == who, g.pg.evaluate('suspectPacket.near')
             kb.press('e')
@@ -2760,14 +2775,10 @@ def autopilot(browser):
         go('#go')
         until(g, "suspectPacket.state.clues.includes('cable') && suspectPacket.mode === 'play'")
         assert 'New cable, and still nothing' in g.text('#feed')
-        for who in ['crumb'] + ([] if easy else ['ledger']):
-            meet(who)
-            assert who in clues()
-            shut()
-        if easy:
-            meet('ledger')
-            assert 'settings' in g.text() and 'ledger' not in clues()
-            shut()
+        meet('crumb')
+        assert 'crumb' in clues()
+        shut()
+        assert ('ledger' in clues()) != easy, 'an Operator heard about the old helm from Spool, before the first Go'
 
         # test 3: the autopilot's screen. Every line can be tapped, and one is wrong
         board(g, 'autopilot', touch)
@@ -3263,7 +3274,7 @@ def area_help(g, touch):
 def explore(browser):
     """Explore, from the start page with no save (as Patch, and nothing is kept) or from the ship page, round each of the three ships:
     everything answers, nothing is marked, and nothing counts as progress."""
-    crew = {'shuttle': ['spool'], 'cargo': ['beacon', 'spool', 'crumb', 'ledger'], 'ship': []}
+    crew = {'shuttle': ['spool'], 'cargo': ['beacon', 'spool', 'crumb'], 'ship': []}
     for place, mode, w, h, touch, start in share([('shuttle', 'recruit', 1280, 760, False, True), ('cargo', 'operator', 390, 780, True, False),
                                                   ('ship', 'recruit', 1280, 760, False, False), ('cargo', 'recruit', 820, 1180, True, True),
                                                   ('ship', 'operator', 390, 780, True, True), ('shuttle', 'operator', 1180, 820, True, False)]):
