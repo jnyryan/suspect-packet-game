@@ -2,6 +2,7 @@
 GEAR.kettle = GEAR.fridge; // a suspect that is not a thing on the ship
 MISSIONS.faults = {
   name: 'Two Faults',
+  line: 'Two things at once.',
   state: () => ({ off: { tv: 1, fridge: 1 }, c: { ...healthy(), culprit: ['tv', 'kettle'] } }),
   open() {
     show(`${head('Two at once')}<ul class="clues">${CONTROLS}</ul>${START('Start')}`, { play: 1 });

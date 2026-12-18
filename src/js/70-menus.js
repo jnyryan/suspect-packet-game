@@ -51,19 +51,19 @@ function title() {
   base();
   startPage();
 }
-/* Back to base, from a mission or from Explore: the ship page, on the mission just played unless it is cleared by now */
+/* Back to base, from a mission or from Explore: the ship page, on the mission just played, or on the next one if it was just won */
 function home() {
   const id = S?.mission,
-    m = MISSIONS[id];
+    won = S?.phase === 'won';
   base();
   if (me() === guest) return startPage();
-  fleet.pick = m?.free
+  fleet.pick = MISSIONS[id]?.free
     ? nextUp(
         me(),
         planRows(),
         GROUPS.findIndex((x) => x[3] === touring),
       )?.id
-    : record(me(), id).plays
+    : won
       ? null
       : id;
   shipPage();
@@ -120,7 +120,7 @@ function whoPage(full) {
         (s, i) =>
           `<li><button class="save" data-slot="${i}"><canvas aria-hidden="true"></canvas><b>${esc(s.name)}</b><span>${doneOf(s, rows)} of ${LEVELS} done</span></button>${full ? `<button class="del" data-del="${i}" aria-label="Delete the game of ${esc(s.name)}">Delete</button>` : ''}</li>`,
       )
-      .join('')}</ul><div class="row">${btn('back', 'Back')}</div></div>`,
+      .join('')}</ul><div class="row">${btn('leave', 'Back')}</div></div>`,
   );
   saveFaces();
   panel.querySelectorAll('[data-slot]').forEach(
@@ -133,7 +133,7 @@ function whoPage(full) {
       }),
   );
   panel.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => dropPage(+b.dataset.del)));
-  $('#back').onclick = startPage;
+  $('#leave').onclick = startPage;
   keysFor('[data-slot]');
   choices('[data-slot], [data-del]');
 }
@@ -142,16 +142,16 @@ function dropPage(i) {
   const s = save.slots[i],
     n = doneOf(s);
   page(
-    `<div id="drop" class="sheet"><h2>Delete the game of ${esc(s.name)}?</h2><div class="who3" data-slot="${i}"><canvas aria-hidden="true"></canvas><p>${esc(s.name)} has done ${n} of ${LEVELS} missions.<br><b>This cannot be undone.</b></p></div><div class="row">${btn('no', 'Keep it', 1)}<button id="yes" class="bad">Delete it</button></div></div>`,
+    `<div id="dropping" class="sheet"><h2>Delete the game of ${esc(s.name)}?</h2><div class="who3" data-slot="${i}"><canvas aria-hidden="true"></canvas><p>${esc(s.name)} has done ${n} of ${LEVELS} missions.<br><b>This cannot be undone.</b></p></div><div class="row">${btn('keep', 'Keep it', 1)}<button id="bin" class="bad">Delete it</button></div></div>`,
   );
   saveFaces();
-  $('#no').onclick = () => whoPage(true);
-  $('#yes').onclick = () => {
+  $('#keep').onclick = () => whoPage(true);
+  $('#bin').onclick = () => {
     dropSave(i);
     sfx.tap();
     newPage();
   };
-  keysFor('#no');
+  keysFor('#keep');
 }
 /* ---- New game: a name, Recruit or Operator, and Start. It always makes another save ---- */
 function newPage() {
@@ -163,7 +163,7 @@ function newPage() {
       ['operator', 'Operator', 'More detail and less help.'],
     ]
       .map(([k, a, b]) => `<button data-m="${k}" aria-pressed="${k === m}"><b>${a}</b><span>${b}</span></button>`)
-      .join('')}</div><div class="row">${btn('back', 'Back')}${btn('go', 'Start', 1)}</div></div>`,
+      .join('')}</div><div class="row">${btn('leave', 'Back')}${btn('begin', 'Start', 1)}</div></div>`,
   );
   const modes = panel.querySelectorAll('[data-m]');
   modes.forEach(
@@ -175,23 +175,23 @@ function newPage() {
       }),
   );
   let made = false;
-  $('#go').onclick = () => {
+  $('#begin').onclick = () => {
     if (made) return;
     made = true;
     addSave($('#nm').value.trim() || newName(), m);
     fleet.pick = null;
     shipPage();
   };
-  $('#nm').onkeydown = (e) => e.key === 'Enter' && $('#go').click();
-  $('#back').onclick = startPage;
-  keysFor('#go');
+  $('#nm').onkeydown = (e) => e.key === 'Enter' && $('#begin').click();
+  $('#leave').onclick = startPage;
+  keysFor('#begin');
 }
 /* ---- Explore from the start page: pick a ship ---- */
 function tourPage() {
   page(
     `<div id="tours" class="sheet"><h2>Explore</h2><p>Pick a ship and walk round it. Nothing is broken.</p><div class="tours">${GROUPS.map(
       ([name, , , k]) => `<button data-tour="${k}"><canvas aria-hidden="true"></canvas><b>${name}</b></button>`,
-    ).join('')}</div><div class="row">${btn('back', 'Back')}</div></div>`,
+    ).join('')}</div><div class="row">${btn('leave', 'Back')}</div></div>`,
   );
   panel.querySelectorAll('[data-tour] canvas').forEach((cv, i) =>
     icon(cv, (g, w, h) => {
@@ -202,7 +202,7 @@ function tourPage() {
     }),
   );
   panel.querySelectorAll('[data-tour]').forEach((b) => (b.onclick = () => tour(b.dataset.tour)));
-  $('#back').onclick = startPage;
+  $('#leave').onclick = startPage;
   keysFor('[data-tour]');
   choices('[data-tour]');
 }
@@ -223,7 +223,7 @@ function shipPage() {
     known = [...new Set(rows.filter((r) => cleared(p, r)).flatMap((r) => r.words))];
   fleet.pick = sel.id;
   page(
-    `<div id="fleet"><header class="fbar"><button id="back">Back</button><button id="who" aria-label="${esc(p.name)}: change name or look"><canvas aria-hidden="true"></canvas><b>${esc(p.name)}</b></button><span class="cnt">${doneOf(p, rows)} of ${LEVELS} done</span><span class="gap"></span><button id="words">My words</button><button id="mode" aria-label="${pro() ? 'Operator' : 'Recruit'}. Press to change">${pro() ? 'Operator' : 'Recruit'} <span aria-hidden="true">⇄</span></button></header>` +
+    `<div id="fleet"><header class="fbar"><button id="leave">Back</button><button id="who" aria-label="${esc(p.name)}: change name or look"><canvas aria-hidden="true"></canvas><b>${esc(p.name)}</b></button><span class="cnt">${doneOf(p, rows)} of ${LEVELS} done</span><span class="gap"></span><button id="words">My words</button><button id="mode" aria-label="${pro() ? 'Operator' : 'Recruit'}. Press to change">${pro() ? 'Operator' : 'Recruit'} <span aria-hidden="true">⇄</span></button></header>` +
       `<div class="sky"><canvas class="scene" aria-hidden="true"></canvas><div class="ships">${GROUPS.map(
         ([name], i) => {
           const list = rows.filter((r) => r.g === i && r.n);
@@ -307,7 +307,7 @@ function shipPage() {
       }
     };
   });
-  $('#back').onclick = startPage;
+  $('#leave').onclick = startPage;
   $('#who').onclick = lookPage;
   $('#mode').onclick = () => {
     p.mode = pro() ? 'recruit' : 'operator';

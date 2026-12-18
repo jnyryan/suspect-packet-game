@@ -41,6 +41,41 @@
     },
     state: () => ({ where: touring, ...SHIPS[touring].at }),
     mark: () => false,
+    /* the shuttle's things and the cargo ship's autopilot belong to the missions that are about them. Here they just say what they are */
+    use(id) {
+      const lamp = (on) =>
+        `<i class="lamp${on ? ' on' : ''}" role="img" aria-label="Link light ${on ? 'on' : 'off'}"></i>`;
+      if (S.where === 'shuttle') {
+        const said = {
+          hatch: 'That door goes outside. We are staying in here.',
+          pilot: 'The pilot computer. It flies us, and messages from far away arrive on it.',
+          cargo: 'The cargo computer. It knows what we are carrying.',
+          desk: 'Your table. Your laptop goes here when there is a job on.',
+        }[id];
+        if (said) talk('spool', said);
+        else if (id === 'box') {
+          const { lit } = boxLinks();
+          show(
+            `${head('The box')}<dl class="facts"><dt>LAN</dt><dd>${['pilot', 'cargo', 'laptop'].map((k) => lamp(lit[k])).join('')}</dd><dt>WAN</dt><dd>${lamp(lit.line)}</dd></dl><p class="tip">${both(
+              'One box joins everything on board, and joins the shuttle to the outside too.',
+              'One box does every job: the LAN sockets for the shuttle’s own computers, and one WAN socket for the line from outside.',
+            )}</p>${OK()}`,
+          );
+          gearPic('box', 0.62, 58);
+          $('#ok').onclick = shut;
+        } else return false;
+        return true;
+      }
+      if (S.where === 'cargo' && id === 'autopilot') {
+        show(
+          `${head('Autopilot')}<dl class="facts"><dt>Status</dt><dd>Ready</dd></dl><p class="tip">${both('It flies the ship when nobody is at the helm.', 'It flies the ship when nobody is at the helm. Nothing is wrong with it today.')}</p>${OK()}`,
+        );
+        gearPic('autopilot', 0.8, 48);
+        $('#ok').onclick = shut;
+        return true;
+      }
+      return false;
+    },
     open() {
       show(
         `${head(this.name)}<p>Nothing is broken and nobody is in a hurry. Go anywhere and try everything.</p><ul class="clues">${CONTROLS}${S.where === 'ship' ? '<li><b>Follow a cable:</b> stand next to a device and its cable lights up. A little wave sign means it is on the Wi-Fi.</li>' : ''}</ul>${OK('Look round')}`,

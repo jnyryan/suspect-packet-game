@@ -210,5 +210,5 @@ function win() {
     }
     begin(next || S.mission);
   };
-  $('#home').onclick = title;
+  $('#home').onclick = home;
 }

@@ -1036,7 +1036,7 @@ h1 {
   position: relative;
   text-align: center;
   font:
-    700 clamp(42px, 9vw, 92px) / 0.95 'Chakra Petch',
+    700 clamp(34px, min(9vw, 11vh), 92px) / 0.95 'Chakra Petch',
     sans-serif;
   text-shadow: 0 5px 0 #0c1210;
 }
@@ -1082,7 +1082,18 @@ h1 {
     sans-serif;
   opacity: 0.85;
 }
-@media (max-width: 700px) {
+@media (max-height: 520px) and (min-width: 560px) {
+  #start .acts button,
+  #start .acts .go {
+    min-width: 170px;
+    min-height: 60px;
+    font-size: 22px;
+  }
+  #start small {
+    font-size: 15px;
+  }
+}
+@media (max-width: 700px) and (min-height: 521px) {
   #start .acts {
     flex-direction: column;
     width: min(100%, 360px);
@@ -1550,4 +1561,47 @@ button.bad {
 }
 .lines .odd {
   border-color: #ff4f8b;
+}
+/* a phone on its side: the ship page has to fit in very little height */
+@media (max-height: 460px) {
+  .fbar {
+    padding: 6px 12px;
+  }
+  .fbar button,
+  #who {
+    min-height: 40px;
+    font-size: 17px;
+  }
+  #who canvas {
+    width: 32px;
+    height: 32px;
+  }
+  .sky {
+    min-height: 96px;
+  }
+  .dock {
+    gap: 6px;
+    padding: 8px 14px 10px;
+  }
+  .node {
+    width: 46px;
+    height: 46px;
+    min-height: 46px;
+    font-size: 20px;
+  }
+  .pick h2 {
+    font-size: 22px;
+  }
+  .pick p {
+    font-size: 16px;
+  }
+  .pick .acts button {
+    min-height: 48px;
+    font-size: 19px;
+  }
+  .pick .acts .go {
+    min-height: 56px;
+    min-width: 150px;
+    font-size: 26px;
+  }
 }

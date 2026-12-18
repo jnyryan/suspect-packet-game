@@ -124,7 +124,7 @@ function hangar(g, w, h, p, feet, top) {
   g.fillRect(0, feet - 60 * s, w, h);
   P(g, `M0 ${feet - 60 * s}H${w}`, null, 7);
   P(g, `M0 ${feet + 14 * s}H${w}`, null, 3, '#0003');
-  const cs = Math.min(1.3, Math.max(s, w / 820)), // the squad, as big as fits across the screen
+  const cs = Math.min(1.3, Math.max(s, w / 820), Math.max(0.3, (feet - top) / 190)), // the squad, as big as fits
     gap = Math.min(cs, (w / 2 - 52 * cs) / 510);
   for (const [k, dx] of [
     ['juno', -510],

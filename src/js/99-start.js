@@ -10,7 +10,10 @@ function start(d) {
     cam.y = S.y;
     pet = { x: S.x, y: S.y - 96 };
     enter();
-  } else title();
+  } else {
+    title();
+    tapped = sprang = -Infinity; // nobody has tapped anything yet
+  }
   requestAnimationFrame(frame);
 }
 try {
@@ -37,6 +40,9 @@ window.suspectPacket = {
   },
   get view() {
     return here.view; // set while the whole place fits on the screen, and the camera stays still
+  },
+  get aboard() {
+    return Object.keys(here.things || {}); // the things of the place the player is in, if it is not the big ship
   },
   things: STUFF,
   tall: TALL, // how far up a tap still picks each thing

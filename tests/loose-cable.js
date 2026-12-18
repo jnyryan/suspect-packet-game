@@ -1,6 +1,7 @@
 /* A tiny mission for the checks only. tests/run.py adds it to a copy of the game, so it never ships. */
 MISSIONS.loose = {
   name: 'Loose Cable',
+  line: 'Something on the ship is unplugged.',
   state: () => ({ x: 1274, y: 1395, off: { fridge: 1 } }),
   open() {
     show(`${head('Welcome')}<ul class="clues">${CONTROLS}</ul>${OK('Start')}`, { play: 1 });

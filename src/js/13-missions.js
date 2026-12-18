@@ -43,7 +43,7 @@ const PLAN = {
   },
   14: {
     name: 'Full Bars, No Internet',
-    line: 'Full bars, but nothing loads.',
+    line: 'Everything looks fine, but nothing loads.',
     words: [],
   },
   15: { name: 'Lights Out', line: 'Everything at once.', words: [] },
