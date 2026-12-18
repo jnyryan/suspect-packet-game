@@ -189,6 +189,39 @@
     };
   }
 
+  /* the noise on the map, from din(), the same figures lost() uses. A wash shows how loud. Stripes show it is noise
+     even without the colour. din() over 45 is where messages start to go missing, so those stripes pack together.
+     The gap and the line are in screen pixels: on a phone the ship is drawn very small, and a hatch in ship sizes would vanish */
+  const noiseShade = (g, cells, s) => {
+    for (const [x, y, n] of cells)
+      R(g, x - 15, y - 15, 30, 30, 0, `rgba(255,122,92,${(0.28 + (Math.min(n, 100) / 100) * 0.4).toFixed(3)})`, 0);
+    const stripes = (least, gapPx) => {
+      g.save();
+      g.beginPath();
+      let any = false;
+      for (const [x, y, n] of cells) {
+        if (n < least) continue;
+        any = true;
+        g.rect(x - 15, y - 15, 30, 30);
+      }
+      if (!any) return g.restore();
+      g.clip();
+      g.strokeStyle = '#1a1405';
+      g.lineWidth = 2.4 / s;
+      g.globalAlpha = 0.8;
+      g.beginPath();
+      const gap = gapPx / s;
+      for (let i = -2000; i < 3600; i += gap) {
+        g.moveTo(i, -200);
+        g.lineTo(i + 2000, 1800);
+      }
+      g.stroke();
+      g.restore();
+    };
+    stripes(8, 11);
+    stripes(45, 5.5);
+  };
+
   /* ---- where to put the access point: four spots, and a picture of where the signal and the noise reach ---- */
   function place() {
     let pick_ = null;
@@ -207,15 +240,18 @@
             ? P(g, 'M' + q.poly.map(([x, y]) => `${x} ${y}`).join('L') + 'Z', '#33403a', 8, '#5b6962')
             : R(g, q.x, q.y, q.w, q.h, 10, '#33403a', 8, '#5b6962');
         }
-        if (pick_) {
-          for (let y = 70; y < 1490; y += 30)
-            for (let x = 70; x < 1540; x += 30) {
-              if (!WALK.some((r) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3])) continue;
+        const noise = [];
+        for (let y = 70; y < 1490; y += 30)
+          for (let x = 70; x < 1540; x += 30) {
+            if (!WALK.some((r) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3])) continue;
+            if (pick_) {
               const v = heard(pick_, x, y);
               if (v > 8) R(g, x - 15, y - 15, 30, 30, 0, `rgba(111,227,255,${(Math.min(v, 100) / 100) * 0.55})`, 0);
             }
-          for (const r of [60, 120, 180]) C(g, ...BUZZ, r, null, 6, '#ff7a5c88');
-        }
+            const n = din(x, y);
+            if (n > 8) noise.push([x, y, n]);
+          }
+        if (noise.length) noiseShade(g, noise, s);
         for (let i = 0; i < 5; i++) C(g, BOTS_AT[0] + BOTS[i], BOTS_AT[1] - 30, 18, '#f5a92f', 4);
         T(g, 'Killbots', BOTS_AT[0], BOTS_AT[1] - 80, 40, '#f5a92f');
         R(g, BUZZ[0] - 30, BUZZ[1] - 50, 60, 44, 6, '#ff7a5c', 5);
@@ -255,7 +291,7 @@
         `<h2 style="padding-right:54px">Where should the access point go?</h2><p class="tip">${both(
           `You cannot move the ${noisy()}. Move the access point instead. Pick a spot.`,
           `The ${noisy()} stays. The access point can go anywhere its cable reaches. Pick a spot and look at what it reaches.`,
-        )}</p><div class="placing"><canvas id="map" class="scene" role="img" aria-label="Map of the ship, with the four spots"></canvas><div><div class="picks spots">${Object.entries(
+        )}</p><div class="placing"><div><canvas id="map" class="scene" role="img" aria-label="Map of the ship. The fill is the signal. The stripes are the noise. Where the stripes pack together, it drowns the signal."></canvas><p class="mapkey"><span><i class="sig" aria-hidden="true"></i> Signal</span><span><i class="din" aria-hidden="true"></i> Noise</span></p><p class="tip">Where the stripes pack together, it drowns the signal.</p></div><div><div class="picks spots">${Object.entries(
           SPOTS,
         )
           .map(([k, p], i) => `<button data-spot="${k}" aria-pressed="${k === pick_}">${i + 1}. ${p.name}</button>`)

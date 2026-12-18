@@ -594,6 +594,35 @@ h1 {
   display: grid;
   gap: 10px;
 }
+.placing .scene {
+  height: min(220px, 36vh);
+}
+.placing .mapkey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+.placing .mapkey span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+.placing .mapkey i {
+  width: 22px;
+  height: 14px;
+  border-radius: 3px;
+  flex: none;
+}
+.placing .mapkey .sig {
+  background: rgba(111, 227, 255, 0.55);
+}
+.placing .mapkey .din {
+  background: repeating-linear-gradient(-45deg, #1a1405 0 2px, transparent 2px 5px), rgba(255, 122, 92, 0.62);
+}
 @media (min-width: 700px) {
   .placing {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
