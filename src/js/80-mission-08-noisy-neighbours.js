@@ -255,13 +255,13 @@
         `<h2 style="padding-right:54px">Where should the access point go?</h2><p class="tip">${both(
           `You cannot move the ${noisy()}. Move the access point instead. Pick a spot.`,
           `The ${noisy()} stays. The access point can go anywhere its cable reaches. Pick a spot and look at what it reaches.`,
-        )}</p><canvas id="map" class="scene" role="img" aria-label="Map of the ship, with the four spots"></canvas><div class="picks spots">${Object.entries(
+        )}</p><div class="placing"><canvas id="map" class="scene" role="img" aria-label="Map of the ship, with the four spots"></canvas><div><div class="picks spots">${Object.entries(
           SPOTS,
         )
           .map(([k, p], i) => `<button data-spot="${k}" aria-pressed="${k === pick_}">${i + 1}. ${p.name}</button>`)
           .join(
             '',
-          )}</div><div id="rep" aria-live="polite">${pick_ ? report(pick_) : ''}</div><div class="row">${btn('put', 'Put it here', 1)}${READ()}</div>`,
+          )}</div><div id="rep" aria-live="polite">${pick_ ? report(pick_) : ''}</div></div></div><div class="row">${btn('put', 'Put it here', 1)}${READ()}</div>`,
         { wide: 1, close: false },
       );
       map();

@@ -88,14 +88,14 @@
     const draw = () =>
       icon($('#why'), (g, w, h) => {
         const s = Math.min(w / 460, h / 230);
-        g.translate(w / 2, h / 2 + 8 * s);
+        g.translate(w / 2, h / 2 + (stage === 2 ? 26 : 20) * s);
         g.scale(s, s);
         const box = (x, y, bw, label, socks, hue = '#37433e') => {
-          R(g, x - bw / 2, y - 44, bw, 64, 8, hue);
-          T(g, label, x, y - 28, 17, hue === '#37433e' ? '#eef2e6' : '#1a1405');
+          R(g, x - bw / 2, y - 64, bw, 84, 8, hue);
+          T(g, label, x, y - 47, 17, hue === '#37433e' ? '#eef2e6' : '#1a1405');
           socks.forEach(([sx, tag, c]) => {
             R(g, x + sx - 11, y - 12, 22, 20, 2, '#1a1f1d', 2.5);
-            if (tag) T(g, tag, x + sx, y + 30, 12, c);
+            if (tag) T(g, tag, x + sx, y - 23, 12, c); // over the socket, where no cable goes
           });
         };
         if (stage < 2) {
@@ -113,13 +113,13 @@
             ].map(([x, l, c]) => [x, l, c || '#f5a92f']),
           );
           R(g, 59, -12, 22, 20, 2, '#1a1f1d', 2.5);
-          P(g, 'M70 -12V-90', null, 6, '#5cc8f2'); // to the modem
+          P(g, 'M70 8V70', null, 6, '#5cc8f2'); // to the modem
           for (let i = 0; i < 3; i++) {
             const hue = TINT[ARMFUL[i]];
             if (i < n) {
               P(g, `M${xs[i]} 0V${50 + i * 8}`, null, 9);
               P(g, `M${xs[i]} 0V${50 + i * 8}`, null, 5, hue);
-              C(g, xs[i], -18, 3.5, '#8dffab', 1.5);
+              C(g, xs[i] + 15, -2, 3, '#8dffab', 1.5);
             }
           }
           for (let i = n; i < ARMFUL.length; i++) {
@@ -143,8 +143,8 @@
               [40, 'WAN', '#5cc8f2'],
             ].map(([x, l, c]) => [x, l, c || '#f5a92f']),
           );
-          P(g, 'M-80 -48V44', null, 9);
-          P(g, 'M-80 -48V44', null, 5, '#f5a92f');
+          P(g, 'M-80 -50V48', null, 9);
+          P(g, 'M-80 -50V48', null, 5, '#f5a92f');
           const socks = [-150, -110, -70, -30, 10, 50, 90, 130];
           box(
             -10,
@@ -161,9 +161,9 @@
               P(g, `M${x - 10} 60V112`, null, 9);
               P(g, `M${x - 10} 60V112`, null, 5, TINT[k]);
             }
-            C(g, x - 10, 42, 3.5, '#8dffab', 1.5);
+            C(g, x + 5, 58, 3, '#8dffab', 1.5);
           });
-          C(g, -80, 42, 3.5, '#8dffab', 1.5);
+          C(g, -65, 58, 3, '#8dffab', 1.5);
         }
       });
     const paint = () => {
@@ -401,7 +401,7 @@
       `${head('You had one all along')}<p class="tip">“${both(
         'This box from the shuttle has a modem, a router and the Wi-Fi inside. See the sockets marked LAN? Behind them is a little <b>switch</b>.',
         'Inside the shuttle’s box: a modem, a router and the radio for the Wi-Fi, in one case. The row of LAN sockets is a small <b>switch</b>, built in. That is how two computers on the shuttle could swap messages. The Star Cruiser needs a bigger one, so it has a box of its own.',
-      )}”</p><canvas id="open" class="scene"></canvas><div class="row">${btn('ok', 'Got it<kbd>E</kbd>', 1)}${READ()}</div>`,
+      )}”</p><canvas id="open" class="scene" style="height:min(220px,28vh)" role="img" aria-label="The box from the shuttle, open at the back: a modem, a router, the Wi-Fi radio, and a switch behind the LAN sockets"></canvas><div class="row">${btn('ok', 'Got it<kbd>E</kbd>', 1)}${READ()}</div>`,
       { wide: 1, close: false },
     );
     botIcon($('#pic'), 'spool');

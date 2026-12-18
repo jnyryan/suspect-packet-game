@@ -584,9 +584,24 @@ h1 {
   font-size: 17px;
   padding: 8px 12px;
 }
-.picks.spots [aria-pressed='true'] {
+.picks.spots button[aria-pressed='true'] {
   border-color: #6fe3ff;
   background: #123a44;
+  color: #eafcff;
+}
+/* the map beside the four spots, or over them on a narrow screen */
+.placing {
+  display: grid;
+  gap: 10px;
+}
+@media (min-width: 700px) {
+  .placing {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: start;
+  }
+  .placing .scene {
+    height: min(330px, 42vh);
+  }
 }
 /* ten messages, each with a tick or a cross, so nobody has to go by colour */
 .tens {
