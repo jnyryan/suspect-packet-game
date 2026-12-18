@@ -16,7 +16,6 @@
           beacon: [CX + 1370, 640],
           spool: [CX + 1250, 610],
           crumb: [CX + 900, 560],
-          ledger: [CX + 700, 590],
         },
       },
       ship: { name: 'the Star Cruiser', at: {}, host: 'juno' },
@@ -103,7 +102,6 @@
                 'A separate modem and router on this ship. Follow each cable from the router to its device.',
               ),
               crumb: 'Nothing is broken and it was not me. Both of those are true today.',
-              ledger: 'Five killbots, four crates, one of you. All counted.',
             }
           : {
               juno: 'No orders today. Have a look round. The bridge is at the front, and the cargo bay is downstairs.',
