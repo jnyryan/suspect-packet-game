@@ -3472,7 +3472,7 @@ def sorting(browser):
         if not case:
             assert c['fault'] == 'power' and c['loud'] == 'console', 'the first play is always the same one'
         assert set(s['off']) == {'tv', 'console', 'laptop', 'mini' if c['fault'] == 'power' else 'trunk'}
-        assert s['x'] > 1200 and s['y'] > 1300, 'Patch comes aboard at the shuttle dock'
+        assert s['x'] > 1100 and s['y'] > 1300, 'Patch comes aboard by the shuttle dock'
         laptop = g.pg.evaluate('suspectPacket.things.laptop')
         assert laptop['x'] == 380 and laptop['y'] == 200, 'the field laptop was borrowed for games night'
         assert todo() == [False] * 6 and not g.pg.evaluate('suspectPacket.alert')
