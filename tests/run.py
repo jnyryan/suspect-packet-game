@@ -1154,7 +1154,11 @@ def orders(browser):
         assert g.state()['tags']['wan'] == 1
         g.close()
         assert g.state()['tags']['wan'] == 2, 'WAN goes up beside Earth once the panel is shut'
-        assert areas(g) == ['lan', 'wan']
+        assert areas(g) == ['lan', 'wan', 'gate']
+        g.press('.area[data-area=gate]')
+        g.wait(300)
+        assert 'joins the LAN on board' in g.text('.areanote:not([hidden])') and 'Modem' not in g.text('.areanote:not([hidden])'), 'no modem or router yet'
+        g.press('.area[data-area=gate]')
         inside(g, 'spool', touch)
         g.press('#q')
         assert 'LAN means Local Area Network. That is the small one, on board. WAN means Wide Area Network. That is the big one, outside.' in g.text()
@@ -3241,12 +3245,12 @@ def areas(g):
 
 
 def area_help(g, touch):
-    """The ? on LAN and on WAN opens it out by tap, click or keys, closes again, and never walks Patch or presses what is near."""
+    """The ? on LAN, on WAN and on the gateway opens it out by tap, click or keys, closes again, and never walks Patch or presses what is near."""
     kb, notes = g.pg.keyboard, g.pg.locator('.areanote:visible')
-    assert areas(g) == ['lan', 'wan']
+    assert areas(g) == ['lan', 'wan', 'gate']
     stood = lambda: (g.state()['x'], g.state()['y'])
     start = stood()
-    for k, long in [('lan', 'Local Area Network'), ('wan', 'Wide Area Network')]:
+    for k, long in [('lan', 'Local Area Network'), ('wan', 'Wide Area Network'), ('gate', 'Modem: connects to the WAN')]:
         g.press(f'.area[data-area={k}]')
         g.wait(300)
         assert long in notes.inner_text() and notes.count() == 1, k
