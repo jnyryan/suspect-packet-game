@@ -23,8 +23,8 @@ const PLAN = {
   },
   8: {
     name: 'Noisy Neighbours',
-    learn: 'Other things in the room can drown out radio.',
-    words: ['interference'],
+    learn: 'Other things in the room can drown out radio. And a box whose only job is the radio.',
+    words: ['interference', 'access point'],
   },
   9: {
     name: 'House Numbers',
@@ -59,9 +59,12 @@ const TAUGHT = {
   tv: 3, // plain things on the big ship, but the shuttle's missions are about one laptop
   console: 3,
   fridge: 3,
-  router: 4,
+  router: 4, // on the big ship. Its panel says more than mission 3 does
   modem: 4,
-  ap: 4, // moves to mission 8 once the cargo ship is built
+  crouter: 3, // the cargo ship's router and modem
+  cmodem: 3,
+  autopilot: 6, // the word itself is fine before that, but the label waits until the autopilot matters
+  ap: 8, // the access point: the cargo ship's Wi-Fi comes from its router
   table: 5, // where debriefs happen
   hardware: 5,
   swap: 5,

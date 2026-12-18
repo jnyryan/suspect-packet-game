@@ -26,7 +26,14 @@ window.suspectPacket = {
   get hint() {
     return hint;
   },
+  get near() {
+    return near;
+  },
+  get view() {
+    return here.view; // set while the whole place fits on the screen, and the camera stays still
+  },
   things: STUFF,
+  tall: TALL, // how far up a tap still picks each thing
   toScreen,
 };
 if (window.claude?.hot?.ready) window.claude.hot.ready(start);

@@ -170,7 +170,7 @@ function use(id) {
   }
   if (id === 'breaker') return;
   S.seen[id === 'table' ? 'juno' : id] = 1; // Juno does the talking at the ops table
-  if (mission().use?.(id)) {
+  if (mission().use?.(id) || here.use?.(id)) {
     list();
     return;
   }
@@ -221,11 +221,18 @@ function use(id) {
     $('#ok').onclick = shut;
   } else if (id === 'scanner') term();
   else if (id === 'plates') swInfo('<p>Every packet is going to the right place.</p>');
-  else if (ready() && (id === 'table' || id === 'juno')) debrief();
+  else if (ready() && (id === 'table' || id === judge())) debrief();
   else if (id === 'table' && mission().debrief)
     talk(
       'juno',
       'We debrief when we have evidence, not before.',
+      `Still to do: ${mission().debrief.need().join(', and ')}.`,
+    );
+  else if (mission().judge && id === judge() && mission().debrief)
+    // somebody else hears the proof, in a mission that says so
+    talk(
+      id,
+      mission().crew?.()[id] || 'Bring me the evidence, not before.',
       `Still to do: ${mission().debrief.need().join(', and ')}.`,
     );
   else {

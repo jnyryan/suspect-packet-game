@@ -64,9 +64,9 @@ Every mission except Stolen Address changes its number, its ship, or both. **The
 | --- | --- | --- | --- | --- | --- |
 | 1 | 1 | First Hello (was Welcome Aboard) | `welcome` | Shuttle (was Star Cruiser) | Built on the shuttle |
 | | 2 | Come In, Earth | `orders` | Shuttle | Built |
-| 2 | 3 | Two Boxes | `boxes` | Cargo ship (was shuttle) | Built, numbered 3. Still on the old shuttle with two boxes |
-| 3 | 4 | No Strings | `strings` | Cargo ship (was Star Cruiser) | Built, numbered 4. Still on the Star Cruiser |
-| 4 | 5 | Plug It In | `plug` | Cargo ship (was Star Cruiser) | Built, numbered 5. Still on the Star Cruiser |
+| 2 | 3 | Two Boxes | `boxes` | Cargo ship (was shuttle) | Built on the cargo ship |
+| 3 | 4 | No Strings | `strings` | Cargo ship (was Star Cruiser) | Built on the cargo ship |
+| 4 | 5 | Plug It In | `plug` | Cargo ship (was Star Cruiser) | Built on the cargo ship |
 | | 6 | Autopilot Offline | `autopilot` | Cargo ship | New |
 | 5 | 7 | The Sorting Room | Chosen when it is built | Star Cruiser | Not built |
 | 6 | 8 | Noisy Neighbours | Chosen when it is built | Star Cruiser | Not built |
@@ -94,7 +94,7 @@ Each step is built on its own branch, gets its own pull request, and leaves a ga
 | --- | --- | --- |
 | 1 | **The plan.** This document and the GitHub issues | You can build step 2 from it without asking what was meant |
 | 2 | **The shuttle.** One combined box, missions 1 and 2, and the new numbers everywhere | Both missions play, and every old mission still does. **Built** |
-| 3 | **The cargo ship.** The ship itself, and missions 3 to 5 moved to it | Missions 1 to 5 play in order, on two ships |
+| 3 | **The cargo ship.** The ship itself, and missions 3 to 5 moved to it | Missions 1 to 5 play in order, on two ships. **Built** |
 | 4 | **Autopilot Offline.** Mission 6 | Patch can fly the killbots to the Star Cruiser |
 | 5 | **The new menus.** Start page, New game, ship page, up to four saves | A child can start, stop and come back, and no old save is lost |
 | 6 | **The Star Cruiser missions.** 7 to 10, then 12 to 15 | All 15 missions play |
@@ -106,17 +106,16 @@ What each step has to watch for:
 - Change all the numbers in one go: `level` on the built missions, `TAUGHT`, `PLAN` and `GROUPS` in `13-missions.js`, the limits in `helpful()` and `helpLine()`, “of 13” in the menus, the mission file names, the text that names a level, and the word checks in `tests/run.py`. Half old and half new would let a word appear too early.
 - `PLAN` keeps an entry for every mission that is not built, now including Autopilot Offline (6). `GROUPS` becomes the three ships.
 - `TAUGHT.sides` covered both LAN and WAN. It is split in two now: `lan` from mission 1, `wan` from mission 2.
-- Two Boxes still needs the old shuttle with its two boxes until step 3 moves it. That room is the place `twoBoxes` until then. Remove it in step 3.
-- No Strings and Plug It In stay on the big ship for now, as missions 4 and 5. They still call the access point by name, so leave that word at mission 4 until step 3.
+- Two Boxes kept the old shuttle with its two boxes until step 3 moved it, and step 3 removed that room.
 - Change Vega's answer about LAN and WAN. See [The words](#every-networking-word-and-where-it-is-taught).
 - Rename the patches on the win card to badges, in the words on the screen and in the code.
 - The old title screen stays. It only has to cope with 15 missions.
 
-**Step 3, the cargo ship**
+**Step 3, the cargo ship** (built)
 
-- Build the ship first, as a place of its own, then move the missions one at a time.
-- Once No Strings and Plug It In have left, nothing before mission 7 happens on the Star Cruiser. Call the big ship the Star Cruiser everywhere, including `game.json` and the description in `page.html`.
-- Move the word “access point” to mission 8.
+- The ship was built first, as a place of its own, then the missions were moved one at a time.
+- Nothing before mission 7 happens on the Star Cruiser now, and `game.json` and the description in `page.html` call it that.
+- The word “access point” is taught in mission 8.
 
 **Step 4, Autopilot Offline**
 
@@ -203,7 +202,7 @@ The crew are robots. None of them is ever the culprit.
 - Vega lives on the Star Cruiser only. On the two small ships, Spool and Pip explain the words.
 - A mission can move somebody for its own story, as `places` does today.
 
-**In the code** all six robots and Vega are on the big ship, except in the shuttle's missions, where only Spool is with the player. `STUFF` gives their places on the big ship. Those stay as they are.
+**In the code** `STUFF` gives everybody's places on the Star Cruiser. A place says who is on board (`crew` in `PLACES`): only Spool on the shuttle, and Beacon, Spool, Crumb and Ledger on the cargo ship, where each mission's `places` says where they stand.
 
 ## The three ships
 
@@ -221,8 +220,6 @@ Agreed as design 7, and built. It is the room the old shuttle had, with one box 
 | Cockpit window | At the right |
 | Dish on the roof, and Earth outside | Top right |
 
-The old shuttle with two boxes is still in the game as the place `twoBoxes`, for Two Boxes, until step 3.
-
 - **The box** is white, with two aerials, like one at home. It has four sockets under the word LAN and one under the word WAN, with a line between them. Each socket has its own link light. Inside are a modem, a router and the Wi-Fi, but nobody says so until mission 3 (and mission 4 for the Wi-Fi). In 1 and 2 it is called “the box”.
 - **Which socket is whose.** LAN 1 is the pilot computer, LAN 4 is the cargo computer, and LAN 2 and 3 are free. The laptop's table is straight below the two free ones, so its cable can go into either and not cross another. The design picture has the two computers in LAN 2 and 3. Move them to 1 and 4.
 - **The line outside** goes from the WAN socket up through the roof to the dish. A dashed beam runs from the dish to Earth while the line is in.
@@ -231,7 +228,7 @@ The old shuttle with two boxes is still in the game as the place `twoBoxes`, for
 
 ### The cargo ship
 
-Agreed as design 8. It is all new. Three rooms in a line, so you walk straight through: airlock, cargo bay, cockpit.
+Agreed as design 8, and built (`36-cargo-ship.js`). Three rooms in a line, so you walk straight through: airlock, cargo bay, cockpit.
 
 | Room | What is in it |
 | --- | --- |
@@ -271,13 +268,14 @@ Agreed as design 8. It is all new. Three rooms in a line, so you walk straight t
 | Crew | Beacon (1370, 640), Spool (1240, 600), Crumb (900, 560), Ledger (690, 560) |
 | Test bench, mission 5 only | (940, 440) |
 
-**For whoever draws it**
+**As built**
 
-- Make it a place in `PLACES` with its own floor, its own things and a canvas of its own, as the shuttle has. The big ship's canvas has no room left.
-- The four cables must nest inside each other and never cross. In the design picture the routes do, but the colours of sockets 2 and 3 on the router are the wrong way round. The helm is green and the autopilot is pink.
-- On a tablet or a laptop the whole ship fits on the screen, and the camera can stay still. On a phone it would be tiny, so let the camera follow the player there.
-- The engines only glow faintly until mission 6 is won. Then the flares grow.
-- The design picture puts Null's mask on the autopilot. The game must not: it would give the answer away.
+- It is the place `cargo` in `PLACES`, drawn on a canvas of its own. It sits on the same map as the other two, past the shuttle: every place in the table above is drawn at `CX` (3400) plus the place in the design picture.
+- The four cables nest inside each other and never cross. The helm's cable is green and the autopilot's pink, the other way round from the design picture.
+- When the whole ship fits on the screen at half size or more, the camera stays still. On a phone it follows the player.
+- The engines glow faintly. The flares only grow while `S.flying` is set, which is for mission 6.
+- There is no mask on the autopilot. Its screen is dark, and its label waits until mission 6.
+- Its things have ids of their own (`crouter`, `cmodem`, `autopilot`, `chelm`, `cchair`, `kbots`, `seal`), so that the Star Cruiser's own router, modem and helm are left as they are.
 
 ### The Star Cruiser
 
@@ -667,25 +665,11 @@ All four happen on the cargo ship, with the shuttle docked at the back. Beacon, 
 
 ## Mission 3: Two Boxes
 
-**State:** built on the shuttle, needs changing. **Id:** `boxes`. **Teaches:** modem, router. Also: change one thing, then test. **Length:** about 5 minutes. **Nothing is faulty.**
+**State:** built on the cargo ship. **Id:** `boxes`. **Teaches:** modem, router. Also: change one thing, then test. **Length:** about 5 minutes. **Nothing is faulty.**
 
 On the shuttle one box did everything. Here the same jobs are split between two. The player turns each one off and sees what stops.
 
 It works on the cargo ship because every cable ends at the router. Turn the router off and everything on board stops. On the Star Cruiser it would not work: the switch is a separate box there, so devices can still talk to each other with the router off.
-
-**What changes**
-
-| | Today | New |
-| --- | --- | --- |
-| Where | The shuttle, with a router and a modem on its wall | The cargo ship's cockpit |
-| Sending from | The pilot computer | The helm |
-| Sending to | The cargo computer, and Earth | The same. The cargo computer is in the next room |
-| On the router's sockets | “On board 1”, “On board 2” and “Outside” | LAN 1, 2 and 3, and WAN. The player knows both words now |
-| Third device | None | The autopilot, plugged into LAN 3 and dark. “Asleep. That is a job for another day.” |
-| Who is there | Spool only | Beacon opens the mission. Spool runs the test |
-| The word “internet” | Taught here | Taught in mission 2. Still used here |
-
-**Keep from today:** the five steps, the guess before each test, the chart that fills in, the three calls for help with their curtain, and nearly all the text. Where it says “pilot computer”, say “the helm”.
 
 **Opening panel** (Beacon's picture)
 
@@ -728,7 +712,7 @@ Every cell is written down from what the envelope really did. Nothing is filled 
 
 **Step 4. Router off.** The modem comes back on by itself, so only one thing has changed. Same question, same two tests. Nothing arrives: “Everything plugs into the router, and the router is off.” (Operator: “Look at the link lights. Everything on the LAN has lost its own.”)
 
-**Step 5. Three calls for help.** As today, at Spool, with a curtain across the back wall while Spool breaks something. Three big buttons: **Router**, **Modem**, **One device’s cable**.
+**Step 5. Three calls for help.** At Spool, with a curtain across the back wall while Spool breaks something. For call C the cargo computer's cable is pulled out, and hangs loose until the call is answered. Three big buttons: **Router**, **Modem**, **One device’s cable**.
 
 | Call | Recruit | Operator | Answer |
 | --- | --- | --- | --- |
@@ -736,7 +720,7 @@ Every cell is written down from what the envelope really did. Nothing is filled 
 | B | “Nothing works. Not Earth. Not each other.” | “Nothing gets through, on board or out. All our link lights are off.” | Router |
 | C | “I’m stuck! Everyone else is fine.” | “The cargo computer cannot reach anything. The helm can still reach Earth.” | One device’s cable |
 
-The replies to right and wrong picks stay as they are today, with “the helm” in place of “the pilot computer”.
+The replies to right and wrong picks say “the helm”. The autopilot is plugged into LAN 3 and dark: “Asleep. That is a job for another day.”
 
 **Crew lines**
 
@@ -758,22 +742,9 @@ The replies to right and wrong picks stay as they are today, with “the helm”
 
 ## Mission 4: No Strings
 
-**State:** built on the big ship, needs changing. **Id:** `strings`. **Teaches:** Wi-Fi, signal, Wi-Fi password, and that Wi-Fi is not the internet. **Length:** about 6 minutes. **What is faulty:** nothing is broken. One killbot is too far away.
+**State:** built on the cargo ship. **Id:** `strings`. **Teaches:** Wi-Fi, signal, Wi-Fi password, and that Wi-Fi is not the internet. **Length:** about 6 minutes. **What is faulty:** nothing is broken. One killbot is too far away.
 
 The killbots have no cables, because robots that roll about cannot have one. They listen by radio. Patch gets a tablet, joins the Wi-Fi, and finds out why the killbot at the far end is so hard to reach.
-
-**What changes**
-
-| | Today | New |
-| --- | --- | --- |
-| Where | The big ship: cargo bay to barracks | The cargo ship: cockpit to the far end of the bay |
-| Where Wi-Fi comes from | An access point on the cargo bay wall | The router's own aerials. “Access point” is not said. It moves to mission 8 |
-| Why you walk | To take the tablet to your desk | To call the roll. K-1, at the far end, is hard to reach |
-| Networks in the list | Patrol Ship, `not_null`, K3 karaoke | **Cargo Ship**, `not_null`, K3 karaoke |
-| On-board message | To your laptop, in the barracks with Crumb | To the cargo computer, with Crumb beside it |
-| Cable or Wi-Fi? | Wall screen, tablet, Pip | Helm, tablet, Pip |
-
-**Keep from today:** the tablet and its meter, the password panel (otter, rocket, jam), the waves, the guess before the plug is pulled, and the text about walls and distance.
 
 **Setting the scene**
 
@@ -800,9 +771,9 @@ The killbots have no cables, because robots that roll about cannot have one. The
 | 6 | Unplug the modem. Send two messages | Unplug the modem and test |
 | 7 | Plug the modem back in. Quick! | Plug the modem back in |
 
-**Step 1. The tablet.** As today: seen from all sides, it has no square socket. Operator: “It talks by radio, and the two aerials on the router listen.”
+**Step 1. The tablet.** Seen from all sides, it has no square socket. Operator: “It talks by radio, and the two aerials on the router listen.”
 
-**Step 2. Join the Wi-Fi.** Beside Beacon the list shows Cargo Ship (locked, 4 bars), `not_null` (no lock, 2 bars) and K3 karaoke (locked, 2 bars). Picking a wrong one gets the same answers as today. The name Cargo Ship is also printed on the front of the router, and Beacon points it out.
+**Step 2. Join the Wi-Fi.** Beside Beacon the list shows Cargo Ship (locked, 4 bars), `not_null` (no lock, 2 bars) and K3 karaoke (locked, 2 bars). Picking a wrong one says why not. The name Cargo Ship is also printed on the front of the router, and Beacon points it out.
 
 | | Recruit | Operator |
 | --- | --- | --- |
@@ -818,7 +789,7 @@ The killbots have no cables, because robots that roll about cannot have one. The
 | Bay, middle | 2 | “Two bars. It is getting quieter.” | “Two bars. One steel wall, and a longer walk.” |
 | Far end, beside K-1 | 1 | “One bar. Only just.” | “One bar. Messages still get through, but some have to be sent twice.” |
 
-At K-1 the signal check shows the readings side by side, as today: “The **signal** fades as you walk away. Walls make it worse.”
+At K-1 the signal check shows the last reading at each of the four places side by side: “The **signal** fades as you walk away. Walls make it worse.”
 
 **Step 4. Roll call.** New. The tablet has one button, “Call the roll”. One wave goes out from the router, and the killbots answer in turn: K-5, K-4, K-3 and K-2 straight away. K-1 does not. The tablet tries again by itself, and half an answer comes back: “...ere!” The player then chooses what would help. Nobody is marked wrong.
 
@@ -841,7 +812,7 @@ This is real state: K-1 moves, and its bars come from the same sum as the tablet
 | Pip | Wi-Fi ✓ | Pip: “Thank you. I like flying.” |
 | | Cable | Pip: “I got as far as the door. Then I ran out of cable.” |
 
-**Steps 6 and 7. The modem.** As today, with the modem in the cockpit. The question is “The modem is unplugged. Can your tablet still reach the cargo computer?” The message to the cargo computer goes by radio to the router, then by cable, and arrives. Crumb: “Got it! I have hardly touched it.” The one to Earth stops at the router.
+**Steps 6 and 7. The modem.** The modem is in the cockpit. The question is “The modem is unplugged. Can your tablet still reach the cargo computer?” The message to the cargo computer goes by radio to the router, then by cable, and arrives. Crumb: “Got it! I have hardly touched it.” The one to Earth stops at the router.
 
 | When both are sent | |
 | --- | --- |
@@ -869,31 +840,18 @@ Beacon: “Now plug it back in before Earth notices. Quick!” Plugging it in wi
 | Own up | At home, most chat apps go out to the internet and back, even to reach the next room. | Our signal fades in a straight line. Real Wi-Fi drops quickly at first, then slowly. Our messenger goes straight to the cargo computer. Most chat apps go out to the internet and back, so they would stop too. |
 | Field mission | With a parent, stand by your internet box and look at the Wi-Fi bars on a phone. Now walk to the furthest room. Where do they drop? What is in the way? | Same |
 
-**To build**
+**As built**
 
-- `signal()` works out the bars for the whole game, and today it is tied to the big ship: the access point, and a list of walls counted from its cargo bay. It needs a source and a list of walls for each place.
-- The cargo ship is much smaller than the Star Cruiser, so its radio has to fade faster. Its router has a small radio. To start with, try `100 − 0.09 × distance to the router − 17 × walls`, in the units of the design picture. With one wall between the cockpit and the bay, and two to the airlock, that gives about 50 beside K-5, 24 beside K-1 and nothing in the airlock. Four bars from 75, three from 50, two from 30, one from 8, as today. Check the four rows in the table above against the real map, and change the 0.09 if they do not fit.
-- The killbots are drawn as one group today. K-1 has to move.
+- `signal()` asks the place for its radio and its walls. On the cargo ship it is `100 − 0.09 × distance to the router − 17 × walls`, with no walls in the cockpit, one in the bay and two in the airlock. That gives four bars beside Beacon, three by the cockpit door, two in the middle of the bay, one beside K-1 and none in the airlock.
+- With no signal at all, in the airlock, a message from the tablet goes nowhere, and the tablet says so. It is not written down as a test.
+- A tap on the killbots during the walk takes the player all the way to K-1, then the signal check opens.
+- K-1 is drawn on its own, and `S.k1` says how far along the row it is.
 
 ## Mission 5: Plug It In
 
-**State:** built on the big ship, needs changing. **Id:** `plug`. **Teaches:** finding a fault by swapping one part at a time. **New words:** swap test, hardware. **Length:** about 6 minutes. **What is faulty:** a cable that looks perfect. A wire has snapped inside. Nobody broke it. Old cables do that.
+**State:** built on the cargo ship. **Id:** `plug`. **Teaches:** finding a fault by swapping one part at a time. **New words:** swap test, hardware. **Length:** about 6 minutes. **What is faulty:** a cable that looks perfect. A wire has snapped inside. Nobody broke it. Old cables do that.
 
 The first mystery: one clue proves it.
-
-**What changes**
-
-| | Today | New |
-| --- | --- | --- |
-| Where | The big ship: mess, server bay, ops deck | The cargo ship: bay and cockpit |
-| What is cut off, first time | The smart fridge. Who ate the last yoghurt? | The cargo computer. Nobody can see what is in the crates |
-| The other devices, on replay | Wall screen, field laptop | Helm, autopilot |
-| The socket | In the server bay | On the router |
-| Who hears the evidence | Juno, at the ops table | Beacon, by the captain's chair |
-| Operator's extra false lead | Ledger, or Latch if it is the socket | Ledger, or Spool if it is the socket. Latch is not on this ship |
-| Device for the tests | The laptop or the wall screen | Patch's laptop, brought over from the shuttle |
-
-**Keep from today:** the test bench and everything it says, the two kinds of proof, mending on the same bench, the replay rules, and the hints.
 
 **Story, first time.** The cargo computer says “Not connected”. Its list says what is in every crate, and Ledger will not let the ship move until somebody has read it.
 
@@ -934,7 +892,7 @@ The ticking is a crate of alarm clocks. Crumb, after the win: “I KNEW it was c
 - **Field mission.** With a parent, find something at home that could be fixed by swapping one part. A torch with a flat battery will do.
 - **On replay.** The bad part is any of the three, on any of the three devices with a cable. Each device needs a story of its own. Helm: “Nobody can steer.” Autopilot: “Its link light is out. It is asleep most of the time, but it should at least have a light.” If the device itself is broken, it gets a new part, not a replacement. If the socket is the broken part, the Operator's extra false lead is Spool: “Somebody moved that machine yesterday. I do not like it when things get moved.” The last message names the part: “nice socket.”
 
-**To build.** The debrief is tied to Juno and the ops table today. It needs to be somebody else, somewhere else, for a mission that says so. Mission 6 uses the same thing.
+**As built.** A mission's `judge` says who hears the evidence, here Beacon. The test bench is at (930, 440) in the bay, with Spool beside it, and the device that works is the laptop from the shuttle. A stretch of each device's cable lies on the floor, where it can be looked at. Mission 6 can use `judge` too.
 
 ## Mission 6: Autopilot Offline
 

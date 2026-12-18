@@ -35,7 +35,7 @@ function step(dt) {
     if (out()) S.dark += dt;
   }
   nextPack -= dt;
-  if (nextPack < 0 && !out() && !mail) {
+  if (nextPack < 0 && !out() && !mail && onShip()) {
     nextPack = hub > t ? 1.1 : 0.9;
     if (S) {
       const busy = S.c.victim ? [S.c.victim, S.c.victim] : [],
@@ -182,7 +182,7 @@ function step(dt) {
     e = still ? 1 : 1 - Math.exp(-dt * 5);
   if (here.view || (mail && still && !mail.done)) {
     const under = Math.min(vh * 0.4, $('#job').getBoundingClientRect().bottom + 8),
-      [s, x, y] = here.view ? whole() : whole([SHIP.x0, SHIP.y0, SHIP.x1, SHIP.y1], 0, under); // the whole ship, for a message that does not move
+      [s, x, y] = here.view ? whole() : whole(area(), 0, under); // the whole ship, for a message that does not move
     sc += (s - sc) * e;
     cam.x += (x - cam.x) * e;
     cam.y += (y - cam.y) * e;
@@ -193,13 +193,14 @@ function step(dt) {
     cam.y += (fy - cam.y) * e;
     return;
   }
-  cam.x += (hold(fx, vw / sc, SHIP.x0, SHIP.x1, chatPad() / sc) - cam.x) * e;
+  const [x0, y0, x1, y1] = area();
+  cam.x += (hold(fx, vw / sc, x0, x1, chatPad() / sc) - cam.x) * e;
   cam.y +=
     (hold(
       fy,
       vh / sc,
-      SHIP.y0,
-      SHIP.y1,
+      y0,
+      y1,
       vw <= 620 && !chat.hidden ? (chatH + 100) / sc : 0,
       S && mode !== 'title'
         ? (vw > 620 && vw < 1100 && !chat.hidden && !chat.classList.contains('shut')
@@ -217,6 +218,7 @@ function turn(a, b) {
   while (d < -Math.PI) d += 2 * Math.PI;
   ang += d * 0.2;
 }
+const area = () => here.bounds || [SHIP.x0, SHIP.y0, SHIP.x1, SHIP.y1]; // the camera never leaves this
 const chatPad = () => (chat.hidden || vw <= 620 || chat.classList.contains('shut') ? 0 : 340); // how much of the right-hand side the chat covers
 const hold = (v, view, min, max, pad = 0, head = 0) => {
   const lo = min + view / 2 - 60 - head,
@@ -290,12 +292,17 @@ const TALL = {
   airlock: 80,
   dock: 80,
   pilot: 114,
-  srouter: 86,
-  smodem: 104,
   cargo: 114,
   hatch: 66,
   box: 120,
   desk: 64,
+  crouter: 120,
+  cmodem: 100,
+  autopilot: 128,
+  chelm: 180,
+  cchair: 92,
+  kbots: 140,
+  seal: 78,
 };
 /* These are drawn a little small, so that there is room round them to see the cables and walk. Their place on the floor is the same */
 const SMALL = 0.84,
@@ -350,7 +357,7 @@ function lights(ox, oy) {
     lg.arc(S.x, S.y - 40, R_, ang - 0.42, ang + 0.42);
     lg.fill();
   }
-  if (!here.view) for (const y of DRIVES) glow(-150, y, 240, 0.9);
+  if (onShip()) for (const y of DRIVES) glow(-150, y, 240, 0.9);
   if (!out()) {
     for (const id in STUFF)
       if (id !== 'breaker')
@@ -389,8 +396,8 @@ function draw() {
   ions(g);
   signs(g);
   showCables(g);
-  if (!here.view) innerDoors(g, frameDt);
-  if (!here.view) shuttle(g);
+  if (onShip()) innerDoors(g, frameDt);
+  if (onShip()) shuttle(g);
   here.behind?.(g);
   if (S && S.wan !== false && !out()) {
     g.setLineDash([10, 12]);
@@ -485,8 +492,7 @@ function draw() {
     g.globalAlpha = 1;
   }
   for (const a of air) {
-    const x0 = STUFF.ap.x,
-      y0 = STUFF.ap.y - 60,
+    const [x0, y0] = aerial(),
       x1 = a.to ? STUFF[a.to].x : a.b < 5 ? STUFF.bots.x + BOTS[a.b] : S ? pet.x : x0,
       y1 = a.to ? STUFF[a.to].y - 60 : a.b < 5 || !S ? STUFF.bots.y - 112 : pet.y,
       x = x0 + (x1 - x0) * a.a,
@@ -511,12 +517,12 @@ function draw() {
         y = s.y - TALL[id] - 10,
         off = out();
       if (mode === 'float') break;
-      if ((wireless(id) || id === 'bots') && !off)
+      if ((wireless(id) || id === 'bots' || s.aired) && !off && taught('wifi'))
         wifiSign(
           g,
-          s.x + (s.hw || 36) * (id === 'bots' ? 1 : SMALL) + 20,
+          s.x + (s.hw || 36) * (id === 'bots' || s.aired ? 1 : SMALL) + 20,
           s.y - TALL[id] * 0.62,
-          linked(id) && linked('ap'),
+          linked(id) && radio().on(),
         );
       if ((off && id !== 'breaker' && id !== near) || (id === 'breaker' && !off)) continue;
       const name = mission().label?.(id) || (taught(id) && cap(s.name)),

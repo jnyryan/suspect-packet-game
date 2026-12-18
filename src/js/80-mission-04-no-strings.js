@@ -1,7 +1,6 @@
-/* ---------- mission: No Strings. Get a tablet, join the Wi-Fi, see how far it reaches, and find out what it is not ---------- */
+/* ---------- mission: No Strings. Get a tablet, join the Wi-Fi, see how far it reaches, call the roll, and find out what Wi-Fi is not ---------- */
 {
-  const DESK = 'Barracks', // the room it is in
-    stage = () => Object.keys(S.tasks).find((k) => !S.tasks[k]),
+  const stage = () => Object.keys(S.tasks).find((k) => !S.tasks[k]),
     isOff = () => S.wan === false,
     testing = () => stage() === 'test' && isOff(),
     later = (f, ms) => {
@@ -22,7 +21,7 @@
   function givePanel() {
     const line = both(
       'One tablet. Look all round it. No square socket anywhere! It talks by radio.',
-      'One tablet, no Ethernet socket. It talks by radio, and that box on the wall listens.',
+      'One tablet, no Ethernet socket. It talks by radio, and the two aerials on the router listen.',
     );
     if (!S.chat.some((m) => m.text === line)) msg('beacon', line);
     show(
@@ -75,9 +74,9 @@
   /* ---- choosing a network ---- */
   /* what else there is to hear. Each one fades in the same way as ours */
   const NETS = {
-    ship: { name: 'Patrol Ship', lock: 1 },
-    other: { name: 'not_null', from: { x: 1540, y: 1355, power: 70, walls: 1 } },
-    karaoke: { name: 'K3 karaoke', lock: 1, from: { x: 555, y: 1430, power: 80 } },
+    ship: { name: 'Cargo Ship', lock: 1 },
+    other: { name: 'not_null', from: { x: CX + 1720, y: 900, walls: 1 } }, // somewhere outside
+    karaoke: { name: 'K3 karaoke', lock: 1, from: { x: CX + 810, y: 700, power: 92 } }, // killbot 3's own, and not a loud one
   };
   const padlock = (on) =>
     `<svg class="lock" viewBox="0 0 24 28" aria-hidden="true"><path d="${on ? 'M6 13V8a6 6 0 0 1 12 0v5' : 'M6 13V8a6 6 0 0 1 11.500 -2.500'}" fill="none" stroke="currentColor" stroke-width="3"/><rect x="3" y="13" width="18" height="13" rx="2" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.500"/></svg>${on ? 'Locked' : 'No lock'}`;
@@ -87,8 +86,8 @@
         .map(([k, n]) => [k, n, bars(signal(S.x, S.y, n.from))])
         .filter(([, , n]) => n),
       say1 = both(
-        'This is a patrol ship. So which name looks like ours?',
-        'We are on a patrol ship, and our network is named after it.',
+        'It says Cargo Ship on the front of the router. So which name looks like ours?',
+        'Our network is named after the ship. The name is on the front of the router, too.',
       ),
       no = {
         other: both(
@@ -200,62 +199,153 @@
     sprung();
     show(
       `${head(both('Connected!', 'Connected'))}<p class="tip">${both(
-        'That box on the wall is the <b>access point</b>. It hears your tablet’s radio and passes your messages to a cable.',
-        'The <b>access point</b> on the wall turns radio into messages on a cable, and back. The password also scrambles what you send, so anyone without it hears nonsense.',
+        'The router has a radio inside it. It hears your tablet, and passes your messages on.',
+        'This router has a radio as well as sockets, like most home ones. The password also scrambles what you send, so anyone without it hears nonsense.',
+      )}</p><p class="tip">${both(
+        'You are on the <b>LAN</b> now, and you have no cable at all.',
+        'No cable, and still on the <b>LAN</b>. A LAN is everything joined together on board, by cable or by radio.',
       )}</p><p>${how()} to look at your tablet again.</p>${OK('Let’s go')}`,
     );
-    gearPic('ap', 0.95, 44);
+    gearPic('crouter', 1.02, 44);
     keysFor('#ok');
     $('#ok').onclick = shut;
   }
   const how = () => (fingers.matches ? 'Tap the bars under the list' : 'Press T, or click the bars under the list,');
 
-  /* ---- the desk: how the signal did on the way here ---- */
-  const PLACE = { 'Cargo bay': 'Cargo bay', 'Ops deck': 'Ops deck', [DESK]: 'Your desk' };
+  /* ---- K-1: how the signal did on the way there ---- */
+  /* where the player is, for the signal check. K-1 is at the far end of the bay */
+  const SPOTS = { cockpit: 'Cockpit', door: 'Bay, by the door', middle: 'Middle of the bay', far: 'Beside K-1' },
+    spot = (x) => (x > CX + 1155 ? 'cockpit' : x > CX + 960 ? 'door' : x > CX + 740 ? 'middle' : 'far');
   function checkPanel() {
     show(
-      `<h2 style="padding-right:54px">Signal check</h2><div class="marks">${Object.entries(PLACE)
-        .filter(([room]) => S.heard[room] !== undefined)
-        .map(([room, name]) => {
-          const s = S.heard[room];
+      `<h2 style="padding-right:54px">Signal check</h2><div class="marks">${Object.entries(SPOTS)
+        .filter(([k]) => S.heard[k] !== undefined)
+        .map(([k, name]) => {
+          const s = S.heard[k];
           return `<div><b>${name}</b>${barsPic(bars(s))}<span>${strong(s)}${pro() ? ` ${s}%` : ''}</span></div>`;
         })
         .join('')}</div><p class="tip">${both(
         'The <b>signal</b> fades as you walk away. Walls make it worse.',
-        'The <b>signal</b> spreads out as it travels, and every wall soaks some of it up. Your laptop’s cable is the same at any distance on this ship.',
+        'The <b>signal</b> spreads out as it travels, and every wall soaks some of it up. A cable is the same at any distance on this ship.',
       )}</p><div class="row">${btn('next', 'Next', 1)}${READ()}</div>`,
     );
     taskDone('walk');
     keysFor('#next');
     $('#next').onclick = () => {
       sprung();
-      choicePanel();
+      tabletPanel();
     };
   }
-  function laptopPanel() {
+
+  /* ---- the roll call. Each killbot answers if it can hear the router well enough: that is worked out from where it stands ---- */
+  const BOT = (i) => [CX + 810 + (i ? BOTS[i] : (S.k1 ?? BOTS[0])), 690], // where killbot i + 1 is, K-1 first
+    heard = (i) => bars(signal(...BOT(i))), // its bars
+    HELP = {
+      shout: { name: 'Shout louder', says: '<b>K-1:</b> “I heard THAT. The radio did not.”' },
+      lights: { name: 'Turn the lights on', says: 'Radio does not mind the dark.' },
+      closer: { name: 'Bring K-1 closer', says: '<b>K-1:</b> “Here! I have been here the whole time.”' },
+    };
+  function rollPanel() {
+    const rows = [4, 3, 2, 1, 0], // K-5 answers first, being nearest
+      answer = (i) => (heard(i) > 1 ? 'Here!' : heard(i) ? '...ere!' : '...'),
+      line = (i, now) =>
+        `<div data-bot="${i}"><b>K-${i + 1}</b>${barsPic(heard(i))}<span>${now ? answer(i) : '&nbsp;'}</span></div>`,
+      all = () => rows.map((i) => line(i, 1)).join('');
+    sprung();
     show(
-      `${head('Your laptop')}<dl class="facts"><dt>Network</dt><dd>Connected, by cable</dd><dt>Last message</dt><dd>${S.inbox ? 'From your tablet' : 'None yet'}</dd></dl><p class="tip">${
-        stage() === 'tablet'
-          ? both('Beacon has something for you in the cargo bay.', 'Beacon is waiting for you in the cargo bay.')
-          : stage() === 'join'
-            ? both('Join the Wi-Fi first. Then come back here.', 'Join the Wi-Fi first, then bring the tablet here.')
-            : both('Your laptop uses a cable. It stays on the desk.', 'It stays on this desk, so a cable suits it.')
-      }</p>${OK()}`,
+      `<h2 style="padding-right:54px">Roll call</h2><div class="slate"><div class="marks roll" id="roll" tabindex="-1">${S.roll ? all() : rows.map((i) => line(i, 0)).join('')}</div></div><div class="tip words"><div id="log" aria-live="polite"><p>${
+        S.roll
+          ? both('K-1 only half answered. What would help?', 'K-1 only half answered. What would help?')
+          : both('Five killbots. Are they all awake?', 'Call the roll, and see who answers.')
+      }</p></div>${[
+        'Five killbots. Are they all awake?',
+        'Call the roll, and see who answers.',
+        'K-1 only half answered. What would help?',
+        'Nothing from K-1. The tablet tries again…',
+        ...Object.values(HELP).map((h) => h.says),
+      ]
+        .map((x) => `<div class="most" aria-hidden="true"><p>${x}</p></div>`)
+        .join(
+          '',
+        )}</div><div class="cards three" id="help"${S.roll ? '' : ' style="visibility:hidden"'}>${Object.entries(HELP)
+        .map(([k, h]) => `<button data-help="${k}">${h.name}</button>`)
+        .join('')}</div><div class="row">${btn('call', 'Call the roll', 1)}${READ()}</div>`,
+      { wide: 1 },
     );
-    devIcon($('#pic'), 'laptop');
-    $('#ok').onclick = shut;
+    const log = $('#log'),
+      game = S,
+      help = () => {
+        $('#help').style.visibility = '';
+        $('#call').style.visibility = 'hidden'; // still there, so that the panel keeps its size
+        log.innerHTML = '<p>K-1 only half answered. What would help?</p>';
+        choices('[data-help]');
+        keysFor();
+        $('#roll').focus({ preventScroll: true }); // so that the arrow keys go on to the answers, and Enter picks none of them yet
+      };
+    panel.querySelectorAll('[data-help]').forEach((b) => {
+      b.onclick = () => {
+        const k = b.dataset.help;
+        if (S.tasks.roll) return;
+        log.innerHTML = `<p>${HELP[k].says}</p>`;
+        if (k !== 'closer') {
+          b.classList.add('tried');
+          return tone(95, 0.16, 0, 'sine', 0.3, 60);
+        }
+        S.k1 = BOTS[4] + 84; // along to the near end of the row, beside K-5
+        b.classList.add('hit');
+        [523, 659, 880].forEach((f, i) => tone(f, 0.3, i * 0.09, 'triangle', 0.12));
+        const r = panel.querySelector('[data-bot="0"]');
+        r.querySelector('svg').outerHTML = barsPic(heard(0));
+        r.querySelector('span').textContent = 'Here!';
+        taskDone('roll');
+        panel.querySelectorAll('[data-help]').forEach((x) => x.setAttribute('aria-disabled', true));
+        const row = panel.querySelector('.row');
+        row.innerHTML = btn('next', 'Next', 1) + READ();
+        $('#next').onclick = () => {
+          sprung();
+          choicePanel();
+        };
+        $('#next').focus({ preventScroll: true });
+      };
+    });
+    if (S.roll) return help();
+    keysFor('#call');
+    $('#call').onclick = () => {
+      if (S.roll) return;
+      $('#call').disabled = true;
+      S.roll = 1;
+      sfx.key();
+      const say = (n) => {
+        if (S !== game || !log.isConnected) return;
+        if (n < rows.length) {
+          const i = rows[n],
+            r = panel.querySelector(`[data-bot="${i}"]`);
+          r.querySelector('span').textContent = i ? answer(i) : '...';
+          tone(heard(i) > 1 ? 660 + n * 90 : 200, 0.15, 0, 'triangle', 0.1);
+          return setTimeout(() => say(n + 1), still ? 150 : 450);
+        }
+        if (n === rows.length) {
+          log.innerHTML = '<p>Nothing from K-1. The tablet tries again…</p>';
+          return setTimeout(() => say(n + 1), still ? 300 : 1100);
+        }
+        panel.querySelector('[data-bot="0"] span').textContent = answer(0);
+        help();
+      };
+      say(0);
+    };
   }
 
   /* ---- cable or Wi-Fi? ---- */
   const DEVICES = {
-    tv: {
-      name: 'Wall screen',
+    helm: {
+      name: 'Helm',
       best: 'cable',
       cable: 'Good choice. It never moves, so give it the steady one.',
       wifi: 'That would work. But it never moves, and a cable is steadier. Try the cable.',
       art(g) {
-        g.translate(0, 56);
-        GEAR.tv(g, 1, {});
+        g.translate(0, 72);
+        g.scale(0.62, 0.62);
+        GEAR.chelm(g, 1, {});
       },
     },
     tablet: {
@@ -285,7 +375,7 @@
     cable(g) {
       for (const [w, c] of [
         [10, INK],
-        [5, HUE.tv],
+        [5, RHUE.helm],
       ])
         P(g, 'M-17 19C-17 -2 4 18 4 -4', null, w, c);
       R(g, -3, -20, 14, 17, 2, '#dfe9dd', 3);
@@ -378,7 +468,7 @@
           ? 'You unplugged it. Now send both messages from your tablet.'
           : both(
               'This modem joins the ship to Earth.',
-              'This is the ship’s modem. It does the same job as the one on a house.',
+              'This is the ship’s modem. It does the same job as the one in a house.',
             ) + (ask ? ' Ready to pull the plug?' : '')
       }</p>${
         !ask
@@ -386,7 +476,7 @@
           : `<div class="row">${isOff() ? btn('go', 'Open the tablet', 1) : btn('pull', 'Pull the plug', 1)}${READ()}</div>`
       }`,
     );
-    gearPic('modem', 1.05, 46);
+    gearPic('cmodem', 0.95, 46);
     keysFor(!ask ? '#ok' : isOff() ? '#go' : '#pull');
     if (!ask) $('#ok').onclick = shut;
     else if (isOff()) $('#go').onclick = () => tabletPanel();
@@ -399,7 +489,7 @@
   function askFirst() {
     guess(
       'What do you think?',
-      'The modem is unplugged. Can your tablet still reach your laptop?',
+      'The modem is unplugged. Can your tablet still reach the cargo computer?',
       ['Yes', 'No'],
       (i) => {
         S.guess = i;
@@ -413,11 +503,11 @@
     near = null;
     useBtn();
     mode = 'watch';
-    puffs.push({ x: STUFF.modem.x, y: STUFF.modem.y - 70, a: 0 });
+    puffs.push({ x: STUFF.cmodem.x, y: STUFF.cmodem.y - 70, a: 0 });
     later(
       () => {
         S.carry = '';
-        say('beacon', 'Well done. Juno never noticed.', 'The tablet can go on charge now.');
+        say('beacon', 'Well done. Earth never noticed.', 'The tablet can go on charge now.');
         later(() => finish('beacon'), 2800);
       },
       still ? 400 : 1200,
@@ -426,15 +516,20 @@
 
   /* ---- the tablet: a message to the laptop, and one to Earth ---- */
   const RESULT = {
-    laptop: () =>
+    lost: () =>
+      both(
+        'No signal here. Walk closer to the router, and try again.',
+        'No signal here, so nothing heard it. Walk closer to the router.',
+      ),
+    cargo: () =>
       isOff()
         ? both(
-            'It arrived! Radio to the access point, then cable to your laptop.',
-            'Delivered. Radio to the access point, then cables all the way. Nothing on that path needs the modem.',
+            'It arrived! Radio to the router, then a cable to the cargo computer.',
+            'Delivered. Radio to the router, then a cable. Nothing on that path needs the modem.',
           )
         : both(
-            'It arrived! Radio to the access point, then cable to your laptop.',
-            'Delivered. Radio to the access point, then cables all the way.',
+            'It arrived! Radio to the router, then a cable to the cargo computer.',
+            'Delivered. Radio to the router, then a cable.',
           ),
     earth: () =>
       isOff()
@@ -443,17 +538,19 @@
             'No answer. The router has your message, and the way out is unplugged. The Wi-Fi is fine.',
           )
         : both(
-            'It arrived! Radio, then cables to the modem, then Earth.',
-            'Delivered. Radio to the access point, cables to the router and the modem, then the line to Earth.',
+            'It arrived! Radio, then a cable to the modem, then Earth.',
+            'Delivered. Radio to the router, a cable to the modem, then the line to Earth.',
           ),
   };
-  const TO = { laptop: 'Message your laptop', earth: 'Message Earth' },
+  const TO = { cargo: 'Message the cargo computer', earth: 'Message Earth' },
     sent = () => (S.sent[isOff() ? 'off' : 'on'] ??= {});
   function tabletPanel(just) {
     if (!S.joined) return netPanel();
+    if (stage() === 'roll') return rollPanel();
+    if (stage() === 'choose') return choicePanel();
     if (testing() && S.guess === undefined) return askFirst(); // they closed the question
     const got = sent(),
-      done = isOff() && 'laptop' in got && 'earth' in got,
+      done = isOff() && 'cargo' in got && 'earth' in got,
       s = signal(S.x, S.y);
     sprung(); // it opens by itself after each message
     show(
@@ -474,8 +571,8 @@
         done
           ? `<p>${both(
               'So <b>Wi-Fi is not the internet</b>. Wi-Fi joins you to the ship. The modem joins the ship to Earth.',
-              'So <b>Wi-Fi is not the internet</b>. Even four bars only tell you about the radio between you and the access point.',
-            )}</p>${beacon(quote(`${(S.guess === 0) === got.laptop ? 'You called it.' : 'Surprised? Most people are.'} Now plug it back in before Juno notices. Quick!`, 'class="tip"'))}`
+              'So <b>Wi-Fi is not the internet</b>. Even four bars only tell you about the radio between you and the router.',
+            )}</p>${beacon(quote(`${(S.guess === 0) === got.cargo ? 'You called it.' : 'Surprised? Most people are.'} Now plug it back in before Earth notices. Quick!`, 'class="tip"'))}`
           : ''
       }${done ? OK('Next') : READ() && `<div class="row">${READ()}</div>`}`,
     );
@@ -486,35 +583,43 @@
       icon(b.querySelector('canvas'), (g, w, h) => {
         g.translate(w / 2, h / 2);
         if (k === 'earth') return globe(g, 0, 0, h * 0.4);
-        g.scale(h / 112, h / 112);
-        g.translate(0, 72);
-        g.scale(1.25, 1.25);
-        laptop(g, 1, {});
+        g.scale(h / 122, h / 122);
+        g.translate(0, 55);
+        GEAR.cargo(g, 1, {});
       });
     });
     choices('[data-to]');
-    keysFor(done ? '#ok' : `[data-to=${'laptop' in got ? 'earth' : 'laptop'}]`);
+    keysFor(done ? '#ok' : `[data-to=${'cargo' in got ? 'earth' : 'cargo'}]`);
     if (done) $('#ok').onclick = shut;
   }
   function send(to) {
-    const { path, radio, ok } = radioTrip(to);
+    const { path, radio, ok } = radioTrip(to),
+      lost = !signal(S.x, S.y); // out of reach of the router: that says nothing about the modem
     shut();
     follow(
       path,
       () => {
+        if (lost)
+          return later(
+            () => {
+              settle();
+              tabletPanel('lost');
+            },
+            still ? 300 : 700,
+          );
         const got = sent(),
           again = S.inbox;
         got[to] = ok;
-        if (to === 'laptop' && ok) S.inbox = 1;
-        if (testing() && 'laptop' in got && 'earth' in got) taskDone('test');
+        if (to === 'cargo' && ok) S.inbox = 1;
+        if (testing() && 'cargo' in got && 'earth' in got) taskDone('test');
         const back = () => {
           settle();
           tabletPanel(to);
         };
-        if (to === 'laptop' && ok && (testing() || !again)) {
+        if (to === 'cargo' && ok && (testing() || !again)) {
           later(
             () => {
-              say('crumb', 'Got it! Your laptop is fine.', 'I have hardly touched it.');
+              say('crumb', 'Got it!', 'I have hardly touched it.');
               later(back, 2200);
             },
             still ? 300 : 700,
@@ -525,25 +630,35 @@
     );
   }
 
+  const STAND = [CX + 1296, 566]; // the tablet's stand, behind Beacon and to one side
+
   MISSIONS.strings = {
     name: 'No Strings',
     level: 4,
     learn: 'Messages can travel by radio, not only along a cable. And radio is not the same as the outside world.',
-    words: ['Wi-Fi', 'access point', 'signal'],
+    words: ['Wi-Fi', 'signal'],
+    place: 'cargo',
     night: 0.2,
-    places: { beacon: [1080, 1395], crumb: [300, 1050] },
+    places: {
+      beacon: [CX + 1370, 640],
+      spool: [CX + 1196, 600], // by the cockpit door, near the router and clear of its cables
+      crumb: [CX + 980, 545],
+      ledger: [CX + 700, 590],
+    },
     state: () => ({
-      heard: {}, // the last reading in each room
+      x: CX + 1080,
+      y: 650,
+      heard: {}, // the last reading at each spot along the way
       told: {}, // what Pip and Beacon have said
       picks: {}, // cable or Wi-Fi: the ones that are right
       sent: {}, // what arrived, with the modem on and off
-      tasks: { tablet: false, join: false, walk: false, choose: false, test: false, plug: false },
+      tasks: { tablet: false, join: false, walk: false, roll: false, choose: false, test: false, plug: false },
     }),
     open() {
       show(
-        `${head(both('A present from Beacon', 'Something without strings'))}<p class="tip">“${both(
-          'I’m Beacon. I have something for you in the cargo bay. No cables needed. Come and get it!',
-          'I’m Beacon. Cargo bay, please. I have a tablet for you, and it has nowhere to plug a cable in.',
+        `${head(both('Roll call', 'Something without strings'))}<p class="tip">“${both(
+          'I’m Beacon. I need to know all five killbots are awake. They have no cables! Come and get a tablet.',
+          'I’m Beacon. Somebody has to call the roll before we fly, and not one of those killbots has a cable. Come to the cockpit. I have a tablet for you.',
         )}”</p>${OK('On my way')}`,
         { play: 1 },
       );
@@ -551,32 +666,36 @@
       $('#ok').onclick = shut;
     },
     todo: () => [
-      [S.tasks.tablet, both('Get the tablet from Beacon in the cargo bay', 'Collect the tablet from Beacon')],
+      [S.tasks.tablet, both('Get the tablet from Beacon', 'Collect the tablet from Beacon')],
       [S.tasks.join, 'Join the ship’s Wi-Fi'],
-      [S.tasks.walk, both('Carry it to your desk. Watch the bars', 'Carry it to your desk and watch the signal')],
+      [S.tasks.walk, both('Walk to the far killbot. Watch the bars', 'Walk to K-1 and watch the signal')],
+      [S.tasks.roll, 'Call the roll'],
       [S.tasks.choose, both('Choose: cable or Wi-Fi?', 'Choose cable or Wi-Fi for three devices')],
-      [S.tasks.test, both('Unplug the modem. Message your laptop', 'Unplug the modem and test the tablet')],
+      [S.tasks.test, both('Unplug the modem. Send two messages', 'Unplug the modem and test')],
       [S.tasks.plug, both('Plug the modem back in. Quick!', 'Plug the modem back in')],
     ],
-    guide: () =>
-      ({ tablet: 'beacon', walk: 'laptop', choose: 'laptop', test: !isOff() && 'modem', plug: 'modem' })[stage()],
-    label: (id) => id === 'laptop' && 'Your desk',
+    guide: () => ({ tablet: 'beacon', walk: 'kbots', test: !isOff() && 'cmodem', plug: 'cmodem' })[stage()],
     action: (id) =>
       ({
         beacon: stage() === 'tablet' && 'Get the tablet',
-        laptop: { walk: 'Check the signal', choose: 'Cable or Wi-Fi?' }[stage()] || 'Look at your laptop',
-        modem: stage() === 'plug' && 'Plug it back in',
+        kbots: stage() === 'walk' && 'Check the signal',
+        cmodem: stage() === 'plug' ? 'Plug it back in' : 'Check the modem',
       })[id],
     use(id) {
       const at = stage();
       if (id === 'beacon' && at === 'tablet') givePanel();
-      else if (id === 'laptop') at === 'walk' || at === 'choose' ? checkPanel() : laptopPanel();
-      else if (id === 'modem') at === 'plug' ? plugBack() : modemPanel();
+      else if (id === 'kbots' && at === 'walk') {
+        if (spot(S.x) === 'far') checkPanel();
+        else {
+          path_ = route(CX + 664, 740); // along to K-1, watching the bars, and then the check
+          goal = 'kbots';
+        }
+      } else if (id === 'cmodem') at === 'plug' ? plugBack() : modemPanel();
       else return false;
       return true;
     },
     tablet: tabletPanel,
-    calls: () => stage() === 'join' || testing(),
+    calls: () => ['join', 'roll', 'choose'].includes(stage()) || testing(),
     step(dt) {
       if (S.tasks.plug) {
         S.carry = '';
@@ -596,17 +715,14 @@
       S.lost = this.calls() ? (S.lost || 0) + dt : 0;
       if (S.lost > 2.5) tell('open-' + at, 'pip', `${how()} to open your tablet.`);
       const s = signal(S.x, S.y),
-        walls = WALLS[roomAt(S.x, S.y)];
-      S.heard[roomAt(S.x, S.y)] = s;
+        walls = wallsAt(S.x, S.y);
+      S.heard[spot(S.x)] = s;
       if (!S.joined || at !== 'walk') return;
       const line = {
-        4: both(
-          'Four bars. Loud and clear.',
-          walls ? 'Four bars, even through a wall.' : 'Four bars. Nothing in the way.',
-        ),
+        4: both('Four bars. Loud and clear.', 'Four bars. Nothing in the way.'),
         2: both(
-          'Two bars. The walls are soaking it up.',
-          `Two bars. That is ${['a clear view', 'one steel wall', 'two steel walls', 'three steel walls'][walls]} and a long walk.`,
+          'Two bars. It is getting quieter.',
+          `Two bars. ${['No walls', 'One steel wall', 'Two steel walls'][walls]}, and a longer walk.`,
         ),
         1: both('One bar. Only just.', 'One bar. Messages still get through, but some have to be sent twice.'),
       }[bars(s)];
@@ -616,9 +732,9 @@
     among(L) {
       if (S.tasks.tablet && (S.carry || !S.tasks.plug)) return;
       L.push({
-        y: 1395,
+        y: STAND[1],
         f() {
-          g.translate(1144, 1395);
+          g.translate(...STAND);
           C(g, 0, 1, 22, '#0005', 0, INK, 6);
           P(g, 'M0 0V-22M-14 0H14', null, 8);
           P(g, 'M0 0V-22M-14 0H14', null, 3.5, STEEL);
@@ -628,9 +744,9 @@
       });
     },
     crew: () => ({
-      juno: both(
-        'Take that tablet for a walk. Tell me where it stops working.',
-        'I want to know where our Wi-Fi is weak. Walk the ship and find out.',
+      beacon: both(
+        'Watch the bars as you walk. I can still hear you. Just about.',
+        'Distance and steel. Those are the two things that eat a radio signal.',
       ),
       spool: both(
         'No cable? At all? I need to sit down.',
@@ -640,24 +756,16 @@
         'One tablet, borrowed. I would like it back with no jam on it.',
         `One tablet, signed out to ${me().name}. I do not have a column for sticky fingerprints.`,
       ),
-      latch: both(
-        'Never tell a stranger the password. I would not even tell me.',
-        'A password is a lock. Tell everybody, and it is just a door.',
-      ),
-      beacon: both(
-        'Watch the bars as you walk. I can still hear you. Just about.',
-        'Distance and steel. Those are the two things that eat a radio signal.',
-      ),
-      crumb: 'I am guarding your laptop. Nobody has touched it. I have touched it a bit.',
+      crumb: 'I am guarding the cargo computer. Nobody has touched it. I have touched it a bit.',
     }),
     card: () => ({
       badge: 'No strings',
       learned: both(
-        '<b>Wi-Fi</b> carries messages by radio, and the <b>access point</b> passes them to a cable. Cables are steady but stay put. Wi-Fi roams but fades. And <b>Wi-Fi is not the internet</b>.',
-        '<b>Wi-Fi</b> is radio between your device and the <b>access point</b>. After that it is cables. It fades with distance and walls, and it can work perfectly with no internet at all.',
+        '<b>Wi-Fi</b> carries messages by radio. Cables are steady but stay put. Wi-Fi roams but fades. And <b>Wi-Fi is not the internet</b>.',
+        '<b>Wi-Fi</b> is radio between your device and the router. After that it is cables. It fades with distance and walls, and it can work perfectly with no internet at all.',
       ),
       ownEasy: 'At home, most chat apps go out to the internet and back, even to reach the next room.',
-      own: 'Our signal fades in a straight line. Real Wi-Fi drops quickly at first, then slowly, and steel is about the worst wall there is. A real metal ship would have an access point in nearly every room. Our messenger goes straight to the laptop. Most chat apps go out to the internet and back, so they would stop too.',
+      own: 'Our signal fades in a straight line. Real Wi-Fi drops quickly at first, then slowly. Our messenger goes straight to the cargo computer. Most chat apps go out to the internet and back, so they would stop too.',
       home: 'With a parent, stand by your internet box and look at the Wi-Fi bars on a phone. Now walk to the furthest room. Where do they drop? What is in the way?',
     }),
   };

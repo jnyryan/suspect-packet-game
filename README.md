@@ -10,8 +10,8 @@ A parent wanted to teach their two children, aged 10 and 12, how networks work, 
 
 There are two versions:
 
-- **Null Signal** (`src/`): the one being developed. Its title screen is a case-file board: your progress, all 15 missions (the unbuilt ones as Coming soon), what each one teaches, and a shelf of every word the game teaches. Night-time patrol ship, a hacker called Null, a real terminal. Six of its 15 missions are built: First Hello and Come In, Earth on a small shuttle with one box, then Two Boxes, No Strings, Plug It In and Stolen Address.
-  **What comes next:** the plan spreads the game over three ships that grow, the shuttle, a cargo ship and the Star Cruiser. It is written down in `docs/levels.md`, and the shuttle is the part built so far.
+- **Null Signal** (`src/`): the one being developed. Its title screen is a case-file board: your progress, all 15 missions (the unbuilt ones as Coming soon), what each one teaches, and a shelf of every word the game teaches. Three ships at night, a hacker called Null, a real terminal. Six of its 15 missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings and Plug It In on a broken-down cargo ship, and Stolen Address on the Star Cruiser.
+  **What comes next:** the plan spreads the game over three ships that grow, the shuttle, a cargo ship and the Star Cruiser. It is written down in `docs/levels.md`, and the shuttle and the cargo ship are the parts built so far.
 - **Classic** (`classic/index.html`): the first, brighter version, with one level. Kept as it was.
 
 ## Play it
@@ -41,10 +41,10 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 | `playthrough` | All of Stolen Address |
 | `welcome`, `quiet` | All of First Hello, then everything in it poked in the wrong order |
 | `orders` | All of Come In, Earth, with wrong turns, a replay and reloads in the middle |
-| `boxes`, `shuttle` | The same for Two Boxes |
+| `boxes`, `cockpit` | The same for Two Boxes |
 | `strings`, `radio` | The same for No Strings |
 | `plug`, `swaps` | The same for Plug It In |
-| `faults` | Plug It In again, with each of three parts broken on each of four devices |
+| `faults` | Plug It In again, with each of three parts broken on each of three devices |
 | `culprits` | The shared parts of a mystery, with two things broken at once |
 | `doors` | Every doorway, from all across it |
 | `network` | The modem, the hub and the airlock |
