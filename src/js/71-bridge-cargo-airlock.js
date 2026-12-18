@@ -8,7 +8,12 @@ const ASK = [
     () => 'You change one part for one you know works, and see if that fixes it. One part. Not two.',
     'swap',
   ],
-  ['What is Wi-Fi?', () => 'Messages carried by radio. The access point in the cargo bay listens for them.', 'wifi'],
+  [
+    'What is Wi-Fi?',
+    () =>
+      `Messages carried by radio. ${taught('ap') ? 'The access point' : 'A box on the wall'} in the cargo bay listens for them.`,
+    'wifi',
+  ],
   [
     'What is an IP address?',
     () =>

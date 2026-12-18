@@ -2666,7 +2666,7 @@ def title(browser):
         g.shot('2')
         # the words shelf follows what has been cleared
         learned = g.pg.locator('.shelf li.got').count()
-        assert learned == (0 if fresh else 9), learned
+        assert learned == (0 if fresh else 8), learned  # No Strings no longer teaches access point
         # the player panel
         g.press('#who')
         assert g.pg.locator('#set [data-slot]').count() == 2
