@@ -23,7 +23,7 @@ const PLAN = {
   },
   8: {
     name: 'Noisy Neighbours',
-    learn: 'Other things in the room can drown out radio. And a box whose only job is the Wi-Fi.',
+    learn: 'Other things in the room can drown out radio. And a box whose only job is the radio.',
     words: ['interference', 'access point'],
   },
   9: {

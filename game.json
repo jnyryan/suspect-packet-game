@@ -2,7 +2,7 @@
   "id": "suspect-packet",
   "name": "Suspect Packet",
   "tagline": "A hacker is inside the ship's network. Find out what Null changed.",
-  "description": "A detective game about computer networks. Explore a patrol ship, read the clues, test the devices and prove which one Null tampered with, then fix it and lock them out. Recruit mode is for ages 9 and up, Operator mode for 12 and up.",
+  "description": "A detective game about computer networks. Mend a shuttle and a broken-down cargo ship, then explore the Star Cruiser: read the clues, test the devices and prove which one Null tampered with, then fix it and lock them out. Recruit mode is for ages 9 and up, Operator mode for 12 and up.",
   "ages": "9+",
   "minAge": 9,
   "path": "/games/suspect-packet/",
