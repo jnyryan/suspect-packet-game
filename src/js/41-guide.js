@@ -6,6 +6,7 @@ const fingers = matchMedia('(hover: none)');
 /* what a thing is, in a few words, under its button: nobody should have to know already */
 const WHATIS = {
   plates: 'All the cables meet here',
+  mini: 'More sockets for the rec deck',
   router: 'The way in and out of the ship',
   modem: 'Talks to Earth',
   ap: 'Makes the Wi-Fi',
@@ -50,6 +51,9 @@ function offer() {
       // under the box, or on a phone, where the chat is at the bottom, over the thing after all
       y = b.bottom + 8 + h < vh - 100 ? b.bottom + 8 : Math.max(8, Math.min(sy, b.top) - h - 6);
   }
+  // squeezed against the top of the screen, where it would cover the floor at the player's feet: under their feet instead
+  const feet = toScreen(S.x, S.y)[1];
+  if (!(s.ay < 0) && y - 4 < feet && feet < y + h + 4 && feet + 12 + h < vh - 8) y = feet + 12;
   hint.box = [x - w / 2, y, w, h];
   hint.moved = !(s.ay < 0) && y > Math.max(8, sy - h - 6); // pushed down by a box, so it may cover the next thing along
   const q = still ? 0 : Math.min(1, (t - hint.at) / 0.3) - 1, // it pops up a little too big, then settles

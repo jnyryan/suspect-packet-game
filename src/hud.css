@@ -327,6 +327,12 @@ kbd {
   margin-top: 8px;
   padding: 4px 14px;
 }
+/* the second needle: how much noise is on the same radio */
+#meter .noise {
+  padding-left: 10px;
+  border-left: 2px solid #ffffff33;
+  color: #ffb9a8;
+}
 #meter.call {
   border-color: var(--amber);
   background: #4a3606;

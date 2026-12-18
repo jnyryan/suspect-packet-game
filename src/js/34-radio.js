@@ -44,7 +44,7 @@ const SHIP_RADIO = {
     on: () => linked('ap'),
   },
   radio = () => here.radio || SHIP_RADIO,
-  wallsAt = (x, y) => (here.walls || WALLS)[roomAt(x, y)];
+  wallsAt = (x, y) => (here.walls || (S && onShip() && mission().walls?.()) || WALLS)[roomAt(x, y)]; // a mission can move the access point
 /* How well a spot on the floor can hear a radio, from 0 to 100. This is the only place that works it out: the meter, the waves,
    the tablet and what Pip says all ask here. `from` is another radio: where it is, how loud, and any extra wall in the way */
 function signal(x, y, from) {
@@ -55,7 +55,12 @@ function signal(x, y, from) {
 }
 const bars = (s) => STRENGTH.find(([least]) => s >= least)[1],
   strong = (s) => STRENGTH.find(([least]) => s >= least)[2],
-  COUNT = ['No bars', 'One bar', 'Two bars', 'Three bars', 'Four bars'];
+  COUNT = ['No bars', 'One bar', 'Two bars', 'Three bars', 'Four bars'],
+  NOISE = [
+    [50, 'Loud'],
+    [15, 'Some'],
+    [0, 'Quiet'],
+  ];
 /* four bars, solid if they are lit and hollow if not, so nobody has to go by colour */
 const barsPic = (n) =>
   `<svg class="bars" viewBox="0 0 47 30" role="img" aria-label="${COUNT[n]}">${[0, 1, 2, 3].map((i) => `<rect x="${2 + i * 12}" y="${20 - i * 6}" width="8" height="${8 + i * 6}" rx="1.5" fill="${i < n ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"/>`).join('')}</svg>`;
@@ -70,11 +75,15 @@ function meter() {
   if (b.hidden === on) b.hidden = !on;
   if (!on) return;
   const s = signal(S.x, S.y),
-    now = `${barsPic(bars(s))}<span>${strong(s)}${pro() ? ` ${s}%` : ''}</span><kbd>T</kbd>`;
+    n = mission().noise?.(S.x, S.y), // the second needle, in a mission with something noisy on board
+    now = `${barsPic(bars(s))}<span>${strong(s)}${pro() ? ` ${s}%` : ''}</span>${n === undefined ? '' : `<span class="noise">Noise: ${NOISE.find(([least]) => n >= least)[1]}</span>`}<kbd>T</kbd>`;
   b.classList.toggle('call', mode === 'play' && !!mission().calls?.());
   if (now === metered) return;
   b.innerHTML = metered = now;
-  b.setAttribute('aria-label', `Signal: ${strong(s)}. ${COUNT[bars(s)]}. Open the tablet`);
+  b.setAttribute(
+    'aria-label',
+    `Signal: ${strong(s)}. ${COUNT[bars(s)]}.${n === undefined ? '' : ` Noise: ${NOISE.find(([least]) => n >= least)[1]}.`} Open the tablet`,
+  );
 }
 function openTablet() {
   if (mode !== 'play' || !holding()) return;
@@ -140,11 +149,11 @@ function waves(g) {
 function radioTrip(to) {
   if (here.radioTrip) return here.radioTrip(to);
   const box = (c) => [c[0], 170], // in at one socket of the box in the server bay, and out of another
-    way = [inHand(), aerial(), ...rev(CABLE.ap), box(CABLE.ap[0])];
+    way = [inHand(), aerial(), ...rev(run('ap')), box(run('ap')[0])];
   if (!signal(S.x, S.y)) return { path: [way[0], [way[0][0], way[0][1] - 1]], radio: 1, ok: false }; // nothing can hear it
   if (to !== 'earth') {
     const ok = linked(to);
-    return { path: ok ? [...way, box(CABLE[wire(to)][0]), ...CABLE[wire(to)]] : way, radio: 1, ok };
+    return { path: ok ? [...way, box(run(wire(to))[0]), ...run(wire(to))] : way, radio: 1, ok };
   }
   const up = [...way, box(UP[UP.length - 1]), ...rev(UP)], // as far as the router
     ok = S.wan !== false;

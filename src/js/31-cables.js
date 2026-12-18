@@ -62,10 +62,10 @@ const CABLE = {
     [1150, -103],
   ],
 };
-/* These have no cable. What is sent to them goes down the access point's cable and the rest of the way by radio, and a small
-   Wi-Fi sign beside each one says so */
+/* These have no cable, unless a mission gives them one. What is sent to them goes down the access point's cable and the rest of the
+   way by radio, and a small Wi-Fi sign beside each one says so */
 const AIRED = ['console', 'core'],
-  wireless = (k) => AIRED.includes(k),
+  wireless = (k) => AIRED.includes(k) && !CABLE[k],
   wire = (k) => (wireless(k) ? 'ap' : k); // the cable a message for it goes along
 const HUE = {
   tv: '#d9694f',
@@ -76,6 +76,8 @@ const HUE = {
   helm: '#e08fb0',
   server: '#e6dd86',
   book: '#b9a888',
+  console: '#e8c547',
+  trunk: '#4fb0c6',
 };
 const UP = [
     [1265, 205],
@@ -100,10 +102,28 @@ const UP = [
   ];
 const rev = (a) => [...a].reverse(),
   span = (c) => c.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - c[i][0], p[1] - c[i][1]), 0);
-const LEN = {};
+/* A mission can lay the cables differently: lay() takes the ones that change (null takes one away), and VIA says which cable a
+   device's own cable hangs off, such as a second switch's. run(k) is the whole way from the switch in the server bay */
+const BASE = Object.fromEntries(Object.entries(CABLE).map(([k, c]) => [k, c.map((p) => [...p])])),
+  LEN = {},
+  VIA = {},
+  run = (k) => (VIA[k] ? [...CABLE[VIA[k]], ...CABLE[k]] : CABLE[k]);
+let laid = '';
+function lay(cables = {}, via = {}) {
+  const now = JSON.stringify([cables, via]);
+  if (now === laid) return;
+  laid = now;
+  for (const k in CABLE) delete CABLE[k];
+  for (const k in VIA) delete VIA[k];
+  for (const [k, c] of Object.entries({ ...BASE, ...cables })) if (c) CABLE[k] = c;
+  Object.assign(VIA, via);
+  for (const k in LEN) delete LEN[k];
+  for (const k in CABLE) LEN[k] = span(run(k));
+  if (bg) paintShip(); // the cables are painted into the floor
+}
 for (const k in CABLE) LEN[k] = span(CABLE[k]);
 function along(c, d) {
-  if (typeof c === 'string') c = CABLE[c];
+  if (typeof c === 'string') c = run(c);
   for (let i = 1; i < c.length; i++) {
     const l = Math.hypot(c[i][0] - c[i - 1][0], c[i][1] - c[i - 1][1]);
     if (d <= l)
@@ -124,5 +144,5 @@ function route3(to) {
           ? pick(['tv', 'laptop', 'scanner', 'fridge', 'server', 'helm'].filter((k) => k !== to && linked(k)))
           : 'router';
   const head = from === 'wan' ? IN : from === 'router' ? UP : rev(CABLE[from]);
-  return { path: [...head, ...CABLE[wire(to)]], gate: from === 'wan' ? inWan : 0, sw: span(head), from };
+  return { path: [...head, ...run(wire(to))], gate: from === 'wan' ? inWan : 0, sw: span(head), from };
 }

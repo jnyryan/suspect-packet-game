@@ -193,14 +193,20 @@ const GEAR = {
     if (taught('plates')) T(g, 'SWITCH', 0, -62, 27, '#1a1405');
     else P(g, 'M-34 -68H30L18 -77M34 -54H-30L-18 -45', null, 5, '#1a1405'); // in and out, for somebody who has no word for it yet
     R(g, -78, -40, 156, 36, 4, '#1a1f1d', 3);
-    const ks = ['tv', 'laptop', 'scanner', 'ap', 'fridge', 'helm', 'up', 'book', 'server'];
-    ks.forEach((k, i) => {
-      const x = -64 + i * 16,
-        on = !o.down && ((lit[k] || 0) > t || k === 'up');
-      R(g, x - 6, -20, 12, 14, 1.5, '#6b7671', 1.5);
+    // one socket for each cable that starts here, where it starts. The router's is the one marked up, and is always busy
+    const at = (i) => Object.keys(CABLE).find((k) => CABLE[k][0][1] === 205 && CABLE[k][0][0] === 871 + i * 16);
+    for (let i = 0; i < 9; i++) {
+      const k = i === 6 ? 'up' : at(i),
+        x = -64 + i * 16,
+        on = !!k && !o.down && ((lit[k] || 0) > t || k === 'up');
+      R(g, x - 6, -20, 12, 14, 1.5, k ? '#6b7671' : '#2b3531', 1.5);
       C(g, x, -30, 3.4, on ? '#8dffab' : '#26443a', 1.5);
       if (on && k !== 'up') C(g, x, -30, 8, '#8dffab44', 0);
-    });
+    }
+    if (o.face) {
+      R(g, -40, -84, 80, 40, 8, '#f5a92f', 0);
+      face(g, 0, -64, t, o.face);
+    }
   },
   modem(g, t, o) {
     const on = !o.down && !(S && S.wan === false);

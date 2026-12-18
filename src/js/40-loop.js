@@ -46,10 +46,10 @@ function step(dt) {
         to = S.fixed || own ? d : pick(answers(n)),
         way = route3(to);
       if (hub > t)
-        for (const k of Object.keys(CABLE).filter((x) => x !== 'book' && linked(x)))
+        for (const k of Object.keys(CABLE).filter((x) => x !== 'book' && !Object.values(VIA).includes(x) && linked(x)))
           packs.push({
             d: 0,
-            path: [...UP, ...CABLE[k]],
+            path: [...UP, ...run(k)],
             gate: 0,
             sw: span(UP),
             to: k,
@@ -68,14 +68,24 @@ function step(dt) {
       p.d += dt * (p.gate && p.d < p.gate ? 300 : 360);
       if (p.sw && p.d >= p.sw && !p.lit) {
         p.lit = 1;
-        lit[wire(p.to)] = t + 0.35;
+        lit[VIA[wire(p.to)] || wire(p.to)] = t + 0.35; // the socket it leaves the switch by
+        if (VIA[wire(p.to)]) lit[wire(p.to)] = t + 0.35;
       }
       if (p.d >= (p.path ? p.len || (p.len = span(p.path)) : LEN[wire(p.to)])) {
         p.end = 1;
         const c = STUFF[p.to],
           by = p.air || (wireless(p.to) && p.to); // the last bit of the way is by radio
-        if (by) air.push({ a: 0, to: by });
-        else if (p.to === 'ap' && !p.copy) air.push({ a: 0, b: p.bot });
+        if (by || (p.to === 'ap' && !p.copy)) {
+          // the last bit is by radio, and a noisy ship loses some of it on the way (mission().loss)
+          if (Math.random() < (S?.phase === 'play' ? mission().loss?.() || 0 : 0)) {
+            const x = by ? STUFF[by].x : p.bot < 5 ? STUFF.bots.x + BOTS[p.bot] : pet.x,
+              y = by ? STUFF[by].y - 70 : p.bot < 5 ? STUFF.bots.y - 112 : pet.y;
+            puffs.push({ x, y, a: 0, bad: 1 });
+            p.end = 1;
+            continue;
+          }
+          air.push(by ? { a: 0, to: by } : { a: 0, b: p.bot });
+        }
         puffs.push({ x: c.x, y: c.y - 70, a: 0, bad: p.lost, no: p.copy });
         if (p.lost) down[p.meant] = t + 1.1;
       }
@@ -163,7 +173,7 @@ function step(dt) {
   if (S) {
     const e = still ? 1 : 1 - Math.exp(-dt * 4);
     pet.x += (S.x - dir * 44 - pet.x) * e;
-    pet.y += (S.y - 96 - pet.y) * e;
+    pet.y += (S.y - (S.phase === 'play' && mission().grounded?.() ? 22 : 96) - pet.y) * e; // Pip is on the Wi-Fi, and drops when it goes
   }
   if (S) meter();
   const want =
@@ -303,6 +313,8 @@ const TALL = {
   cchair: 92,
   kbots: 140,
   seal: 78,
+  mini: 100,
+  micro: 110,
 };
 /* These are drawn a little small, so that there is room round them to see the cables and walk. Their place on the floor is the same */
 const SMALL = 0.84,

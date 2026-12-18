@@ -164,6 +164,8 @@ const STUFF = {
   beacon: { name: 'Beacon', x: 690, y: 1085, kind: 'bot' },
   crumb: { name: 'Crumb', x: 260, y: 715, kind: 'bot' },
 };
+/* everything as it stands on the big ship. A mission can move a thing for a while (things() with the same id), and it comes back here after */
+const ORIGIN = { ...STUFF };
 const HOME = Object.fromEntries(Object.keys(CREW).map((k) => [k, [STUFF[k].x, STUFF[k].y]])); // where the squad stand, unless a mission's places says otherwise
 const SOLID = [
   [230, 352, 82, 26],
@@ -214,12 +216,15 @@ const CELL = 20,
   GH = (1700 - GY) / CELL;
 const open = new Uint8Array(GW * GH);
 function arrive(place = 'ship', things = {}) {
-  for (const k in placed) delete STUFF[k];
+  for (const k in placed) ORIGIN[k] ? (STUFF[k] = ORIGIN[k]) : delete STUFF[k]; // a thing that was moved goes back where it was
   here = PLACES[place];
   placed = { ...here.things, ...things };
   Object.assign(STUFF, placed);
+  const moved = Object.keys(things)
+    .filter((k) => ORIGIN[k])
+    .map((k) => round(ORIGIN[k]).join());
   blocks = [
-    ...here.blocks,
+    ...here.blocks.filter((r) => !moved.includes(r.join())), // nothing stands in its old place now
     ...Object.values(things)
       .filter((s) => s.solid)
       .map(round),

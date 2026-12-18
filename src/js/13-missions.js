@@ -11,16 +11,6 @@ const LEVELS = 15,
     ['Star Cruiser', 7, 15, 'ship'],
   ];
 const PLAN = {
-  7: {
-    name: 'The Sorting Room',
-    line: 'So many cables, so few sockets.',
-    words: ['switch', 'hub'],
-  },
-  8: {
-    name: 'Noisy Neighbours',
-    line: 'The killbots keep freezing. Why?',
-    words: ['interference', 'access point'],
-  },
   9: {
     name: 'House Numbers',
     line: 'Every device has a number.',
@@ -65,6 +55,7 @@ const TAUGHT = {
   null: 6,
   setting: 6, // the word
   plates: 7,
+  noise: 8, // interference
   scanner: 9,
   server: 9,
   book: 10,

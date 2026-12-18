@@ -4,12 +4,12 @@ Browser game teaching networking to a 9-to-10-year-old (Recruit mode) and a 12-y
 
 ## The plan is ahead of the code
 
-`docs/levels.md` plans 15 missions on three ships, and new menus. The code uses its numbers: a level number here or in `src/` is the mission's number in the plan. Built so far: the shuttle with one box and missions 1 and 2 on it, the cargo ship with missions 3 to 6 on it, and mission 11 on the big ship, the Star Cruiser. Nothing before mission 7 happens on the Star Cruiser. The menus are the new ones: a start page, New game, and a ship page, with up to four saves. Mission ids and the localStorage key never change. Each step of the plan that gets built must bring this file up to date, and the last one removes this section.
+`docs/levels.md` plans 15 missions on three ships, and new menus. The code uses its numbers: a level number here or in `src/` is the mission's number in the plan. Built so far: the shuttle with one box and missions 1 and 2 on it, the cargo ship with missions 3 to 6 on it, and missions 7, 8 and 11 on the big ship, the Star Cruiser. Nothing before mission 7 happens on the Star Cruiser, and mission 7 is Patch's first time aboard. The menus are the new ones: a start page, New game, and a ship page, with up to four saves. Mission ids and the localStorage key never change. Each step of the plan that gets built must bring this file up to date, and the last one removes this section.
 
 ## Commands
 
 - Build: `python3 build.py` writes `dist/index.html`
-- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
+- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, sorting, noisy, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
 - Storage check: `python3 tests/storage_keys.py` (no Playwright needed). Every localStorage key must start with `suspect-packet-` because the games hub serves all games from one origin. Never call `localStorage.clear()`
 - Format: `npx prettier@3.6.2 --print-width 120 --single-quote --write src/js/*.js src/*.css tests/*.js`
 
@@ -37,6 +37,8 @@ Some ids are older than their names:
 | `ap` / `bots` | Wi-Fi access point / Killbots |
 | `crouter` / `cmodem` / `chelm` / `cchair` | The cargo ship's router, modem, helm and captain's chair |
 | `kbots` / `seal` / `autopilot` | The cargo ship's killbots, the switches by its sealed airlock, and its autopilot |
+| `mini` / `trunk` | The small switch on the rec deck in The Sorting Room, and the cable from it to the main switch |
+| `micro` / `batt` | Whatever makes the noise in Noisy Neighbours (a microwave or a baby monitor), and the killbots' batteries as a suspect |
 | `box` / `desk` | The one box on the shuttle, and the table for the laptop |
 | `orders` | Mission 2, Come In, Earth |
 
@@ -79,6 +81,10 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 | `remind` | Keys from `WORDS` (52-panels.js) for the “Remind me” button, from mission 5 on. Open with `START('Let’s go')` instead of `OK()` |
 | `among(L)` | Draw something extra in the scene: push `{ y, f }`, where `y` is how far down the floor it stands |
 | `night` | How dark the ship is, from 0 to 1. Usually 0.3 |
+| `cables()`, `via()` | Cables of its own on the big ship, by id, in the shape of `CABLE` (null takes one away), and which cable each one joins on its way to the switch, as `{ tv: 'trunk' }`. `lay()` lays them when the mission starts and repaints the ship. Call `lay()` again if they change |
+| `walls()` | Walls between the player and the access point, if it has moved: `wallsAt()` asks it first |
+| `noise()`, `loss()` | How loud the noise is where the player stands, from 0 to 100, which puts Noise under the signal meter, and the share of radio messages lost (each is a red puff) |
+| `grounded()` | True keeps Pip low, by the player's feet, as when the Wi-Fi is too bad for flying |
 | `mark(id)` | Whether a red ! points at something. Without it, everything not yet looked at gets one |
 | `step(dt)` | Runs every frame while the player can walk |
 | `taskDone(k)` | Runs after `taskDone('k')` ticks off `S.tasks.k` |
@@ -86,7 +92,7 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 | `hints()` | What "Ask Pip" says, in order. Needs clues. `helpful()` decides how many a player gets: two for Recruits, one from mission 12, none in mission 15 and none for Operators |
 | `debrief` | See below |
 
-Call `finish('tv')` with whatever was repaired to win. It saves the best time, play count and XP for that mission, and the win card offers the next mission in file order. `card().last` is the last line on the card. It comes from Null if the mission is `hacked`, and from “unknown” if not.
+Call `finish('tv')` with whatever was repaired to win. It saves the best time, play count and XP for that mission, and the win card offers the next mission in file order. `card().last` is the last line on the card. It comes from Null if the mission is `hacked` or the card has `by: 'null'` (Null only watching, with no alert), and from “unknown” if not.
 
 ### A debrief
 
@@ -125,6 +131,7 @@ Call `finish('tv')` with whatever was repaired to win. It saves the best time, p
 - **The tablet:** `S.carry = 'tablet'` puts it in the player's hands and, if the mission has a `tablet()`, the signal meter under the to-do list. The T key and a tap on the meter open it. Once `S.joined` is set it shows bars, and waves reach it from the access point.
 - **A message from the tablet:** `radioTrip('cargo')` or `radioTrip('earth')` gives `{ path, radio, ok }` for `follow()`: the way it goes as far as it gets, and whether it arrives. A place can have a `radioTrip` of its own, as the cargo ship does.
 - **The modem's plug:** `plugModem(false)` pulls it and `plugModem(true)` puts it back. It works on whichever ship the player is on.
+- **Moving things on the big ship:** a mission's `things()` may use an id already in `STUFF`, to put it somewhere else (the laptop on the rec deck, the access point on the mess shelf). `ORIGIN` keeps where everything was, and the next `arrive()` puts it back. A word for a message: `parcel()` says “packet” from mission 9 and “message” before.
 - **Typing in a panel:** `show(html, { top: 1 })` keeps the panel at the top of the screen, clear of an on-screen keyboard.
 - **A link light close up:** `linkLight(g, x, y, on, t)` draws one. `on` goes from 0 to 1.
 - **Big buttons in a panel:** `choices('[data-pick]')` moves between them with the arrow keys, and `keysFor('#ok')` says where the keyboard starts. Leave it empty if Enter must not pick for somebody who has not read the question.

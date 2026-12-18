@@ -45,7 +45,7 @@ function hubMode() {
   mode = 'watch';
   msg(
     'spool',
-    'Pretend it is an old hub. A hub can’t read addresses, so it copies every packet to every cable. Look at the mess!',
+    `Pretend it is an old hub. A hub cannot tell who a ${parcel(1)} is for, so it copies every one to every cable. Look at the mess!`,
   );
   setTimeout(
     () => {
@@ -53,7 +53,10 @@ function hubMode() {
       focus = null;
       mode = 'play';
       packs = [];
-      msg('spool', 'Back to being a switch. It reads the address and uses one cable only. Much less noise.');
+      msg(
+        'spool',
+        `Back to being a switch. It reads who each ${parcel(1)} is for, and uses one cable only. Much tidier.`,
+      );
     },
     still ? 5000 : 9000,
   );

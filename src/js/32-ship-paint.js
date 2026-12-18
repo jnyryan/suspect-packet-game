@@ -350,7 +350,7 @@ function litCables() {
   const ks = Object.keys(CABLE);
   if (mail) return ks.filter((k) => mail.path.includes(CABLE[k][1]));
   if (near === 'plates') return still ? [] : [ks[Math.floor(t / 0.9) % ks.length]];
-  return wireless(near) ? ['ap'] : CABLE[near] ? [near] : []; // on the Wi-Fi, it is the access point's
+  return wireless(near) ? ['ap'] : CABLE[near] ? [VIA[near], near].filter(Boolean) : []; // on the Wi-Fi, it is the access point's
 }
 function showCables(g) {
   for (const k of litCables()) {
