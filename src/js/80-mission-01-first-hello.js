@@ -504,7 +504,7 @@
             'First rule of fixing anything: look for the little light by the plug. No light? Start with the cable.',
           )
         : both(
-            'You could just say hello. But I want to see it on this screen.',
+            'You could just say hello. But I want to see it on my screen.',
             'I know you are standing right there. Send it anyway. That is the test.',
           );
     if (asked) msg('you', 'What is a network?');
@@ -525,7 +525,7 @@
     words: ['network', 'message', 'cable', 'LAN'],
     place: 'shuttle',
     night: 0.1,
-    places: { spool: [2722, 1046] },
+    places: { spool: [3086, 1112] },
     state: () => ({
       x: 2790, // just inside the door, and out of reach of everything
       y: 1150,

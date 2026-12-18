@@ -189,7 +189,7 @@ The crew are robots. None of them is ever the culprit.
 | --- | --- | --- | --- | --- |
 | **Patch** | The player | Yes | Yes | Yes |
 | **Pip** | Patch's drone. Saves clues and gives hints | Flies beside Patch | Same | Same |
-| **Spool** | Cables and repairs | By the pilot computer | Came over with Patch. In the cockpit, near the two boxes | Server bay |
+| **Spool** | Cables and repairs | On the right, below the cargo computer | Came over with Patch. In the cockpit, near the two boxes | Server bay |
 | **Beacon** | Radio. In charge of the cargo ship | Only a voice: the call for help in mission 2 | In the cockpit, by the captain's chair. Hears the evidence in 5 and 6 | By the beds in the barracks |
 | **Crumb** | Bomb disposal. Looks guilty, never is | No | Cargo bay, beside the crates | Ops deck |
 | **Ledger** | Keeps the records | No | Cargo bay, counting crates | Vega's server bay |
@@ -494,14 +494,14 @@ Stolen Address stays as it is, apart from its number and these lines. None of th
 
 **State:** built. It was Welcome Aboard. **Id:** `welcome`. **Teaches:** network, Ethernet cable, link light, LAN. Also how to move, use things and read the Intel chat. **Length:** about 3 minutes. **Ship:** shuttle. **Nothing is faulty.**
 
-Patch carries a laptop on to the shuttle, plugs it into the box, and says hello to Spool at the pilot computer.
+Patch carries a laptop on to the shuttle, plugs it into the box, and sends Spool a hello on the pilot computer.
 
 Welcome Aboard used to be on the big ship, with Juno at the helm and Vega to ask. It moved to the shuttle, and the plug panel, the carried laptop, the message along the cable and the speech bubble came with it.
 
 **Setting the scene**
 
 - Patch starts just inside the door at the left, facing right, carrying the laptop. Nothing is in reach.
-- Spool is just left of the pilot computer, out of reach from the start. Pip is with Patch. The table below the box is empty, and its label is “Your table”.
+- Spool is on the right, on the clear floor below the cargo computer, out of reach from the start. Pip is with Patch. The table below the box is empty, and its label is “Your table”.
 - The pilot computer and the cargo computer are plugged in and lit. The WAN end of the box is behind its small metal door. Poke it: “That is a job for another day.”
 - The beam to Earth is there, and nobody mentions it.
 
@@ -554,7 +554,7 @@ The link light is dark until both ends are in. With one end in, nobody is at the
 
 | When | Recruit | Operator |
 | --- | --- | --- |
-| Spool, at the start | “You could just say hello. But I want to see it on this screen.” | “I know you are standing right there. Send it anyway. That is the test.” |
+| Spool, at the start | “You could just say hello. But I want to see it on my screen.” | “I know you are standing right there. Send it anyway. That is the test.” |
 | Spool, “What is a network?” | “Devices joined together so they can send each other messages. We have a small one in here.” | Same |
 | Spool, with cables in hand | “See a little light next to a plug? If it is on, that cable is alive.” | “First rule of fixing anything: look for the little light by the plug. No light? Start with the cable.” |
 | Cargo computer | “This one keeps the list of what we carry. Today that is you and a laptop.” | Same |
@@ -578,7 +578,7 @@ Patch is waiting for the next job. Nothing has come in all morning. Messages on 
 **Setting the scene**
 
 - Patch starts by the laptop table. The laptop is on it, plugged into LAN 2, and lit.
-- Spool is by the pilot computer. Nothing is on the pilot computer's screen but “No new messages”.
+- Spool is on the right, below the cargo computer. Nothing is on the pilot computer's screen but “No new messages”.
 - The small metal door on the box hangs open. The blue cable's plug lies on the floor below it. The WAN light is out, and so is the beam from the dish to Earth. The three LAN lights are on.
 - The WAN label is blank until the player looks at the box.
 
