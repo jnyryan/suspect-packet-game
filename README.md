@@ -10,7 +10,7 @@ A parent wanted to teach their two children, aged 10 and 12, how networks work, 
 
 There are two versions:
 
-- **Null Signal** (`src/`): the one being developed. Its title screen is a case-file board: your progress, all 15 missions (the unbuilt ones as Coming soon), what each one teaches, and a shelf of every word the game teaches. Three ships at night, a hacker called Null, a real terminal. Six of its 15 missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings and Plug It In on a broken-down cargo ship, and Stolen Address on the Star Cruiser.
+- **Null Signal** (`src/`): the one being developed. Its title screen is a case-file board: your progress, all 15 missions (the unbuilt ones as Coming soon), what each one teaches, and a shelf of every word the game teaches. Three ships at night, a hacker called Null, a real terminal. Seven of its 15 missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings, Plug It In and Autopilot Offline on a broken-down cargo ship, and Stolen Address on the Star Cruiser.
   **What comes next:** the plan spreads the game over three ships that grow, the shuttle, a cargo ship and the Star Cruiser. It is written down in `docs/levels.md`, and the shuttle and the cargo ship are the parts built so far.
 - **Classic** (`classic/index.html`): the first, brighter version, with one level. Kept as it was.
 
@@ -45,6 +45,8 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 | `strings`, `radio` | The same for No Strings |
 | `plug`, `swaps` | The same for Plug It In |
 | `faults` | Plug It In again, with each of three parts broken on each of three devices |
+| `autopilot`, `hurry` | All of Autopilot Offline with wrong turns, then the impatient way, with reloads at every step and during the flight |
+| `settings` | Autopilot Offline again: the wrong setting on the autopilot or the helm, set to either wrong Wi-Fi |
 | `culprits` | The shared parts of a mystery, with two things broken at once |
 | `doors` | Every doorway, from all across it |
 | `network` | The modem, the hub and the airlock |
