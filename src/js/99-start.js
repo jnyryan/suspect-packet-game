@@ -1,7 +1,7 @@
 function start(d) {
   size();
   if (d && d.S && d.S.phase === 'play' && !d.S.fixed && MISSIONS[d.S.mission || STOLEN]) {
-    if (d.slot === 0 || d.slot === 1) save.slot = d.slot;
+    if (save.slots[d.slot]) save.slot = d.slot;
     S = { mission: STOLEN, ...d.S };
     S.go = 1;
     shade.hidden = true;

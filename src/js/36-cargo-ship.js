@@ -345,11 +345,12 @@ Object.assign(PLACES, {
 });
 const CARGO_VIEW = [CX + 170, 110, CX + 1700, 900],
   FLY_VIEW = [CX + 300, 110, CX + 2380, 900];
-/* the Star Cruiser from outside, nose to the left, facing the cargo ship. 1,300 wide at s = 1. From the agreed picture */
-function starCruiser(g, x, y, s) {
+/* the Star Cruiser from outside, nose to the left, facing the cargo ship, or to the right with face = 1. 1,300 wide at s = 1.
+   From the agreed picture */
+function starCruiser(g, x, y, s, face = -1) {
   g.save();
   g.translate(x, y);
-  g.scale(-s, s);
+  g.scale(face * s, s);
   for (const y of [-120, 0, 120]) {
     const L = 130 + (still ? 0 : Math.sin(t * 9 + y) * 9);
     P(
@@ -388,8 +389,8 @@ function starCruiser(g, x, y, s) {
   }
   R(g, -470, -42, 770, 84, 8, '#66736b', 5);
   g.save();
-  g.scale(-1, 1); // its name the right way round
-  T(g, 'STAR CRUISER', 85, 2, 44, '#ffffffbb');
+  g.scale(face, 1); // its name the right way round
+  T(g, 'STAR CRUISER', -85 * face, 2, 44, '#ffffffbb');
   g.restore();
   R(g, 318, -60, 60, 120, 4, '#8b9a92', 6);
   P(g, 'M374 -210L600 -104V104L374 210Z', '#c9d3c4', 7);

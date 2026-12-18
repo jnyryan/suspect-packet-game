@@ -629,7 +629,7 @@
   MISSIONS.plug = {
     name: 'Plug It In',
     level: 5,
-    learn: 'How to find a fault: change one part at a time for one you know works.',
+    line: 'Find the broken part.',
     words: ['swap test', 'hardware'],
     remind: ['network', 'cable', 'light', 'router'],
     place: 'cargo',

@@ -52,7 +52,7 @@
   MISSIONS[STOLEN] = {
     name: 'Stolen Address',
     level: 11,
-    learn: 'Two devices cannot share one number. How to tell which one is the odd one out.',
+    line: 'Two devices keep dropping out.',
     words: ['IP conflict'],
     hacked: true,
     state: () => ({

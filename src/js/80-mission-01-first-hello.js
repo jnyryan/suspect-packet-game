@@ -521,7 +521,7 @@
   MISSIONS.welcome = {
     name: 'First Hello',
     level: 1,
-    learn: 'Devices joined by a cable can send each other messages. You set up your own laptop and say hello.',
+    line: 'Plug in a cable. Say hello.',
     words: ['network', 'message', 'cable', 'LAN'],
     place: 'shuttle',
     night: 0.1,

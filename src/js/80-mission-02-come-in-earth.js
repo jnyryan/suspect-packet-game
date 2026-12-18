@@ -239,7 +239,7 @@
   MISSIONS.orders = {
     name: 'Come In, Earth',
     level: 2,
-    learn: 'What is inside, and what is outside? Send one message on board and one far away, and see which arrives.',
+    line: 'What is inside, and what is outside?',
     words: ['WAN', 'internet'],
     place: 'shuttle',
     night: 0.1,

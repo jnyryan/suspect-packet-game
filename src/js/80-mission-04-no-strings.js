@@ -631,7 +631,7 @@
   MISSIONS.strings = {
     name: 'No Strings',
     level: 4,
-    learn: 'Messages can travel by radio, not only along a cable. And radio is not the same as the outside world.',
+    line: 'Talk to killbots by radio.',
     words: ['Wi-Fi', 'signal'],
     place: 'cargo',
     night: 0.2,
