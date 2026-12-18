@@ -1420,15 +1420,15 @@ def cockpit(browser):
         g.done()
 
 
-def heard(x, y):
-    """What docs/levels.md says the signal is, worked out again here: the rooms are where 30-ship-layout.js puts them."""
-    rooms = [((60, 60, 700, 340), 3), ((840, 60, 700, 340), 3), ((60, 480, 1480, 280), 2), ((60, 840, 700, 340), 3),
-             ((840, 840, 700, 340), 2), ((1540, 480, 100, 280), 3), ((1640, 250, 520, 740), 3), ((110, -250, 1370, 280), 3),
-             ((110, 1210, 1370, 280), 0), ((1230, 1222, 210, 260), 1), ((150, 1222, 150, 260), 1), ((760, 30, 80, 450), 2), ((760, 760, 80, 450), 1)]
+def heard(x, y, at=(CX + 1240, 440), walls=0):
+    """What docs/levels.md says the signal is on the cargo ship, worked out again here: the rooms are where 36-cargo-ship.js puts them.
+    `at` and `walls` are for a radio somewhere else"""
+    x -= CX
+    rooms = [((388, 408, 130, 304), 2), ((536, 330, 610, 460), 1), ((1164, 330, 400, 460), 0)]
     off = lambda r: max(r[0] - x, 0, x - r[0] - r[2]) ** 2 + max(r[1] - y, 0, y - r[1] - r[3]) ** 2
     near = min(off(r) for r, _ in rooms)
-    walls = [w for r, w in rooms if off(r) == near][-1]  # a tie goes to the later one, as roomAt() does
-    return max(0, round(100 - 0.024 * ((x - 1040) ** 2 + (y - 1300) ** 2) ** .5 - 17 * walls))
+    walls += [w for r, w in rooms if off(r) == near][-1]  # a tie goes to the later one, as roomAt() does
+    return max(0, round(100 - 0.09 * ((x + CX - at[0]) ** 2 + (y - at[1]) ** 2) ** .5 - 17 * walls))
 
 
 def bars(s): return sum(s >= n for n in (75, 50, 30, 8))
@@ -1444,7 +1444,7 @@ def fits(g, sel='#panel .row:last-child'):
 
 
 def strings(browser):
-    """Level 3 from the ops deck to the win card: both modes, five sizes, touch or keys alone, wrong networks, passwords and choices, with and without motion."""
+    """Mission 4 from the cockpit to the win card: both modes, five sizes, touch or keys alone, wrong networks, passwords and choices, with and without motion."""
     for size, mode, touch, guess, still, skip in share([
             ('tablet', 'recruit', True, 'Yes', False, False), ('tablet', 'operator', True, 'No', False, True),
             ('laptop', 'recruit', False, 'No', False, True), ('laptop', 'operator', False, 'Yes', False, False),
@@ -1484,11 +1484,12 @@ def strings(browser):
         assert 'Beacon' in g.text(), 'the opening panel says who is speaking'
         g.press('#ok') if touch else kb.press('e')
         g.wait(800)
-        g.shot('02-ops-deck')
+        g.shot('02-cockpit')
         assert todo() == [False] and g.pg.is_hidden('#meter'), 'only the first step shows, and no meter yet'
 
         # the tablet, and a network to join
-        walk(g, touch, 'ops deck to Beacon', 'Get the tablet')
+        assert g.text('#use') == 'Get the tablet' or touch or g.pg.evaluate('suspectPacket.near') != 'beacon'
+        board(g, 'beacon', touch)
         g.pg.wait_for_selector('#take', timeout=9000)
         g.shot('03-the-tablet')
         assert 'square socket' in g.text() if easy else 'Ethernet socket' in g.text()
@@ -1498,7 +1499,10 @@ def strings(browser):
         assert g.state()['carry'] == 'tablet' and g.pg.is_visible('#meter')
         g.pg.wait_for_selector('[data-net]', timeout=9000)
         nets = g.pg.evaluate("[...document.querySelectorAll('[data-net]')].map(b => [b.innerText.replace(/\\s+/g, ' ').trim(), b.querySelectorAll('.bars rect:not([fill=none])').length])")
-        assert nets == [['Patrol Ship Locked', 4], ['not_null No lock', 2], ['K3 karaoke Locked', 3]], nets
+        s = g.state()
+        want = [['Cargo Ship Locked', bars(heard(s['x'], s['y']))], ['not_null No lock', bars(heard(s['x'], s['y'], (CX + 1720, 900), 1))],
+                ['K3 karaoke Locked', bars(heard(s['x'], s['y'], (CX + 810, 700)))]]
+        assert nets == want and want[0][1] == 4, (nets, want)
         g.wait(450)
         g.shot('05-networks')
         tall = height()
@@ -1547,83 +1551,104 @@ def strings(browser):
             g.press('#join') if touch else kb.press('Enter')
         g.wait(450)
         g.shot('09-connected')
-        assert 'access point' in g.text() and g.state()['joined'] == 'Patrol Ship' and 'Connected' in g.text()
+        assert 'router' in g.text() and 'LAN' in g.text() and g.state()['joined'] == 'Cargo Ship' and 'Connected' in g.text()
         assert ('Press T' in g.text()) != touch or size == 'pane'
         g.press('#ok') if touch else kb.press('Space')
         g.wait(700)
-        g.shot('10-cargo-bay')
+        g.shot('10-joined')
         assert todo() == [True, True, False]
         assert 'Four bars' in g.text('#feed')
         meter_is_right()
 
         # the walk. The readings on the panel are the ones the meter really had
-        walk(g, touch, 'Beacon to desk', 'Check the signal')
-        g.pg.wait_for_selector('.marks', timeout=9000)
+        board(g, 'kbots', touch)  # it walks on to K-1 at the far end by itself
+        g.pg.wait_for_selector('.marks', timeout=12000)
         g.wait(450)
         g.shot('11-signal-check')
         feed = g.text('#feed')
         assert feed.index('Four bars') < feed.index('Two bars') < feed.index('One bar'), 'Pip speaks up once at each mark'
         assert all(feed.count(s) == 1 for s in ('Four bars', 'Two bars', 'One bar'))
-        assert 'two steel walls' in feed or easy
+        assert 'One steel wall' in feed or easy
         lit = g.pg.evaluate("[...document.querySelectorAll('.marks div')].map(d => [d.querySelector('b').innerText, d.querySelectorAll('rect:not([fill=none])').length])")
-        assert lit == [['Cargo bay', 4], ['Ops deck', 2], ['Your desk', 1]], lit
+        assert [k for k, _ in lit] == ['Cockpit', 'Bay, by the door', 'Middle of the bay', 'Beside K-1'] and lit[0][1] == 4 and lit[-1][1] == 1, lit
+        go('#next')
+
+        # the roll call. K-1 is too far away to be heard properly
+        g.wait(450)
+        tall = height()
+        g.shot('12-roll-call')
+        go('#call')
+        g.pg.wait_for_selector('[data-help]', state='visible', timeout=9000)
+        roll = g.pg.evaluate("[...document.querySelectorAll('[data-bot]')].map(d => [d.querySelector('b').innerText, d.querySelectorAll('rect:not([fill=none])').length, d.querySelector('span').innerText])")
+        want = [[f'K-{i + 1}', bars(heard(CX + 810 + x, 690)), 'Here!'] for i, x in reversed([*enumerate([-168, -84, 0, 84, 168])])]
+        want[-1][2] = '...ere!'
+        assert roll == want and want[-1][1] == 1 and want[0][1] == 3, (roll, want)
+        g.shot('13-half-an-answer')
+        for k, says in [('shout', 'I heard THAT'), ('lights', 'does not mind the dark')]:
+            go(f'[data-help={k}]')
+            assert says in g.text('#log') and not g.state()['tasks']['roll'], k
+            assert height() == tall, f'the panel jumped, {g.name}'
+        go('[data-help=closer]')
+        assert 'whole time' in g.text('#log') and g.state()['tasks']['roll'] and g.state()['k1'] > 200
+        assert g.text('[data-bot="0"] span') == 'Here!' and height() == tall
+        g.shot('14-closer')
         go('#next')
 
         # cable or Wi-Fi
         g.wait(450)
         tall = height()
-        g.shot('12-cable-or-wifi')
+        g.shot('15-cable-or-wifi')
         assert g.pg.is_disabled('#next')
-        for dev, less, best, why in [('tv', 'wifi', 'cable', 'never moves'), ('tablet', 'cable', 'wifi', 'no socket'), ('pip', 'cable', 'wifi', 'ran out of cable')]:
+        for dev, less, best, why in [('helm', 'wifi', 'cable', 'never moves'), ('tablet', 'cable', 'wifi', 'no socket'), ('pip', 'cable', 'wifi', 'ran out of cable')]:
             go(f'[data-join="{dev}:{less}"]')
             assert why in g.text('#log') and not g.state()['picks'].get(dev), dev
             if dev == 'pip':
-                g.shot('13-less-suitable')
+                g.shot('16-less-suitable')
             go(f'[data-join="{dev}:{best}"]')
             assert re.search('Good choice|I like flying', g.text('#log')) and g.state()['picks'][dev], dev
             assert height() == tall, f'the panel jumped, {g.name}'
         g.wait(100)
-        g.shot('14-all-chosen')
+        g.shot('17-all-chosen')
         assert fits(g), f'the button is off the screen, {g.name}'
         go('#next')
         g.wait(300)
-        assert todo() == [True] * 4 + [False] and 'Pull the plug on the modem' in g.text('#feed')
+        assert todo() == [True] * 5 + [False] and 'Pull the plug on the modem' in g.text('#feed')
 
         # the modem, a guess, and two messages
-        walk(g, touch, 'desk to modem', 'Check the modem')
+        board(g, 'cmodem', touch)
         g.pg.wait_for_selector('#pull', timeout=9000)
-        g.shot('15-modem')
+        g.shot('18-modem')
         go('#pull')
         assert g.state()['wan'] is False
         g.wait(450)
-        g.shot('16-guess')
+        g.shot('19-guess')
         go(f"[data-pick=\"{['Yes', 'No'].index(guess)}\"]")
-        for to, arrives in [('laptop', True), ('earth', False)]:
+        for to, arrives in [('cargo', True), ('earth', False)]:
             g.pg.wait_for_selector(f'[data-to={to}]', timeout=9000)
-            if to == 'laptop':
+            if to == 'cargo':
                 g.wait(450)
-                g.shot('17-tablet')
-                assert '✓ Patrol Ship' in g.text('.status') and 'Very weak' in g.text('.status')
+                g.shot('20-tablet')
+                assert '✓ Cargo Ship' in g.text('.status') and 'Strong' in g.text('.status')
             go(f'[data-to={to}]')
             g.wait(420)
             assert g.mode() == 'watch'
             g.wait(200 if still else 1200)
-            g.shot(f'18-{to}-on-its-way')
+            g.shot(f'21-{to}-on-its-way')
             if skip:
                 g.pg.touchscreen.tap(SIZES[size][0] / 2, SIZES[size][1] / 2) if touch else kb.press('x')
-            if to == 'laptop':
+            if to == 'cargo':
                 g.pg.wait_for_function("document.querySelector('#feed').innerText.includes('hardly touched it')", timeout=12000)
                 g.wait(500)
-                g.shot('19-crumb')
+                g.shot('22-crumb')
             else:
                 g.pg.wait_for_function("suspectPacket.state.sent.off.earth === false", timeout=12000)
                 g.wait(400)
-                g.shot('20-stuck')
+                g.shot('23-stuck')
             g.pg.wait_for_selector('[data-to]', state='visible', timeout=9000)
             assert g.state()['sent']['off'][to] is arrives
             assert ('It arrived' if arrives else 'It stopped') in g.text(f'[data-to={to}]'), g.name
             g.wait(450)
-            g.shot(f'21-{to}-result')
+            g.shot(f'24-{to}-result')
         assert 'Wi-Fi is not the internet' in g.text() and 'No answer' in g.text()
         assert ('You called it' if guess == 'Yes' else 'Surprised?') in g.text()
         assert fits(g), f'the button is off the screen, {g.name}'
@@ -1631,20 +1656,20 @@ def strings(browser):
         g.press('#ok') if touch else kb.press('e')
         g.wait(400)
         assert g.text('#use') == 'Plug it back in'
-        assert todo() == [True] * 5 + [False]
-        g.shot('22-plug-it-back')
+        assert todo() == [True] * 6 + [False]
+        g.shot('25-plug-it-back')
         g.press('#use') if touch else kb.press('e')
         g.pg.wait_for_function("document.querySelector('#feed').innerText.includes('go on charge')", timeout=9000)
         g.wait(1000)
-        g.shot('23-on-charge')
+        g.shot('26-on-charge')
         assert g.state()['carry'] == '' and g.state()['wan'] is True
         g.pg.wait_for_selector('.medals', timeout=12000)
         g.wait(200)
-        g.shot('24-win')
+        g.shot('27-win')
         won, s = g.text(), g.state()
         assert 'No strings' in won and 'Missed' not in won and 'Own up' in won and 'Field mission' in won and s['wrong'] == 0
         assert ('even to reach the next room' in won) == easy and ('in a straight line' in won) != easy
-        words(g, 4, 'Beacon', 'Wi-Fi access point', 'Router', 'Modem', 'Patrol Ship', 'Signal check', 'Strong', 'Crumb', 'Wi-Fi is not the internet', 'Mission complete')
+        words(g, 4, 'Beacon', 'Router', 'Modem', 'Cargo Ship', 'Signal check', 'Roll call', 'Strong', 'Crumb', 'Wi-Fi is not the internet', 'Mission complete')
         me = g.saved()['slots'][0]
         assert me['done']['strings']['plays'] == 1 and me['xp'] == (100 if easy else 150)
         print(f"     strings {size} {mode}: {s['time']:.0f} s on the clock")
@@ -1682,35 +1707,24 @@ def radio(browser):
 
         def poke():
             """Everything that is not the next step. None of it may change anything."""
-            before = {k: g.state().get(k) for k in ('tasks', 'picks', 'sent', 'guess', 'joined', 'wan', 'carry')}
-            for thing in ['tv', 'console', 'fridge', 'router', 'ap', 'juno', 'spool', 'ledger', 'latch', 'crumb', 'chair', 'helm', 'bots', 'airlock', 'dock',
-                          'beacon', 'laptop', 'modem']:
-                if thing == {'tablet': 'beacon', 'walk': 'laptop', 'choose': 'laptop', 'plug': 'modem'}.get(next(k for k, v in before['tasks'].items() if not v)):
+            before = {k: g.state().get(k) for k in ('tasks', 'picks', 'sent', 'guess', 'joined', 'wan', 'carry', 'k1', 'roll')}
+            nxt = next(k for k, v in before['tasks'].items() if not v)
+            for thing in ['cargo', 'crouter', 'chelm', 'autopilot', 'kbots', 'cchair', 'seal', 'spool', 'ledger', 'crumb', 'beacon', 'cmodem']:
+                if thing == {'tablet': 'beacon', 'walk': 'kbots', 'plug': 'cmodem'}.get(nxt):
                     continue
                 g.use(thing)
                 assert g.mode() == 'panel', thing
                 press('#x')
-            for thing in ['server', 'scanner', 'plates', 'book', 'table']:
-                g.use(thing)
-                assert g.mode() == 'play' and 'another day' in g.text('#feed'), thing
             assert {k: g.state().get(k) for k in before} == before
 
         g.pg.wait_for_function("document.querySelector('#feed').innerText.includes('Tap the floor')", timeout=90000)  # for somebody who is stuck
         kb.press('t')
         assert g.mode() == 'play' and g.pg.is_hidden('#meter'), 'T does nothing without a tablet'
         poke()
-        g.use('modem')
+        g.use('cmodem')
         assert not g.pg.query_selector('#pull') and not g.pg.query_selector('#plug'), 'too soon to pull the plug'
         press('#ok')
-        g.use('ap')
-        assert '5 killbots, Pip' in g.text() and 'tablet' not in g.text()
-        press('#ok')
-        g.use('core')
-        for i in range(g.pg.locator('[data-q]').count()):
-            press(f'[data-q="{i}"]')
-        assert 'Messages carried by radio' in g.text('#feed')
-        press('#ok')
-        reload('Smart fridge', 'Vega', 'Captain')
+        reload('Cargo computer', 'Captain')
 
         # the tablet, then the list shut again and again
         g.use('beacon')
@@ -1734,15 +1748,12 @@ def radio(browser):
         assert 'Choose a network' in g.text()
         press('#x')
         reload('Choose a network')
-        g.put(1440, 250)  # a long way from everything else that can be heard
+        g.put(CX + 1530, 560)  # in the far corner of the cockpit, where all three can be heard
         g.wait(300)
         kb.press('t')
-        assert g.pg.locator('[data-net]').count() == 1 and ('one network' in g.text()) != easy, g.text()
-        assert g.pg.locator('[data-net] .bars rect:not([fill=none])').count() == 1
+        nets = g.pg.evaluate("[...document.querySelectorAll('[data-net]')].map(b => b.querySelectorAll('.bars rect:not([fill=none])').length)")
+        assert nets == [bars(heard(CX + 1530, 560)), bars(heard(CX + 1530, 560, (CX + 1720, 900), 1)), bars(heard(CX + 1530, 560, (CX + 810, 700)))], nets
         press('#x')
-        g.use('laptop')
-        assert 'Join the Wi-Fi first' in g.text()
-        press('#ok')
         poke()
 
         # half a password
@@ -1768,36 +1779,33 @@ def radio(browser):
             g.pg.fill('#word', 'otter rocket  JAM')
             thrice('#join')
         g.wait(450)
-        assert g.state()['joined'] == 'Patrol Ship' and g.mode() == 'panel' and 'Connected' in g.text(), 'still there to be read'
-        press('#ok')
-        g.use('ap')
-        assert 'your tablet' in g.text()
+        assert g.state()['joined'] == 'Cargo Ship' and g.mode() == 'panel' and 'Connected' in g.text(), 'still there to be read'
         press('#ok')
 
         # the meter, the tablet and the formula in docs/levels.md agree wherever the player stands
-        for x, y in [(1040, 1400), (600, 1390), (1330, 1430), (2000, 650), (1640, 700), (800, 1100), (800, 200), (800, -80), (1300, -80), (1500, 600), (1190, 1000), (900, 700), (640, 700), (100, 730), (410, 740),
-                     (1440, 240), (905, 240), (1500, 300), (700, 240), (100, 240), (700, 1100), (300, 1050), (100, 1080), (410, 800), (800, 1250)]:
-            g.put(x, y)
+        for x, y in [(452, 640), (452, 470), (530, 650), (580, 440), (580, 760), (664, 740), (800, 450), (800, 640), (1000, 600), (1110, 760), (1150, 650),
+                     (1180, 470), (1240, 470), (1366, 470), (1530, 470), (1530, 600), (1300, 760), (1420, 640)]:
+            g.put(CX + x, y)
             g.wait(120)
             s = g.state()
             p = heard(s['x'], s['y'])
             assert reading(g) == (bars(p), ['None', 'Very weak', 'Weak', 'Good', 'Strong'][bars(p)] + ('' if easy else f' {p}%')), (x, y, p, reading(g))
         poke()
-        g.use('airlock')
-        press('#me')
-        g.wait(1500)
+
+        # out of reach in the airlock: nothing is ticked off and nothing is written down
+        g.put(CX + 452, 640)
+        g.wait(300)
         kb.press('t')
-        assert g.mode() == 'float'
-        g.pg.wait_for_function("suspectPacket.mode === 'panel'", timeout=12000)
-        assert 'fly out' in g.text()
-        press('#ok')
-        assert g.state()['carry'] == 'tablet', 'a swim in space does it no harm'
-        reload('Wi-Fi access point')
-        g.put(900, 1420)
+        press('[data-to=cargo]')
+        g.pg.wait_for_selector('[data-to]', state='visible', timeout=15000)
+        assert 'No signal here' in g.text() and not any(g.state()['sent'].values()) and not g.state().get('inbox'), g.state()['sent']
+        press('#x')
+        reload('No signal here')
+        g.put(CX + 900, 640)
         g.wait(300)
 
         # messages before the modem is unplugged: both arrive, and nothing is ticked off
-        for to in ['earth', 'laptop']:
+        for to in ['earth', 'cargo']:
             kb.press('t')
             thrice(f'[data-to={to}]')
             if to == 'earth':
@@ -1809,64 +1817,76 @@ def radio(browser):
             g.pg.set_viewport_size({'width': 1180, 'height': 820})
         assert 'plug' not in tasks() and 'test' not in tasks()
 
-        # the desk, shut half way twice
-        for x, y in [(900, 1420), (410, 745)]:  # the two rooms on the way
-            g.put(x, y)
+        # the walk to K-1, shut half way
+        for x in [1300, 1000, 850, 664]:  # the four places on the way
+            g.put(CX + x, 650)
             g.wait(200)
-        g.use('laptop')
-        assert [k for k in ('Cargo bay', 'Ops deck', 'Your desk') if k in g.text()] == ['Cargo bay', 'Ops deck', 'Your desk']
+        press('#use')
+        g.pg.wait_for_selector('.marks', timeout=9000)
+        assert [k for k in ('Cockpit', 'Bay, by the door', 'Middle of the bay', 'Beside K-1') if k in g.text()] == ['Cockpit', 'Bay, by the door', 'Middle of the bay', 'Beside K-1']
         press('#x')
         reload('Signal check')
         poke()
-        g.use('laptop')
+
+        # the roll call, shut half way and called again
+        kb.press('t')
+        thrice('#call')
+        g.pg.wait_for_selector('[data-help]', state='visible', timeout=9000)
+        assert g.state()['roll'] == 1 and g.text('[data-bot="0"] span') == '...ere!'
+        press('[data-help=lights]', '#x')
+        assert 'roll' not in tasks()
+        reload('Roll call', 'Radio does not mind the dark')
+        poke()
+        kb.press('t')
+        assert g.pg.is_visible('[data-help]') and g.pg.is_hidden('#call'), 'it does not have to be called twice'
+        thrice('[data-help=closer]')
+        assert 'roll' in tasks() and g.state()['k1'] == 252
         thrice('#next')
         assert g.state()['picks'] == {}, 'the taps after the first did not choose anything'
-        press('[data-join="pip:wifi"]', '[data-join="tv:wifi"]', '[data-join="tv:cable"]')
-        thrice('[data-join="tv:wifi"]')
-        assert g.state()['picks'] == {'pip': 1, 'tv': 1}, 'once it is right it stays right'
+
+        # cable or Wi-Fi, shut half way
+        press('[data-join="pip:wifi"]', '[data-join="helm:wifi"]', '[data-join="helm:cable"]')
+        thrice('[data-join="helm:wifi"]')
+        assert g.state()['picks'] == {'pip': 1, 'helm': 1}, 'once it is right it stays right'
         press('#x')
         reload('Cable or Wi-Fi?')
-        g.use('laptop')
-        press('#next')
+        kb.press('t')
         assert g.pg.locator('.pairs .hit').count() == 2 and g.pg.is_disabled('#next')
         press('[data-join="tablet:wifi"]', '#x')  # not with Done
         assert 'choose' in tasks()
         poke()
-        g.use('laptop')
-        assert 'From your tablet' in g.text()
-        press('#ok')
 
         # the modem: the question shut, the tablet shut, reloaded with a message on its way
-        g.use('modem')
+        g.use('cmodem')
         thrice('#pull')
         assert g.state()['wan'] is False and 'guess' not in g.state(), 'the taps after the first did not answer'
         press('#x')
         poke()
         kb.press('t')
-        assert 'still reach your laptop' in g.text(), 'so it is asked again here'
+        assert 'still reach the cargo computer' in g.text(), 'so it is asked again here'
         press('#x')
         reload('Pull the plug')
-        g.use('modem')
+        g.use('cmodem')
         assert 'You unplugged it' in g.text() and 'Unplugged' in g.text('.facts')
         press('#go')
         press('[data-pick="1"]')
-        press('[data-to=laptop]')
+        press('[data-to=cargo]')
         g.wait(1200)
         assert g.mode() == 'watch'
         reload('What do you think?')
         assert g.mode() == 'play' and not g.state()['sent'].get('off'), 'it never got there'
-        g.put(100, 240)  # as far from the access point as the ship goes
+        g.put(CX + 600, 760)  # as far from the router as the cargo bay goes
         g.wait(200)
-        for to in ['laptop', 'earth']:
+        for to in ['cargo', 'earth']:
             kb.press('t')
             press(f'[data-to={to}]')
             g.pg.wait_for_selector('[data-to]', state='visible', timeout=20000)
             g.shot('unplugged-' + to)
             press('#x')
-        assert g.state()['sent']['off'] == {'laptop': True, 'earth': False} and tasks()[-1] == 'test'
+        assert g.state()['sent']['off'] == {'cargo': True, 'earth': False} and tasks()[-1] == 'test'
         poke()
         reload('Wi-Fi is not the internet', 'Surprised?')
-        g.use('modem')
+        g.use('cmodem')
         g.wait(600)
         assert g.mode() == 'watch' and g.state()['wan'] is True
         reload('Plug it back in')  # in the middle of the goodbye
@@ -1878,7 +1898,7 @@ def radio(browser):
         assert '✓ Cleared' in g.text('[data-pick]:has-text("No Strings")')
 
         # go back to base in the middle, and start something else
-        for other in ['welcome', 'boxes', 'stolen', 'strings']:
+        for other in ['welcome', 'boxes', 'strings']:
             g.press('[data-mission=strings]')
             g.start()
             g.use('beacon')
@@ -1889,8 +1909,9 @@ def radio(browser):
             g.start()
             g.wait(1500)
             s = g.state()
-            assert g.mode() == 'play' and g.pg.is_hidden('#meter') and s.get('carry') != 'tablet' and 'wan' not in s, other
-            assert g.pg.evaluate('suspectPacket.things.beacon.x') == (1080 if other == 'strings' else 690), 'the crew go back to their places'
+            assert g.mode() == 'play' and g.pg.is_hidden('#meter') and s.get('carry') != 'tablet' and 'wan' not in s and 'k1' not in s, other
+            if other != 'welcome':
+                assert g.pg.evaluate('suspectPacket.things.beacon.x') == CX + 1370, 'the crew go back to their places'
             press('#bMenu', '#home')
         g.done()
 

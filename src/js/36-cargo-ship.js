@@ -72,6 +72,12 @@ function cargoTrip(from, to) {
 /* the radio in the router. It is small, and the ship is small, so it fades fast: four bars in the cockpit, one at the far end of
    the bay, none in the airlock */
 const CARGO_RADIO = { x: CX + 1240, y: 440, fade: 0.09, aerial: [CX + 1240, 330], on: () => cargoLinks().router };
+/* a message from the tablet: by radio to the router's aerials, then by cable */
+function cargoRadioTrip(to) {
+  const air = [inHand(), CARGO_RADIO.aerial];
+  if (!signal(S.x, S.y)) return { path: [air[0], [air[0][0], air[0][1] - 1]], radio: 1, ok: false }; // nothing can hear it
+  return { ...cargoTrip([...air, [CX + 1240, 400]], to), radio: 1 };
+}
 
 /* ---- what is drawn ---- */
 const lan = (k) => (k === 'wan' ? taught('wan') : taught('lan'));
@@ -247,6 +253,7 @@ Object.assign(PLACES, {
     rooms: CARGO_ROOMS,
     walls: { Cockpit: 0, 'Cargo bay': 1, Airlock: 2 }, // steel walls between each room and the router
     radio: CARGO_RADIO,
+    radioTrip: cargoRadioTrip,
     crew: ['beacon', 'spool', 'crumb', 'ledger'], // who is on board
     bounds: HOLD, // the camera stays inside this
     /* On a tablet or a laptop the whole ship fits on the screen, and the camera stays still. On a phone it would be tiny, so the
