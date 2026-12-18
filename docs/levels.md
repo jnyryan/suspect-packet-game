@@ -2,7 +2,7 @@
 
 The plan for Null Signal: 15 missions on three ships. It says what each mission teaches, in what order, and how it plays.
 
-**This is mostly a plan, not a description of the game.** Step 2 is built: the game uses these numbers, and missions 1 and 2 are on the shuttle. The rest of the old game is still on its old ships. The table in [What changes](#what-changes-old-number-and-new) says which parts are built. Missions 1 to 6 are written out here in enough detail to build from. The rest have about half a page each.
+**This is mostly a plan, not a description of the game.** Steps 2 to 4 are built: the game uses these numbers, missions 1 and 2 are on the shuttle, and 3 to 6 on the cargo ship. The table in [What changes](#what-changes-old-number-and-new) says which parts are built. Missions 1 to 6 are written out here in enough detail to build from. The rest have about half a page each.
 
 | To find out | Read |
 | --- | --- |
@@ -67,7 +67,7 @@ Every mission except Stolen Address changes its number, its ship, or both. **The
 | 2 | 3 | Two Boxes | `boxes` | Cargo ship (was shuttle) | Built on the cargo ship |
 | 3 | 4 | No Strings | `strings` | Cargo ship (was Star Cruiser) | Built on the cargo ship |
 | 4 | 5 | Plug It In | `plug` | Cargo ship (was Star Cruiser) | Built on the cargo ship |
-| | 6 | Autopilot Offline | `autopilot` | Cargo ship | New |
+| | 6 | Autopilot Offline | `autopilot` | Cargo ship | Built |
 | 5 | 7 | The Sorting Room | Chosen when it is built | Star Cruiser | Not built |
 | 6 | 8 | Noisy Neighbours | Chosen when it is built | Star Cruiser | Not built |
 | 7 | 9 | House Numbers | Chosen when it is built | Star Cruiser | Not built |
@@ -95,7 +95,7 @@ Each step is built on its own branch, gets its own pull request, and leaves a ga
 | 1 | **The plan.** This document and the GitHub issues | You can build step 2 from it without asking what was meant |
 | 2 | **The shuttle.** One combined box, missions 1 and 2, and the new numbers everywhere | Both missions play, and every old mission still does. **Built** |
 | 3 | **The cargo ship.** The ship itself, and missions 3 to 5 moved to it | Missions 1 to 5 play in order, on two ships. **Built** |
-| 4 | **Autopilot Offline.** Mission 6 | Patch can fly the killbots to the Star Cruiser |
+| 4 | **Autopilot Offline.** Mission 6 | Patch can fly the killbots to the Star Cruiser. **Built** |
 | 5 | **The new menus.** Start page, New game, ship page, up to four saves | A child can start, stop and come back, and no old save is lost |
 | 6 | **The Star Cruiser missions.** 7 to 10, then 12 to 15 | All 15 missions play |
 
@@ -117,7 +117,7 @@ What each step has to watch for:
 - Nothing before mission 7 happens on the Star Cruiser now, and `game.json` and the description in `page.html` call it that.
 - The word “access point” is taught in mission 8.
 
-**Step 4, Autopilot Offline**
+**Step 4, Autopilot Offline** (built)
 
 - It is the first mission with Null in it and the first about a setting. It stands alone, so it cannot need missions 3 to 5 to have been played.
 
@@ -179,7 +179,7 @@ If a player tries something that has no label yet, Pip says: “That is a job fo
 
 **Why LAN and WAN are split between two missions.** The box has both words on its case, as many real ones do. Teaching both in mission 1 would make five new words in three minutes. So in mission 1 the player only meets the LAN end, because that is where their cable goes. The WAN end is behind a small metal door, with the outside line running in behind it. In mission 2 the door hangs open because the line has come out, and the word is there to be read.
 
-**In the code:** LAN and WAN are taught in missions 1 and 2, on the shuttle's box. Two Boxes still says “On board” and “Outside” on the old shuttle's router. That stand-in goes in step 3.
+**In the code:** LAN and WAN are taught in missions 1 and 2, on the shuttle's box, and are on the cargo ship's router from mission 3.
 
 ## Who is where
 
@@ -773,7 +773,7 @@ The killbots have no cables, because robots that roll about cannot have one. The
 
 **Step 1. The tablet.** Seen from all sides, it has no square socket. Operator: “It talks by radio, and the two aerials on the router listen.”
 
-**Step 2. Join the Wi-Fi.** Beside Beacon the list shows Cargo Ship (locked, 4 bars), `not_null` (no lock, 2 bars) and K3 karaoke (locked, 2 bars). Picking a wrong one says why not. The name Cargo Ship is also printed on the front of the router, and Beacon points it out.
+**Step 2. Join the Wi-Fi.** Beside Beacon the list shows Cargo Ship (locked, 4 bars), `not_null` (no lock, 4 bars: Null's radio is loud, and mission 6 needs it to be) and K3 karaoke (locked, 2 bars). Picking a wrong one says why not. The name Cargo Ship is also printed on the front of the router, and Beacon points it out.
 
 | | Recruit | Operator |
 | --- | --- | --- |
@@ -846,6 +846,7 @@ Beacon: “Now plug it back in before Earth notices. Quick!” Plugging it in wi
 - With no signal at all, in the airlock, a message from the tablet goes nowhere, and the tablet says so. It is not written down as a test.
 - A tap on the killbots during the walk takes the player all the way to K-1, then the signal check opens.
 - K-1 is drawn on its own, and `S.k1` says how far along the row it is.
+- The three networks are in `CARGO_NETS`, which mission 6 uses too. `not_null` comes from just outside the nose with a power of 140 and one wall, so it has four bars all over the cockpit and none at the far end of the bay.
 
 ## Mission 5: Plug It In
 
@@ -896,7 +897,7 @@ The ticking is a crate of alarm clocks. Crumb, after the win: “I KNEW it was c
 
 ## Mission 6: Autopilot Offline
 
-**State:** new. **Id:** `autopilot`. **Teaches:** a setting can be wrong when every part is fine. **New word:** setting. **Length:** about 6 minutes. **What is faulty:** the autopilot is set to listen to the wrong Wi-Fi. Null changed it.
+**State:** built on the cargo ship. **Id:** `autopilot`. **Teaches:** a setting can be wrong when every part is fine. **New word:** setting. **Length:** about 6 minutes. **What is faulty:** the autopilot is set to listen to the wrong Wi-Fi. Null changed it.
 
 Null's first real move, and the first mission where swapping parts cannot help. Everything the player can touch works. The link lights are all on. The ship still will not go.
 
@@ -1018,6 +1019,17 @@ Ledger's Recruit line says “settings”, so it only shows after the word has b
 - One function that says whether an order arrives and whether it is heard, from the cables and the settings. The helm, the autopilot, the envelope and the ending all ask it.
 - Flying: the engines, the stars and the Star Cruiser in the window.
 - The debrief with Beacon, from mission 5.
+
+**As built**
+
+- `order(to)` in the mission is the one function. From the helm's setting, the autopilot's setting and `cargoLinks()` it gives the way an order goes, whether it arrives and whether it is heard. Go, the helm's test, the screens and the flight all ask it.
+- Both the helm and the autopilot have a screen, every time. Before the first Go the autopilot is asleep and says to press Go first, so the setting cannot be found before the alert.
+- The helm's test and its screen appear on the helm after the first Go, so that step 1 has one button.
+- Null's first message, “going somewhere?”, is signed “???” in the chat, with the mask. The name comes with “hi. i’m null.”
+- The signal on a screen is worked out by `signal()`, so it is four bars for `not_null` and one for K3 karaoke. With one bar the line says “One bar. And who from?”, and the Recruit win card says “The bars do not say whose Wi-Fi it is” in place of the line about a strong signal.
+- On replay the suspects are the autopilot's cable, the router and both settings, in both modes. The other setting's alibi and the router's are worked out from the case: with the helm's setting wrong, the order never reaches the router.
+- Spool swaps the cable only when asked, and only after the first Go. The cable keeps its colour.
+- While it flies, the view reaches further forward and the Star Cruiser comes in from ahead of the nose, facing the cargo ship, rather than in the window, which is too small to see it in. Juno's call and Crumb's line are a panel with a Dock button, as well as in the chat.
 
 ---
 
@@ -1201,8 +1213,6 @@ Stolen Address has nearly the same field mission. Once mission 10 is built, chan
 
 - A different set of terminal commands for each mission: `help` and `ping` in 9, `arp-scan` from 10, `flag` in 11 only.
 - “Remind me” on Stolen Address. It needs one line each for the words from missions 9 and 10.
-- A debrief with somebody other than Juno, for missions 5 and 6.
-- Wi-Fi strength for more than one ship, for mission 4.
 
 **Choices made while writing this plan.** Each is easy to undo if it turns out to be wrong.
 

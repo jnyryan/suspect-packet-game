@@ -5,8 +5,8 @@ const chat = $('#chat'),
 let drawn = 0,
   drawnFor = null,
   unread = 0;
-function msg(who, text, clue) {
-  S.chat.push({ who, text, clue: clue ? 1 : 0 });
+function msg(who, text, clue, anon) {
+  S.chat.push({ who, text, clue: clue ? 1 : 0, ...(anon ? { anon: 1 } : {}) });
   if (chat.classList.contains('shut')) unread++;
   paintChat();
   flash();
@@ -37,7 +37,7 @@ function paintChat() {
       b = document.createElement('div'),
       n = document.createElement('b');
     e.className = 'msg' + (m.clue ? ' clue' : m.who === 'null' ? ' null' : m.who === 'you' ? ' you' : '');
-    n.textContent = m.who === 'pip' && !m.clue ? 'Pip' : WHO[m.who] || cap(STUFF[m.who].name);
+    n.textContent = m.anon ? '???' : m.who === 'pip' && !m.clue ? 'Pip' : WHO[m.who] || cap(STUFF[m.who].name); // anon: nobody knows who yet
     b.append(n, m.text);
     e.append(c, b);
     feed.append(e);

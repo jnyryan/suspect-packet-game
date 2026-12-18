@@ -79,8 +79,11 @@ function hazard(g, x, y, w, h) {
    The painting has its own stars, and these carry on where it stops. x0 to x1 and y0 to y1 is what is in view */
 const PLANET = { x: 2420, y: -240, r: 200 };
 const star = (g, x, y, a, b) => C(g, x, y, a * 2 + 0.5, b > 0.8 ? '#ffce8a' : '#b9cfd0', 0);
+let drift = 0; // how far the stars have streamed past, while a ship flies
 function sky(g, x0, y0, x1, y1) {
   const cell = 215; // four stars in each, about as many as the painting has
+  x0 += drift;
+  x1 += drift;
   for (let i = Math.floor(x0 / cell); i * cell < x1; i++)
     for (let j = Math.floor(y0 / cell); j * cell < y1; j++)
       for (let n = 0; n < 4; n++) {
@@ -88,7 +91,7 @@ function sky(g, x0, y0, x1, y1) {
             const v = Math.sin(i * 127.1 + j * 311.7 + n * 74.7 + k * 39.3) * 43758.5;
             return v - Math.floor(v);
           },
-          x = (i + r(0)) * cell,
+          x = (i + r(0)) * cell - drift,
           y = (j + r(1)) * cell;
         if (x < BG.x || x > BG.x + BG.w || y < BG.y || y > BG.y + BG.h) star(g, x, y, r(2), r(3));
       }

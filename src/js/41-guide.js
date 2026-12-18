@@ -151,7 +151,8 @@ function envelope(g, x, y, s, hue) {
 }
 /* One message along `path` (points, as in CABLE) with the camera behind it, then landed(). A tap or a key skips to the end.
    With reduced motion the whole route is shown at once, standing still. Options: `speed`, `size`, `stuck` if it does not arrive,
-   `lift`, how far over the last point to show that it did, and `radio`, how many legs at the start go through the air */
+   `lift`, how far over the last point to show that it did, `radio`, how many legs at the start go through the air, and `tail`,
+   how many at the end */
 const MAIL_SPEED = 680,
   MAIL_WAIT = 0.9,
   TUNE = [392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093];
@@ -219,7 +220,7 @@ function mailDraw(L) {
         [c, e] = m.path[i],
         l = Math.hypot(c - a, e - b),
         k = Math.min(1, d / l);
-      if (i <= (m.radio || 0))
+      if (i <= (m.radio || 0) || i >= m.path.length - (m.tail || 0))
         for (
           let q = 40;
           q < l * k;

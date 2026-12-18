@@ -72,12 +72,8 @@
   }
 
   /* ---- choosing a network ---- */
-  /* what else there is to hear. Each one fades in the same way as ours */
-  const NETS = {
-    ship: { name: 'Cargo Ship', lock: 1 },
-    other: { name: 'not_null', from: { x: CX + 1720, y: 900, walls: 1 } }, // somewhere outside
-    karaoke: { name: 'K3 karaoke', lock: 1, from: { x: CX + 810, y: 700, power: 92 } }, // killbot 3's own, and not a loud one
-  };
+  /* what else there is to hear (36-cargo-ship.js). Each one fades in the same way as ours */
+  const NETS = CARGO_NETS;
   const padlock = (on) =>
     `<svg class="lock" viewBox="0 0 24 28" aria-hidden="true"><path d="${on ? 'M6 13V8a6 6 0 0 1 12 0v5' : 'M6 13V8a6 6 0 0 1 11.500 -2.500'}" fill="none" stroke="currentColor" stroke-width="3"/><rect x="3" y="13" width="18" height="13" rx="2" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.500"/></svg>${on ? 'Locked' : 'No lock'}`;
   const bring = (q) => $(q).scrollIntoView({ block: 'nearest' }); // what was said, on a screen too short for the whole panel

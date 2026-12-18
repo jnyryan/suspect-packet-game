@@ -72,6 +72,13 @@ function cargoTrip(from, to) {
 /* the radio in the router. It is small, and the ship is small, so it fades fast: four bars in the cockpit, one at the far end of
    the bay, none in the airlock */
 const CARGO_RADIO = { x: CX + 1240, y: 440, fade: 0.09, aerial: [CX + 1240, 330], on: () => cargoLinks().router };
+/* every Wi-Fi that can be heard on board. Ours comes from the router. Null's is loud, from somewhere just outside the nose: four bars
+   at the autopilot and beside Beacon, and none at the far end of the bay. Killbot 3's karaoke machine is quiet */
+const CARGO_NETS = {
+  ship: { name: 'Cargo Ship', lock: 1 },
+  other: { name: 'not_null', from: { x: CX + 1700, y: 840, walls: 1, power: 140 } },
+  karaoke: { name: 'K3 karaoke', lock: 1, from: { x: CX + 810, y: 700, power: 92 } },
+};
 /* a message from the tablet: by radio to the router's aerials, then by cable */
 function cargoRadioTrip(to) {
   const air = [inHand(), CARGO_RADIO.aerial];
@@ -159,11 +166,13 @@ Object.assign(GEAR, {
 let kbotAt = -168;
 GEAR.chelm.fit = [210, 86]; // how tall it is, and how far down its feet are from the middle, for a picture of it on its own
 /* the engines on the sides. Weak cargo engines, but with a neon green plasma flare, which only grows once S.flying is set */
+let thrust = 0.38, // how big the flares are: a faint glow, or full neon green once S.flying is set
+  cruise = 0; // how far the Star Cruiser has come into view, from 0 to 1
 function sideEngine(g, x, y, s) {
   g.save();
   g.translate(x, y);
   g.scale(1.05, 1.05);
-  const big = S?.flying ? 1 : 0.38,
+  const big = thrust,
     f = still ? 0 : Math.sin(t * 11 + s) * 7 + Math.sin(t * 23 + s * 2) * 4,
     L = (128 + f) * big;
   const q = g.createRadialGradient(-112, 0, 4, -112, 0, 118 * big);
@@ -255,12 +264,16 @@ Object.assign(PLACES, {
     radio: CARGO_RADIO,
     radioTrip: cargoRadioTrip,
     crew: ['beacon', 'spool', 'crumb', 'ledger'], // who is on board
-    bounds: HOLD, // the camera stays inside this
+    /* the camera stays inside this. While the ship flies there is room ahead of it for the Star Cruiser */
+    get bounds() {
+      return S?.flying ? [HOLD[0], HOLD[1], CX + 2400, HOLD[3]] : HOLD;
+    },
     /* On a tablet or a laptop the whole ship fits on the screen, and the camera stays still. On a phone it would be tiny, so the
-       camera follows the player */
+       camera follows the player. While it flies nobody walks, so it can be smaller, with the Star Cruiser ahead */
     get view() {
-      const [x0, y0, x1, y1] = CARGO_VIEW;
-      return vw > 620 && Math.min(vw / (x1 - x0), (vh - 52) / (y1 - y0)) >= 0.5 ? CARGO_VIEW : null;
+      const v = S?.flying ? FLY_VIEW : CARGO_VIEW,
+        [x0, y0, x1, y1] = v;
+      return vw > 620 && Math.min(vw / (x1 - x0), (vh - 52) / (y1 - y0)) >= (S?.flying ? 0.38 : 0.5) ? v : null;
     },
     least: 0.4,
     floor: [
@@ -291,6 +304,11 @@ Object.assign(PLACES, {
     plugged: (id) => !S?.pulled?.[id],
     paint: paintHold,
     behind(g) {
+      const e = still ? 1 : 1 - Math.exp(-frameDt * 0.9);
+      thrust += ((S?.flying ? 1 : 0.38) - thrust) * e;
+      cruise = S?.flying ? cruise + (1 - cruise) * (still ? 1 : 1 - Math.exp(-frameDt * 0.5)) : 0;
+      if (S?.flying && !still) drift += frameDt * 300 * thrust; // the stars stream past
+      if (cruise > 0.01) starCruiser(g, CX + 2090 + 700 * (1 - cruise) ** 2, 560, 0.24 + 0.16 * cruise);
       for (const s of [-1, 1]) sideEngine(g, CX + 740, s < 0 ? 246 : 874, s);
       g.drawImage(holdArt, ...holdArt.box);
       const on = cargoLinks(),
@@ -325,7 +343,61 @@ Object.assign(PLACES, {
       })[id],
   },
 });
-const CARGO_VIEW = [CX + 170, 110, CX + 1700, 900];
+const CARGO_VIEW = [CX + 170, 110, CX + 1700, 900],
+  FLY_VIEW = [CX + 300, 110, CX + 2380, 900];
+/* the Star Cruiser from outside, nose to the left, facing the cargo ship. 1,300 wide at s = 1. From the agreed picture */
+function starCruiser(g, x, y, s) {
+  g.save();
+  g.translate(x, y);
+  g.scale(-s, s);
+  for (const y of [-120, 0, 120]) {
+    const L = 130 + (still ? 0 : Math.sin(t * 9 + y) * 9);
+    P(
+      g,
+      `M-566 ${y - 31}Q${-566 - L * 0.6} ${y - 25} ${-566 - L} ${y}Q${-566 - L * 0.6} ${y + 25} -566 ${y + 31}Z`,
+      '#a77bff88',
+      0,
+    );
+    P(
+      g,
+      `M-566 ${y - 15}Q${-566 - L * 0.4} ${y - 12} ${-566 - L * 0.6} ${y}Q${-566 - L * 0.4} ${y + 12} -566 ${y + 15}Z`,
+      '#efe4ff',
+      0,
+    );
+    P(g, `M-500 ${y - 30}L-572 ${y - 48}V${y + 48}L-500 ${y + 30}Z`, '#4c5952', 6);
+    R(g, -580, y - 48, 16, 96, 6, '#a77bff', 4);
+  }
+  for (const k of [-1, 1]) {
+    g.save();
+    g.scale(1, k);
+    P(g, 'M-330 190H250V236H-330Z', '#59665f', 6);
+    P(g, 'M-400 230H300L350 262V330L300 362H-400L-440 330V262Z', k < 0 ? '#aab8ac' : '#8b9a92', 6);
+    P(g, 'M-392 244H292', null, 5, '#ffffff55');
+    for (let i = 0; i < 7; i++) R(g, -370 + i * 92, 280, 58, 34, 6, '#123a44', 4);
+    g.restore();
+  }
+  R(g, -510, -206, 830, 412, 28, '#c9d3c4', 7);
+  for (const [c, x, y] of [
+    ['#7c5a4b', -470, -172],
+    ['#4b7078', -70, -172],
+    ['#68764b', -470, 62],
+    ['#8a7a52', -70, 62],
+  ]) {
+    R(g, x, y, 370, 110, 8, c, 5);
+    R(g, x + 6, y + 6, 358, 14, 4, '#ffffff22', 0);
+  }
+  R(g, -470, -42, 770, 84, 8, '#66736b', 5);
+  g.save();
+  g.scale(-1, 1); // its name the right way round
+  T(g, 'STAR CRUISER', 85, 2, 44, '#ffffffbb');
+  g.restore();
+  R(g, 318, -60, 60, 120, 4, '#8b9a92', 6);
+  P(g, 'M374 -210L600 -104V104L374 210Z', '#c9d3c4', 7);
+  P(g, 'M420 -158L578 -84V84L420 158Z', '#66736b', 5);
+  P(g, 'M530 -112Q640 0 530 112L596 92Q668 0 596 -92Z', '#123a44', 6);
+  hazard(g, 322, -56, 14, 112);
+  g.restore();
+}
 /* every cable, over the things on the wall and under the player. A cable pulled out of the router hangs down from its device */
 function cargoWires(g) {
   const line = (c, col) => {

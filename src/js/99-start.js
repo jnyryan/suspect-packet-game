@@ -29,6 +29,12 @@ window.suspectPacket = {
   get near() {
     return near;
   },
+  get alert() {
+    return !!S && hacked() && !S.fixed; // the red alert is on
+  },
+  get cruise() {
+    return cruise; // how far the Star Cruiser has come into view ahead of the cargo ship
+  },
   get view() {
     return here.view; // set while the whole place fits on the screen, and the camera stays still
   },
