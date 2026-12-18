@@ -19,7 +19,7 @@ const RANKS = [
 /* The save: up to four players, each with a name, a look, a mode, XP, and a best time and play count for each mission (`done`).
    Older saves always had exactly two players, made up front, and are still read. docs/levels.md, “Keeping old saves” */
 const KEY = 'suspect-packet-null-v1', // never changes
-  SPARE = 'suspect-packet-null-v1-spare', // a copy, in case an older copy of the page, still open in another tab, writes over KEY
+  SPARE_KEY = 'suspect-packet-null-v1-spare', // a copy, in case an older copy of the page, still open in another tab, writes over KEY
   MOST = 4, // saves
   STOLEN = 'stolen', // older saves and games in progress name no mission: this was the only one
   blank = (name, color, gear, mode) => ({ name, color, gear, mode, xp: 0, done: {} });
@@ -44,9 +44,9 @@ function tidy(s) {
 /* An older save always had two players, used or not. One nobody used is not a save: it still has the name it came with, and
    has no XP and nothing cleared */
 const unused = (s) => /^Operator [12]$/.test(s.name) && !s.xp && !Object.values(s.done).some((r) => r && r.plays);
-function stored(k) {
+function stored(text) {
   try {
-    const d = JSON.parse(localStorage.getItem(k));
+    const d = JSON.parse(text);
     return d && Array.isArray(d.slots) ? d : null;
   } catch (e) {
     return null;
@@ -78,18 +78,18 @@ function mend(old, spare) {
   }
   return d;
 }
-{
-  const d = stored(KEY),
-    spare = stored(SPARE);
+try {
+  const d = stored(localStorage.getItem(KEY)),
+    spare = stored(localStorage.getItem(SPARE_KEY));
   if (d && !d.v && spare && spare.v) save = mend(d, spare);
   else if (d) save = adopt(d);
   else if (spare && spare.v) save = adopt(spare);
-}
+} catch (e) {} // a save that cannot be read is left in storage, untouched until something is saved
 const keep = () => {
   try {
     const s = JSON.stringify(save);
     localStorage.setItem(KEY, s);
-    localStorage.setItem(SPARE, s);
+    localStorage.setItem(SPARE_KEY, s);
   } catch (e) {}
 };
 /* A new save, as the New game page makes it: never in place of another. Its look is one nobody else has yet */
