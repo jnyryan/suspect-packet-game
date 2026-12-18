@@ -56,9 +56,9 @@
         else if (id === 'box') {
           const { lit } = boxLinks();
           show(
-            `${head('The box')}<dl class="facts"><dt>LAN</dt><dd>${['pilot', 'cargo', 'laptop'].map((k) => lamp(lit[k])).join('')}</dd><dt>WAN</dt><dd>${lamp(lit.line)}</dd></dl><p class="tip">${both(
-              'One box joins everything on board, and joins the shuttle to the outside too.',
-              'One box does every job: the LAN sockets for the shuttle’s own computers, and one WAN socket for the line from outside.',
+            `${head('The gateway')}<dl class="facts"><dt>LAN</dt><dd>${['pilot', 'cargo', 'laptop'].map((k) => lamp(lit[k])).join('')}</dd><dt>WAN</dt><dd>${lamp(lit.line)}</dd></dl><p class="tip">${both(
+              'The gateway joins everything on board, and joins the shuttle to the outside too.',
+              'The gateway does every job: the LAN sockets for the shuttle’s own computers, and one WAN socket for the line from outside.',
             )}</p>${OK()}`,
           );
           gearPic('box', 0.62, 58);
@@ -93,7 +93,7 @@
       S.where === 'shuttle'
         ? {
             spool:
-              'Our little shuttle. One box joins everything on board, and the line to the outside comes in at the back of it.',
+              'Our little shuttle. The gateway joins everything on board, and the line to the outside comes in at the back of it.',
           }
         : S.where === 'cargo'
           ? {

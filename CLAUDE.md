@@ -39,7 +39,7 @@ Some ids are older than their names:
 | `kbots` / `seal` / `autopilot` | The cargo ship's killbots, the switches by its sealed airlock, and its autopilot |
 | `mini` / `trunk` | The small switch on the rec deck in The Sorting Room, and the cable from it to the main switch |
 | `micro` / `batt` | Whatever makes the noise in Noisy Neighbours (a microwave or a baby monitor), and the killbots' batteries as a suspect |
-| `box` / `desk` | The one box on the shuttle, and the table for the laptop |
+| `box` / `desk` | The gateway on the shuttle (its one box), and the table for the laptop |
 | `orders` | Mission 2, Come In, Earth |
 
 ## Adding a mission

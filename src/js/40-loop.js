@@ -269,11 +269,18 @@ function wifiSign(g, x, y, on) {
   );
   if (!on) P(g, `M${x - 11} ${y + 11}L${x + 11} ${y - 11}`, null, 3.5, '#ff5a3c');
 }
-function pill(s, x, y, hot) {
+/* a name over a thing. `sub` is a smaller line under it, and the name moves up to make room */
+function pill(s, x, y, hot, sub) {
   g.font = '600 16px "Chakra Petch","Trebuchet MS",sans-serif';
-  const w = g.measureText(s).width + 20;
-  R(g, x - w / 2, y - 13, w, 26, 5, hot ? '#f5a92f' : '#141b19ee', 2, hot ? INK : '#7c8b80');
+  let w = g.measureText(s).width + 20;
+  if (sub) {
+    g.font = '600 12px "Chakra Petch","Trebuchet MS",sans-serif';
+    w = Math.max(w, g.measureText(sub).width + 20);
+    y -= 8;
+  }
+  R(g, x - w / 2, y - 13, w, sub ? 40 : 26, 5, hot ? '#f5a92f' : '#141b19ee', 2, hot ? INK : '#7c8b80');
   T(g, s, x, y + 1, 16, hot ? '#1a1405' : '#eef2e6');
+  if (sub) T(g, sub, x, y + 17, 12, hot ? '#1a1405' : '#b9c7bd');
 }
 const TALL = {
   tv: 126,
@@ -540,7 +547,7 @@ function draw() {
       const name = mission().label?.(id) || (taught(id) && cap(s.name)),
         here = id === near && mode === 'play', // offer() has this one
         lab = name && !here && (s.kind !== 'bot' || id === near);
-      if (lab) pill(id === 'table' && ready() ? 'Call the debrief' : name, s.x, y, id === near);
+      if (lab) pill(id === 'table' && ready() ? 'Call the debrief' : name, s.x, y, id === near, s.sub?.());
       if (here) continue;
       if (off ? id === 'breaker' : id === 'table' ? ready() && !S.fixed : todoMark(id)) {
         const b = still ? 0 : Math.sin(t * 4 + s.x) * 4,

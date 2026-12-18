@@ -461,11 +461,11 @@
       );
   function boxPanel() {
     socketPanel({
-      title: 'The box',
+      title: 'The gateway',
       cable: 'laptop',
       ask: both(
-        'Every cable on board ends at this box. Find an empty socket.',
-        'Every cable on board ends at this box. Any empty socket on this side will do.',
+        'This is the gateway. Every cable on board ends here. Find an empty socket.',
+        'This is the gateway. Every cable on board ends here. Any empty socket on this side will do.',
       ),
       most: [`${LIGHT()}</p><p>${LAN()}`],
       refuse: (k) => k === 'wan' && 'That is a job for another day.',
@@ -487,7 +487,10 @@
   function send() {
     const name = me().name;
     shut();
-    msg('pip', both('There it goes, along the cable!', 'Along your cable, through the box, and along Spool’s cable.'));
+    msg(
+      'pip',
+      both('There it goes, along the cable!', 'Along your cable, through the gateway, and along Spool’s cable.'),
+    );
     follow(boxTrip('laptop', 'pilot').path, () => {
       S.tasks.hello = true;
       list();
@@ -522,7 +525,7 @@
     name: 'First Hello',
     level: 1,
     line: 'Plug in a cable. Say hello.',
-    words: ['network', 'message', 'cable', 'LAN'],
+    words: ['network', 'message', 'cable', 'LAN', 'gateway'],
     place: 'shuttle',
     night: 0.1,
     places: { spool: [3086, 1112] },
@@ -560,7 +563,7 @@
     action: (id) =>
       ({
         desk: S.carry ? 'Put it down' : 'Use your laptop',
-        box: 'Look at the box',
+        box: 'Look at the gateway',
         pilot: 'Look at the screen',
         cargo: 'Look at the screen',
         hatch: 'Open the door',
@@ -584,8 +587,8 @@
         talk(
           'spool',
           both(
-            'Every cable on board ends at this box.',
-            'Every cable on board ends at this box. Ours go in the sockets on the left.',
+            'This is the gateway. Every cable on board ends here.',
+            'This is the gateway. Every cable on board ends here. Ours go in the sockets on the left.',
           ),
           'The end with the little metal door is a job for another day.',
         );
@@ -624,7 +627,7 @@
         'Your laptop joined a <b>network</b>: devices joined together so they can send each other messages. An <b>Ethernet cable</b> carried your hello. The small network on board is the <b>LAN</b>, which means Local Area Network.',
         'A <b>network</b> is two or more devices joined so they can pass messages. The one on board is the <b>LAN</b>, the Local Area Network. The <b>link light</b> proves the cable reaches something that is turned on. It does not prove your hello arrived. Spool’s answer did that.',
       ),
-      own: 'The box did more than join two cables: it chose which cable to use. And at home the sockets may only have numbers, with no “LAN” at all.',
+      own: 'The gateway did more than join two cables: it chose which cable to use. And at home the sockets may only have numbers, with no “LAN” at all.',
       home: 'With a parent, look at the back of your TV or games console. Can you find a square socket like your laptop’s? Is a cable in it? Look, but do not unplug anything.',
     }),
   };

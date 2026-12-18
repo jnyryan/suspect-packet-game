@@ -24,7 +24,7 @@ const PLAN = {
   12: {
     name: 'The Way Out',
     line: 'Which door leads outside?',
-    words: ['gateway'],
+    words: ['default gateway'],
   },
   13: {
     name: 'Stowaway',

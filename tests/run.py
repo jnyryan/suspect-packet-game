@@ -625,11 +625,11 @@ def missions(browser):
 
 # The networking words in docs/levels.md, under the mission that teaches them. "Server bay" is the name of a room, so it may stay.
 # LAN is taught in mission 1, so it is never too early. "Access point" moves to mission 8 once the cargo ship is built
-WORDS = {2: 'WAN|internet|earth', 3: 'router|modem', 4: r'wi-?fi|signal|bars|password', 5: 'swap test|hardware',
+WORDS = {1: 'gateway', 2: 'WAN|internet|earth', 3: 'router|modem|ISP', 4: r'wi-?fi|signal|bars|password', 5: 'swap test|hardware',
          6: r'settings?|null|hacker|hacked', 7: r'switch\w*|hub', 8: r'interference|noise|[\d.]*GHz|access point',
          9: r'IP|address\w*|192\.168[\d.]*|packets?|terminal|ping|reply|replies|timed out|\d*ms|servers?(?! bay)',
          10: r'DHCP|leases?|range|by hand|manual entry|arp-scan|MAC|169\.254', 11: r'conflict|flag\w*|DUP|duplicate',
-         12: 'gateway', 13: 'guest', 14: 'provider|ISP|hops?|traceroute|broadband'}
+         12: 'default gateway', 13: 'guest', 14: 'provider|hops?|traceroute|broadband'}
 TAUGHT = {'tv': 3, 'fridge': 3, 'router': 4, 'modem': 4, 'ap': 8, 'plates': 7}  # from 13-missions.js: before these, the ship says it is for another day
 
 
@@ -1112,7 +1112,7 @@ def orders(browser):
         tap('[data-to=earth]')
         g.pg.wait_for_selector('#panel .chart', timeout=15000)
         g.shot('3-sent')
-        assert ('It stopped at the box' if easy else 'went no further') in g.text('#log')
+        assert ('It stopped at the gateway' if easy else 'went no further') in g.text('#log')
         assert '✓ arrives' in g.text('.chart') and '✕ stops' in g.text('.chart')
         g.wait(450)
         tap('#ok')
@@ -1369,7 +1369,7 @@ def boxes(browser):
             g.press('#ok') if touch else kb.press('e')
         g.wait(300)
         assert todo() == [True, False]
-        assert 'squashed into one box' in g.text('#feed')
+        assert 'gateway is both of these in one' in g.text('#feed')
 
         board(g, 'chelm', touch)
         send_both('all', {'cargo': True, 'earth': True})
@@ -3332,7 +3332,7 @@ def title(browser):
         # My words: the words of the cleared missions
         g.press('#words')
         g.shot('5-words')
-        assert g.pg.locator('.wbox .chips li').count() == (0 if fresh else 8)  # No Strings no longer teaches access point
+        assert g.pg.locator('.wbox .chips li').count() == (0 if fresh else 10)  # No Strings no longer teaches access point
         assert ('None yet' in g.text('.wbox')) == fresh
         g.pg.keyboard.press('Escape') if name == 'wide' else g.press('#wshut')
         assert g.pg.locator('.wbox').count() == 0

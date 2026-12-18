@@ -16,15 +16,15 @@
       ok
         ? both(
             'It arrived! Everything on board is fine.',
-            'Delivered. In one side of the box and out to the other computer.',
+            'Delivered. In one side of the gateway and out to the other computer.',
           )
-        : both('It stopped at the box.', 'No answer. It got as far as the box.'),
+        : both('It stopped at the gateway.', 'No answer. It got as far as the gateway.'),
     earth: (ok) =>
       ok
         ? both('It arrived! We can hear Earth again.', 'Delivered. Out through the WAN socket and up to the dish.')
         : both(
-            'It stopped at the box. It cannot get out.',
-            'No answer. It got as far as the box, and went no further.',
+            'It stopped at the gateway. It cannot get out.',
+            'No answer. It got as far as the gateway, and went no further.',
           ),
   };
   const chart = () =>
@@ -40,7 +40,7 @@
     guess('What do you think?', 'Where is the trouble?', ['On board', 'On the way out'], (i) => {
       S.guess = i;
       taskDone('send');
-      say('spool', 'Let’s have a look at the box.');
+      say('spool', 'Let’s have a look at the gateway.');
       then();
     });
   }
@@ -117,7 +117,7 @@
           ? both('You called it.', 'Called it.')
           : both('Surprised? Most people are.', 'Surprised? Most people are. That is why we test.');
     show(
-      `${head('The box')}<dl class="facts"><dt>LAN</dt><dd>${['pilot', 'cargo', 'laptop'].map((k) => light(lit[k])).join('')}${lans} of 3 lights on</dd><dt>WAN</dt><dd>${light(lit.line)}${lit.line ? 'Light on' : 'Light off'}</dd></dl><p class="tip">${both(
+      `${head('The gateway')}<dl class="facts"><dt>LAN</dt><dd>${['pilot', 'cargo', 'laptop'].map((k) => light(lit[k])).join('')}${lans} of 3 lights on</dd><dt>WAN</dt><dd>${light(lit.line)}${lit.line ? 'Light on' : 'Light off'}</dd></dl><p class="tip">${both(
         `<b>LAN</b> means <b>Local Area Network</b>. That is the small one, on board. ${lans === 3 ? 'All its lights are on.' : 'Some of its lights are off.'}`,
         `<b>LAN</b>, <b>Local Area Network</b>: the small one, on board. Three cables, ${lans} lights.`,
       )}</p><p class="tip">${
@@ -270,7 +270,7 @@
     },
     todo: () => [
       [S.tasks.send, both('Send two messages from your laptop', 'Send a message on board, and one to Earth')],
-      [S.tasks.look, both('Look at the box', 'Inspect the box')],
+      [S.tasks.look, both('Look at the gateway', 'Inspect the gateway')],
       [S.tasks.plug, 'Plug the outside line back in'],
       [S.tasks.read, 'Read the new message'],
     ],
@@ -282,7 +282,7 @@
     action: (id) =>
       ({
         desk: S.got ? 'Read the message' : 'Use your laptop',
-        box: stage() === 'plug' ? 'Plug the line in' : 'Look at the box',
+        box: stage() === 'plug' ? 'Plug the line in' : 'Look at the gateway',
         pilot: 'Look at the screen',
         cargo: 'Look at the screen',
         hatch: 'Open the door',
@@ -349,10 +349,10 @@
       badge: 'Line open',
       learned: both(
         'The <b>LAN</b> is the small network on board. The <b>WAN</b> is the big one outside. The LAN kept working when the WAN was cut off. The biggest one of all is the <b>internet</b>: everybody’s networks, joined together.',
-        'The <b>LAN</b> (Local Area Network) is yours. The <b>WAN</b> (Wide Area Network) is everything past the box. They can fail separately, so test both. The <b>internet</b> is everybody’s networks joined together, and the WAN socket is your way to it.',
+        'The <b>LAN</b> (Local Area Network) is yours. The <b>WAN</b> (Wide Area Network) is everything past the gateway. They can fail separately, so test both. The <b>internet</b> is everybody’s networks joined together, and the WAN socket is your way to it.',
       ),
       own: 'At home the socket for the outside line may say WAN, Internet, DSL or Line. It is often a different shape from the others, so it cannot go in the wrong hole.',
-      home: 'With a parent, look at the back of your internet box. Can you find the word LAN, or a row of numbers? Which socket goes outside? Look, but do not unplug: someone may be using it.',
+      home: 'With a parent, look at the back of your internet box, which may be called a gateway. Can you find the word LAN, or a row of numbers? Which socket goes outside? Look, but do not unplug: someone may be using it.',
     }),
   };
 }

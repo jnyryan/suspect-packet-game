@@ -399,9 +399,9 @@
     sprung();
     show(
       `${head('You had one all along')}<p class="tip">“${both(
-        'This box from the shuttle has a modem, a router and the Wi-Fi inside. See the sockets marked LAN? Behind them is a little <b>switch</b>.',
-        'Inside the shuttle’s box: a modem, a router and the radio for the Wi-Fi, in one case. The row of LAN sockets is a small <b>switch</b>, built in. That is how two computers on the shuttle could swap messages. The Star Cruiser needs a bigger one, so it has a box of its own.',
-      )}”</p><canvas id="open" class="scene" style="height:min(220px,28vh)" role="img" aria-label="The box from the shuttle, open at the back: a modem, a router, the Wi-Fi radio, and a switch behind the LAN sockets"></canvas><div class="row">${btn('ok', 'Got it<kbd>E</kbd>', 1)}${READ()}</div>`,
+        'This is the shuttle’s gateway. It has a modem, a router and the Wi-Fi inside. See the sockets marked LAN? Behind them is a little <b>switch</b>.',
+        'Inside the shuttle’s gateway: a modem, a router and the radio for the Wi-Fi, in one case. The row of LAN sockets is a small <b>switch</b>, built in. That is how two computers on the shuttle could swap messages. The Star Cruiser needs a bigger one, so it has a box of its own.',
+      )}”</p><canvas id="open" class="scene" style="height:min(220px,28vh)" role="img" aria-label="The gateway from the shuttle, open at the back: a modem, a router, the Wi-Fi radio, and a switch behind the LAN sockets"></canvas><div class="row">${btn('ok', 'Got it<kbd>E</kbd>', 1)}${READ()}</div>`,
       { wide: 1, close: false },
     );
     botIcon($('#pic'), 'spool');
