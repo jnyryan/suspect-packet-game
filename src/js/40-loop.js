@@ -424,7 +424,8 @@ function draw() {
   if (onShip()) innerDoors(g, frameDt);
   if (onShip()) shuttle(g);
   here.behind?.(g);
-  if (S && S.wan !== false && !out()) {
+  if (S && S.wan !== false && !mission().cut?.() && !out()) {
+    // cut(): nothing goes along the line outside
     g.setLineDash([10, 12]);
     g.lineDashOffset = still ? 0 : t * 40;
     P(g, 'M1664 -145L1938 -186', null, 3, '#5cc8f288');

@@ -35,9 +35,10 @@
     R(g, -21, -74, 42, 34, 2, '#0d1a2b', 2);
     if (o.face) return face(g, 0, -57, t, o.face);
     for (let i = 0; i < 4; i++) R(g, -15 + i * 5, -62 - i * 2.5, 3.5, 4 + i * 2.5, 0, '#6fe3ff', 0);
-    if (S?.freed) P(g, 'M6 -62l4 4l7 -8', null, 3.5, '#7fd08a');
+    const n = S?.c?.more?.itab?.n; // its number, once it has one
+    if (n) P(g, 'M6 -62l4 4l7 -8', null, 3.5, '#7fd08a');
     else P(g, 'M7 -68l9 9m0 -9l-9 9', null, 3.5, '#ff7a5c');
-    T(g, S?.freed ? '.' + S.freed : 'no address', 0, -49, S?.freed ? 13 : 7.5, '#eef2e6');
+    T(g, n ? '.' + n : 'no address', 0, -49, n ? 13 : 7.5, '#eef2e6');
   };
   GEAR.itab.fit = [110, 42];
   /* down the back of the sofa: only a glow. The sofa itself is part of the rec deck */

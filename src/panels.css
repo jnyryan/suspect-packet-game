@@ -224,6 +224,9 @@ button[data-more][aria-expanded='true']::after {
 .cards.four {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+.cards.six {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
 .cards button {
   display: flex;
   flex-direction: column;
@@ -384,7 +387,8 @@ h1 {
     width: 100%;
     height: 120px;
   }
-  .cards {
+  .cards,
+  .cards.six {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .cards.four {
@@ -1803,4 +1807,125 @@ button.bad {
   .tryout .samples {
     margin-top: 0;
   }
+}
+
+/* The Way Out: the settings of two devices side by side, a line for each, and every line is a button */
+.versus {
+  display: grid;
+  gap: 6px;
+}
+.versus .vh,
+.versus button {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  padding: 6px 16px;
+}
+.versus button {
+  min-height: 48px;
+  background: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  font-size: 18px;
+}
+@media (max-height: 480px) {
+  .versus button {
+    min-height: 40px;
+    padding-block: 2px;
+  }
+}
+.versus .vh {
+  padding-block: 0;
+  color: var(--quiet);
+}
+.versus span {
+  color: var(--quiet);
+}
+.versus .seen {
+  border-color: var(--amber);
+  border-style: dashed;
+}
+.versus .odd {
+  background: #57251c;
+  border-color: var(--red);
+}
+
+/* Stowaway: the name that is not on the list, and what each of the two Wi-Fis reaches */
+.tix button.odd {
+  border-color: #ff7a5c;
+  background: #5a1f18;
+}
+.twonets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.twonets p {
+  margin: 0;
+  font-size: 16px;
+}
+.twonets b {
+  display: block;
+}
+.joiner {
+  font-size: 20px;
+}
+.joiner span {
+  opacity: 0.75;
+  font-size: 16px;
+}
+@media (max-height: 480px) {
+  .joiner {
+    margin: 4px 0;
+  }
+}
+
+/* Full Bars: the way to Earth, one hop after another, and a light on a box */
+.hops {
+  list-style: none;
+  counter-reset: hop;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+}
+.hops li {
+  counter-increment: hop;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  align-content: start;
+  padding: 6px 10px;
+  border: 2px solid var(--line, #566459);
+  border-radius: 6px;
+  font-size: 16px;
+  line-height: 1.2;
+}
+.hops li::before {
+  content: counter(hop);
+  grid-row: span 2;
+  opacity: 0.7;
+}
+.hops li.ok {
+  border-color: var(--ok);
+}
+.hops li.bad {
+  border-color: #ff7a5c;
+  background: #5a1f18;
+}
+.lamp {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+.lamp.on {
+  background: #5cc8f2;
+  box-shadow: 0 0 8px #5cc8f2;
 }
