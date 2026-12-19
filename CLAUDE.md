@@ -141,7 +141,7 @@ Call `finish('tv')` with whatever was repaired to win. It calls `bank()`, which 
 - **A message from the tablet:** `radioTrip('cargo')` or `radioTrip('earth')` gives `{ path, radio, ok }` for `follow()`: the way it goes as far as it gets, and whether it arrives. A place can have a `radioTrip` of its own, as the cargo ship does.
 - **The modem's plug:** `plugModem(false)` pulls it and `plugModem(true)` puts it back. It works on whichever ship the player is on.
 - **Moving things on the big ship:** a mission's `things()` may use an id already in `STUFF`, to put it somewhere else (the laptop on the rec deck, the access point on the mess shelf). `ORIGIN` keeps where everything was, and the next `arrive()` puts it back. A word for a message: `parcel()` says “packet” from mission 9 and “message” before.
-- **Typing in a panel:** `show(html, { top: 1 })` keeps the panel at the top of the screen, clear of an on-screen keyboard.
+- **Typing in a panel:** `show(html, { top: 1 })` keeps the panel at the top of the screen, clear of an on-screen keyboard. That leaves only half the screen, so the Wi-Fi password in No Strings has two views, tapping the words or typing them, and `#other` swaps them.
 - **A link light close up:** `linkLight(g, x, y, on, t)` draws one. `on` goes from 0 to 1.
 - **Big buttons in a panel:** `choices('[data-pick]')` moves between them with the arrow keys, and `keysFor('#ok')` says where the keyboard starts. Leave it empty if Enter must not pick for somebody who has not read the question.
 
