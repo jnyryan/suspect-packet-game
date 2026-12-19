@@ -10,8 +10,8 @@ A parent wanted to teach their two children, aged 10 and 12, how networks work, 
 
 There are two versions:
 
-- **Null Signal** (`src/`): the one being developed. It starts in a hangar with the squad, and up to four players each keep a game. The ship page shows the three ships from Earth, with every mission as a numbered circle (the unbuilt ones as Coming soon) and one short line about it. Three ships at night, a hacker called Null, a real terminal. Eleven of its 15 missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings, Plug It In and Autopilot Offline on a broken-down cargo ship, and The Sorting Room, Noisy Neighbours, House Numbers, Take a Ticket and Stolen Address on the Star Cruiser.
-  **What comes next:** the plan spreads the game over three ships that grow, the shuttle, a cargo ship and the Star Cruiser. It is written down in `docs/levels.md`, The shuttle and the cargo ship are built, and the Star Cruiser has five of its missions so far.
+- **Null Signal** (`src/`): the one being developed. It starts in a hangar with the squad, and up to four players each keep a game. The ship page shows the three ships from Earth, with every mission as a numbered circle (the unbuilt ones as Coming soon) and one short line about it. Three ships at night, something called Null that keeps changing settings, and a real terminal. Eleven missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings, Plug It In and Autopilot Offline on a broken-down cargo ship, and The Sorting Room, Noisy Neighbours, House Numbers, Take a Ticket and Stolen Address on the Star Cruiser.
+  **What comes next:** the plan has 17 missions on three ships that grow: the shuttle, a cargo ship and the Star Cruiser. It is written down in `docs/levels.md`. The shuttle and the cargo ship are done, and the Star Cruiser has five of its eleven missions. The plan also says what Null really is, and adds two missions about it. None of that is in the game yet, and the game still counts to 15.
 - **Classic** (`classic/index.html`): the first, brighter version, with one level. Kept as it was.
 
 ## Play it
@@ -65,4 +65,4 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 - `docs/original-prompt.md`: the request this game started from, word for word, and how it grew from there.
 - `docs/original-spec.md`: the 24-level plan, concepts and crew. Written for the classic version.
 - `docs/null-signal.md`: what Null Signal changed, and ideas for later.
-- `docs/levels.md`: the plan for what comes next, with 15 missions on three ships, the new menus and the order to build them in. The game uses its numbers. Build from this.
+- `docs/levels.md`: the plan for what comes next, with 17 missions on three ships, what Null is, the menus and the order to build things in. The game uses its numbers for missions 1 to 8. The later ones have moved up in the plan, and a table there shows how. Build from this.
