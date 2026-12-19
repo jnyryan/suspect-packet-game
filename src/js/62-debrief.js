@@ -143,13 +143,15 @@ function bank() {
   if (S.won) return;
   const p = me(),
     old = record(p, S.mission),
-    gain = 50 + 50 * medals().filter(([won]) => won).length + (pro() ? 50 : 0),
+    badges = medals(),
+    gain = 50 + 50 * badges.filter(([won]) => won).length + (pro() ? 50 : 0),
     rec = !old.best || S.time < old.best,
     best = rec ? Math.round(S.time) : old.best;
-  S.won = { gain, rec, best, time: S.time, was: rank(p.xp) };
+  S.won = { badges, gain, rec, best, time: S.time, was: rank(p.xp) };
   p.xp += gain;
   p.done[S.mission] = { best, plays: old.plays + 1 };
   keep();
+  paintChat(); // too late for a hint
 }
 /* the badges for this game, as [won, label, picture]: one for the mission, and one for each thing done well */
 function medals() {
@@ -203,7 +205,7 @@ const badge = ([won, label, art]) =>
 function win() {
   S.phase = 'won';
   const p = me(),
-    { gain, rec, best, time, was } = S.won,
+    { badges, gain, rec, best, time, was } = S.won,
     card = mission().card(),
     own = pro() ? card.own : card.ownEasy,
     r = rank(p.xp),
@@ -213,7 +215,7 @@ function win() {
     last = card.last || (hacked() ? 'you win this one. see you next time.' : '');
   sfx.win();
   show(
-    `<h2>Mission complete, ${esc(p.name)}</h2><div class="medals">${medals().map(badge).join('')}</div><div class="row" style="justify-content:space-between"><b>${RANKS[r][1]}${r > was ? ' (promoted)' : ''}</b><span>+${gain} XP${nx ? `, ${nx[0] - p.xp} to ${nx[1]}` : ''}</span></div><div class="xp"><i style="width:${nx ? Math.round((100 * (p.xp - RANKS[r][0])) / (nx[0] - RANKS[r][0])) : 100}%"></i></div><p>Time ${mmss(time)}${rec ? ', your new best.' : `. Your best is ${mmss(best)}.`}</p><p class="tip">${card.learned}</p>${own ? `<p><b>Own up:</b> ${own}</p>` : ''}${card.home ? `<p><b>Field mission:</b> ${card.home}</p>` : ''}${last ? (hacked() || card.by === 'null' ? nq(last) : unknown(last)) : ''}<div class="row">${btn('ok', next ? 'Next mission' : mission().debrief ? 'Next case' : 'Play again', 1)}${btn('home', 'Back to base')}${READ()}</div>`,
+    `<h2>Mission complete, ${esc(p.name)}</h2><div class="medals">${badges.map(badge).join('')}</div><div class="row" style="justify-content:space-between"><b>${RANKS[r][1]}${r > was ? ' (promoted)' : ''}</b><span>+${gain} XP${nx ? `, ${nx[0] - p.xp} to ${nx[1]}` : ''}</span></div><div class="xp"><i style="width:${nx ? Math.round((100 * (p.xp - RANKS[r][0])) / (nx[0] - RANKS[r][0])) : 100}%"></i></div><p>Time ${mmss(time)}${rec ? ', your new best.' : `. Your best is ${mmss(best)}.`}</p><p class="tip">${card.learned}</p>${own ? `<p><b>Own up:</b> ${own}</p>` : ''}${card.home ? `<p><b>Field mission:</b> ${card.home}</p>` : ''}${last ? (hacked() || card.by === 'null' ? nq(last) : unknown(last)) : ''}<div class="row">${btn('ok', next ? 'Next mission' : mission().debrief ? 'Next case' : 'Play again', 1)}${btn('home', 'Back to base')}${READ()}</div>`,
     { close: false },
   );
   $('#ok').onclick = () => {

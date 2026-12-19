@@ -554,6 +554,7 @@ MENDS = {'welcome': ['pilot'], 'orders': ['box'], 'boxes': ['spool'], 'strings':
 def won_by_now(g, mission, plays=1):
     """The win is in the save before there is a win card: in a mission with something to watch or read first."""
     done = g.saved()['slots'][0]['done'].get(mission)
+    assert g.pg.is_hidden('#ask'), 'too late for a hint, which would cost a badge already won'
     assert done and done['plays'] == plays and not g.pg.locator('.medals').count(), f'{mission} is won, and not kept yet: {done}'
 
 
