@@ -141,7 +141,7 @@ function route3(to) {
       r < 0.45 && S.wan !== false
         ? 'wan'
         : r < 0.8
-          ? pick(['tv', 'laptop', 'scanner', 'fridge', 'server', 'helm'].filter((k) => k !== to && linked(k)))
+          ? pick(['tv', 'laptop', 'scanner', 'fridge', 'server', 'helm'].filter((k) => k !== to && awake(k)))
           : 'router';
   const head = from === 'wan' ? IN : from === 'router' ? UP : rev(CABLE[from]);
   return { path: [...head, ...run(wire(to))], gate: from === 'wan' ? inWan : 0, sw: span(head), from };

@@ -31,14 +31,14 @@ function face(g, x, y, t, mood) {
 /* the laptop without its desk: on the desk, or in somebody's arms */
 function laptop(g, t, o) {
   R(g, -32, -92, 64, 42, 6, '#2b3531');
-  R(g, -26, -86, 52, 30, 2, o.down ? '#8c86a5' : '#123024', 0);
+  R(g, -26, -86, 52, 30, 2, o.down ? '#8c86a5' : o.nap ? '#0d1512' : '#123024', 0);
   if (o.down) P(g, 'M-8 -79L8 -63M8 -79L-8 -63', null, 4, '#ee4f4f');
   else if (o.alone) {
     // on its battery, with nothing joining it to the ship
     R(g, -15, -78, 27, 14, 2, null, 2.5, '#8ff0a0');
     R(g, 13, -74, 3, 6, 1, '#8ff0a0', 0);
     R(g, -12, -75, 5, 8, 0, '#f5a92f', 0);
-  } else if (!o.face) P(g, 'M-18 -78H10M-18 -71H16M-18 -64H2', null, 3, '#8ff0a0');
+  } else if (!o.face && !o.nap) P(g, 'M-18 -78H10M-18 -71H16M-18 -64H2', null, 3, '#8ff0a0');
   R(g, -38, -52, 76, 7, 3, '#a4b0a8', 3);
 }
 /* the link light beside a square socket, close up. on goes from 0 to 1 */
@@ -97,7 +97,8 @@ const GEAR = {
           i % 2 ? '#d7d3e4' : '#5b5478',
           0,
         );
-    } else {
+    } else if (o.nap) R(g, -54, -100, 108, 58, 3, '#0d1512', 0);
+    else {
       R(g, -54, -100, 108, 58, 3, '#2f6f80', 0);
       C(g, 30, -86, 9, '#f5a92f', 0);
       P(g, 'M-54 -42V-60Q-30 -84 -8 -60Q14 -78 54 -54V-42z', '#16414c', 0);
@@ -109,7 +110,7 @@ const GEAR = {
     R(g, -40, -58, 62, 30, 7, '#2b3531');
     R(g, -40, -40, 62, 12, 5, '#a4b0a8', 0);
     R(g, -40, -58, 62, 30, 7, null);
-    C(g, 11, -49, 4, o.down ? '#ee4f4f' : '#33d68a', 2);
+    C(g, 11, -49, 4, o.down ? '#ee4f4f' : o.nap ? '#3a4a42' : '#33d68a', 2);
     P(g, 'M-32 -49H-8', null, 3.5, '#f5a92f');
     P(g, 'M28 -30q-3 -16 8 -16h10q11 0 8 16q-4 5 -8 -3h-10q-4 8 -8 3z', '#f5a92f', 3);
     if (o.face) face(g, -9, -47, t, o.face);
@@ -409,7 +410,7 @@ function devIcon(cv, k, f, down) {
       s = Math.min(w, h) / tall;
     g.translate(w / 2, h * 0.5 + feet * s);
     g.scale(s, s);
-    GEAR[k](g, 1, { face: f, down });
+    GEAR[k](g, 1, { face: f, down, nap: !f && S?.nap === k });
   });
 }
 function botIcon(cv, k) {

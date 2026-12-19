@@ -54,6 +54,8 @@
     level: 11,
     line: 'Two devices keep dropping out.',
     words: ['IP conflict'],
+    remind: ['address', 'packet', 'switch', 'ping', 'arp', 'lease', 'hand', 'mac'],
+    cmds: ['arp-scan', 'ping', 'flag', 'help'], // flag is made up for this mission, and is in no other
     hacked: true,
     state: () => ({
       c: newCase(save.slots.every((s) => !record(s, STOLEN).plays)), // the first ever case is always the same
@@ -62,7 +64,7 @@
     open() {
       sfx.alarm();
       show(
-        `${head('Network under attack')}<p class="tip">“${CRY[S.c.victim]} This is Null’s work. Find out what was changed.”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> use the terminal and the switch, then call the debrief. Everything you find is saved in the Intel chat for you.</li></ul>${OK('Move out')}`,
+        `${head('Network under attack')}<p class="tip">“${CRY[S.c.victim]} This is Null’s work. Find out what was changed.”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> use the terminal and the switch, then call the debrief. Everything you find is saved in the Intel chat for you.</li></ul>${START('Move out')}`,
         { play: 1 },
       );
       botIcon($('#pic'), 'juno');
@@ -169,7 +171,7 @@
     card: () => ({
       badge: 'Network secured',
       learned: `<b>What you just fixed:</b> an IP address conflict. ${pro() ? 'Two devices on one network held the same address, so replies could go to either. Engineers avoid it by letting the router assign addresses with DHCP, or by keeping manual ones out of the range it uses.' : 'Every device needs its own IP address. When two share one, packets go to the wrong place and both cut out.'}`,
-      home: 'with a parent, find the list of connected devices on your own router. Can you find the TV’s address?',
+      home: 'With a parent, look at the Wi-Fi settings on a phone or laptop. Is its address automatic, or set by hand?',
     }),
   };
 }

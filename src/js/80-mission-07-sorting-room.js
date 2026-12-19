@@ -642,7 +642,7 @@
         'A <b>switch</b> reads who each message is for and sends it down one cable only. An old <b>hub</b> copied every message to every cable. When several things fail together, find what they share that nothing working does.',
       ),
       ownEasy: 'A real switch goes by a name each device is given in the factory, not the name we call it.',
-      own: 'Our switch sorts by name. A real one uses a name each device is given in the factory, which comes in mission 10. You can also add a switch at home, when the box runs out of sockets.',
+      own: 'Our switch sorts by name. A real one uses a name each device is given in the factory, which comes in a later mission. You can also add a switch at home, when the box runs out of sockets.',
       home: 'With a parent, look at the sockets on the back of your internet box. How many are there for your own devices? How many are in use? Look, but do not unplug.',
       last: 'so that is what a switch does. good to know.',
       by: 'null',

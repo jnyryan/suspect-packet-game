@@ -1,9 +1,14 @@
 /* ---------- terminal ---------- */
-const CMDS = ['arp-scan', 'ping', 'flag', 'help'];
+/* A mission can have commands of its own (`cmds`). The rest have the real ones that have been taught. It can also put buttons of its own
+   beside “Leave terminal” (`desk`: [id, words, what it does]), and hear about each ping (`pinged`) and scan (`scanned`). Both of
+   those may answer with a line to print, as [class, text] */
+const CMDS = () => mission().cmds || ['arp-scan', 'ping', 'help'].filter((c) => c !== 'arp-scan' || taught('arp'));
 function term() {
+  const cmds = CMDS(),
+    desk = mission().desk || [];
   if (!S.term.length) S.term = [['h', 'SHIP TERMINAL. Type help for commands.']];
   show(
-    `<h2 style="padding-right:54px">Terminal</h2><p>This terminal is on the ship’s network too. Its address is <b>${ip(TERM)}</b>.</p><div id="out" role="log" tabindex="0"></div><form id="cmd"><label for="in">&gt;</label><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" placeholder="type a command">${btn('run', 'Run', 1)}</form><div class="row" id="chips"></div><p class="tip" id="log"></p><div class="row">${btn('ok', 'Leave terminal<kbd>Esc</kbd>')}${READ()}</div>`,
+    `<h2 style="padding-right:54px">Terminal</h2><p>This terminal is on the ship’s network too. Its address is <b>${ip(TERM)}</b>.</p><div id="out" role="log" tabindex="0"></div><form id="cmd"><label for="in">&gt;</label><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" placeholder="type a command">${btn('run', 'Run', 1)}</form><div class="row" id="chips"></div><p class="tip" id="log"></p><div class="row">${desk.map(([id, words]) => btn(id, words)).join('')}${btn('ok', 'Leave terminal<kbd>Esc</kbd>')}${READ()}</div>`,
   );
   const o = $('#out'),
     inp = $('#in');
@@ -19,7 +24,10 @@ function term() {
     );
     o.scrollTop = o.scrollHeight;
     $('#log').textContent =
-      mission().about?.('scanner')?.tip || 'arp-scan lists every device on the network. ping checks one of them.';
+      mission().about?.('scanner')?.tip ||
+      (cmds.includes('arp-scan')
+        ? 'arp-scan lists every device on the network. ping checks one of them.'
+        : 'ping calls an address, to see if anything answers.');
     menuChips();
   };
   const menuChips = () => {
@@ -38,7 +46,7 @@ function term() {
       ? S.c.street.map((n) => `<button type="button" data-a="${n}">${v} .${n}</button>`).join('') +
         (v === 'ping' ? '<button type="button" data-e="1">ping earth</button>' : '') +
         '<button type="button" data-k="">Back</button>'
-      : CMDS.map((c) => `<button type="button" data-k="${c}">${c}</button>`).join('');
+      : cmds.map((c) => `<button type="button" data-k="${c}">${c}</button>`).join('');
     e.querySelectorAll('[data-a]').forEach((b) => (b.onclick = () => run(v + ' .' + b.dataset.a)));
     e.querySelectorAll('[data-e]').forEach((b) => (b.onclick = () => run('ping earth')));
     e.querySelectorAll('[data-k]').forEach(
@@ -65,35 +73,45 @@ function term() {
       n = m ? +m[1] : null,
       w = n === null ? [] : FIXED[n] ? [n] : answers(n);
     if (c === 'help') {
-      say('', 'arp-scan        list every device and its address');
+      if (cmds.includes('arp-scan')) say('', 'arp-scan        list every device and its address');
       say('', 'ping <address>  check if an address answers');
-      say('', 'flag <address>  report an address with a problem');
+      if (cmds.includes('flag')) say('', 'flag <address>  report an address with a problem');
       say('', 'ping earth      check the link outside the ship');
       say('', 'You can shorten 192.168.1.20 to .20');
+    } else if (!cmds.includes(c === 'arp' ? 'arp-scan' : c)) {
+      say('e', `Unknown command: ${c}. Type help.`);
     } else if (c === 'arp-scan' || c === 'arp') {
       S.arp = true;
       const seen = {};
+      let count = 11; // the ship's own machines, the killbots and Pip
       say('', `Scanning from ${ip(TERM)} (this terminal)`);
       say('h', 'IP address      MAC address');
       for (const x of [1, 3, 4, 5, 6]) say('', ip(x).padEnd(16) + fmac(x) + '  ' + FIXED[x]);
       for (const x of S.c.street)
         for (const d of answers(x)) {
+          count++;
           seen[x] = (seen[x] || 0) + 1;
-          say(seen[x] > 1 ? 'e' : '', ip(x).padEnd(16) + MAC[d] + (seen[x] > 1 ? `  (DUP: ${seen[x]})` : ''));
+          say(seen[x] > 1 ? 'e' : '', ip(x).padEnd(16) + macOf(d) + (seen[x] > 1 ? `  (DUP: ${seen[x]})` : ''));
         }
       for (let x = 101; x < 107; x++) say('', ip(x).padEnd(16) + fmac(x) + '  ' + FIXED[x]);
-      say('', `${11 + IDS.filter(linked).length} devices answered`);
+      say('', `${count} devices answered`);
+      if (Object.values(seen).some((k) => k > 1)) say('', 'DUP is short for duplicate. That address answered twice.');
+      const line = mission().scanned?.();
+      if (line) say(...line);
     } else if (c === 'ping' && (a === 'earth' || a === 'wan')) {
       if (S.wan !== false) {
         for (const r of [642, 655, 639]) say('', `earth: reply, ${r} ms`);
         say('', 'Out through the router, the modem and the dish. Much slower than 3 ms on the LAN.');
-      } else say('e', 'earth: no route. The modem is unplugged, but the LAN still works.');
+      } else say('e', 'earth: no reply. The modem is unplugged, but the LAN still works.');
     } else if (c === 'ping' || c === 'flag') {
       if (n === null) say('e', `Add an address, like ${c} .${S.c.street[0]}`);
       else if (c === 'ping') {
         if (n === TERM) say('', `${ip(n)} is this terminal. It is online.`);
         else if (!w.length) {
-          say('e', `${ip(n)}: no answer. Nobody is using it.`);
+          say(
+            'e',
+            `${ip(n)}: no answer. ${IDS.every(awake) && !more().length ? 'Nobody is using it.' : 'Nobody is using it, or whatever does is off or asleep.'}`,
+          );
         } else if (w.length > 1) {
           for (const r of ['reply, 3 ms', 'timed out', 'reply, 4 ms', 'timed out'])
             say(r[0] === 't' ? 'e' : '', `${ip(n)}: ${r}`);
@@ -102,6 +120,8 @@ function term() {
           for (const r of [3, 2, 3]) say('', `${ip(n)}: reply, ${r} ms`);
           say('', 'All packets returned.');
         }
+        const line = mission().pinged?.(n, w);
+        if (line) say(...line);
       } else if (S.tasks.scan) say('', 'Already flagged.');
       else if (!S.arp) {
         say('e', 'No scan on record. Run arp-scan first, then flag.');
@@ -112,7 +132,7 @@ function term() {
         sfx.no();
         say('e', w.length ? `${ip(n)} has one device answering. That is normal.` : `Nothing is using ${ip(n)}.`);
       }
-    } else say('e', `Unknown command: ${c}. Type help.`);
+    }
     if (S.term.length > 60) S.term = S.term.slice(-60);
     paint();
   };
@@ -127,7 +147,7 @@ function term() {
   inp.onkeydown = (e) => {
     if (e.key !== 'Tab' || e.shiftKey) return;
     const v = inp.value.toLowerCase(),
-      hit = v && CMDS.find((c) => c.startsWith(v) && c !== v);
+      hit = v && cmds.find((c) => c.startsWith(v) && c !== v);
     if (hit) {
       e.preventDefault();
       inp.value = hit + (hit === 'ping' || hit === 'flag' ? ' ' : '');
@@ -135,6 +155,7 @@ function term() {
     }
   };
   $('#ok').onclick = shut;
+  for (const [id, , go] of desk) $('#' + id).onclick = go;
   paint();
   if (matchMedia('(hover:hover)').matches) inp.focus({ preventScroll: true });
 }

@@ -11,16 +11,6 @@ const LEVELS = 15,
     ['Star Cruiser', 7, 15, 'ship'],
   ];
 const PLAN = {
-  9: {
-    name: 'House Numbers',
-    line: 'Every device has a number.',
-    words: ['IP address', 'packet', 'terminal', 'ping'],
-  },
-  10: {
-    name: 'Take a Ticket',
-    line: 'Numbers can run out.',
-    words: ['lease', 'MAC address'],
-  },
   12: {
     name: 'The Way Out',
     line: 'Which door leads outside?',
@@ -66,6 +56,7 @@ const TAUGHT = {
   address: 9, // IP addresses, and the numbers on packets
   packet: 9, // before this they are messages, drawn as envelopes
   mac: 10,
+  arp: 10, // the arp-scan command
   setby: 10,
   yesterday: 2, // not a word: mission 1 is the player's first day
 };
