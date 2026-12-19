@@ -3430,7 +3430,7 @@ def title(browser):
     later_words = re.compile(r'\b(%s)\b' % '|'.join(w for n, w in WORDS.items() if n > 1), re.I)
     # The names of missions and ships, and My words, may use any word. Everything else on the menus keeps to plain ones
     plain = """(() => { const c = document.querySelector('#panel').cloneNode(true);
-      c.querySelectorAll('.chips, .ship .nm, .pick h2, #cont small').forEach((e) => e.remove());
+      c.querySelectorAll('.chips, .ship .nm, .pick h2, #cont small, #start h1 span').forEach((e) => e.remove());
       return c.innerText + [...c.querySelectorAll('[aria-label]:not(.node, .ship, #who)')].map((e) => e.getAttribute('aria-label').split(':').pop()).join(' '); })()"""
     for name, w, h, touch, fresh in share([('laptop', 1280, 760, False, True), ('tablet', 820, 1180, True, False),
                                            ('phone', 390, 780, True, True), ('land', 780, 390, True, False), ('wide', 1180, 820, False, False)]):
@@ -3439,6 +3439,13 @@ def title(browser):
             g.load(three)
         g.shot('1-start')
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
+        # under the name, one line that may say “internet”, in these words only: on one line, or on a phone a line for each sentence
+        assert g.pg.evaluate("document.querySelector('#start h1 span').textContent") == 'Fix the ships. Learn how the internet works.'
+        lines = g.pg.evaluate("""(() => { const at = [];
+          for (const n of [document.querySelector('#start h1 span').firstChild, document.querySelector('#start h1 b').firstChild]) {
+            const r = document.createRange(); r.selectNodeContents(n); at.push(...[...r.getClientRects()].map((b) => b.top)); }
+          return at.sort((a, b) => a - b).filter((y, i) => !i || y - at[i - 1] > 10).length; })()""")
+        assert lines == (2 if name == 'phone' else 1), lines
         assert not later_words.search(g.pg.evaluate(plain))
         if fresh:
             assert g.pg.locator('#cont').count() == 0
@@ -3714,12 +3721,12 @@ def sorting(browser):
         g.wait(800)
         g.pg.wait_for_selector('#open', timeout=9000)
         g.shot('10-reveal')
+        won_by_now(g, 'sorting', 2 if case else 1)
         assert 'LAN' in g.text() and 'switch' in g.text() and not g.state()['off']
         hit('#ok')
         g.pg.wait_for_selector('.medals', timeout=9000)
         g.wait(200)
         g.shot('11-win')
-        won_by_now(g, 'sorting', 2 if case else 1)
         won = g.text()
         assert 'Rec deck sorted' in won and 'Missed: clean call' in won and 'hub' in won and 'Own up' in won and 'Field mission' in won
         assert 'so that is what a switch does. good to know.' in won and 'unknown' not in won and g.pg.locator('#panel .nq').count() == 1
@@ -4083,12 +4090,12 @@ def numbers(browser):
         g.shot('10-fix')
         hit(f'[data-line={b}]', 0 if how == 'mouse' else 150)
         assert g.state()['labels'] == addr and not g.state()['off']
+        won_by_now(g, 'numbers', 2 if case else 1)
         if case:  # loaded again while the map is on its way to the right one
             g.wait(300 if test == 'off a' else 900)  # with reduced motion it is there in a second
             reload('Put the list right')
         g.pg.wait_for_selector('.medals', timeout=20000)
         g.wait(200)
-        won_by_now(g, 'numbers', 2 if case else 1)
         g.shot('11-win')
         won = g.text()
         assert g.state()['map'] == a and 'Right address' in won and 'Missed: clean call' in won and 'Own up' in won and 'Field mission' in won

@@ -97,8 +97,9 @@ function fleetSky(g, w, h, boxes) {
   boxes.forEach((b, i) => hullIn(g, i, ...b));
 }
 /* The start page: a hangar with a big window on to the stars and Earth, the squad in a row, and the player in the middle with Pip.
-   `feet` is how far down the floor is, and `top` how far down the title ends */
-function hangar(g, w, h, p, feet, top) {
+   `feet` is how far down the floor is, `top` how far down the title ends, and `title` how wide its words are and where they start: the
+   window is always big enough to go round them */
+function hangar(g, w, h, p, feet, top, title) {
   g.fillStyle = '#2b3531';
   g.fillRect(0, 0, w, h);
   const s = Math.max(0.3, Math.min(w / 1150, (feet - top) / 300, 1.3)),
@@ -106,8 +107,8 @@ function hangar(g, w, h, p, feet, top) {
     mx = w / 2;
   for (let x = mx - 56 - Math.ceil(mx / 112) * 112; x < w; x += 112)
     R(g, x, -10, 108, feet - 40, 4, Math.round((x - mx) / 112) % 2 ? '#46524c' : '#4c5952', 4, '#0005');
-  const ww = Math.min(w - 24, Math.max(780 * s, w * 0.6)),
-    wh = Math.max(120, feet - 70 * s - 20),
+  const ww = Math.min(w - 24, Math.max(780 * s, w * 0.6, (title?.wide || 0) + 84)),
+    wh = Math.max(120, feet - 70 * s - Math.min(20, (title?.top ?? 60) - 34)),
     wx = mx - ww / 2,
     wy = feet - 70 * s - wh;
   R(g, wx, wy, ww, wh, 26, '#8b9a92', 8);
@@ -116,7 +117,7 @@ function hangar(g, w, h, p, feet, top) {
   g.clip(path2(wx + 28, wy + 28, ww - 56, wh - 32));
   g.translate(wx + 28, wy + 28);
   fewStars(g, ww - 56, wh - 32, Math.round(((ww - 56) * (wh - 32)) / 4000));
-  const er = Math.min(wh * 0.38, ww * 0.22);
+  const er = Math.min(wh * 0.38, ww * 0.22, Math.max(30, (wy + wh - top - 8) / 1.7)); // clear of the title, glow and all
   bigEarth(g, ww - 56 - er * 0.9, wh - 32 - er * 0.5, er);
   g.restore();
   hazard(g, wx, feet - 70 * s - 12, ww, 20);

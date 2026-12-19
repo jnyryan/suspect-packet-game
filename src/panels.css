@@ -1119,10 +1119,16 @@ h1 {
 }
 #start h1 span {
   display: block;
-  margin-top: 0.25em;
-  font-size: max(22px, 0.36em);
+  margin-top: 0.3em;
+  font-size: max(min(22px, 5.4vw), 0.36em);
+  line-height: 1.15;
   color: var(--amber);
   text-shadow: 0 3px 0 #0c1210;
+}
+/* on a phone, a line for each sentence */
+#start h1 b {
+  display: inline-block;
+  font-weight: inherit;
 }
 #start .acts {
   position: relative;

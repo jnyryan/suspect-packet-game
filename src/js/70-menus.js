@@ -81,6 +81,20 @@ function page(html, draw = null) {
   if (cv && cv.clientWidth) redraw(cv, menuArt);
   requestAnimationFrame(loop);
 })();
+/* how wide the words in something are, on their widest line, and how far down the screen they start */
+function lettering(el) {
+  const r = document.createRange(),
+    at = [],
+    walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    r.selectNodeContents(walk.currentNode);
+    at.push(...r.getClientRects());
+  }
+  return {
+    wide: Math.max(...at.map((b) => b.right)) - Math.min(...at.map((b) => b.left)),
+    top: Math.min(...at.map((b) => b.top)),
+  };
+}
 /* ---- the start page: the hangar, the squad, and three buttons ---- */
 function startPage() {
   fleet.words = false;
@@ -88,11 +102,12 @@ function startPage() {
     p = me(),
     go = n && nextUp(p);
   page(
-    `<div id="start"><canvas class="scene" aria-hidden="true"></canvas><h1>Suspect Packet<span>Null Signal</span></h1><div class="acts">${btn('new', 'New game', !n)}${n ? `<button id="cont" class="go">Continue<small>${n > 1 ? 'Who is playing?' : `${GROUPS[go.g][0]}: ${esc(go.name)}`}</small></button>` : ''}<button id="explore">Explore</button></div></div>`,
+    `<div id="start"><canvas class="scene" aria-hidden="true"></canvas><h1>Suspect Packet<span>Fix the ships. <b>Learn how the internet works.</b></span></h1><div class="acts">${btn('new', 'New game', !n)}${n ? `<button id="cont" class="go">Continue<small>${n > 1 ? 'Who is playing?' : `${GROUPS[go.g][0]}: ${esc(go.name)}`}</small></button>` : ''}<button id="explore">Explore</button></div></div>`,
     (g, w, h) => {
-      const top = panel.querySelector('#start h1')?.getBoundingClientRect().bottom || 0,
+      const name = panel.querySelector('#start h1'),
+        top = name?.getBoundingClientRect().bottom || 0,
         acts = panel.querySelector('#start .acts')?.getBoundingClientRect().top || h;
-      hangar(g, w, h, p, Math.max(acts - 14, top + 120), top);
+      hangar(g, w, h, p, Math.max(acts - 14, top + 120), top, name && lettering(name));
     },
   );
   $('#new').onclick = newPage;

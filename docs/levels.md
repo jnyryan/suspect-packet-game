@@ -295,7 +295,7 @@ Step 5 builds these. The agreed pictures are design 3 (Meet the crew) for the st
 
 ### The start page: Meet the crew
 
-A hangar with a big window, stars and Earth. Patch and Pip stand in the middle, with the six robots either side. Over them are the name of the game and “Null Signal”. There are three buttons and hardly any other text.
+A hangar with a big window, stars and Earth. Patch and Pip stand in the middle, with the six robots either side. Over them are the name of the game and one line that says what it is: “Fix the ships. Learn how the internet works.” There are three buttons and hardly any other text.
 
 | Button | What it does |
 | --- | --- |
@@ -409,7 +409,7 @@ That is now mission 6, not old level 7. Null is named and the mask is seen for t
 
 - **After mission 6 the messages are signed Null.** In the old plan the ones in 7 and 8 came from “unknown”, because Null had not been named yet. They still come after the win, and there is no red alert, because Null did nothing.
 - Two threads run underneath for anyone who notices. In mission 8 the crew make the Wi-Fi password easy for film night, and in mission 13 that turns out to be how Null got in. Visitors from the same film night used up the tickets in mission 10.
-- Null writes in lower case, is cheeky, and is never nasty to the player. The start page says “Null Signal”, so the name is no secret. Inside the missions, the name and the mask first appear in mission 6, apart from the network name in mission 4.
+- Null writes in lower case, is cheeky, and is never nasty to the player. The game's full name is “Suspect Packet: Null Signal”, so the name is no secret. Inside the missions, the name and the mask first appear in mission 6, apart from the network name in mission 4.
 
 ### Who is Null?
 
