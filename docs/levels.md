@@ -192,7 +192,7 @@ What each step has to watch for:
 | 5 to 9 | Every task, and which room it is in | 3 | 1 | 1 | 2 | Costs a badge, not progress |
 | 10 to 12 | Every task, no rooms | 4 or 5 | 2 | 2 or 3 | 2 | Same |
 | 13 to 15 | What to find out, not how | 5 or 6 | 2 | 2 or 3 | 1 | Same |
-| 16 | What to do, not the order | 4 | 2 for each computer | 2 | 1 | Costs nothing. Null comes back, and you try again |
+| 16 | What to do, not the order | 4 | 2 for each computer | 2 | 1 | A wrong call costs a badge. Cleaning in the wrong order costs nothing: Null comes back, and you try again |
 | 17 | One line | All of them | 2 for each fault | 2 | None | Same as 13 to 15 |
 
 Operators get no hints from mission 5 on, type their own commands from mission 10 on, and have one more false lead.
@@ -447,7 +447,7 @@ A virus cannot touch anything. It can change settings, and it can control whatev
 | Swap two lines in a list, or give a device a wrong address | Move the access point |
 | Copy itself to another computer, if it can reach it over a network | Cross a gap with no network in it |
 | Use the radio of a machine it has got into, and send out a Wi-Fi of its own | Have a radio of its own |
-| Turn off the lights, because a computer runs them | Stop somebody turning them on by hand |
+| Turn off the lights, because a computer runs them | Hold the breaker. That is worked by hand |
 | Send messages | Run a microwave that is not on the network |
 
 That gives the players a rule that is nearly always right. Juno says it at the end of mission 9:
@@ -584,7 +584,7 @@ Nobody asks how Null got on to the cargo ship, and nobody says.
 
 Vega answers on the Star Cruiser, so a child hears this from Spool first. Spool's “LAN or WAN?” button on the shuttle, and Vega's answer, both say exactly this.
 
-**Words that trip people up.** “Reply” waits for mission 10, so until then say “answer”, above all in mission 9. “Scan” on its own waits for 16: the command in mission 11 is always “`arp-scan`”. Pretend names for Null such as “hacker” or “somebody” are wrong now: say “Null”, “it”, or “has been changed”. Say “device” or “part” where you might say “hardware” before 5. “Setting” waits for 6. The name of the mission “Plug It In” is fine, and so is “packet” in the name of the game.
+**Words that trip people up.** “Reply” waits for mission 10, so until then say “answer”, above all in mission 9. “Scan” on its own waits for 16: the command in mission 11 is always “`arp-scan`”. Null is not a “hacker” or a “somebody”: say “Null”, “it”, or “has been changed”. Say “device” or “part” where you might say “hardware” before 5. “Setting” waits for 6. The name of the mission “Plug It In” is fine, and so is “packet” in the name of the game.
 
 ### What Stolen Address still has to fix
 
@@ -1556,7 +1556,7 @@ Pip keeps a table, and every cell is filled in by what really happened:
 | Cargo computer | ? | ? |
 | Laptop | ? | ? |
 
-Then tell Spool, who does the debrief here, at the folding table. It takes two clues for each one. There are two to find, so it happens twice.
+Then tell Spool, who does the debrief here, at the folding table. It takes two clues for each one. There are two to find, so it happens twice: prove one and clean it, then prove the next. So the second one still has Null on it while the first is being cleaned, and what is plugged in matters.
 
 | | First time |
 | --- | --- |
@@ -1644,7 +1644,7 @@ Then send a hello to Juno from the laptop. The message goes out, the answer come
 - **The clues that prove it.** Two for each. Cable: the link light is off, and it comes on with only the cable changed. Gateway: the ship answers and Earth does not, and the settings do not match the terminal's.
 - **False leads.** After the cable is fixed the laptop still cannot reach Earth, which makes it look as though the cable was wrong. It was right. Null claims both faults.
 - **Main puzzle.** Choosing the tool. Nothing says which test to use.
-- **Help.** One to-do line: “The laptop is dead. Find out why. All of why.” No hints in either mode. Vega is saving power and will only say so. Recruits keep their command buttons, because typing is not the test.
+- **Help.** One to-do line: “The laptop is dead. Find out why. All of why.” No hints in either mode. Vega says only: “I am keeping everything else running. This one is yours.” Recruits keep their command buttons, because typing is not the test.
 - **To build.** Lights off while the network stays on. Today `out()` turns off both. The power computer is there already, from step 7. Nothing needs batteries.
 - **Own up.** Real networks often have two faults at once, so always test again after a fix. And a real ship would not let a computer keep the lights off: there would be a way to do it by hand.
 - **The ending.** The laptop reaches Earth, and the update comes down the line and goes to the power computer. The player watches it go. The lights come back room by room. Null's last line is on the power computer's screen, and then the screen says “Up to date”. Juno, who has said “That is my chair” since Patch came aboard: “Go on, then. Sit in it.”
