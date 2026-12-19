@@ -1682,3 +1682,43 @@ button.bad {
     font-size: 26px;
   }
 }
+/* the ten tickets in Take a Ticket: a number, whose it is and, after a scan, whether it answered */
+.tix {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tix li,
+.tix button {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  min-height: 0;
+  padding: 5px 12px;
+  font-size: 16px;
+  background: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+}
+.tix button {
+  min-height: 48px;
+}
+.tix.three li,
+.tix.three button {
+  grid-template-columns: 46px minmax(0, 1fr) 104px;
+}
+.tix .yes {
+  color: var(--ok);
+}
+.tix .no {
+  color: #ffb3a3;
+}
+@media (min-width: 760px) {
+  .tix {
+    grid-template-columns: 1fr 1fr;
+  }
+}
