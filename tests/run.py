@@ -280,7 +280,7 @@ def network(browser):
     g.use('scanner')
     g.pg.fill('#in', 'ping earth')
     g.pg.press('#in', 'Enter')
-    assert 'no route' in g.text('#out')
+    assert 'no reply' in g.text('#out')
     g.close()
     g.use('modem')
     g.press('#plug')
@@ -384,8 +384,8 @@ def keyboard(browser):
 
 def prompts(browser):
     """Whatever is in reach has a prompt over it that says what you can do. It stays clear of the boxes, and can be pressed."""
-    for (name, (w, h)), mission in share([*zip(SIZES.items(), itertools.cycle(['stolen', 'welcome'])), *((z, m) for m in ['orders', 'boxes', 'strings', 'plug', 'autopilot', 'sorting', 'noisy'] for z in SIZES.items())]):
-        touch, big = name != 'laptop', mission in ('stolen', 'sorting', 'noisy')  # on the big ship, or on one of the small ones past it
+    for (name, (w, h)), mission in share([*zip(SIZES.items(), itertools.cycle(['stolen', 'welcome'])), *((z, m) for m in ['orders', 'boxes', 'strings', 'plug', 'autopilot', 'sorting', 'noisy', 'numbers', 'tickets'] for z in SIZES.items())]):
+        touch, big = name != 'laptop', mission in ('stolen', 'sorting', 'noisy', 'numbers', 'tickets')  # on the big ship, or on one of the small ones past it
         g = Game(browser, f'prompts-{name}-{mission}', w, h, touch, mission=mission)
         box = lambda: g.pg.evaluate('suspectPacket.hint?.box')
 
@@ -396,6 +396,8 @@ def prompts(browser):
 
         if mission != 'orders':  # which starts at the laptop
             assert not box(), 'nothing is in reach at the start'
+        if mission == 'numbers':  # which begins with a message to watch
+            until(g, "suspectPacket.mode === 'play' && suspectPacket.state.sent === 1")
         if mission == 'strings':  # with the signal meter under the to-do list
             g.pg.evaluate("Object.assign(suspectPacket.state, {carry: 'tablet', joined: 'Cargo Ship', tasks: {...suspectPacket.state.tasks, tablet: true, join: true}})")
         for thing, x in g.pg.evaluate('Object.entries(suspectPacket.things).map(([k, s]) => [k, s.x])'):
@@ -645,7 +647,7 @@ WORDS = {1: 'gateway', 2: 'WAN|internet|earth', 3: 'router|modem|ISP', 4: r'wi-?
          9: r'IP|address\w*|192\.168[\d.]*|packets?|terminal|ping|reply|replies|timed out|\d*ms|servers?(?! bay)',
          10: r'DHCP|leases?|range|by hand|manual entry|arp-scan|MAC|169\.254', 11: r'conflict|flag\w*|DUP|duplicate',
          12: 'default gateway', 13: 'guest', 14: 'provider|hops?|traceroute|broadband'}
-TAUGHT = {'tv': 3, 'fridge': 3, 'router': 4, 'modem': 4, 'ap': 8, 'plates': 7}  # from 13-missions.js: before these, the ship says it is for another day
+TAUGHT = {'tv': 3, 'fridge': 3, 'router': 4, 'modem': 4, 'ap': 8, 'plates': 7, 'server': 9, 'scanner': 9, 'book': 10}  # from 13-missions.js: before these, the ship says it is for another day
 
 
 def later(level):
@@ -3208,10 +3210,10 @@ def wording(browser):
     """The ship's own panels in a level that nobody has written yet: only words taught by then, though everything can be poked."""
     html, extra, spot = PAGE.read_text(), (ROOT / 'tests' / 'loose-cable.js').read_text(), '/* ---------- input ---------- */'
     page = Path(tempfile.mkdtemp()) / 'index.html'
-    for level, mode in share([*itertools.product([2, 4, 8], ['recruit', 'operator'])]):  # before the big ship's things are taught, and two before packets
+    for level, mode in share([*itertools.product([2, 4, 8, 9, 10], ['recruit', 'operator'])]):  # before the big ship's things are taught, and two before packets
         page.write_text(html.replace(spot, extra.replace("name: 'Loose Cable',", f"name: 'Loose Cable', level: {level},") + spot))
         g = Game(browser, f'wording-{level}-{mode}', 1180, 820, True, mode, page=page, mission='loose', spy=SPY)
-        for thing in ['router', 'ap', 'fridge', 'tv', 'bots', 'spool', 'modem', 'core', 'plates']:
+        for thing in ['router', 'ap', 'fridge', 'tv', 'bots', 'spool', 'modem', 'core', 'server', 'scanner', 'book', 'plates']:
             g.use(thing)
             if level < TAUGHT.get(thing, 0) and thing != 'fridge':  # too early to say what it is. The fridge is this mission's own
                 assert g.mode() == 'play' and 'another day' in g.text('#feed'), thing
@@ -3235,7 +3237,7 @@ def wording(browser):
                 continue
             g.close()
         words(g, level, *(['another day', 'Spool'] if level < 3 else ['Link to Earth is down', 'Link to Earth restored', 'What is Wi-Fi?', 'two networks', 'WAN traffic']),
-              *(['Every message is going to the right place', 'old hub', 'What is a switch?'] if level >= 7 else []))
+              *([f"Every {'packet' if level >= 9 else 'message'} is going to the right place", 'old hub', 'What is a switch?'] if level >= 7 else []))
         g.done()
 
 
@@ -3437,12 +3439,12 @@ def title(browser):
     for _ in range(4):
         kb.press('ArrowRight')
     assert g.text('.pick h2') == 'The Sorting Room' and g.pg.evaluate('document.activeElement.dataset.pick') == 'sorting'
-    for _ in range(2):
+    for _ in range(5):
         kb.press('ArrowRight')
-    assert g.text('.pick h2') == 'House Numbers' and g.pg.evaluate('document.activeElement.dataset.pick') == 'n9'
+    assert g.text('.pick h2') == 'The Way Out' and g.pg.evaluate('document.activeElement.dataset.pick') == 'n12'
     kb.press('Enter')
     assert g.mode() == 'title', 'a mission that is not built cannot be started'
-    for _ in range(3):
+    for _ in range(6):
         kb.press('ArrowLeft')
     assert g.text('.pick h2') == 'Autopilot Offline'
     kb.press('ArrowUp')
@@ -3473,20 +3475,15 @@ def replay(g, mission, want):
     opening panel up."""
     s = g.saved()
     s['slots'][s['slot']]['done'][mission] = {'best': 1, 'plays': 1}
-    g.load(f"localStorage.setItem('{KEY}', {json.dumps(json.dumps(s))})")
-    g.ready()
-    g.pick(mission)
-    g.press('#play')
     for _ in range(60):
+        g.load(f"localStorage.setItem('{KEY}', {json.dumps(json.dumps(s))})")
+        g.ready()
+        g.pick(mission)
+        g.press('#play')
         g.wait(450)
         c = g.state()['c']
         if all(c.get(k) == v for k, v in want.items()):
             return
-        g.press('#ok')
-        g.wait(200)
-        g.press('#bMenu')
-        g.wait(450)
-        g.press('#re')
     raise AssertionError(f'never got {want}')
 
 
@@ -3781,12 +3778,395 @@ def noisy(browser):
         assert g.saved()['slots'][0]['done']['noisy']['plays'] == (2 if thing else 1)
         hit('#ok')
         g.wait(300)
-        assert g.state()['mission'] == 'stolen' and g.pg.evaluate('suspectPacket.things.ap.x') == 1040
+        assert g.state()['mission'] == 'numbers' and g.pg.evaluate('suspectPacket.things.ap.x') == 1040
         g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore, sorting, noisy)}
-CUT = {'sorting': 5, 'noisy': 4, 'playthrough': 2, 'orders': 5, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2}  # how many parts to play side by side
+def player_of(g, how, hasty=False):
+    """The four moves the checks for missions 9 and 10 share: press a button in a panel, go and use something, close, and type a
+    command. With keys nothing is clicked. Recruits press the terminal's buttons, and Operators type.
+    A hasty player taps three times on whatever opens something else."""
+    keys, kb = how == 'keys', g.pg.keyboard
+
+    def hit(sel, pause=450):
+        g.wait(pause)
+        if keys:
+            g.pg.focus(sel)
+            kb.press('Enter')
+        elif hasty and sel.startswith(('#pull', '#back', '#go', '#play', '[data-free', '[data-time')):
+            g.pg.locator(sel).scroll_into_view_if_needed()
+            b = g.pg.query_selector(sel).bounding_box()
+            for _ in range(3):
+                g.pg.touchscreen.tap(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2)
+                g.wait(90)
+        else:
+            g.press(sel)
+        g.wait(120)
+
+    def act(thing):
+        stand(g, thing)
+        kb.press('e') if keys else g.press('#use')
+        g.wait(450)
+
+    def order(text, buttons):
+        """One command in the terminal: typed, or with its buttons. Says what it printed."""
+        was = len(g.state()['term'])
+        if buttons:
+            c, _, a = text.partition(' ')
+            hit(f'[data-k="{c}"]', 100)
+            if a:
+                hit('[data-e]' if a == 'earth' else f'[data-a="{a[1:]}"]', 100)
+        else:
+            g.pg.fill('#in', text)
+            g.pg.press('#in', 'Enter')
+        return '\n'.join(line for _, line in g.state()['term'][was:])
+
+    def unknown(level, *commands):
+        """Commands from other missions are not known here. What the player types is not the game's own words, so the word check
+        looks first, and then forgets them."""
+        words(g, level)
+        for c in commands:
+            assert 'Unknown command' in (said := order(c, False)), (c, said)
+        g.pg.evaluate('suspectPacket.state.term.splice(1)')
+        order('help', False)
+        g.pg.evaluate('seen.clear()')
+    return hit, act, (lambda: hit('#ok')), order, unknown
+
+
+def numbers(browser):
+    """Mission 9 from the ship page to the win card: both modes, the sizes, keys, taps and a mouse, the first case and other pairs on
+    replay, every way of testing a line, with wrong turns: the debrief too early, a test of a device that is right, a ping in the
+    wrong order, wrong calls, weak proof and the wrong lines swapped. And the page loaded again at each step."""
+    for size, mode, how, case, test in share([
+            ('laptop', 'recruit', 'keys', None, 'off b'), ('wide', 'operator', 'taps', None, 'still'), ('upright', 'recruit', 'taps', {'b': 'fridge'}, 'off a'),
+            ('phone', 'operator', 'taps', {'a': 'console'}, 'off b'), ('pane', 'operator', 'mouse', {'b': 'laptop'}, 'backwards'),
+            ('phone', 'recruit', 'taps', {'a': 'fridge', 'b': 'tv'}, 'still')]):
+        easy = mode == 'recruit'
+        g = Game(browser, f'numbers-{size}-{mode}', *LOOKS[size], how == 'taps', mode, start=False, spy=SPY, still=test == 'off a')  # one with reduced motion
+        hit, act, shut, order, unknown = player_of(g, how, size == 'phone' and mode == 'operator')
+        reload = lambda *musts: (words(g, 9, *musts), g.resume())  # what has been read so far is forgotten, so check it first
+        ready = lambda: until(g, "suspectPacket.mode === 'play' && suspectPacket.state.sent === 1")
+
+        g.pick_keys('numbers')
+        assert g.text('.pick h2') == 'House Numbers' and g.text('.pick p') == 'Every device has a number.'
+        hit('#play', 0)
+        hit('[data-remind]')
+        assert 'Swap test' in g.text('#words') and 'Setting' in g.text('#words')
+        g.shot('00-open')
+        if case:
+            replay(g, 'numbers', case)
+        s = g.state()
+        a, b, addr = s['c']['a'], s['c']['b'], s['c']['addr']
+        name = lambda d: g.pg.evaluate(f'suspectPacket.things.{d}.name')
+        if not case:
+            assert (a, b, addr['tv'], addr['console']) == ('tv', 'console', 12, 20), 'the first play is always the same one'
+        assert [d for d in addr if s['labels'][d] != addr[d]] == [d for d in addr if d in (a, b)] and s['labels'][a] == addr[b]
+        other = next(d for d in addr if d not in (a, b))
+        assert f'star map to the {name(a)}' in g.text()
+        shut()
+
+        # the map goes out, to the wrong one. The page loaded again on the way sends it again
+        g.wait(400 if test == 'off a' else 1600)
+        assert g.mode() == 'watch'
+        g.shot('01-on-its-way')
+        reload()
+        ready()
+        assert g.state()['map'] == b and not g.pg.evaluate('suspectPacket.alert')
+        assert 'wrong screen' in g.text('#feed') or f'That is not the {name(a)}' in g.text('#feed')
+        assert g.pg.locator('#list li.done').count() == 0
+
+        # too early for the debrief
+        act('table')
+        assert 'evidence' in g.text() and 'label list' in g.text()
+        shut()
+        for d in (a, b):
+            act(d)
+            assert f'.{s["labels"][d]}' in g.text('.facts') and 'Locked' in g.text('.facts') and ('The star map' == g.text('.facts dd:nth-of-type(2)')) == (d == b), g.text()
+            g.shot('02-' + ('wanted' if d == a else 'got'))
+            shut()
+        act('plates')
+        assert f'.{addr[b]}' in g.text() and 'plates' in g.state()['clues']
+        shut()
+        if not easy:
+            act('latch')
+            assert 'latch' in g.state()['clues']
+            shut()
+        assert g.pg.is_hidden('#ask') == (not easy)
+
+        # the list, then the terminal: help and ping, and nothing from a later mission
+        act('scanner')
+        assert 'Label list' in g.text('h2') and 'house number' in g.text() or not easy
+        rows = dict(zip([x.strip() for x in g.pg.locator('.facts dt').all_inner_texts()], g.pg.locator('.facts dd').all_inner_texts()))
+        assert rows[f'192.168.1.{addr[b]}'] == 'The ' + name(a), rows
+        g.shot('03-list')
+        hit('#go')
+        g.wait(450)  # and the terminal has just opened
+        if easy:
+            assert [x for x in g.pg.locator('#chips button').all_inner_texts()] == ['ping', 'help']
+        assert 'arp-scan' not in order('help', easy)
+        unknown(9, 'arp-scan', f'flag .{addr[b]}', 'arp')
+        assert 'Much slower' in order('ping earth', easy)
+        hit('#labels')
+        assert 'Label list' in g.text('h2')
+        hit('#go')
+        g.wait(450)  # and the terminal has just opened
+
+        def ping(n): return order(f'ping .{n}', easy)
+
+        def plug(d, pull=True):
+            """Walk to a device, pull its plug or put it back, and go back to the terminal."""
+            hit('#ok')
+            act(d)
+            hit('#pull' if pull else '#back')
+            assert bool(g.state()['off']) == pull and ('Unplugged' in g.text('.tip')) == pull
+            if pull:
+                g.shot('04-unplugged')
+            hit('#ok')
+            act('scanner')
+            assert 'Terminal' in g.text('h2')
+
+        # a device whose line is right proves nothing
+        assert 'reply' in ping(addr[other])
+        plug(other)
+        assert 'has that one right' in ping(addr[other]) and not g.state()['tasks']['test']
+        # and only one at a time
+        hit('#ok')
+        act(b)
+        assert 'one thing at a time' in g.text() and g.pg.locator('#pull').count() == 0
+        hit('#back')
+        assert not g.state()['off']
+        hit('#ok')
+        act('scanner')
+
+        tests = {'off b': (b, addr[b]), 'off a': (a, addr[a]), 'still': (a, addr[b]), 'backwards': (b, addr[b])}
+        d, n = tests[test]
+        if test.startswith('off'):
+            assert 'reply' in ping(n)
+        plug(d)
+        out = ping(n)
+        if test == 'backwards':
+            assert 'Did it answer before?' in out and not g.state()['tasks']['test']
+            plug(d, False)
+            out = ping(n)
+        assert 'does not fit the list' in out and g.state()['tasks']['test'], out
+        g.shot('05-terminal')
+        proof = ('still:' if test == 'still' else 'off:') + d
+        assert proof in g.state()['clues']
+        hit('#ok')
+        assert 'you called them?' in g.text('#feed') and g.pg.evaluate('suspectPacket.alert'), 'now it is clear that somebody changed it'
+        reload('Label list', 'SHIP TERMINAL', 'packets', 'Locked for the night', 'ping')
+        assert g.pg.evaluate('suspectPacket.alert') and g.state()['tasks']['test']
+        g.shot('06-alert')
+
+        # the debrief: wrong calls, weak proof, then the proof
+        act('table')
+        g.shot('07-debrief')
+        assert [x.strip() for x in g.pg.locator('[data-s]').all_inner_texts()] == [name(a).capitalize(), name(b).capitalize(), 'Switch', 'Label list']
+        for k, (bad, words_) in enumerate([(b, 'my number on the front'), ('plates', 'I read numbers')]):
+            hit(f'[data-s={bad}]')
+            hit('[data-c="list"]', 150)
+            hit('[data-c="plates"]', 150)
+            hit('#acc', 150)
+            assert 'Wrong call' in g.text() and words_ in g.text() and g.state()['wrong'] == k + 1
+            hit('#ok')
+        hit('[data-s=labels]')
+        for weak, why in [(['list', f'd:{a}'], 'show me that it is wrong'), (['plates', proof], 'what the list says'), (['plates', f'd:{other}'] if f'd:{other}' in g.state()['clues'] else [], '')]:
+            for c in weak:
+                hit(f'[data-c="{c}"]', 150)
+            if weak:
+                hit('#acc', 150)
+                assert why in g.text('#log') and g.pg.locator('#log.bad').count(), (weak, g.text('#log'))
+        for c in ['list', proof]:
+            hit(f'[data-c="{c}"]', 150)
+        g.shot('08-evidence')
+        hit('#acc', 150)
+        g.wait(450)
+        assert 'Confirmed: the label list' in g.text() and 'swapped two lines' in g.text()
+        g.shot('09-confirmed')
+        reload('Confirmed')
+        act('table')  # straight back to the fix
+        wrong = [b, other]
+        for x in wrong:
+            hit(f'[data-line={x}]', 450 if x == b else 150)
+        assert 'does not fit your test' in g.text('#log') and g.state()['labels'] == s['labels']
+        hit(f'[data-line={a}]', 150)
+        g.shot('10-fix')
+        hit(f'[data-line={b}]', 0 if how == 'mouse' else 150)
+        assert g.state()['labels'] == addr and not g.state()['off']
+        if case:  # loaded again while the map is on its way to the right one
+            g.wait(300 if test == 'off a' else 900)  # with reduced motion it is there in a second
+            reload('Put the list right')
+        g.pg.wait_for_selector('.medals', timeout=20000)
+        g.wait(200)
+        g.shot('11-win')
+        won = g.text()
+        assert g.state()['map'] == a and 'Right address' in won and 'Missed: clean call' in won and 'Own up' in won and 'Field mission' in won
+        assert 'two numbers, swapped.' in won and ('ignore ping' in won) != easy
+        words(g, 9, 'Right address')
+        assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
+        assert g.saved()['slots'][0]['done']['numbers']['plays'] == (2 if case else 1)
+        hit('#ok')
+        g.wait(300)
+        assert g.state()['mission'] == 'tickets' and not g.pg.evaluate('suspectPacket.alert')
+        g.done()
+
+
+def tickets(browser):
+    """Mission 10 from the ship page to the win card: both modes, the sizes, keys, taps and a mouse, the first case and each of the three
+    devices asleep on replay, the log and the scan in either order, with wrong turns: every ticket that somebody still needs, both
+    wrong times, wrong calls and weak proof. And the page loaded again at each step."""
+    for size, mode, how, case, scan_first in share([
+            ('laptop', 'recruit', 'keys', None, False), ('wide', 'operator', 'taps', None, True), ('upright', 'recruit', 'taps', {'nap': 'console'}, True),
+            ('phone', 'operator', 'taps', {'nap': 'tv'}, False), ('pane', 'operator', 'mouse', {'nap': 'laptop'}, False),
+            ('phone', 'recruit', 'taps', None, True)]):
+        easy = mode == 'recruit'
+        g = Game(browser, f'tickets-{size}-{mode}', *LOOKS[size], how == 'taps', mode, start=False, spy=SPY)
+        hit, act, shut, order, unknown = player_of(g, how, size == 'phone' and mode == 'operator')
+        reload = lambda *musts: (words(g, 10, *musts), g.resume())  # what has been read so far is forgotten, so check it first
+        g.pick_keys('tickets')
+        assert g.text('.pick h2') == 'Take a Ticket' and g.text('.pick p') == 'Numbers can run out.'
+        hit('#play', 0)
+        hit('[data-remind]')
+        assert 'IP address' in g.text('#words') and 'ping' in g.text('#words')
+        g.shot('00-open')
+        if case:
+            replay(g, 'tickets', case)
+        assert 'no address' in g.text()
+        shut()
+        s = g.state()
+        c, nap = s['c'], s['nap']
+        here = {k: m for k, m in c['more'].items() if not m.get('gone')}
+        left = {k: m for k, m in c['more'].items() if m.get('gone')}
+        assert len(left) == 5 and list(here) == [c['stay']] and sorted([*c['addr'].values(), *(m['n'] for m in c['more'].values())]) == list(range(10, 20))
+        if not case:
+            assert nap == 'laptop' and c['stay'] == 'phone' and c['addr']['laptop'] == 17, 'the first play is always the same one'
+        g.shot('01-bay')
+
+        act('itab')
+        assert 'None' in g.text('.facts') and 'Strong' in g.text('.facts') and 'itab' in g.state()['clues'] and g.pg.locator('.bars[aria-label="Four bars"]').count()
+        g.shot('02-tablet')
+        shut()
+        act('table')
+        assert 'evidence' in g.text() and 'lease log' in g.text()
+        shut()
+        act(nap)
+        assert 'Asleep' in g.text() and f'.{c["addr"][nap]}' in g.text() and f'd:{nap}' in g.state()['clues']
+        g.shot('03-asleep')
+        shut()
+        act('sofa')
+        assert here[c['stay']]['name'] in g.text()
+        g.shot('04-sofa')
+        shut()
+        act('router')
+        assert 'Forever' in g.text() and '.10 to .19' in g.text() and 'two numbers' in g.text()
+        g.shot('05-router')
+        shut()
+        for d in ['ap', 'plates', 'spool', 'ledger', 'modem']:
+            act(d)
+            shut()
+
+        def log():
+            act('book')
+            assert '10 of 10' in g.text() and 'Forever' in g.text() and g.pg.locator('.tix li').count() == 10
+            silent = g.pg.locator('.tix .no').count()
+            assert silent == (6 if g.state()['arp'] else 0)
+            g.shot(f'06-log-{silent}')
+            shut()
+
+        def scan():
+            act('scanner')
+            if easy:
+                assert [x for x in g.pg.locator('#chips button').all_inner_texts()] == ['arp-scan', 'ping', 'help']
+            assert 'flag' not in order('help', easy)
+            words(g, 10, 'Ticket time')
+            unknown(10, 'flag .10')
+            out = order('arp-scan', easy)
+            assert '15 devices answered' in out and here[c['stay']]['mac'] in out and 'DUP' not in out
+            assert not any(m['mac'] in out for m in left.values()) and f'192.168.1.{c["addr"][nap]} ' not in out
+            assert 'no answer' in order(f'ping .{c["addr"][nap]}', easy) and 'asleep' in order(f'ping .{c["addr"][nap]}', easy)
+            assert 'reply' in order(f'ping .{here[c["stay"]]["n"]}', easy)
+            g.shot('07-terminal')
+            shut()
+            return out
+        if scan_first:
+            assert 'read the lease log' in scan() and 'scan' not in g.state()['clues']
+            log()
+        else:
+            log()
+            assert 'Six of the ten tickets did not answer' in scan()
+            log()
+        assert {'book', 'scan'} <= set(g.state()['clues']) and 'no tickets left?' in g.text('#feed') and g.pg.evaluate('suspectPacket.alert')
+        reload('Lease log', 'MAC address', 'asleep')
+        assert g.pg.evaluate('suspectPacket.alert') and g.text('#feed').count('no tickets left?') == 1
+
+        act('table')
+        g.shot('08-debrief')
+        assert g.pg.locator('[data-s]').count() == 4 and 'Ticket time setting' in g.text()
+        for k, (bad, why) in enumerate([('itab', 'forty times'), ('ap', 'All four'), (nap, 'I was asleep')]):
+            hit(f'[data-s={bad}]')
+            hit('[data-c="book"]', 150)
+            hit('[data-c="itab"]', 150)
+            hit('#acc', 150)
+            assert 'Wrong call' in g.text() and why in g.text() and g.state()['wrong'] == k + 1
+            hit('#ok')
+        hit('[data-s=ticket]')
+        for weak, why in [(['book', 'router'], 'who is really here'), (['sofa', 'scan'], 'still have a ticket'), (['ap', 'itab'], 'Try another pair')]:
+            for x in weak:
+                hit(f'[data-c="{x}"]', 150)
+            hit('#acc', 150)
+            assert why in g.text('#log') and g.pg.locator('#log.bad').count(), (weak, g.text('#log'))
+        for x in (['router', 'scan'] if case else ['book', 'scan']):
+            hit(f'[data-c="{x}"]', 150)
+        g.shot('09-evidence')
+        hit('#acc', 150)
+        g.wait(450)
+        assert 'Confirmed: the ticket time setting' in g.text() and 'one day to forever' in g.text()
+        reload('Confirmed')
+        act('table')  # straight back to the fix
+
+        # every ticket that somebody still needs is refused, with a reason
+        g.shot('10-free')
+        assert g.pg.locator('[data-free]').count() == 10
+        hit(f'[data-free="{c["addr"][nap]}"]')
+        assert 'only asleep' in g.text('#log')
+        g.shot('11-asleep')
+        hit(f'[data-free="{here[c["stay"]]["n"]}"]', 150)
+        assert 'still on board somewhere' in g.text('#log')
+        for d in c['addr']:
+            if d != nap:
+                hit(f'[data-free="{c["addr"][d]}"]', 150)
+                assert 'is using it' in g.text('#log') and not g.state().get('freed')
+        n = list(left.values())[0]['n']
+        hit(f'[data-free="{n}"]', 150)
+        assert g.state()['freed'] == n and f'took .{n}' in g.text('#log')
+        reload('Free a ticket')
+        act('table')
+        g.shot('12-time')
+        for k, why in [('forever', 'never come back'), ('minute', 'minute' if easy else 'all day long')]:
+            hit(f'[data-time={k}]', 450)
+            assert why in g.text('#log') and g.state()['lasts'] == 'forever'
+        hit('[data-time=day]')
+        assert g.state()['lasts'] == 'day'
+        g.wait(1200)
+        g.shot('13-fixed')
+        g.pg.wait_for_selector('.medals', timeout=12000)
+        g.wait(200)
+        g.shot('14-win')
+        won = g.text()
+        assert 'Next, please' in won and 'Missed: clean call' in won and 'Own up' in won and 'forever is a nice long time' in won and ('169.254' in won) != easy
+        words(g, 10, 'How long should a ticket last?', 'Next, please')
+        assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
+        assert g.saved()['slots'][0]['done']['tickets']['plays'] == (2 if case else 1)
+        hit('#ok')
+        g.wait(300)
+        assert g.state()['mission'] == 'stolen' and 'itab' not in g.pg.evaluate('Object.keys(suspectPacket.things)')
+        hit('[data-remind]')
+        assert 'MAC address' in g.text('#words') and 'Lease' in g.text('#words')
+        g.done()
+
+
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore, sorting, noisy, numbers, tickets)}
+CUT = {'numbers': 6, 'tickets': 6, 'sorting': 5, 'noisy': 4, 'playthrough': 2, 'orders': 5, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2}  # how many parts to play side by side
 
 
 def play(job):
