@@ -1354,6 +1354,7 @@ NEAR = {'crouter': (1240, 475), 'cmodem': (1366, 475), 'autopilot': (1490, 475),
         'crumb': (900, 590), 'bench': (930, 488), 'cable': (1110, 522)}
 BUBBLE = "([x, y]) => (b => !!b && x > b[0] && x < b[0] + b[2] && y > b[1] && y < b[1] + b[3])(suspectPacket.hint?.box)"  # the prompt over what is in reach
 OVER = "([x, y]) => Object.entries(suspectPacket.things).some(([id, s]) => Math.abs(x - s.x) < (s.hw || 36) + 16 && y < s.y + 22 && y > s.y - (suspectPacket.tall[id] || 0) - 24)"  # a tap there picks a thing
+STILL = "() => { const [x, y] = suspectPacket.toScreen(0, 0), was = window.lastAt || []; window.lastAt = [x, y]; return Math.abs(x - was[0]) < 0.5 && Math.abs(y - was[1]) < 0.5 }"  # the camera has stopped
 LANE = 620  # a way along the cargo ship that misses the crates, the killbots, the chair and the helm
 
 
@@ -1366,6 +1367,8 @@ def board(g, thing, touch, at=None):
         hits = lambda x, y: g.pg.evaluate(f"document.elementFromPoint({x}, {y})?.id === 'view'")
         for _ in range(14):
             if at is None:
+                # the camera may still be catching up: a place read while it moves is somewhere else by the time of the tap
+                g.pg.wait_for_function(STILL, timeout=9000, polling=100)
                 sx, sy = g.pg.evaluate(f'suspectPacket.toScreen(suspectPacket.things.{thing}.x, suspectPacket.things.{thing}.y - 40)')
                 # it is in view: one tap walks there and uses it. Or it is in reach, and its own prompt is over it
                 if hits(sx, sy) and (not g.pg.evaluate(BUBBLE, [sx, sy]) or g.pg.evaluate('suspectPacket.near') == thing):
