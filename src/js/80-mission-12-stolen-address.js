@@ -51,7 +51,7 @@
   }
   MISSIONS[STOLEN] = {
     name: 'Stolen Address',
-    level: 11,
+    level: 12,
     line: 'Two devices keep dropping out.',
     words: ['IP conflict'],
     remind: ['address', 'packet', 'switch', 'ping', 'arp', 'lease', 'hand', 'mac'],

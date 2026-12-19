@@ -204,7 +204,7 @@
 
   MISSIONS.numbers = {
     name: 'House Numbers',
-    level: 9,
+    level: 10,
     line: 'Every device has a number.',
     words: ['IP address', 'packet', 'terminal', 'ping'],
     remind: ['switch', 'wifi', 'swap', 'setting'],
