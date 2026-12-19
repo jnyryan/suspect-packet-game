@@ -147,11 +147,18 @@ function bank() {
     gain = 50 + 50 * badges.filter(([won]) => won).length + (pro() ? 50 : 0),
     rec = !old.best || S.time < old.best,
     best = rec ? Math.round(S.time) : old.best;
-  S.won = { badges, gain, rec, best, time: S.time, was: rank(p.xp) };
-  p.xp += gain;
-  p.done[S.mission] = { best, plays: old.plays + 1 };
-  keep();
+  S.won = { badges, gain, rec, best, time: S.time, was: rank(p.xp), plays: old.plays + 1 };
+  credit(S);
   paintChat(); // too late for a hint
+}
+/* put a won game in the save, unless it is there already. The page that holds the game can hand over one that is won to a page whose
+   save does not know it yet, so start() calls this too */
+function credit({ mission, won }) {
+  const p = me();
+  if (!won || record(p, mission).plays >= won.plays) return;
+  p.xp += won.gain;
+  p.done[mission] = { best: won.best, plays: won.plays };
+  keep();
 }
 /* the badges for this game, as [won, label, picture]: one for the mission, and one for each thing done well */
 function medals() {

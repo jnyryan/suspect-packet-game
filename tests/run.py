@@ -627,6 +627,16 @@ def wins(browser):
         g.pg.add_init_script('window.claude = {hot: {data: ' + json.dumps(at) + '}}')
         reload()
         kept(6, 100)
+        # and when the save does not have the win that the game handed over remembers: it is put there, and once
+        without = put_save(1, ana, {**bo, 'done': {mission: {'best': 100, 'plays': 5}}, 'xp': 100 + gain * 4})
+        for fixed in ['true', 'false']:  # with the mended thing on show, or with something still to watch or read
+            g.pg.evaluate(without)
+            at['S']['fixed'] = fixed == 'true'
+            g.pg.add_init_script('window.claude = {hot: {data: ' + json.dumps(at) + '}}')
+            g.pg.reload(wait_until='commit')
+            g.pg.wait_for_selector('#start' if fixed == 'true' else '#list li')
+            kept(6, 100)
+        kept(6, 100, mend())
         g.done()
 
 
@@ -2725,9 +2735,10 @@ def swaps(browser):
         words(g, 5, 'Done', 'nice cable.')
         assert 'Missed: clean call' in g.text() and ('Missed: no hints' in g.text()) == easy and 'nice cable.' in g.text()
         g.shot('5-win')
+        won = g.state().get('won')
         press('#home')
         g.wait(200)
-        assert g.cleared('plug')
+        assert g.cleared('plug'), (won, g.saved(), g.text())
 
         # back to base in the middle, and off to something else
         for other in ['welcome', 'boxes', 'strings', 'stolen', 'plug']:

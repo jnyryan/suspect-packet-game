@@ -97,7 +97,7 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 | `hints()` | What "Ask Pip" says, in order. Needs clues. `helpful()` decides how many a player gets: two for Recruits, one from mission 12, none in mission 15 and none for Operators |
 | `debrief` | See below |
 
-Call `finish('tv')` with whatever was repaired to win. It calls `bank()`, which saves the best time, play count and XP for that mission at once, before the win card, in case the page is loaded again. If there is something to watch or read between the last thing the player does and `finish()`, call `bank()` yourself as soon as nothing is left to do. It counts once, however often it is called (`S.won`). The win card offers the next mission in file order. `card().last` is the last line on the card. It comes from Null if the mission is `hacked` or the card has `by: 'null'` (Null only watching, with no alert), and from “unknown” if not.
+Call `finish('tv')` with whatever was repaired to win. It calls `bank()`, which saves the best time, play count and XP for that mission at once, before the win card, in case the page is loaded again. If there is something to watch or read between the last thing the player does and `finish()`, call `bank()` yourself as soon as nothing is left to do. It counts once, however often it is called (`S.won`). `credit()` puts it in the save, and `start()` calls that too, in case the page loaded again has a save without the win. The win card offers the next mission in file order. `card().last` is the last line on the card. It comes from Null if the mission is `hacked` or the card has `by: 'null'` (Null only watching, with no alert), and from “unknown” if not.
 
 ### A debrief
 
