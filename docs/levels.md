@@ -2,7 +2,7 @@
 
 The plan for Null Signal: 17 missions on three ships. It says what each mission teaches, in what order, and how it plays.
 
-**This is a plan, not a description of the game.** Fifteen missions are built: 1 and 2 on the shuttle, 3 to 6 on the cargo ship, and 7 to 15 on the Star Cruiser. So are the new menus, and [what Null is](#null) is in the game. Missions 16 and 17 are still to come.
+**The plan is built.** All 17 missions can be played: 1 and 2 on the shuttle, 3 to 6 on the cargo ship, and 7 to 17 on the Star Cruiser (16 is played on board the shuttle). So are the new menus, and [what Null is](#null) is in the game.
 
 **The numbers here are the game's own.** Older notes and commits may use an older number: the table in [What changes](#what-changes-old-number-and-new) shows how they match.
 
@@ -93,8 +93,8 @@ The plan has been numbered three times. **First** is the old 13-level plan. **Se
 | 10 | 12 | **13** | The Way Out | `wayout` | Star Cruiser | Built |
 | 11 | 13 | **14** | Stowaway | `stowaway` | Star Cruiser | Built |
 | 12 | 14 | **15** | Full Bars, No Internet | `fullbars` | Star Cruiser | Built |
-| | | **16** | Clean Sweep | `sweep` | Star Cruiser, played on board the shuttle | Not built. New |
-| 13 | 15 | **17** | Lights Out | Chosen when it is built | Star Cruiser | Not built |
+| | | **16** | Clean Sweep | `sweep` | Star Cruiser, played on board the shuttle | Built. New |
+| 13 | 15 | **17** | Lights Out | `lights` | Star Cruiser | Built |
 
 Three things that are easy to mix up:
 
@@ -120,7 +120,7 @@ Each step is built on its own branch, gets its own pull request, and leaves a ga
 | 6 | **The first Star Cruiser missions.** The Sorting Room, Noisy Neighbours, House Numbers and Take a Ticket | They play, along with Stolen Address. **Built** |
 | 7 | **The new story, and mission 9.** The new numbers everywhere, every line in [the list](#lines-in-the-game-that-must-change), then Nobody Asked | The game counts to 17, no line says anything the new story makes untrue, and mission 9 plays. **Built** |
 | 8 | **The harder cases.** Missions 13 to 15 | Missions 1 to 15 play in order. **Built** |
-| 9 | **The last two.** Mission 16, Clean Sweep, then 17, Lights Out | All 17 missions play |
+| 9 | **The last two.** Mission 16, Clean Sweep, then 17, Lights Out | All 17 missions play. **Built** |
 
 What each step has to watch for:
 
@@ -168,7 +168,7 @@ What each step has to watch for:
 - They were built in number order, because each one adds tools that the next one uses: the terminal's window on another device in 13, a meter that listens for one radio in 14, and numbers that stop answering and `traceroute` in 15.
 - From 13 on, the to-do list says what to find out and not how, and there is one hint.
 
-**Step 9, the last two**
+**Step 9, the last two** (built)
 
 - Clean Sweep is played on the shuttle but is listed with the Star Cruiser missions. A mission can already do that: `level` picks its circle and `place` picks where it happens.
 - Lights Out has to work for a child who never played Clean Sweep.
@@ -1539,7 +1539,7 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 
 ## Mission 16: Clean Sweep
 
-**State:** not built. **Id:** `sweep`. **Teaches:** how to get rid of a virus: cut it off, scan, update, join again. **New words:** update, scan. **Length:** about 8 minutes. **Place:** on board the shuttle, the one from missions 1 and 2. **Crew:** Spool and Pip. **What is wrong:** two of the shuttle's three computers have Null on them.
+**State:** built. **Id:** `sweep`. **Teaches:** how to get rid of a virus: cut it off, scan, update, join again. **New words:** update, scan. **Length:** about 8 minutes. **Place:** on board the shuttle, the one from missions 1 and 2. **Crew:** Spool and Pip. **What is wrong:** two of the shuttle's three computers have Null on them.
 
 **Story.** The firewall on the Star Cruiser keeps turning the same visitor away. All day long, something on the shuttle has been knocking. Earth has sent what is needed to find it, and Patch goes back to the little ship where it all started.
 
@@ -1551,8 +1551,8 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 
 **Setting the scene**
 
-- Patch starts just inside the door, beside Spool, carrying the laptop. The laptop's table and its cable are as they were left at the end of mission 1.
-- The pilot computer, the cargo computer and the laptop are all plugged into the gateway, in LAN 1, 4 and 2. The outside line is in the WAN socket, and the beam is on.
+- Patch starts just inside the door, beside Spool. The laptop is already on its table, with its cable out: beside two computers with Null on them it would have caught it before the player arrived. When the mission is played again Spool has pulled all three cables, so that what is plugged in gives nothing away.
+- The pilot computer and the cargo computer are plugged into the gateway. The outside line is in the WAN socket, and the beam is on.
 - Small grey envelopes with a question mark go from two of the computers to the gateway and out to the dish, though nobody is typing.
 - Spool has a **memory stick** with the new scan and the update on it. It came by hand, because nothing on this shuttle can be trusted to fetch it.
 
@@ -1614,7 +1614,7 @@ Then tell Spool, who does the debrief here, at the folding table. It takes two c
 | Has Null | The pilot computer and the cargo computer |
 | False lead | The gateway's lights blink all the time. Spool: “I do not like how that box is blinking.” It blinks because it is passing on what the computers send |
 | When it is played again | The laptop is slow, whenever it is one of the clean ones. Spool: “That laptop takes ages to wake up. Suspicious.” It is old, and that is all |
-| A weak clue | The old scan: “That one says nobody has it. It would.” |
+| A weak clue | The old scan: “That one says nothing is there. It would! Null is not on its list.” |
 | Wrong call: the laptop | “On its own, it did not make a sound. And the new scan found nothing.” |
 | Wrong call: the gateway | “With every computer unplugged, it went quiet. It only passes things on.” |
 | Solved | “It is on there, all right. Let’s get it off.” |
@@ -1633,6 +1633,8 @@ Then tell Spool, who does the debrief here, at the folding table. It takes two c
 | --- | --- | --- |
 | What an update is | An **update** is a newer version of a program. It mends the weak spots that a virus gets in by. | Null got in through one of those weak spots. |
 
+A clean computer that is left joined to one with Null, without the update, catches it: Null says “ooh. a new one. thanks.”, Spool says no harm done, and it is one more to find, with new clues.
+
 All three need the update, and so does the scan on the pilot computer. When they all have it, run the scan once more. “Nothing found.” This time the list is new.
 
 Under Tell me more: “That is the best a scan can say. Nothing that it *knows*.”
@@ -1640,7 +1642,7 @@ Under Tell me more: “That is the best a scan can say. Nothing that it *knows*.
 **Step 5. Join up again.** Two things, at the gateway:
 
 1. **The firewall.** The shuttle's gateway has one too, set to “Everything”. The player sets it to “Answers to us, and nothing else”. Spool: “So that is how Null got on board here. We were docked with the cargo ship, the two networks were joined, and our door was open. Nobody did anything wrong. Nobody had looked.”
-2. **The cable.** Plug the outside line back in. The beam comes on. Nothing leaves by itself.
+2. **The cable.** Plug the outside line back in. The beam comes on. Nothing leaves by itself. The line does not go back in before all three are clean and updated and the door is set.
 
 Then send a hello to Juno from the laptop. The message goes out, the answer comes back, and nothing comes in behind it. Juno: “Hello, {name}. Loud and clear.” They are the words Spool said in the very first mission.
 
@@ -1666,39 +1668,40 @@ Then send a hello to Juno from the laptop. The message goes out, the answer come
 | Field mission | With a parent, see if a phone, tablet or computer has an update waiting. Let them decide when to do it. |
 | Last line, from Null | “i never liked that shuttle. too tidy.” |
 
-**Hint.** Only one: if it keeps coming back, where is it coming from? Look at what is still plugged in.
+**Hint.** Only one, and it says something about the step the player is on. While Null keeps coming back, it is: look at what is still plugged in.
 
 **On replay.** Which computers have Null: any one or two of the three, so the laptop can have it and is then proved like the others. At least one is always clean, and the gateway never has it. The false leads must still be false. The old scan finds nothing every time.
 
-**To build**
-
-- It needs the shuttle as a place with all three computers in use, which is there already: `S.ports`, `boxLinks()`, `boxTrip()` and `socketPanel()`. The plug panel has to be able to pull a cable as well as put one in.
-- `S.sick` and `S.updated`, a list of computers each, and **one function** for the three rules. It runs whenever a cable, a scan or an update changes something, and says who has Null now, who is sending, and how far it gets. The envelopes, the lights, the scans, Pip's table and the ending all ask it.
-- Grey envelopes with a question mark, from mission 9.
-- `judge` is Spool, and `S.c.culprit` is a list. `cured()` says if there is another to find.
-- In the debrief's `weak()`, the old scan is never proof.
-- `hacked` is true from the start, since everybody knows by now. The red alert stops when the last computer is clean.
-- `TAUGHT.update` and `TAUGHT.scan` at 16, and both in `WORDS`. The `arp-scan` command in mission 11 is a different thing, so in this mission call it “the scan” and never “arp-scan”.
-- It must work for a child who has played nothing else, so the opening says what Null is.
+**In the code:** `now()` is the one function for the three rules, and the envelopes, lights, tests, Pip's table and the ending all ask it. At the gateway there is a button for each cable, to pull it out or put it back. The first scan, run again at the end, is on the pilot computer. The scan is never called `arp-scan` here. A test on its own takes a few seconds, and with nothing plugged in it gives the clue about the gateway.
 
 ## Mission 17: Lights Out
 
-**New:** nothing. **Place:** the whole ship, in the dark. **Crew:** everyone, and no help.
+**State:** built. **Id:** `lights`. **New words:** none. **Place:** the whole ship, in the dark. **Crew:** everyone, and no help.
 
-- **Symptom.** Every light on board goes out. The breaker is on and there is power, so the network is still running. Null is in the power computer, and tells it to keep the lights off. Earth has an update that will throw Null out, and Juno needs the field laptop to fetch it. The laptop cannot reach anything.
-- **Where it picks up the story.** The shuttle is clean and the scan has been all round the Star Cruiser. It missed one computer, because scans can. If a player has not done mission 16, this still makes sense: “Null is in the computer that runs the lights.”
-- **The look.** The player has a torch, and the link lights glow in the dark. The one that is not glowing is the first clue.
-- **The power computer is not a suspect.** Everybody knows Null is in it. The question is why the laptop is dead.
-- **Suspects.** Everything: the four devices, their cables, the switch, the access point, the modem, the line, and every setting from missions 9 to 14.
-- **Two culprits.** The laptop's cable has snapped, which is bad luck. Its gateway is also wrong, which is Null. The second cannot be seen until the first is fixed.
-- **The clues that prove it.** Two for each. Cable: the link light is off, and it comes on with only the cable changed. Gateway: the ship answers and Earth does not, and the settings do not match the terminal's.
-- **False leads.** After the cable is fixed the laptop still cannot reach Earth, which makes it look as though the cable was wrong. It was right. Null claims both faults.
-- **Main puzzle.** Choosing the tool. Nothing says which test to use.
-- **Help.** One to-do line: “The laptop is dead. Find out why. All of why.” No hints, for anybody. Vega says only: “I am keeping everything else running. This one is yours.” The terminal keeps its command buttons, because typing is not the test. A Tell me more may explain a thing, but never says which test to use.
-- **To build.** Lights off while the network stays on. Today `out()` turns off both. The power computer is there already, from step 7. Nothing needs batteries.
-- **Own up.** Real networks often have two faults at once, so always test again after a fix. Under Tell me more: a real ship would not let a computer keep the lights off: there would be a way to do it by hand.
-- **The ending.** The laptop reaches Earth, and the update comes down the line and goes to the power computer. The player watches it go. The lights come back room by room. Null's last line is on the power computer's screen, and then the screen says “Up to date”. Juno, who has said “That is my chair” since Patch came aboard: “Go on, then. Sit in it.”
-- **On replay.** One fault you can touch (cable, switch power, access point in the wrong place) and one setting (labels, tickets, a shared address, gateway). Leave out pairs where one makes the other impossible to prove.
+- **Symptom.** Every light on board is out. There is power, so the network is still running. Null is in the computer that runs the lights (the power computer), and tells it to keep them off. Earth has an update that throws Null out, and only the field laptop can fetch it. The laptop cannot reach anything. The opening says all of this, and what a virus is, so it works for a child who has not played mission 16.
+- **The look.** The ship is dark, but not black. The squad have torches, what has power glows a little, and every working link has a green light. Labels stay readable.
+- **The power computer is not a suspect.** It can be looked at. It is on the Wi-Fi, with a number of its own kept aside.
+- **Two faults.** The first can be touched and is bad luck: the first time, the laptop's cable has snapped. The second is a setting that Null changed: the first time, the laptop's gateway points at Vega. The second cannot be proved until the first is mended, because while the laptop is cut off its settings make no difference. Null claims both.
+- **Suspects.** The laptop and its cable, the switch, the access point, the router, the modem, the line outside, and the settings: firewall, label list, ticket time, the laptop's number, its gateway and the Wi-Fi password. The other devices are left out: nothing that happens to them could stop the laptop.
+- **The clues that prove it.** Two for each, and nothing says which test to use:
+
+| Fault | The two clues |
+| --- | --- |
+| Snapped cable | The link light is off. With a new cable, and nothing else changed, it comes on |
+| Small switch with its plug out | The laptop's link light is off. The small switch has no lights |
+| Access point moved | No signal in the mess. The access point is high up in Vega's server bay, or the laptop joins when it is close to it |
+| Gateway | From the laptop the ship answers and Earth does not. Its way out differs from the terminal's |
+| Label list | From the laptop the ship answers and Earth does not. The list has a device's number beside Earth |
+| Ticket time | The laptop has no number. All ten tickets are taken, and last forever |
+| A shared number | Two devices answer to one number. The laptop's was typed in by hand |
+
+- **Trying things.** “Change one part” offers the cable, the socket, or turning the laptop off and on. On the Wi-Fi it is “Try it somewhere else”. Each change is put back before the next, so only one thing is ever different.
+- **Mending.** Three choices for each fault, one right. A wrong one says why and costs nothing.
+- **Help.** One to-do line: “The laptop is dead. Find out why. All of why.” No hints, for anybody. Vega says only: “I am keeping everything else running. This one is yours.” The crew say what they saw. The terminal and the laptop keep their command buttons.
+- **Own up.** Real networks often have two faults at once, so always test again after a fix. Under Tell me more: a real ship would not let a computer keep the lights off, there would be a way to do it by hand.
+- **The ending.** The laptop fetches the update, which the player watches come down the line, and then go from the laptop to the power computer. Its screen says “ok. that was good. who taught you?” and then “Up to date”. The lights come back room by room, and Juno says “Go on, then. Sit in it.” as Patch takes the captain's chair. The win card ends on Null's line again.
+- **After it.** There is no next mission. If any of the 17 has not been cleared, “Next mission” goes to the first of them. If all have, the card says so and the main button is “Back to base”, and Continue on the start page says “All 17 done”.
+- **On replay.** One of the three faults you can touch, with one of the four settings. All twelve pairs can be proved.
 - **Field mission.** Next time something at home stops working, do not guess. Find the nearest thing that still works, and test one step at a time from there.
 
 ---
@@ -1746,6 +1749,8 @@ Then send a hello to Juno from the laptop. The message goes out, the answer come
 | 15 | A fault at the access point or the router is a box that is stuck | Its radio stays on, so the bars stay full, and the first hop that fails really is the broken one |
 | 16 | It happens on the shuttle, though it is a Star Cruiser mission | The whole room fits on the screen, and it goes back to where the player began |
 | 16 | The old scan finds nothing | It shows that “nothing found” is not a promise, which is the truest thing about scans |
+| 16 | The laptop starts with its cable out | Beside two computers with Null on them it would have caught it already |
+| 17 | Only the laptop and what lies between it and Earth are suspects | Nothing wrong with another device could stop it |
 | All | One game, with the detail under Tell me more, and the harder parts when a mission is played again | It was two modes, and a child had to choose between them before knowing what either meant |
 | 7 | The reveal opens the shuttle's box to find the switch inside | LAN is known by now, so it can be used to explain the switch |
 
@@ -1766,5 +1771,7 @@ Looked up for the new story:
 Checked from knowledge for missions 13 to 15, and not looked up: a computer that is not a router drops packets that are for somebody else; a Wi-Fi password can be guessed away from the access point once one device has been recorded joining; switches and access points that only pass things on do not show up in `traceroute`; many modems have no address to ping.
 
 Looked up for the plan before it: microwave ovens and 2.4 GHz Wi-Fi ([University of Texas paper](https://users.ece.utexas.edu/~bevans/papers/2011/microwave/WiFiInterferenceICC2011Paper.pdf)); cables that fail partly ([Intel](https://www.intel.com/content/www/us/en/support/articles/000058908/ethernet-products.html)); 169.254 addresses ([Cisco](https://www.cisco.com/c/en/us/support/docs/troubleshooting/222255-troubleshoot-apipa-address-failure-in-th.pdf)); `DUP` in `arp-scan` ([manual page](https://manpages.debian.org/unstable/arp-scan/arp-scan.1.en.html)); three random words ([NCSC](https://www.ncsc.gov.uk/blog-post/three-random-words-or-thinkrandom-0)); the iPad canvas limit ([PQINA](https://pqina.nl/blog/canvas-area-exceeds-the-maximum-limit/); newer versions may allow more). The rest is standard networking, checked from knowledge and not looked up.
+
+Missions 16 and 17 add no networking facts beyond the ones above, and were not looked up again.
 
 Mission lengths are guesses until a child plays them.
