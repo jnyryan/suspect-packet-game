@@ -2,11 +2,11 @@
 
 The plan for Null Signal: 17 missions on three ships. It says what each mission teaches, in what order, and how it plays.
 
-**This is a plan, not a description of the game.** Twelve missions are built: 1 and 2 on the shuttle, 3 to 6 on the cargo ship, and 7 to 12 on the Star Cruiser. So are the new menus, and [what Null is](#null) is in the game. Missions 13 to 17 are still to come.
+**This is a plan, not a description of the game.** Fifteen missions are built: 1 and 2 on the shuttle, 3 to 6 on the cargo ship, and 7 to 15 on the Star Cruiser. So are the new menus, and [what Null is](#null) is in the game. Missions 16 and 17 are still to come.
 
 **The numbers here are the game's own.** Older notes and commits may use an older number: the table in [What changes](#what-changes-old-number-and-new) shows how they match.
 
-Missions 1 to 11 and 16 are written out in enough detail to build from. The rest have about half a page each.
+Every built mission is described as it was built. Mission 16 is written out in enough detail to build from, and 17 has about half a page.
 
 | To find out | Read |
 | --- | --- |
@@ -90,9 +90,9 @@ The plan has been numbered three times. **First** is the old 13-level plan. **Se
 | 7 | 9 | **10** | House Numbers | `numbers` | Star Cruiser | Built |
 | 8 | 10 | **11** | Take a Ticket | `tickets` | Star Cruiser | Built |
 | 9 | 11 | **12** | Stolen Address | `stolen` | Star Cruiser | Built |
-| 10 | 12 | **13** | The Way Out | Chosen when it is built | Star Cruiser | Not built |
-| 11 | 13 | **14** | Stowaway | Chosen when it is built | Star Cruiser | Not built |
-| 12 | 14 | **15** | Full Bars, No Internet | Chosen when it is built | Star Cruiser | Not built |
+| 10 | 12 | **13** | The Way Out | `wayout` | Star Cruiser | Built |
+| 11 | 13 | **14** | Stowaway | `stowaway` | Star Cruiser | Built |
+| 12 | 14 | **15** | Full Bars, No Internet | `fullbars` | Star Cruiser | Built |
 | | | **16** | Clean Sweep | `sweep` | Star Cruiser, played on board the shuttle | Not built. New |
 | 13 | 15 | **17** | Lights Out | Chosen when it is built | Star Cruiser | Not built |
 
@@ -119,7 +119,7 @@ Each step is built on its own branch, gets its own pull request, and leaves a ga
 | 5 | **The new menus.** Start page, New game, ship page, up to four saves | A child can start, stop and come back, and no old save is lost. **Built** |
 | 6 | **The first Star Cruiser missions.** The Sorting Room, Noisy Neighbours, House Numbers and Take a Ticket | They play, along with Stolen Address. **Built** |
 | 7 | **The new story, and mission 9.** The new numbers everywhere, every line in [the list](#lines-in-the-game-that-must-change), then Nobody Asked | The game counts to 17, no line says anything the new story makes untrue, and mission 9 plays. **Built** |
-| 8 | **The harder cases.** Missions 13 to 15 | Missions 1 to 15 play in order |
+| 8 | **The harder cases.** Missions 13 to 15 | Missions 1 to 15 play in order. **Built** |
 | 9 | **The last two.** Mission 16, Clean Sweep, then 17, Lights Out | All 17 missions play |
 
 What each step has to watch for:
@@ -163,9 +163,10 @@ What each step has to watch for:
 - No text that a player sees has a mission's number in it. Keep it that way.
 - Old saves need nothing done to them: they go by id. Somebody who had cleared the first eight missions will find Nobody Asked next.
 
-**Step 8, the harder cases**
+**Step 8, the harder cases** (built)
 
-- Build them in number order, because each one adds tools that the next one uses.
+- They were built in number order, because each one adds tools that the next one uses: the terminal's window on another device in 13, a meter that listens for one radio in 14, and numbers that stop answering and `traceroute` in 15.
+- From 13 on, the to-do list says what to find out and not how, and there is one hint.
 
 **Step 9, the last two**
 
@@ -586,7 +587,7 @@ Nobody asks how Null got on to the cargo ship, and nobody says.
 | guest Wi-Fi | A separate Wi-Fi for visitors. Internet only | 14 | 11 |
 | internet provider (ISP) | The company that runs the line outside | 15 | 12 |
 | hop | One step of a message's journey | 15 | 12 |
-| `traceroute` | Lists the hops, and shows where they stop. The terminal has it when mission 15 is played again, and the win card tells everybody about it | 15 | 12 |
+| `traceroute` | Lists the routers on the way, and shows where they stop. The terminal and the tablet have it when mission 15 is played again, and the win card tells everybody about it | 15 | 12 |
 | scan (for viruses) | Looks through a computer for the viruses on its list. Not the same as `arp-scan` | 16 | |
 | update | A newer version of a program, with its weak spots mended | 16 | |
 
@@ -1479,54 +1480,61 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 
 ## Mission 13: The Way Out
 
-**New:** the default gateway, the setting that says where the gateway is. **Place:** the barracks and the server bay. **Crew:** Ledger and Crumb.
+**State:** built. **Id:** `wayout`. **Teaches:** the default gateway, the setting that says where the gateway is. **New words:** default gateway. **Place:** the barracks and the server bay. **Crew:** Ledger and Crumb.
 
+- **Builds on the shuttle.** “You met a gateway on the shuttle. This setting says where ours is.” Somebody who has not played mission 1 is told instead that a gateway is the way out of a network.
 - **Symptom.** The field laptop can message anyone on the ship but cannot reach Earth. Everything else can.
+- **To-do list.** “Find out what the field laptop can reach, and what it cannot.” “Find out what is different about it.” “Prove it to Juno.”
 - **Suspects.** The laptop's gateway setting, its cable, the switch, the router, the modem.
 - **Culprit.** The gateway setting. It should be .1, the router. Null changed it to .3, which is Vega.
-- **The clues that prove it (2).** “From the laptop: every device on board answers, Earth does not.” “The terminal's gateway is .1. The laptop's is .3.”
-- **False leads.** Crumb unplugged the modem last night and put it back, and it is fine. The laptop's address is different from the terminal's too, but it is meant to be. When it is played again Latch also says that the laptop was set up by hand yesterday, which is true and is not the fault.
-- **Main puzzle.** Two settings cards side by side, the laptop's and the terminal's. Find every difference, then decide which one matters. Not every difference is a fault.
-- **Best moment.** Vega, if asked: “Somebody keeps handing me packets for Earth. I am not the post office.” This is true. A computer that is not a router just drops them.
-- **Tool.** `ping` from the laptop and from the terminal, to compare.
-- **Own up.** The gateway normally arrives with the ticket, so it only goes wrong when somebody sets it by hand. Under Tell me more: the laptop also has a third setting that tells it which numbers count as on board. That comes in the office levels.
-- **On replay.** Which device is wrong, and where its gateway points: at another device, or at a number nobody has.
+- **The clues that prove it (2).** “From the field laptop: the ship answers. Earth does not.” “Way out: the terminal says .1. The field laptop says .3.” What Vega says about the stray packets can stand in for the first.
+- **False leads.** Crumb unplugged the modem last night and put it back, and it is fine. Spool gave the laptop a new cable, which made no difference. The laptop's address is different from the terminal's, but it is meant to be. When it is played again Latch also says that the laptop got a new number yesterday, which is true and is not the fault.
+- **Tool.** `ping` from the laptop and from the terminal, to compare. The laptop has the terminal's window, with `ping` and `help` only. With the modem unplugged nobody reaches Earth, so that counts for nothing.
+- **Main puzzle.** Two settings cards side by side, the laptop's and the terminal's. Press every line that is different (name, IP address, way out), then say which one should be the same. Not every difference is a fault. The words “default gateway” only appear once it is found, and so do the red alert and Null: “i didn’t break it. i just moved the door.”
+- **The fix.** Once Juno has heard the proof, pick the right number for the way out. A wrong one is explained, and the laptop's own number “would be talking to itself”. Then three packets marked “Earth” go out through the router.
+- **Best moment.** Vega: “Somebody keeps handing me packets for Earth. I am not the post office.” This is true. A computer that is not a router just drops them.
+- **Win card.** Badge: Way finder. Null: “one little number. that is all it takes.”
+- **Own up.** The gateway normally arrives with the ticket, so it only goes wrong when somebody sets it by hand. Under Tell me more: a device also has a setting that tells it which numbers count as on board.
+- **On replay.** Which device is wrong (the laptop, the wall screen or the fridge, the ones with a cable), and where its gateway points: at Vega, at another device, or at a number nobody has.
 - **Field mission.** With a parent, find the word “Router” or “Gateway” in a phone's Wi-Fi settings. What number is it?
 
 ## Mission 14: Stowaway
 
-**New:** strong passwords and guest Wi-Fi. **Place:** the whole ship, ending at the airlock. **Crew:** Latch.
+**State:** built. **Id:** `stowaway`. **Teaches:** strong passwords and guest Wi-Fi. **New words:** strong password, guest Wi-Fi. **Place:** the whole ship, ending at the back airlock. **Crew:** Latch, Ledger and Beacon.
 
-- **Null in this mission.** Null is on board already, since mission 9. This is its second way in, for when somebody throws it out. Say that only if the player asks Vega.
-- **Symptom.** The Wi-Fi is slow tonight, and the access point says it has one radio more than it should.
-- **Suspects.** An unknown device, the Wi-Fi password, the inspector's tablet, the smart fridge, killbot 3, the access point.
+- **Null in this mission.** Null is on board already, since mission 9. This is its second way in, for when somebody throws it out. Vega says that only if the player asks, and the question is only there once Null has spoken.
+- **Symptom.** The Wi-Fi is slow tonight, and the access point has 11 radios on it. Latch counts 10.
+- **To-do list.** “Find out who is on the Wi-Fi, and should not be.” “Find out how they got in.” “Find out where they are, with the tablet.” “Prove it to Juno.” The first two can be done in either order.
+- **Suspects.** An old docking camera, the Wi-Fi password, the inspector's tablet, the smart fridge, the karaoke killbot, the access point.
 - **Culprit.** The Wi-Fi password, a setting. It has been “popcorn1” since film night. The unknown device is how Null used it, but the easy password is the fault.
-- **The unknown device** is the ship's own: an old **docking camera** on the outside of the hull, by the back airlock. It has a small computer and a radio, nobody has used it for years, and it is on nobody's list. Null got into it by radio, from the shuttle. Then it guessed the password and joined the Wi-Fi as “definitely-a-toaster”. Nobody stuck it there, and nobody is to blame.
-- **Why the firewall did not stop it.** It guards the line to the outside. Wi-Fi is another way in, with a lock of its own, and the lock is the password. Latch: “I have been guarding the front door. There was a window.”
-- **The clues that prove it (2).** “Lease log: a ticket for definitely-a-toaster, which is not on the crew list.” “Access point log: 40 wrong passwords, then the right one.”
-- **False leads.** Killbot 3 really is streaming karaoke, but it is on the list. The inspector's tablet is new, and allowed. The fridge downloads a lot of pictures of cheese.
-- **Main puzzle.** Three short parts. Match the scan against the crew list. Walk the ship with the signal meter to find where the stranger is loudest: just outside the back airlock, on the hull. Look through the airlock window, and there is a camera nobody remembers. Then lock up: choose the strongest password, and sort devices into Ship Wi-Fi and Guest Wi-Fi.
-- **Shutting Null out.** Changing the password drops everyone, so the killbots and Pip have to join again. Players defend and fix. The camera is left outside with no way in. Spool will bring it in and clean it, and needs no help from the player.
-- **Tool.** Signal meter, `arp-scan`, the lease log (which is where a device's name shows up) and the access point's log.
-- **Nobody is blamed.** Juno: “We made it easy because visitors needed it. Next time we make the right thing easy.” That is what guest Wi-Fi is for: it reaches the internet and nothing on the ship.
-- **Own up.** Some real viruses do guess Wi-Fi passwords, from a list of easy ones, and that is how they reach the next network. Under Tell me more: there is a quicker way too: record one device joining, then try millions of guesses on another computer, and the access point never knows. That is why a long password beats a clever one. Device names and MAC addresses can be faked as well.
-- **On replay.** The name it joined with, which of the ship's old machines it is (the docking camera, a hull lamp or a weather sensor, each outside and each with a small computer in it), and the weak password.
-- **Field mission.** With a parent, check your home Wi-Fi password. Is it long? Could you use three random words? Does your box have a guest Wi-Fi?
+- **The unknown device** is the ship's own: an old **docking camera** on the outside of the hull, by the back airlock. It has a small computer and a radio, nobody has used it for years, and it is on nobody's list. Null got into it by radio, from the shuttle. Then it guessed the password and joined the Wi-Fi as “definitely-a-toaster”. Nobody stuck it there, and nobody is to blame. It can be seen on the hull from the start, by anyone who looks.
+- **Why the firewall did not stop it.** It guards the line to the outside. Wi-Fi is another way in, with a lock of its own, and the lock is the password. Latch: “I have been guarding the front door. There was a window!”
+- **The clues that prove it (2).** “Lease log: a ticket for definitely-a-toaster, which is not on the crew list.” “Access point log: 40 wrong passwords, then the right one.” `arp-scan` shows that the two are the same device, by its MAC address, and where it is will do for who it is as well.
+- **False leads.** Killbot 3 really is streaming karaoke, but it is on the list. The inspector's tablet is new, and allowed. The fridge downloads a lot of pictures of cheese, by cable. When it is played again, Spool has fitted a louder aerial.
+- **Main puzzle.** Three short parts. Press the name in the lease log that is not on Latch's crew list. Then the tablet's meter listens for that device and not the Wi-Fi: walk to where it is loudest, the back airlock, and look out of the window. Then, after the debrief, lock up: choose the strongest of four passwords (the old one, the old one with clever letters, somebody's name, three random words), and say which Wi-Fi each of five joins, the ship's or the guests'.
+- **Shutting Null out.** Changing the password drops everyone. The killbots slump and Pip sinks to the floor until they have joined again. Players defend and fix. The camera tries its old password once more and gets a cross. Spool will bring it in and clean it, and needs no help from the player.
+- **Nobody is blamed.** Juno: “We made it easy because visitors needed it. Next time, we make the right thing easy.” That is what guest Wi-Fi is for: it reaches the internet and nothing on the ship.
+- **Win card.** Badge: Door keeper. Null: “fine. popcorn1 was a terrible password anyway.”
+- **Own up.** Some real viruses do guess Wi-Fi passwords, from a list of easy ones. But an ordinary tablet cannot listen for one device like ours does. Under Tell me more: there is a quicker way to guess: record one device joining, then try millions of passwords on another computer, and the access point never knows. That is why long beats clever. Device names and MAC addresses can be made up as well.
+- **On replay.** The name it joined with, which of the ship's old machines it is (the docking camera, a signal lamp or a dust sensor), the weak password, and how many tries it took.
+- **Field mission.** With a parent, check your home Wi-Fi password. Is it long? Could it be three random words? Does your box have a guest Wi-Fi?
 
 ## Mission 15: Full Bars, No Internet
 
-**New:** the internet provider, and testing one hop at a time. **Place:** tablet in hand, from the cargo bay to the server bay. **Crew:** Beacon.
+**State:** built. **Id:** `fullbars`. **Teaches:** the internet provider, and testing one hop at a time. **New words:** internet provider, hop. **Place:** tablet in hand, from the cargo bay to the server bay. **Crew:** Beacon.
 
 - **Symptom.** The Wi-Fi shows full bars and nothing from Earth will load. Film night is in danger.
+- **To-do list.** “Work out the way from the tablet to Earth.” “Find out how far a message gets.” “Look at the first part that does not work.” “Prove it to Juno.”
 - **Suspects.** The tablet, the access point, the router, the modem, the line outside.
-- **Culprit.** The line outside, at the relay to Earth. The relay company calls it “a small meteor situation”.
-- **The clues that prove it (2).** “The router answers a `ping`. Earth does not.” “Modem: power on, ship side on, line light off.”
-- **False leads.** Full bars, which only describe the radio to the access point. The modem, because in Two Boxes it was the modem: but this time its power light is on, and turning it off and on changes nothing. And Null, which is blamed and did nothing.
-- **Main puzzle.** Put the journey in order (tablet, access point, router, modem, the line, Earth), then test it one hop at a time, near end first. The first hop that fails is where to look.
-- **Tool.** `ping`, one hop at a time. When it is played again the terminal has `traceroute` as well, which does the same in one go. The first time, the win card mentions it under Tell me more, as a command to look forward to.
-- **The fix.** You cannot mend this yourself, and working that out is the win. The player picks which three facts to send the provider, who then knows where to look. While they wait, everything on board still works, so the film plays from Vega's server.
-- **Own up.** You often cannot `ping` a modem, so its lights are all you have. Under Tell me more: real journeys have ten or more hops, and some never answer even when they are fine.
-- **On replay.** The fault is at any hop, so full bars never give the answer away.
+- **Culprit.** The line outside, at the relay to Earth. The provider calls it “a small meteor situation”. The meteors can be seen round the relay, and no beam reaches it.
+- **The clues that prove it (2).** “The router answers a ping. Earth does not.” “Modem: power on, ship side on, line light off.”
+- **False leads.** Full bars, which only describe the radio to the access point. The modem, because in Two Boxes it was the modem: but this time its power light is on, and turning it off and on changes nothing. And Null, which is blamed and did nothing. There is no red alert. When it is played again, Spool has dusted the modem with a wet cloth.
+- **Main puzzle.** On the tablet, put the journey in order (tablet, access point, router, modem, the line, Earth), then test it one hop at a time, near end first. The same list fills in with what each test found. Testing Earth first is allowed: it shows that something is wrong, and not where. The first hop that fails is where to look.
+- **Tool.** `ping` from the tablet, in the terminal's window. The terminal has a cable, so what it can reach is a clue as well. When it is played again both have `traceroute`, which asks every router on the way in one go. The first time, the win card mentions it under Tell me more, as a command to look forward to.
+- **The fix.** You cannot mend this yourself, and working that out is the win. The player picks which three facts to send the provider, out of six. While they wait, everything on board still works, so the film plays from Vega's server.
+- **Win card.** Badge: Pathfinder. Null: “see? sometimes things just break. i missed the film too.”
+- **Own up.** You often cannot `ping` a modem, so its lights are all you have. Under Tell me more: real journeys have ten or more hops, and some never answer even when they are fine. The list on the tablet says that it leaves out the switch.
+- **On replay.** The fault is at any of the five, and the bars are full every time: the tablet has no IP address, the access point or the router is stuck, the modem has lost its power, or the line is down. All but the line can be mended on board, and then the film comes from Earth.
 - **Field mission.** With a parent, find out who your internet provider is. Look at the lights on your box. Which one is for the line outside?
 
 ## Mission 16: Clean Sweep
@@ -1709,7 +1717,7 @@ Then send a hello to Juno from the laptop. The message goes out, the answer come
 
 **Things several missions need that the game does not do yet:**
 
-- Nothing is left on this list. In this plan's numbers, the terminal has `help` and `ping` from 10, `arp-scan` from 11, and `flag` in 12 only.
+- Nothing is left on this list. In this plan's numbers, the terminal has `help` and `ping` from 10, `arp-scan` from 11, `flag` in 12 only, and `traceroute` in 15 when it is played again.
 
 **Choices made while writing this plan.** Each is easy to undo if it turns out to be wrong.
 
@@ -1732,7 +1740,10 @@ Then send a hello to Juno from the laptop. The message goes out, the answer come
 | 9 | Nobody changed the firewall. It came that way | If Null had opened the door, how did it get in to do that? |
 | 9, 16 | Patch's message did not let Null in, and the game says so | Nobody is to blame |
 | 12, 17 | A computer runs the power, and the breaker is worked by hand | A virus can then turn the lights off, and cannot stop a hand |
+| 13 | Vega's clue can stand in for the ping test | It says the same thing: packets for Earth are going to the wrong place |
 | 14 | The stranger is the ship's own old camera | Somebody would have had to stick a gadget to the hull |
+| 14 | The old machine is by the back airlock every time | It is the only window in the hull that the player can stand at. What changes is the machine, its name and the password |
+| 15 | A fault at the access point or the router is a box that is stuck | Its radio stays on, so the bars stay full, and the first hop that fails really is the broken one |
 | 16 | It happens on the shuttle, though it is a Star Cruiser mission | The whole room fits on the screen, and it goes back to where the player began |
 | 16 | The old scan finds nothing | It shows that “nothing found” is not a promise, which is the truest thing about scans |
 | All | One game, with the detail under Tell me more, and the harder parts when a mission is played again | It was two modes, and a child had to choose between them before knowing what either meant |
@@ -1751,6 +1762,8 @@ Looked up for the new story:
 - A scan that works from a list cannot find what is not on it yet ([Rutgers University notes](https://people.cs.rutgers.edu/~pxk/classes/419/notes/malware-6-defenses.html)).
 - An update can close the way in. Computers that had the March 2017 update were protected from the WannaCry worm two months later ([Microsoft](https://www.microsoft.com/en-us/msrc/blog/2017/05/customer-guidance-for-wannacrypt-attacks)).
 - A computer with Wi-Fi can send out a network of its own ([Microsoft](https://support.microsoft.com/en-us/windows/use-your-windows-pc-as-a-mobile-hotspot-c89b0fad-72d5-41e8-f7ea-406ad9036b85)), and one real virus spread by guessing the passwords of Wi-Fi networks nearby ([Trend Micro](https://www.trendmicro.com/vinfo/us/security/news/cybercrime-and-digital-threats/emotet-now-spreads-via-wi-fi)).
+
+Checked from knowledge for missions 13 to 15, and not looked up: a computer that is not a router drops packets that are for somebody else; a Wi-Fi password can be guessed away from the access point once one device has been recorded joining; switches and access points that only pass things on do not show up in `traceroute`; many modems have no address to ping.
 
 Looked up for the plan before it: microwave ovens and 2.4 GHz Wi-Fi ([University of Texas paper](https://users.ece.utexas.edu/~bevans/papers/2011/microwave/WiFiInterferenceICC2011Paper.pdf)); cables that fail partly ([Intel](https://www.intel.com/content/www/us/en/support/articles/000058908/ethernet-products.html)); 169.254 addresses ([Cisco](https://www.cisco.com/c/en/us/support/docs/troubleshooting/222255-troubleshoot-apipa-address-failure-in-th.pdf)); `DUP` in `arp-scan` ([manual page](https://manpages.debian.org/unstable/arp-scan/arp-scan.1.en.html)); three random words ([NCSC](https://www.ncsc.gov.uk/blog-post/three-random-words-or-thinkrandom-0)); the iPad canvas limit ([PQINA](https://pqina.nl/blog/canvas-area-exceeds-the-maximum-limit/); newer versions may allow more). The rest is standard networking, checked from knowledge and not looked up.
 

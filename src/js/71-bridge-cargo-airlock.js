@@ -66,6 +66,14 @@ const ASK = [
     'mac',
   ],
   [
+    'What is a default gateway?',
+    () =>
+      'The number of the way out. A device sends anything for outside to that number first. Ours is .1, the router.',
+    'gate',
+    () =>
+      'A device never needs it to reach somebody on board. The router has two numbers because it is the door between two networks.',
+  ],
+  [
     'LAN or WAN?',
     () =>
       'LAN means Local Area Network. That is the small one, on board. WAN means Wide Area Network. That is the big one, outside.',
@@ -77,6 +85,29 @@ const ASK = [
     'firewall',
     () =>
       'It can tell an answer from a stranger, because it remembers who we wrote to. Ours is inside the router, as it is in most homes.',
+  ],
+  [
+    'What is a strong password?',
+    () => 'One that is long, and that nobody would guess. Three random words are good. Your own name is not.',
+    'guest',
+    () =>
+      'Long beats clever. Each extra letter gives a guesser many times more to try. Swapping an o for a 0 hardly helps.',
+  ],
+  [
+    'What is guest Wi-Fi?',
+    () => 'A second Wi-Fi, with a password of its own, for visitors. It reaches the internet, and nothing on board.',
+    'guest',
+  ],
+  [
+    'What is an internet provider?',
+    () => 'The company at the other end of the line outside. If that line breaks, only they can mend it.',
+    'provider',
+  ],
+  [
+    'What is a hop?',
+    () => 'One step on the way from here to there. If something does not arrive, test one hop at a time.',
+    'provider',
+    () => 'Earth is many hops away. Each one is a box that reads the address, and passes the packet on.',
   ],
   [
     'Who is Null?',

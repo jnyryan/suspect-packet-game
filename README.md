@@ -10,8 +10,8 @@ A parent wanted to teach their two children, aged 10 and 12, how networks work, 
 
 There are two versions:
 
-- **Null Signal** (`src/`): the one being developed. It starts in a hangar with the squad, and up to four players each keep a game. The ship page shows the three ships from Earth, with every mission as a numbered circle (the unbuilt ones as Coming soon) and one short line about it. Three ships at night, a virus called Null that keeps changing settings, and a real terminal. There is one version of every mission, in short words, with the detail behind a **Tell me more** button. Extra suspects and false leads come when a cleared mission is played again. Twelve missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings, Plug It In and Autopilot Offline on a broken-down cargo ship, and The Sorting Room, Noisy Neighbours, Nobody Asked, House Numbers, Take a Ticket and Stolen Address on the Star Cruiser.
-  **What comes next:** the plan has 17 missions on three ships that grow: the shuttle, a cargo ship and the Star Cruiser. It is written down in `docs/levels.md`. The shuttle and the cargo ship are done, and the Star Cruiser has six of its eleven missions. Missions 13 to 17 are still to come.
+- **Null Signal** (`src/`): the one being developed. It starts in a hangar with the squad, and up to four players each keep a game. The ship page shows the three ships from Earth, with every mission as a numbered circle (the unbuilt ones as Coming soon) and one short line about it. Three ships at night, a virus called Null that keeps changing settings, and a real terminal. There is one version of every mission, in short words, with the detail behind a **Tell me more** button. Extra suspects and false leads come when a cleared mission is played again. Fifteen missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings, Plug It In and Autopilot Offline on a broken-down cargo ship, and The Sorting Room, Noisy Neighbours, Nobody Asked, House Numbers, Take a Ticket, Stolen Address, The Way Out, Stowaway and Full Bars, No Internet on the Star Cruiser.
+  **What comes next:** the plan has 17 missions on three ships that grow: the shuttle, a cargo ship and the Star Cruiser. It is written down in `docs/levels.md`. The shuttle and the cargo ship are done, and the Star Cruiser has nine of its eleven missions. Missions 16 and 17 are still to come.
 - **Classic** (`classic/index.html`): the first, brighter version, with one level. Kept as it was.
 
 ## Play it
@@ -52,6 +52,9 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 | `firewall` | All of Nobody Asked, the first time and again, with every wrong setting tried, every device the stranger writes to, wrong turns, reduced motion, and reloads at every step |
 | `numbers` | All of House Numbers, the first time and again, with commands tapped and typed, at five sizes, with each way of proving it, wrong turns, replays and reloads |
 | `tickets` | All of Take a Ticket, the first time and again, with commands tapped and typed, at five sizes, with every ticket that must not be freed, each device asleep, and reloads |
+| `wayout` | All of The Way Out, the first time and again, with each kind of wrong setting on each device, every wrong call and number, and reloads |
+| `stowaway` | All of Stowaway, the first time and again, with each of the three old machines, the meter all over the ship, bad passwords, the wrong Wi-Fi, and reloads |
+| `fullbars` | All of Full Bars, No Internet, with the fault at each of the five places it can be, every test from the tablet and the terminal, and reloads |
 | `culprits` | The shared parts of a mystery, with two things broken at once |
 | `doors` | Every doorway, from all across it |
 | `network` | The modem, the hub and the airlock |
