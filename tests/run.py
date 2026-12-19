@@ -1830,7 +1830,6 @@ def strings(browser):
             assert g.text('.slots').split() == ['1', '2', '3'] and not g.pg.query_selector('#word')
             g.press('#other')
             g.wait(450)
-            tall = height()
             if touch:  # the screen's own keyboard covers the bottom half, and does not tell the page
                 g.pg.evaluate("""() => { const v = visualViewport, h = Math.round(innerHeight * .52);
                     Object.defineProperty(v, 'height', {get: () => h, configurable: true}); v.dispatchEvent(new Event('resize')) }""")
@@ -1843,6 +1842,7 @@ def strings(browser):
                     assert b['y'] >= 0 and b['y'] + b['height'] <= half, f'{q} is under the keyboard, {g.name}'
             else:
                 g.pg.focus('#word')
+            tall = height()  # with the keyboard up, if there is one
             kb.type('Otter, the rocket')  # every letter that is a shortcut elsewhere: e, t and n
             kb.press('Enter')
             assert 'Not quite' in g.text('#no') and g.mode() == 'panel' and height() == tall, f'a wrong password, {g.name}'
