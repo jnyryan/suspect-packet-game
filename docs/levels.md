@@ -1561,7 +1561,7 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 | | What it says |
 | --- | --- |
 | Heading | Time to tidy up |
-| Spool | “I’m Spool. There is a virus on our shuttle, and it calls itself Null. Let’s get it off!” |
+| Spool | “Patch! Spool here. There is a virus on our shuttle, and it calls itself Null. Let’s get it off!” |
 | Button | Let’s clean |
 
 **To-do list**

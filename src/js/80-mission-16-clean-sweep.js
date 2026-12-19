@@ -555,7 +555,7 @@
     },
     open() {
       show(
-        `${head('Time to tidy up')}<p class="tip">“I’m Spool. There is a <b>virus</b> on our shuttle, and it calls itself Null. Let’s get it off!”</p><ul class="clues">${CONTROLS}<li><b>A virus</b> is a program that copies itself from one computer to another.</li></ul>${START('Let’s clean')}`,
+        `${head('Time to tidy up')}<p class="tip">“Patch! Spool here. There is a <b>virus</b> on our shuttle, and it calls itself Null. Let’s get it off!”</p><ul class="clues">${CONTROLS}<li><b>A virus</b> is a program that copies itself from one computer to another.</li></ul>${START('Let’s clean')}`,
         { play: 1 },
       );
       botIcon($('#pic'), 'spool');
