@@ -244,7 +244,7 @@
       mytab: ['join', 'It asked for a number, and got one.'],
       ap: ['cycle', 'Off, and on again. Its lights are blinking.'],
       router: ['cycle', 'Off, and on again. Its lights are blinking.'],
-      modem: ['plug', 'The power plug had worked loose behind the crates. All three lights are on.'],
+      modem: ['plug', 'The power plug had worked loose at the back of it. All three lights are on.'],
     },
     WAYS = {
       cycle: 'Turn it off and on again',
@@ -412,7 +412,7 @@
         tasks: { order: false, near: false, light: false },
       };
     },
-    places: { beacon: [1140, 1440], latch: [395, 1385], crumb: [1300, 1050] },
+    places: { beacon: [1140, 1440], latch: [395, 1385], crumb: [1260, 1060] },
     /* nothing comes from Earth, and nothing goes by a box that is stuck */
     silent: () => (mended() ? [] : ['wan', ...(fault() === 'ap' ? ['ap', 'core', 'console'] : [])]),
     cut: () => !works('relay') || !works('modem'),

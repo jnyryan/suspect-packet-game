@@ -248,8 +248,8 @@
         was = kind === 'vega' ? VEGA : kind === 'nobody' ? spare : c.addr[pick(IDS.filter((d) => d !== dev_))];
       c.street = [ROUTER, VEGA, ...c.street.sort((a, b) => a - b)]; // the buttons beside ping
       return {
-        x: 480,
-        y: 1060, // in the barracks
+        x: 1400,
+        y: 372, // in the operations bay, near the terminal
         dir: -1,
         c: { ...c, who: dev_, was, kind, culprit: 'gate' },
         gate: was,
@@ -259,7 +259,7 @@
         tasks: { reach: false, odd: false },
       };
     },
-    places: { ledger: [320, 1110], crumb: [1395, 335] },
+    places: { crumb: [1290, -10] },
     silent: () => [who()], // nothing from Earth may be seen arriving at it
     step() {
       if (S.won && !S.fixed) send(); // the page was loaded again while the last message was on its way

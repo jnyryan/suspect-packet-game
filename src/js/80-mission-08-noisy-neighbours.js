@@ -5,9 +5,9 @@
      point is, 'mess' or, once it is put right, 'cargo'. S.mw: seconds the noisy thing has still to run, S.next: until it next starts.
      S.test: what the tablet found, with it on and with it off */
   const NOISY = { micro: ['microwave', 'Microwave'], monitor: ['baby monitor', 'Baby monitor'] },
-    BUZZ = [1290, 975], // where the noisy thing stands, on the mess counter
-    SHELF = [1200, 975], // and the shelf beside it, where the access point was put for film night
-    FILM = [1100, 1020], // where the film is watched
+    BUZZ = [COUNTER - 15, 975], // where the noise comes from: the mess counter
+    SHELF = [1360, 975], // and the shelf beside it, where the access point was put for film night
+    FILM = [1180, 1060], // where the film is watched
     noisy = () => NOISY[S.c.noisy][0],
     Noisy = () => NOISY[S.c.noisy][1],
     on = () => S.mw > 0;
@@ -19,25 +19,25 @@
       'Cargo bay': 1,
       'Shuttle dock': 2,
       Airlock: 2,
-      'Ops deck': 1,
-      Barracks: 2,
+      'Main deck': 1,
+      'Bunk room': 2,
       'Passage up': 2,
-      'Server bay': 2,
+      'Operations bay': 2,
+      Engineering: 2,
       'Rec deck': 3,
-      'Front passage': 2,
       Bridge: 3,
-      'Vega’s server bay': 3,
+      'Server bay': 3,
     },
     REC_WALLS = {
       'Rec deck': 0,
       'Passage up': 1,
-      'Ops deck': 1,
+      'Main deck': 1,
+      'Operations bay': 2,
       'Server bay': 2,
-      'Vega’s server bay': 2,
-      Barracks: 2,
+      'Bunk room': 2,
       'Passage down': 2,
+      Engineering: 2,
       Mess: 2,
-      'Front passage': 2,
       Bridge: 3,
       'Cargo bay': 3,
       'Shuttle dock': 3,
@@ -46,7 +46,7 @@
   /* the four places the access point could go. extra is metal in the way */
   const SPOTS = {
       mess: { name: 'Mess shelf', x: SHELF[0], y: SHELF[1], walls: MESS_WALLS, extra: 0 },
-      fridge: { name: 'Behind the fridge', x: 915, y: 940, walls: MESS_WALLS, extra: 3 },
+      fridge: { name: 'Behind the fridge', x: 1040, y: 940, walls: MESS_WALLS, extra: 3 },
       rec: { name: 'Rec deck', x: 480, y: 330, walls: REC_WALLS, extra: 0 },
       cargo: { name: 'Cargo bay wall', x: ORIGIN.ap.x, y: ORIGIN.ap.y, walls: WALLS, extra: 0 },
     },
@@ -87,29 +87,15 @@
   };
   GEAR.micro = (g, t, o) => {
     const running = o.face ? false : !!S && S.mission === 'noisy' && on();
-    R(g, -44, -40, 88, 40, 4, '#5b6962'); // a little cupboard
-    P(g, 'M0 -36V-4', null, 3);
-    if (S?.c?.noisy === 'monitor') {
-      R(g, -20, -86, 40, 46, 8, '#e9ecdf');
-      P(g, 'M12 -86V-104', null, 4);
-      C(g, 12, -106, 3.5, '#ff7a5c', 2);
-      for (let i = 0; i < 3; i++) P(g, `M-10 ${-74 + i * 8}h20`, null, 2.5, '#8b9a92');
-      C(g, 0, -48, 3.5, running ? '#8dffab' : '#3a4a42', 1.5);
-    } else {
-      R(g, -42, -92, 84, 52, 6, '#c9d3c4');
-      R(g, -34, -84, 50, 36, 3, running ? '#ffd257' : '#26312d', 3);
-      if (running) C(g, -9, -58, 14, '#f5a92f', 2, INK, 4); // the plate going round
-      R(g, 22, -84, 14, 36, 2, '#8b9a92', 2.5);
-      T(g, running ? '0:' + String(Math.ceil(S.mw)).padStart(2, '0') : '--', 29, -76, 9, '#1a1405');
-    }
+    gadget(g, S?.c?.noisy, running ? S.mw : 0);
     if (running)
       for (let i = 0; i < 3; i++) {
         const a = still ? 0.5 : (t * 1.3 + i / 3) % 1;
-        squiggle(g, 0, -110 - a * 50, 22 + a * 24, still ? 0.9 : 1 - a);
+        squiggle(g, 0, -132 - a * 50, 22 + a * 24, still ? 0.9 : 1 - a);
       }
-    if (o.face) face(g, 0, -64, t, o.face);
+    if (o.face) face(g, 0, -86, t, o.face);
   };
-  GEAR.micro.fit = [130, 40];
+  GEAR.micro.fit = [130, 62];
   /* the killbots' batteries, for the debrief */
   GEAR.batt = (g, t, o) => {
     R(g, -30, -100, 60, 98, 8, '#59625d');
@@ -163,7 +149,7 @@
           : 'It listens to killbot 5 sleeping, and sends the snores to Crumb by radio.'
       }</p><div class="row">${btn('go', on() ? 'Turn it off' : 'Turn it on', 1)}</div>${OK()}`,
     );
-    gearPic('micro', 0.85, 30);
+    gearPic('micro', 0.85, 74);
     $('#ok').onclick = shut;
     $('#go').onclick = () => {
       if (on()) {
@@ -224,7 +210,7 @@
         g.scale(s, s);
         g.translate(-x0, -y0);
         for (const q of ROOMS) {
-          if (q.y < 0 || q.x > 1600 || q.plain) continue;
+          if (q.y < 0 || q.x < 0 || q.lean || q.plain) continue;
           q.poly
             ? P(g, 'M' + q.poly.map(([x, y]) => `${x} ${y}`).join('L') + 'Z', '#33403a', 8, '#5b6962')
             : R(g, q.x, q.y, q.w, q.h, 10, '#33403a', 8, '#5b6962');
@@ -313,8 +299,8 @@
     state() {
       const first = !record(me(), 'noisy').plays; // everybody starts with the same one
       return {
-        x: 900,
-        y: 1100,
+        x: 1240,
+        y: 1030,
         carry: 'tablet',
         joined: true,
         c: { ...healthy(), noisy: first ? 'micro' : pick(['micro', 'monitor']), culprit: 'micro' },
@@ -328,22 +314,15 @@
     cables: () =>
       S.apAt === 'mess'
         ? {
-            ap: [
-              [919, 205],
-              [919, 816],
-              [870, 816],
-              [870, 1060],
-              [SHELF[0], 1060],
-              [SHELF[0], 980],
-            ],
+            ap: [outlet(4), [956, 1060], [SHELF[0], 1060], [SHELF[0], 980]],
           }
         : {},
     things: () => ({
-      micro: { name: noisy(), x: BUZZ[0], y: BUZZ[1], hw: 40, kind: 'spot', solid: true },
+      micro: { name: noisy(), x: COUNTER + ON_COUNTER[S.c.noisy], y: BUZZ[1], hw: 40, kind: 'spot', flat: true },
       ...(S.apAt === 'mess' ? { ap: { ...ORIGIN.ap, x: SHELF[0], y: SHELF[1] } } : {}),
     }),
     walls: () => (S.apAt === 'mess' ? MESS_WALLS : WALLS),
-    places: { beacon: [1150, 1105], crumb: [1370, 1050] },
+    places: { beacon: [1150, 1105], crumb: [1275, 1125] },
     night: 0.42, // film night
     noise: (x, y) => (on() ? din(x, y) : 0),
     loss: () => now() / 10,

@@ -230,7 +230,6 @@
         tasks: { list: false, test: false },
       };
     },
-    places: { ledger: [490, 1110] },
     /* the map goes out as soon as the player has read what it is about, and again if the page was loaded half way through putting it right */
     step() {
       if (!S.sent || (S.cured?.length && !S.fixed)) send();

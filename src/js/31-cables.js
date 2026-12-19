@@ -1,66 +1,21 @@
-/* cables: every device with a cable has its own into the switch, so you can see where the network divides. They go
-   through walls as well as along the floor, the short way, and collars() marks each hole */
+/* cables: every device with a cable has its own into the switch, so you can see where the network divides. They leave the server bay in a
+   channel beside the corridor (DUCT), then follow the walls, and collars() marks where one goes into a room. They are 16 apart, like the sockets
+   on the switch, and are in an order that never crosses */
+const SOCKETS = 10, // on the switch. The last is the router's
+  outlet = (i) => [892 + i * 16, -105];
 const CABLE = {
-  // up the wall, and through it into the rec deck
-  tv: [
-    [871, 205],
-    [871, 72],
-    [380, 72],
-    [380, 290],
-    [230, 290],
-    [230, 200],
-  ],
-  // through two walls and across the ops deck, then along inside the second wall, and down into the barracks or the mess
-  laptop: [
-    [887, 205],
-    [887, 784],
-    [500, 784],
-    [500, 1018],
-    [200, 1018],
-    [200, 980],
-  ],
-  scanner: [
-    [903, 205],
-    [903, 800],
-    [610, 800],
-    [610, 925],
-  ],
-  // down the edge of the mess and through the wall below it, to the cargo bay
-  ap: [
-    [919, 205],
-    [919, 816],
-    [870, 816],
-    [870, 1195],
-    [1040, 1195],
-    [1040, 1270],
-  ],
-  fridge: [
-    [935, 205],
-    [935, 800],
-    [1085, 800],
-    [1085, 1025],
-    [960, 1025],
-    [960, 980],
-  ],
-  // through the wall, then along the ops deck and through the big door
-  helm: [
-    [951, 205],
-    [951, 579],
-    [2090, 579],
-  ],
-  book: [
-    [983, 205],
-    [983, 230],
-    [1130, 230],
-    [1130, 205],
-  ],
-  // straight up through the ceiling to the AI server
-  server: [
-    [999, 205],
-    [999, -50],
-    [1150, -50],
-    [1150, -103],
-  ],
+  server: [outlet(0), [892, -55], [690, -55], [690, -103]],
+  // along the top of the rec deck
+  tv: [outlet(1), [908, 50], [230, 50], [230, 150]],
+  // along the main deck's back wall, through the big door
+  engine: [outlet(2), [924, 498], [-20, 498], [-20, 838], [-60, 838]],
+  laptop: [outlet(3), [940, 802], [650, 802], [650, 930]],
+  // all the way down, to the cargo bay
+  ap: [outlet(4), [956, 1195], [1110, 1195], [1110, 1270]],
+  fridge: [outlet(5), [972, 796], [1076, 796], [1076, 900]],
+  helm: [outlet(6), [988, 498], [2085, 498], [2085, 560]],
+  scanner: [outlet(7), [1004, 50], [1112, 50], [1112, 160]],
+  book: [outlet(8), [1020, 34], [1448, 34], [1448, 160]],
 };
 /* These have no cable, unless a mission gives them one. What is sent to them goes down the access point's cable and the rest of the
    way by radio, and a small Wi-Fi sign beside each one says so */
@@ -75,26 +30,21 @@ const HUE = {
   ap: '#b58be0',
   helm: '#e08fb0',
   server: '#e6dd86',
+  engine: '#5a93ff',
   book: '#b9a888',
   console: '#e8c547',
   trunk: '#4fb0c6',
 };
-const UP = [
-    [1265, 205],
-    [1265, 252],
-    [967, 252],
-    [967, 205],
-  ],
+const UP = [[1190, -105], [1190, -62], [1036, -62], outlet(SOCKETS - 1)],
   MR = [
-    [1465, 205],
-    [1465, 228],
-    [1315, 228],
-    [1315, 205],
+    [1350, -105],
+    [1350, -78],
+    [1215, -78],
+    [1215, -105],
   ],
   WAN = [
     [1544, -112],
-    [1470, -112],
-    [1470, 178],
+    [1370, -112],
   ],
   SKY = [
     [1950, -190],
@@ -142,7 +92,9 @@ function route3(to) {
         ? 'wan'
         : r < 0.8
           ? pick(
-              ['tv', 'laptop', 'scanner', 'fridge', 'server', 'helm'].filter((k) => k !== to && awake(k) && !silent(k)),
+              ['tv', 'laptop', 'scanner', 'fridge', 'server', 'helm', 'engine'].filter(
+                (k) => k !== to && awake(k) && !silent(k),
+              ),
             )
           : 'router';
   const head = from === 'wan' ? IN : from === 'router' ? UP : rev(CABLE[from]);

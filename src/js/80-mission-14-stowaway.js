@@ -42,15 +42,15 @@
       'Cargo bay': 2,
       'Shuttle dock': 3,
       'Passage down': 3,
-      Barracks: 3,
+      'Bunk room': 3,
       Mess: 4,
-      'Ops deck': 4,
+      'Main deck': 4,
+      Engineering: 4,
       'Passage up': 5,
       'Rec deck': 5,
-      'Server bay': 5,
-      'Front passage': 5,
+      'Operations bay': 5,
       Bridge: 5,
-      'Vega’s server bay': 6,
+      'Server bay': 6,
     },
     /* every radio that is meant to be on the Wi-Fi, and which of the two it belongs on */
     JOINS = [
@@ -409,7 +409,7 @@
     things: () => ({
       itab: { name: 'inspector’s tablet', x: 700, y: 1345, hw: 30, kind: 'spot' },
     }),
-    places: { latch: [395, 1385], ledger: [1235, 345], beacon: [1140, 1440] },
+    places: { latch: [395, 1385], beacon: [1140, 1440] },
     tracks: () => (S.tasks.list && !out_() ? radio_() : null), // what the meter listens for, once there is a name
     calls: () => S.tasks.list && !S.tasks.where && loud() >= 75,
     tablet: tab,

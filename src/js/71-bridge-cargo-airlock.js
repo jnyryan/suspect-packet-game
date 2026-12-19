@@ -171,6 +171,15 @@ function extra(id) {
       0.64,
       50,
     );
+  if (id === 'engine')
+    info(
+      id,
+      'Engine core',
+      `<dl class="facts">${fact('Status', 'Running')}${fact('Joined by', 'Cable', 'wifi')}${fact('IP address', ipH(8), 'address', 'num')}</dl>` +
+        '<p class="tip">This makes the purple light that pushes the ship along. It is on the network too, so the bridge can ask how it is doing.</p>',
+      0.5,
+      54,
+    );
   if (id === 'chair') {
     const n = (S.sat = (S.sat || 0) + 1);
     talk('juno', ['That is my chair.', 'Still my chair.', 'I am adding this to my report.'][Math.min(n, 3) - 1]);

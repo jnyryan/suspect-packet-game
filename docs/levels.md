@@ -249,11 +249,11 @@ Everybody here is a robot, and that includes Patch. None of them is ever the cul
 | **Patch** | The player. A Tech Mech: he repairs networks | Yes | Yes | Yes |
 | **Pip** | Patch's drone. Saves clues and gives hints | Flies beside Patch | Same | Same |
 | **Spool** | Cables and repairs | On the right, below the cargo computer | Came over with Patch. In the cockpit, near the two boxes | Server bay. On board the shuttle in 9 (only a voice) and 16 |
-| **Beacon** | Radio. In charge of the cargo ship | Only a voice: the call for help in mission 2 | In the cockpit, by the captain's chair. Hears the evidence in 5 and 6 | By the beds in the barracks |
-| **Crumb** | Bomb disposal. Looks guilty, never is | No | Cargo bay, beside the crates | Ops deck |
-| **Ledger** | Keeps the records | No | Cargo bay, counting crates | Vega's server bay |
-| **Juno** | Commander of the Star Cruiser | No | Only a voice: says “clear to dock” at the end of 6 | Ops deck, at the ops table. Hears the evidence from 7 on |
-| **Latch** | Security | No | No | Rec deck |
+| **Beacon** | Radio. In charge of the cargo ship | Only a voice: the call for help in mission 2 | In the cockpit, by the captain's chair. Hears the evidence in 5 and 6 | On the bridge, by the captain's chair |
+| **Crumb** | Bomb disposal. Looks guilty, never is | No | Cargo bay, beside the crates | Main deck |
+| **Ledger** | Keeps the records | No | Cargo bay, counting crates | Operations bay, by the lease log |
+| **Juno** | Commander of the Star Cruiser | No | Only a voice: says “clear to dock” at the end of 6 | Operations bay, at the ops table. Hears the evidence from 7 on |
+| **Latch** | Security | No | No | Main deck |
 | **Vega** | The Star Cruiser's AI | No | No | On the bridge |
 | **The killbots** | Cargo, and very polite about it | No | Standing in a row in the cargo bay | Standing in a row in the cargo bay |
 
@@ -338,13 +338,14 @@ Agreed as design 8, and built (`36-cargo-ship.js`). Three rooms in a line, so yo
 
 ### The Star Cruiser
 
-The big ship that is in the game today. Its rooms, cables and devices stay as they are. [null-signal.md](null-signal.md#the-ship) describes it.
+The big ship. It was laid out again after mission 17 was built, and [null-signal.md](null-signal.md#the-ship) says what is where. It is the same in every mission, unless the story moves something, and then the mission says why.
 
 | What | In short |
 | --- | --- |
-| Its network | Modem, router and switch side by side in the server bay. Each device has its own cable to the switch. A separate access point in the cargo bay does the Wi-Fi |
+| Its network | AI server, switch, router and modem side by side in the server bay, at the top. The terminal and the lease log are in the operations bay, with the ops table. Each device has its own cable to the switch. A separate access point in the cargo bay does the Wi-Fi |
 | What changes | Its name on the screen, and nothing before mission 7 happens here any more |
-| What runs the power | A small **power computer** beside the breaker on the ops deck. It is only a drawing so far. It turns the lights and the power on and off, so Null can too. The breaker itself is worked by hand, so Null cannot hold it. See [the lights](#the-lights) |
+| What runs the power | A small **power computer** beside the breaker in engineering. Mission 17 makes it a thing to use. It turns the lights and the power on and off, so Null can too. The breaker itself is worked by hand, so Null cannot hold it. See [the lights](#the-lights) |
+| The engine core | In engineering, at the back of the ship. It makes the light the engines use, has a cable and an address of its own (.8) like everything else, and is never a suspect |
 | What it says on arrival | The welcome lines the crew had in Welcome Aboard fit mission 7, when Patch first comes on board. They are under [Mission 7](#mission-7-the-sorting-room) |
 
 ## The menus
@@ -510,7 +511,7 @@ It also teaches that most faults are not attacks, so you check the cable first. 
 
 ### The lights
 
-Null turns off the power in Stolen Address (12) and the lights in Lights Out (17). A virus can only do that if a computer runs them, so one does: the **power computer**, a small box beside the breaker on the ops deck.
+Null turns off the power in Stolen Address (12) and the lights in Lights Out (17). A virus can only do that if a computer runs them, so one does: the **power computer**, a small box beside the breaker in engineering.
 
 | Mission | What Null tells it | What puts it right |
 | --- | --- | --- |
@@ -1241,7 +1242,7 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
   | Who | What they say |
   | --- | --- |
   | Juno | You found me. Now do it the clever way. Go to your desk and send me a hello. |
-  | Ledger | {name}. Barracks. One laptop. You are now officially on my list. |
+  | Ledger | {name}. Bunk room. One laptop. You are now officially on my list. |
   | Latch | New face. I have my eye on you. |
   | Beacon | You made it! Your desk is at the far left. |
   | Crumb | I did not scratch that laptop. It came like that. |
@@ -1284,7 +1285,7 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 
 ## Mission 9: Nobody Asked
 
-**State:** built. **Id:** `firewall`. **Teaches:** a firewall guards the door between two networks, and it does not remove what is already inside. **New words:** firewall, virus. Worm is only under Tell me more. **Length:** about 6 minutes. **Place:** the ops deck and the server bay. **Crew:** Juno and Latch. Spool is on board the shuttle, and is only a voice. **What is faulty:** the firewall in the router is set to let everything in. Null did not change it. It came like that.
+**State:** built. **Id:** `firewall`. **Teaches:** a firewall guards the door between two networks, and it does not remove what is already inside. **New words:** firewall, virus. Worm is only under Tell me more. **Length:** about 6 minutes. **Place:** the operations bay and the server bay. **Crew:** Juno and Latch. Spool is on board the shuttle, and is only a voice. **What is faulty:** the firewall in the router is set to let everything in. Null did not change it. It came like that.
 
 **Story.** Patch sends Spool a message on the shuttle. Spool's answer comes back. So does something else, and nobody asked for it.
 
@@ -1292,7 +1293,7 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 
 **Setting the scene**
 
-- Patch starts on the ops deck beside Juno, with the tablet in hand and joined to the Wi-Fi. The tablet does the sending, so nobody has to walk back to a desk.
+- Patch starts in the operations bay beside Juno, with the tablet in hand and joined to the Wi-Fi. The tablet does the sending, so nobody has to walk back to a desk.
 - Latch is in the server bay, by the modem. Spool's usual place there is empty.
 - No mask and no pink anywhere until the setting has been found.
 - The router's panel has a new row, “Door to the outside”.
@@ -1434,7 +1435,7 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 
 ## Mission 10: House Numbers
 
-**New:** IP addresses, packets, the terminal and `ping`. **Place:** the rec deck and the barracks. **Crew:** Ledger.
+**New:** IP addresses, packets, the terminal and `ping`. **Place:** the rec deck and the operations bay. **Crew:** Ledger.
 
 - **Symptom.** Juno sends the star map to the wall screen. The mission opens with it on its way: three packets with .20 on the front, from Vega's server to the games console.
 - **Suspects.** The wall screen, the games console, the switch, the label list on the terminal.
@@ -1455,7 +1456,7 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 
 ## Mission 11: Take a Ticket
 
-**New:** how addresses are handed out (the lease log, DHCP), `arp-scan`, MAC addresses. **Place:** the server bay and the barracks. **Crew:** Ledger and Latch.
+**New:** how addresses are handed out (the lease log, DHCP), `arp-scan`, MAC addresses. **Place:** the server bay and the operations bay. **Crew:** Ledger and Latch.
 
 - **Symptom.** An inspector's tablet joins the Wi-Fi and shows full bars, but says “No address”. It cannot send a thing.
 - **Suspects.** The tablet, the access point, the field laptop, the ticket time setting on the router.
@@ -1480,7 +1481,7 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 
 ## Mission 13: The Way Out
 
-**State:** built. **Id:** `wayout`. **Teaches:** the default gateway, the setting that says where the gateway is. **New words:** default gateway. **Place:** the barracks and the server bay. **Crew:** Ledger and Crumb.
+**State:** built. **Id:** `wayout`. **Teaches:** the default gateway, the setting that says where the gateway is. **New words:** default gateway. **Place:** the bunk room, the operations bay and the server bay. **Crew:** Ledger and Crumb.
 
 - **Builds on the shuttle.** “You met a gateway on the shuttle. This setting says where ours is.” Somebody who has not played mission 1 is told instead that a gateway is the way out of a network.
 - **Symptom.** The field laptop can message anyone on the ship but cannot reach Earth. Everything else can.
@@ -1689,7 +1690,7 @@ Then send a hello to Juno from the laptop. The message goes out, the answer come
 | --- | --- |
 | Snapped cable | The link light is off. With a new cable, and nothing else changed, it comes on |
 | Small switch with its plug out | The laptop's link light is off. The small switch has no lights |
-| Access point moved | No signal in the mess. The access point is high up in Vega's server bay, or the laptop joins when it is close to it |
+| Access point moved | No signal in the mess. The access point is high up in the server bay, or the laptop joins when it is close to it |
 | Gateway | From the laptop the ship answers and Earth does not. Its way out differs from the terminal's |
 | Label list | From the laptop the ship answers and Earth does not. The list has a device's number beside Earth |
 | Ticket time | The laptop has no number. All ten tickets are taken, and last forever |

@@ -420,8 +420,8 @@
         to = first ? 'tv' : pick(['tv', 'console', 'fridge']),
         was = first ? 'all' : pick(['all', 'shuttle']);
       return {
-        x: 1200,
-        y: 722,
+        x: 1400,
+        y: 372, // in the operations bay, near Juno
         carry: 'tablet',
         joined: true,
         c: { ...healthy(), culprit: 'fire', to, was, ask: first ? 0 : 1 + rnd(2) },
@@ -433,7 +433,7 @@
       };
     },
     /* Latch is by the modem, and Spool is on board the shuttle: a voice, and nobody to walk up to */
-    places: { latch: [1395, 335], spool: [2900, 1060] },
+    places: { latch: [1290, -10], spool: [2900, 1060] },
     silent: () => [target(), 'wan'],
     open() {
       show(

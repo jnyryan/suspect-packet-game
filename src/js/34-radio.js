@@ -7,14 +7,14 @@ const WALLS = {
     Airlock: 1,
     'Passage down': 1,
     Mess: 2,
-    'Ops deck': 2,
+    'Main deck': 2,
     'Passage up': 2,
-    Barracks: 3,
-    'Server bay': 3,
+    'Bunk room': 3,
+    'Operations bay': 3,
     'Rec deck': 3,
-    'Front passage': 3,
+    Engineering: 3,
     Bridge: 3,
-    'Vega’s server bay': 3,
+    'Server bay': 3,
   },
   STRENGTH = [
     [75, 4, 'Strong'],
@@ -153,7 +153,7 @@ function waves(g) {
    the far end. An answer comes back the same way, so its path is rev() of this one */
 function radioTrip(to) {
   if (here.radioTrip) return here.radioTrip(to);
-  const box = (c) => [c[0], 170], // in at one socket of the box in the server bay, and out of another
+  const box = (c) => [c[0], -145], // in at one socket of the switch in the server bay, and out of another
     way = [inHand(), aerial(), ...rev(run('ap')), box(run('ap')[0])];
   if (!signal(S.x, S.y)) return { path: [way[0], [way[0][0], way[0][1] - 1]], radio: 1, ok: false }; // nothing can hear it
   if (to !== 'earth' && to !== 'shuttle') {
@@ -176,8 +176,8 @@ function fromShuttle(to, ok) {
     path: [
       ...door,
       ...UP,
-      [UP[3][0], 170],
-      [way[0][0], 170],
+      [UP[3][0], -145],
+      [way[0][0], -145],
       ...way,
       ...(air ? [[STUFF[to].x, STUFF[to].y - 60]] : []),
     ],

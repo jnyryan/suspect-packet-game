@@ -13,6 +13,7 @@ const WHATIS = {
   book: 'Who has which address',
   scanner: 'Type commands here',
   server: 'The computer Vega runs on',
+  engine: 'Makes the light the engines use',
   core: 'The ship’s AI',
 };
 let hint = null; // { id, at, box }, where box is its place on the screen
@@ -266,7 +267,7 @@ function mailDraw(L) {
     y = y0 - (flat ? (m.stuck ? 8 : m.lift) : up * 115 * m.size),
     s = flat ? m.size : still ? m.size * 2 : Math.min(1, (MAIL_WAIT - m.wait) * 5) * m.size;
   L.push({
-    y: !flat && (m.wait > 0 || y < 204) ? y : 1e4, // on top of everything, except inside the thing it starts from and the box in the server bay
+    y: !flat && (m.wait > 0 || (onShip() && y < -106)) ? y : 1e4, // on top of everything, except inside the thing it starts from and the switch
     f() {
       if (!still) {
         g.globalCompositeOperation = 'lighter';

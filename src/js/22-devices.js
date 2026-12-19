@@ -195,10 +195,10 @@ const GEAR = {
     else P(g, 'M-34 -68H30L18 -77M34 -54H-30L-18 -45', null, 5, '#1a1405'); // in and out, for somebody who has no word for it yet
     R(g, -78, -40, 156, 36, 4, '#1a1f1d', 3);
     // one socket for each cable that starts here, where it starts. The router's is the one marked up, and is always busy
-    const at = (i) => Object.keys(CABLE).find((k) => CABLE[k][0][1] === 205 && CABLE[k][0][0] === 871 + i * 16);
-    for (let i = 0; i < 9; i++) {
-      const k = i === 6 ? 'up' : at(i),
-        x = -64 + i * 16,
+    const at = (i) => Object.keys(CABLE).find((k) => CABLE[k][0].join() === outlet(i).join());
+    for (let i = 0; i < SOCKETS; i++) {
+      const k = i === SOCKETS - 1 ? 'up' : at(i),
+        x = outlet(i)[0] - STUFF.plates.x,
         on = !!k && !o.down && ((lit[k] || 0) > t || k === 'up');
       R(g, x - 6, -20, 12, 14, 1.5, k ? '#6b7671' : '#2b3531', 1.5);
       C(g, x, -30, 3.4, on ? '#8dffab' : '#26443a', 1.5);
@@ -282,6 +282,29 @@ Object.assign(GEAR, {
     const m = still ? 4 : 2 + Math.abs(Math.sin(t * 6)) * 5;
     R(g, -9, -76, 18, m, 2, '#6fe3ff', 0);
     g.restore();
+  },
+  /* a glass tube of the same light the engines use. It shines as long as they do, and only its little lamps are about the network */
+  engine(g, t, o) {
+    g.scale(1.2, 1.2);
+    const q = g.createRadialGradient(0, -80, 4, 0, -80, 110),
+      a = still ? 1 : 0.85 + Math.sin(t * 3) * 0.15;
+    q.addColorStop(0, '#c36bff99');
+    q.addColorStop(1, '#8a3dff00');
+    C(g, 0, -80, 110, q, 0);
+    for (const s of [-1, 1]) {
+      P(g, `M${s * 34} -24H${s * 62}V-112H${s * 34}`, null, 17);
+      P(g, `M${s * 34} -24H${s * 62}V-112H${s * 34}`, null, 9, '#8b9a92');
+    }
+    R(g, -30, -136, 60, 118, 8, '#2b1440', 6);
+    R(g, -15, -128, 30, 104, 10, '#b45bff', 0);
+    R(g, -7 * a, -128, 14 * a, 104, 7, '#fff4ff', 0);
+    for (const y of [-104, -76, -48]) R(g, -36, y, 72, 9, 3, '#8b9a92', 4);
+    R(g, -44, -156, 88, 26, 6, '#59665f', 6);
+    R(g, -36, -150, 72, 6, 2, '#f5a92f', 0);
+    R(g, -54, -26, 108, 26, 5, '#4c5952', 6);
+    R(g, -48, -20, 96, 5, 2, '#ffffff22', 0);
+    for (const k of [-34, -18]) C(g, k, -9, 4, o.down ? '#3a2a22' : '#8dffab', 2);
+    R(g, 4, -15, 36, 10, 2, '#123a44', 2.5);
   },
   /* side on: a desk that curves along the window, with the pilot on the left of it, looking out */
   helm(g, t, o) {
@@ -379,6 +402,7 @@ const FIXED = {
   4: 'helm',
   5: 'Wi-Fi access point',
   6: 'Vega’s projector',
+  8: 'engine core', // 7 is the power computer, in Lights Out
   101: 'killbot 1',
   102: 'killbot 2',
   103: 'killbot 3',

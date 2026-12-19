@@ -12,23 +12,23 @@
     TICKETS = Array.from({ length: 10 }, (_, i) => i + 10),
     TIMES = { minute: 'One minute', day: 'One day', forever: 'Forever' },
     WIRED = ['tv', 'fridge'],
-    FAR = [760, -110], // where the access point is, if it has been moved: up in Vega's server bay
+    FAR = [800, -110], // where the access point is, if it has been moved: up in the server bay
     FAR_WALLS = {
-      'Vega’s server bay': 0,
+      'Server bay': 0,
       'Passage up': 1,
       'Rec deck': 2,
-      'Server bay': 2,
-      'Ops deck': 3,
-      'Front passage': 3,
+      'Operations bay': 2,
+      'Main deck': 3,
       Bridge: 3,
-      Barracks: 4,
+      'Bunk room': 4,
+      Engineering: 4,
       Mess: 4,
       'Passage down': 4,
       'Cargo bay': 5,
       Airlock: 5,
       'Shuttle dock': 5,
     },
-    MINI = [350, 975],
+    MINI = [560, 1110],
     MESS = [1110, 1120], // where the laptop is, when it is on the Wi-Fi
     NAMES = {
       lead: 'laptop’s cable',
@@ -182,10 +182,10 @@
       return `${name}: ${barsPic(bars(s))} <b>${strong(s)}</b>${bars(s) > 2 ? '. It joins the Wi-Fi!' : ''} Then you bring it back to the mess.`;
     };
     tryOne('Try it somewhere else', 'The laptop has a battery, so you can carry it. Where will you take it?', [
-      ['bunk', 'The barracks', hear('In the barracks', 400, 1060)],
+      ['bunk', 'The bunk room', hear('In the bunk room', 400, 1060)],
       ['bay', 'The cargo bay', hear('In the cargo bay', 1000, 1380)],
-      ['ops', 'The ops deck', hear('On the ops deck', 700, 700)],
-      ['vega', 'Vega’s server bay', hear('In Vega’s server bay', 800, -40)],
+      ['ops', 'The main deck', hear('On the main deck', 760, 640)],
+      ['vega', 'The server bay', hear('In the server bay', 800, -40)],
     ]);
   }
   /* its settings beside the terminal's. Press a line to hear what there is to say about it */
@@ -359,7 +359,7 @@
           'Wi-Fi access point',
           [
             ['Lights', lamp_(1, 'On')],
-            ['Where', far ? 'High up in Vega’s server bay' : 'On the cargo bay wall'],
+            ['Where', far ? 'High up in the server bay' : 'On the cargo bay wall'],
             ['Password', 'Three words, and nobody has guessed it'],
           ],
           far
@@ -400,11 +400,7 @@
             icon($('#pic'), (g, w, h) => {
               g.translate(w / 2, h / 2 + 62 * (w / 112));
               g.scale((1.4 * w) / 112, (1.4 * w) / 112);
-              const d = DECOR.find((x) => x.y === 561);
-              g.save();
-              g.translate(-232, -561);
-              d.d(g);
-              g.restore();
+              powerComputer(g);
               GEAR.power(g, 1);
             }),
         );
@@ -595,7 +591,7 @@
       S.bright.push(...name);
       const q = ROOMS.find((r) => r.n === name[0]);
       focus = { x: q.x + q.w / 2, y: q.y + q.h / 2 };
-      tone([392, 494, 587, 659, 784, 880, 988][i], 0.6, 0, 'triangle', 0.14);
+      tone([392, 440, 494, 587, 659, 784, 880, 988, 1175][i], 0.6, 0, 'triangle', 0.14);
       then(() => room(i + 1), 620);
     }
     /* 4. the captain's chair */
@@ -616,13 +612,15 @@
     }
   }
   const BACK = [
-    ['Ops deck'],
+    ['Engineering'],
+    ['Main deck'],
     ['Rec deck'],
-    ['Server bay', 'Passage up', 'Vega’s server bay'],
-    ['Barracks'],
+    ['Server bay', 'Passage up'],
+    ['Operations bay'],
+    ['Bunk room'],
     ['Mess', 'Passage down'],
     ['Cargo bay', 'Airlock', 'Shuttle dock'],
-    ['Bridge', 'Front passage'],
+    ['Bridge'],
   ];
 
   /* from the laptop, the ship has answered and Earth has not */
@@ -654,30 +652,22 @@
     cables: () => ({
       ...(S.apAt === 'far'
         ? {
-            ap: [
-              [919, 205],
-              [919, -36],
-              [FAR[0], -36],
-              [FAR[0], -103],
-            ],
+            ap: [outlet(0), [892, -78], [FAR[0], -78], [FAR[0], -103]],
+            // the ones it goes in front of move along by one socket. The laptop has no cable then, so there is room
+            server: [outlet(1), [908, -55], [690, -55], [690, -103]],
+            tv: [outlet(2), [924, 50], [230, 50], [230, 150]],
+            engine: [outlet(3), [940, 498], [-20, 498], [-20, 838], [-60, 838]],
           }
         : {}),
       ...(wifi() ? { laptop: null } : {}),
       ...(S.c.touch === 'mini'
         ? {
-            trunk: [
-              [887, 205],
-              [887, 784],
-              [500, 784],
-              [500, 1018],
-              [MINI[0], 1018],
-              [MINI[0], MINI[1] - 30],
-            ],
+            trunk: [outlet(3), [940, 802], [728, 802], [728, 1060], [MINI[0], 1060], [MINI[0], MINI[1] - 30]],
             laptop: [
               [MINI[0] - 25, MINI[1] - 30],
-              [MINI[0] - 25, 1000],
-              [200, 1000],
-              [200, 980],
+              [MINI[0] - 25, 1038],
+              [650, 1038],
+              [650, 980],
             ],
           }
         : {}),
@@ -685,7 +675,7 @@
     via: () => (S.c.touch === 'mini' ? { laptop: 'trunk' } : {}),
     aired: ['laptop'], // it joins by Wi-Fi when it has no cable
     things: () => ({
-      power: { name: 'power computer', x: 232, y: 561, hw: 34, kind: 'spot', aired: true, flat: 1 },
+      power: { name: 'power computer', x: POWER_AT[0], y: POWER_AT[1], hw: 34, kind: 'spot', aired: true, flat: 1 },
       ...(S.c.touch === 'mini'
         ? { mini: { name: 'small switch', x: MINI[0], y: MINI[1], hw: 42, kind: 'spot', solid: true } }
         : {}),
@@ -701,7 +691,19 @@
     /* on top of the dark: the link lights, which still work, and what the power computer says */
     over(g) {
       if (!S.unlit) return;
-      for (const d of [...IDS, 'router', 'modem', 'book', 'scanner', 'server', 'helm', 'ap', 'plates', 'mini']) {
+      for (const d of [
+        ...IDS,
+        'router',
+        'modem',
+        'book',
+        'scanner',
+        'server',
+        'helm',
+        'engine',
+        'ap',
+        'plates',
+        'mini',
+      ]) {
         const s = STUFF[d];
         if (!s || !linked(d)) continue;
         const x = s.x + s.hw * 0.7,
@@ -752,8 +754,8 @@
       ledger: 'My log does not need lights. Nobody has asked it for anything since they went out.',
       spool: 'I have spares of everything, and a torch. Help yourself!',
       beacon: {
-        lead: 'A shelf came down in the barracks just now. I heard a crunch.',
-        mini: 'Somebody tripped in the barracks when it went dark. Nobody is hurt.',
+        lead: 'A shelf came down in the bunk room just now. I heard a crunch.',
+        mini: 'Somebody tripped in the bunk room when it went dark. Nobody is hurt.',
         ap: 'They have been painting the cargo bay wall. It smells lovely.',
       }[S.c.touch],
       core: 'I am keeping everything else running. This one is yours.',
@@ -811,7 +813,7 @@
         socket: 'With another socket, the laptop’s link light stayed off.',
         boot: 'The laptop was turned off and on. It made no difference.',
         mini: 'Small switch: no lights at all. Its plug is on the floor.',
-        far: 'Access point: working, high up in Vega’s server bay.',
+        far: 'Access point: working, high up in the server bay.',
         near: 'Close to the access point, the laptop joins the Wi-Fi.',
         ap: 'Access point: working, on the cargo bay wall.',
         plates: wifi()
@@ -834,8 +836,8 @@
         spool: 'Spool: has spares of everything.',
         ledger: 'Ledger: nobody has asked for a ticket since it went dark.',
         beacon: {
-          lead: 'Beacon: a shelf came down in the barracks.',
-          mini: 'Beacon: somebody tripped in the barracks.',
+          lead: 'Beacon: a shelf came down in the bunk room.',
+          mini: 'Beacon: somebody tripped in the bunk room.',
           ap: 'Beacon: the cargo bay wall has been painted.',
         }[S.c.touch],
       }[id];

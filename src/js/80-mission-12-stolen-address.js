@@ -98,7 +98,7 @@
         ? `${cap(The(others()[0]))} joined the network last night. New arrival, same night as the attack. I would lock it up now.`
         : 'I trust nobody. Neither should you. One address on this ship did not come from the router.',
       beacon:
-        'Get on the terminal in the barracks and type arp-scan. Every device has to answer. If two answer to one address, you have found your problem.',
+        'Get on the terminal in the operations bay and type arp-scan. Every device has to answer. If two answer to one address, you have found your problem.',
       crumb: 'I defuse bombs for a living and everyone still thinks I broke the router. I bumped it ONCE.',
     }),
     about(id) {
@@ -141,7 +141,7 @@
       suspects: [...IDS, 'router'],
       need: () =>
         [
-          !S.tasks.scan && 'flag the bad address on the terminal in the barracks',
+          !S.tasks.scan && 'flag the bad address on the terminal in the operations bay',
           !S.tasks.plates && 'sort the packets at the switch in the server bay',
         ].filter(Boolean),
       problem: () => CRY[S.c.victim],

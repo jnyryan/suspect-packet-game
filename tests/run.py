@@ -194,7 +194,7 @@ def playthrough(browser):
         g.wait(700)
         assert g.state()['power'] == 'off', 'Null should cut the power after the first task'
         g.shot('blackout')
-        g.put(150, 600)
+        g.put(-150, 390)  # at the breaker, in engineering
         g.wait(350)
         g.press('#use')
         assert g.state()['power'] == 'back' and 'Null has no hands' in g.text('#feed')
@@ -235,15 +235,19 @@ def playthrough(browser):
 
 def doors(browser):
     """Hold one arrow key from all across each doorway: the player must always get through."""
-    cases = {'ops>bridge': ('ArrowRight', 'x', 1500, 1720, range(574, 734, 16)), 'bridge>ops': ('ArrowLeft', 'x', 1700, 1490, range(574, 734, 16)),
+    across, rooms, rooms2 = range(766, 896, 16), range(414, 548, 16), range(1174, 1308, 16)  # the corridor, and the doors of the rooms each side of it
+    cases = {'main deck>bridge': ('ArrowRight', 'x', 1500, 1720, range(574, 734, 16)), 'bridge>main deck': ('ArrowLeft', 'x', 1700, 1490, range(574, 734, 16)),
+             'main deck>engineering': ('ArrowLeft', 'x', 120, -60, range(564, 690, 16)), 'engineering>main deck': ('ArrowRight', 'x', -60, 120, range(564, 690, 16)),
              'cargo>airlock': ('ArrowLeft', 'x', 400, 270, range(1318, 1398, 16)), 'airlock>cargo': ('ArrowRight', 'x', 235, 380, range(1356, 1398, 16)),
              'cargo>dock': ('ArrowRight', 'x', 1150, 1290, range(1320, 1422, 16)),
-             'dock>cargo': ('ArrowLeft', 'x', 1290, 1150, range(1320, 1422, 16)), 'ops>passage up': ('ArrowUp', 'y', 590, 350, range(776, 826, 12)),
-             'passage up>flange': ('ArrowUp', 'y', 130, -90, range(776, 826, 12)), 'flange>passage up': ('ArrowDown', 'y', -60, 160, range(776, 826, 12)),
-             'ops>passage down': ('ArrowDown', 'y', 725, 960, range(776, 826, 12)), 'passage down>cargo': ('ArrowDown', 'y', 1180, 1400, range(776, 826, 12)),
-             'cargo>passage down': ('ArrowUp', 'y', 1420, 1200, range(776, 826, 12)), 'ops>rec deck': ('ArrowUp', 'y', 575, 375, range(355, 468, 18)),
-             'ops>server bay': ('ArrowUp', 'y', 575, 375, range(1135, 1248, 18)), 'ops>barracks': ('ArrowDown', 'y', 725, 945, range(355, 468, 18)),
-             'ops>mess': ('ArrowDown', 'y', 725, 945, range(1135, 1248, 18))}
+             'dock>cargo': ('ArrowLeft', 'x', 1290, 1150, range(1320, 1422, 16)), 'main deck>corridor up': ('ArrowUp', 'y', 590, 350, across),
+             'corridor>server bay': ('ArrowUp', 'y', 130, -60, across), 'server bay>corridor': ('ArrowDown', 'y', -60, 160, across),
+             'main deck>corridor down': ('ArrowDown', 'y', 725, 960, across), 'corridor>cargo': ('ArrowDown', 'y', 1180, 1400, across),
+             'cargo>corridor': ('ArrowUp', 'y', 1420, 1200, across), 'main deck>rec deck': ('ArrowUp', 'y', 575, 375, rooms),
+             'rec deck>main deck': ('ArrowDown', 'y', 375, 575, rooms), 'main deck>operations bay': ('ArrowUp', 'y', 575, 375, rooms2),
+             'operations bay>main deck': ('ArrowDown', 'y', 375, 575, rooms2), 'main deck>bunk room': ('ArrowDown', 'y', 725, 945, rooms),
+             'bunk room>main deck': ('ArrowUp', 'y', 945, 725, rooms), 'main deck>mess': ('ArrowDown', 'y', 725, 945, rooms2),
+             'mess>main deck': ('ArrowUp', 'y', 945, 725, rooms2)}
     g = Game(browser, 'doors')
     for name, (key, axis, start, goal, offsets) in share(cases.items()):
         for o in offsets:
@@ -305,7 +309,7 @@ def network(browser):
         else:
             g.wait(4500)
         assert g.mode() == 'play', 'the mission must carry on after the airlock'
-    for t in ['core', 'server', 'chair', 'ap', 'bots', 'helm', 'dock']:
+    for t in ['core', 'server', 'chair', 'ap', 'bots', 'helm', 'dock', 'engine']:
         g.use(t)
         assert g.mode() == 'panel', t
         g.close()
@@ -694,7 +698,7 @@ def missions(browser):
                 g.pg.fill('#in', c)
                 g.pg.press('#in', 'Enter')
             out = g.text('#out')
-            assert '14 devices answered' in out and 'Pip' in out and 'no answer' in out and 'DUP' not in out and 'undefined' not in out, out
+            assert '15 devices answered' in out and 'Pip' in out and 'no answer' in out and 'DUP' not in out and 'undefined' not in out, out
             g.close()
             g.use('modem')
             g.press('#plug')
@@ -788,62 +792,6 @@ def words(g, level, *musts):
     for must in musts:
         assert must in text, f'the word check missed {must}, so it cannot be trusted'
     assert 'undefined' not in text
-
-
-# the way somewhere: points to tap on the floor, or which arrow key to hold until when
-WAYS = {
-    'airlock to desk': ('laptop', [(1000, 1390), (800, 1390), (800, 1200), (800, 1000), (800, 800), (800, 720), (430, 720), (430, 800), (410, 1000)],
-                        [('ArrowLeft', 'x', 800), ('ArrowUp', 'y', 725), ('ArrowLeft', 'x', 410), ('ArrowDown', 'y', 1030), ('ArrowLeft', 'x', 205)]),
-    'ops deck to Beacon': ('beacon', [(800, 720), (800, 900), (800, 1100), (800, 1300), (960, 1390)],
-                           [('ArrowRight', 'x', 795), ('ArrowDown', 'y', 1385), ('ArrowRight', 'x', 1050)]),
-    'Beacon to desk': ('laptop', [(1000, 1390), (800, 1390), (800, 1200), (800, 1000), (800, 800), (800, 720), (430, 720), (430, 800), (410, 1000)],
-                       [('ArrowLeft', 'x', 800), ('ArrowUp', 'y', 725), ('ArrowLeft', 'x', 410), ('ArrowDown', 'y', 1030), ('ArrowLeft', 'x', 205)]),
-    'desk to modem': ('modem', [(410, 1000), (410, 720), (800, 720), (1190, 700), (1190, 300), (1400, 290)],
-                      [('ArrowRight', 'x', 410), ('ArrowUp', 'y', 715), ('ArrowRight', 'x', 1190), ('ArrowUp', 'y', 290), ('ArrowRight', 'x', 1425), ('ArrowUp', 'y', 250)]),
-    'ops deck to fridge': ('fridge', [(1000, 715), (1190, 800), (1190, 1030), (960, 1040)], [('ArrowRight', 'x', 1190), ('ArrowDown', 'y', 1020), ('ArrowLeft', 'x', 970)]),
-    'fridge to its cable': ('cable', [(1085, 1060)], [('ArrowRight', 'x', 1075)]),
-    'cable to its socket': ('plates', [(1190, 1030), (1190, 800), (1190, 440), (1190, 260), (940, 260)], [('ArrowRight', 'x', 1190), ('ArrowUp', 'y', 250), ('ArrowLeft', 'x', 945)]),
-    'socket to bench': ('bench', [(1085, 372)], [('ArrowDown', 'y', 365), ('ArrowRight', 'x', 1075)]),
-    'bench to ops table': ('table', [(1190, 370), (1190, 600), (1110, 725)], [('ArrowRight', 'x', 1190), ('ArrowDown', 'y', 705), ('ArrowLeft', 'x', 1065)]),
-}
-
-
-def walk(g, touch, way='airlock to desk', prompt='Put it down'):
-    """Go somewhere the way a child would, with taps on the floor or the arrow keys, and use what is there."""
-    thing, taps, keys = WAYS[way]
-    if touch:
-        hits = lambda x, y: g.pg.evaluate(f"document.elementFromPoint({x}, {y})?.id === 'view'")
-        for x, y in taps:
-            for _ in range(12):
-                sx, sy = g.pg.evaluate(f'suspectPacket.toScreen(suspectPacket.things.{thing}.x, suspectPacket.things.{thing}.y - 30)')
-                if hits(sx, sy):  # it is in view: one tap walks there and uses it
-                    g.pg.touchscreen.tap(sx, sy)
-                    return
-                s = g.state()
-                if abs(s['x'] - x) + abs(s['y'] - y) < 50:
-                    break
-                # the point itself, or as far towards it as is on screen and not under a panel
-                for k in [1, .8, .6, .45, .3, .2]:
-                    sx, sy = g.pg.evaluate(f"suspectPacket.toScreen({s['x'] + (x - s['x']) * k}, {s['y'] + (y - s['y']) * k})")
-                    if hits(sx, sy):
-                        break
-                g.pg.touchscreen.tap(sx, sy)
-                g.wait(450)
-                if g.mode() == 'panel':  # Crumb wanders about and can get in the way of a tap
-                    g.wait(450)
-                    g.close()
-            else:
-                raise AssertionError(f"tapping never reached {x}, {y}, stuck at {s['x']:.0f}, {s['y']:.0f}")
-        raise AssertionError(f'never saw it, on the way from {way}')
-    else:
-        for key, axis, to in keys:
-            down = key in ('ArrowDown', 'ArrowRight')
-            g.pg.keyboard.down(key)
-            g.pg.wait_for_function(f"suspectPacket.state.{axis} {'>' if down else '<'} {to}", timeout=12000)
-            g.pg.keyboard.up(key)
-        g.wait(120)
-        assert g.text('#use') == prompt, g.text('#use')
-        g.pg.keyboard.press('e')
 
 
 SIZES = {'laptop': (1280, 720), 'tablet': (1024, 768), 'upright': (820, 1180), 'pane': (665, 800), 'phone': (390, 780)}
@@ -1714,7 +1662,7 @@ def cockpit(browser):
         assert len(orders) > 1 and all(sorted(o) == ['cable', 'modem', 'router'] for o in orders), orders
         g.pick('stolen')
         g.start()
-        assert g.pg.evaluate("suspectPacket.things.spool.x === 1045 && !('crouter' in suspectPacket.things)"), 'the ship is as it was'
+        assert g.pg.evaluate("suspectPacket.things.spool.x === 520 && !('crouter' in suspectPacket.things)"), 'the ship is as it was'
         g.done()
 
 
@@ -3767,7 +3715,7 @@ def sorting(browser):
         hit('#ok')
         g.wait(300)
         assert g.state()['mission'] == 'noisy'
-        assert g.pg.evaluate('suspectPacket.things.laptop.x') == 200, 'the laptop is back in the barracks'
+        assert g.pg.evaluate('suspectPacket.things.laptop.x') == 650, 'the laptop is back in the bunk room'
         assert 'mini' not in g.pg.evaluate('Object.keys(suspectPacket.things)')
         g.done()
 
@@ -3815,7 +3763,7 @@ def noisy(browser):
         s = g.state()
         name = {'micro': 'microwave', 'monitor': 'baby monitor'}[s['c']['noisy']]
         assert s['carry'] == 'tablet' and s['apAt'] == 'mess' and 'Noise:' in g.text('#meter')
-        assert g.pg.evaluate('suspectPacket.things.ap.x') == 1200, 'moved into the mess for film night'
+        assert g.pg.evaluate('suspectPacket.things.ap.x') == 1360, 'moved into the mess for film night'
         g.shot('01-mess')
 
         act('ap')
@@ -3831,12 +3779,12 @@ def noisy(browser):
         act('bots')
         assert 'Frozen' in g.text() and '90%' in g.text()
         shut()
-        g.put(960, -60)  # Vega's server bay, three walls away
+        g.put(960, -60)  # the server bay, three walls away
         g.wait(400)
         tablet()
         assert 'too weak' in g.text() and 'on' not in g.state()['clues']
         shut()
-        g.put(900, 1100)
+        g.put(1090, 1100)
         g.wait(400)
         tablet()
         hit('#send')
@@ -3852,7 +3800,7 @@ def noisy(browser):
         hit('#go')  # off
         g.wait(300)
         assert g.state()['mw'] == 0
-        g.put(900, 1100)
+        g.put(1090, 1100)
         g.wait(400)
         tablet()
         hit('#send')
@@ -3896,7 +3844,7 @@ def noisy(browser):
         g.wait(200)
         g.shot('07-win')
         won, s = g.text(), g.state()
-        assert s['apAt'] == 'cargo' and g.pg.evaluate('suspectPacket.things.ap.x') == 1040
+        assert s['apAt'] == 'cargo' and g.pg.evaluate('suspectPacket.things.ap.x') == 1110
         assert 'Signal clear' in won and 'Missed: clean call' in won and 'access point' in won and 'Own up' in won
         assert 'GHz' in g.more() and 'GHz' not in won and ('mmm. popcorn.' if name == 'microwave' else 'aww. it snores.') in won and 'unknown' not in won
         assert not g.pg.evaluate('suspectPacket.alert'), 'Null only watches'
@@ -3905,7 +3853,7 @@ def noisy(browser):
         assert g.saved()['slots'][0]['done']['noisy']['plays'] == (2 if thing else 1)
         hit('#ok')
         g.wait(300)
-        assert g.state()['mission'] == 'firewall' and g.pg.evaluate('suspectPacket.things.ap.x') == 1040
+        assert g.state()['mission'] == 'firewall' and g.pg.evaluate('suspectPacket.things.ap.x') == 1110
         g.done()
 
 
@@ -4430,7 +4378,7 @@ def tickets(browser):
             words(g, 11, 'Ticket time')
             unknown(11, 'flag .10')
             out = order('arp-scan', taps)
-            assert '15 devices answered' in out and here[c['stay']]['mac'] in out and 'DUP' not in out
+            assert '16 devices answered' in out and here[c['stay']]['mac'] in out and 'DUP' not in out
             assert not any(m['mac'] in out for m in left.values()) and f'192.168.1.{c["addr"][nap]} ' not in out
             assert 'no answer' in order(f'ping .{c["addr"][nap]}', taps) and 'asleep' in order(f'ping .{c["addr"][nap]}', taps)
             assert 'reply' in order(f'ping .{here[c["stay"]]["n"]}', taps)

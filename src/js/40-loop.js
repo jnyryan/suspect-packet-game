@@ -42,13 +42,13 @@ function step(dt) {
     if (S) {
       const busy = S.c.victim ? [S.c.victim, S.c.victim] : [],
         d = pick(
-          [...IDS, ...IDS, ...busy, 'scanner', 'server', 'helm', 'core', 'ap', 'ap'].filter(
+          [...IDS, ...IDS, ...busy, 'scanner', 'server', 'helm', 'engine', 'core', 'ap', 'ap'].filter(
             (d) => awake(d) && !silent(d),
           ),
         ),
         own = S.c.addr[d] === undefined,
         bot = rnd(6), // who on the Wi-Fi it is for: a killbot, or Pip
-        n = own ? { scanner: TERM, server: 3, helm: 4, core: 6, ap: 101 + bot }[d] : S.c.addr[d],
+        n = own ? { scanner: TERM, server: 3, helm: 4, engine: 8, core: 6, ap: 101 + bot }[d] : S.c.addr[d],
         to = S.fixed || own ? d : pick(answers(n)),
         way = route3(to);
       if (hub > t)
@@ -113,8 +113,8 @@ function step(dt) {
   const k = STUFF.crumb;
   if (!still && !out() && goal !== 'crumb' && near !== 'crumb' && !(S && mission().places?.crumb)) {
     k.x += crumbDir * 46 * dt;
-    if (k.x > 560) crumbDir = -1;
-    if (k.x < 150) crumbDir = 1;
+    if (k.x > 860) crumbDir = -1;
+    if (k.x < 240) crumbDir = 1;
   }
   if (mode === 'play' && S) {
     if (said && t - said.at > SAY_FOR) said = null;
@@ -307,6 +307,7 @@ const TALL = {
   beacon: 152,
   crumb: 90,
   breaker: 88,
+  engine: 190,
   modem: 96,
   server: 160,
   core: 132,
@@ -329,7 +330,7 @@ const TALL = {
   kbots: 140,
   seal: 78,
   mini: 100,
-  micro: 110,
+  micro: 132,
 };
 /* These are drawn a little small, so that there is room round them to see the cables and walk. Their place on the floor is the same */
 const SMALL = 0.84,
@@ -384,7 +385,7 @@ function lights(ox, oy) {
     lg.arc(S.x, S.y - 40, R_, ang - 0.42, ang + 0.42);
     lg.fill();
   }
-  if (onShip()) for (const y of DRIVES) glow(-150, y, 240, 0.9);
+  if (onShip()) for (const y of DRIVES) glow(DRIVE_X - 150, y, 240, 0.9);
   if (!out()) {
     if (S?.unlit) {
       // what has power has a little light of its own, and the squad have torches
@@ -435,7 +436,7 @@ function draw() {
   if (onShip()) ions(g);
   signs(g);
   showCables(g);
-  if (onShip()) innerDoors(g, frameDt);
+  if (onShip()) slideDoors(g, frameDt);
   if (onShip()) shuttle(g);
   here.behind?.(g);
   if (S && S.wan !== false && !mission().cut?.() && !out()) {
