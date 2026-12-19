@@ -3,7 +3,13 @@
 const parcel = (n) => (taught('packet') ? 'packet' : 'message') + (n === 1 ? '' : 's');
 function swInfo(body, done) {
   show(
-    `${head('Switch')}${body}<p class="tip">Every cable on the ship plugs in here. The switch checks who each ${parcel(1)} is for, then sends it down one cable only. The router decides what goes in and out of the ship, and the switch divides it up inside.${pro() ? (taught('mac') ? ' A real switch goes by the MAC address, the name a device is given in the factory, and not the IP address.' : taught('address') ? ' (A real switch goes by another number each device has, not the IP address. That comes in a later mission.)' : ' (A real switch goes by a name each device is given in the factory. That comes in a later mission.)') : ''}</p><div class="row">${btn('hub', 'What if it was a hub?')}</div>${OK()}`,
+    `${head('Switch')}${body}<p class="tip">Every cable on the ship plugs in here. The switch checks who each ${parcel(1)} is for, then sends it down one cable only. The router decides what goes in and out of the ship, and the switch divides it up inside.</p>${more(
+      taught('mac')
+        ? 'A real switch goes by the MAC address, the name a device is given in the factory, and not the IP address.'
+        : taught('address')
+          ? 'A real switch goes by another number each device has, not the IP address. That comes in a later mission.'
+          : 'A real switch goes by a name each device is given in the factory. That comes in a later mission.',
+    )}<div class="row">${btn('hub', 'What if it was a hub?')}</div>${OK()}`,
   );
   gearPic('plates', 0.8, 34);
   $('#ok').onclick = shut;
@@ -36,7 +42,7 @@ function board() {
   const body = () => {
     const done = i >= q.length;
     show(
-      `<h2 style="padding-right:54px">Switch</h2><div class="pkt"><span>${done ? 'All packets cleared' : `Packet ${i + 1} of ${q.length}, going to`}</span><span class="num">${done ? `Best streak ${best}` : ip(q[i])}</span></div><div class="cards four">${IDS.map((d) => `<button data-d="${d}" class="${hit.includes(d) ? cls : ''}"><canvas></canvas>${cap(DEV[d].name)}<span class="num">${hit.includes(d) && cls === 'clash' ? 'Mine!' : pro() ? '?' : '.' + c.addr[d]}</span></button>`).join('')}</div><p class="tip ${cls === 'clash' ? 'bad' : cls === 'hit' ? 'ok' : ''}" id="log" aria-live="polite">${msg}${run > 1 && !done ? ` Streak ${run}.` : ''}</p><div class="row">${done ? btn('ok', 'Done<kbd>E</kbd>', 1) : pro() ? btn('nb', 'Check intel') : ''}${READ()}</div>`,
+      `<h2 style="padding-right:54px">Switch</h2><div class="pkt"><span>${done ? 'All packets cleared' : `Packet ${i + 1} of ${q.length}, going to`}</span><span class="num">${done ? `Best streak ${best}` : ip(q[i])}</span></div><div class="cards four">${IDS.map((d) => `<button data-d="${d}" class="${hit.includes(d) ? cls : ''}"><canvas></canvas>${cap(DEV[d].name)}<span class="num">${hit.includes(d) && cls === 'clash' ? 'Mine!' : S.again ? '?' : '.' + c.addr[d]}</span></button>`).join('')}</div><p class="tip ${cls === 'clash' ? 'bad' : cls === 'hit' ? 'ok' : ''}" id="log" aria-live="polite">${msg}${run > 1 && !done ? ` Streak ${run}.` : ''}</p><div class="row">${done ? btn('ok', 'Done<kbd>E</kbd>', 1) : S.again ? btn('nb', 'Check intel') : ''}${READ()}</div>`,
       { wide: 1 },
     );
     panel.querySelectorAll('[data-d]').forEach((b) => {

@@ -364,7 +364,7 @@ function socketPanel(o) {
     }
     if (boxLinks().at[k]) {
       tone(95, 0.16, 0, 'sine', 0.3, 60); // a soft thud
-      words = both('That one is in use. Find an empty one.', 'That socket is in use. Pick an empty one.');
+      words = 'That one is in use. Find an empty one.';
       return paint();
     }
     S.ports[o.cable] = k;
@@ -402,7 +402,7 @@ function socketPanel(o) {
     };
   plug.onclick = () => {
     if (performance.now() - dropped < 150 || done) return;
-    words = o.ask + both(' Then tap the socket.', ' Tap a socket, or drag the plug to it.');
+    words = o.ask + ' Then tap the socket.';
     sfx.key();
     paint();
   };

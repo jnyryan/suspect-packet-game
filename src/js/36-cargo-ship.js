@@ -460,18 +460,12 @@ function cargoUse(id) {
         .map((k) => `<dt>${RLAN[k]}</dt><dd>${lamp(on[k])}${cap(STUFF[CTHING[k]].name)}</dd>`)
         .join(
           '',
-        )}<dt>WAN</dt><dd>${lamp(on.wan)}Modem</dd>${fact('Wi-Fi', 'Cargo Ship', 'wifi')}</dl><p class="tip">${both(
-        'The <b>router</b> joins everything on board, and passes messages in and out.',
-        'The <b>router</b>: three LAN sockets for the ship’s own devices, and one WAN socket for the way out.',
-      )}${taught('wifi') ? ' ' + both('It does the Wi-Fi as well.', 'Its two aerials make the Wi-Fi too.') : ''}</p>${OK()}`,
+        )}<dt>WAN</dt><dd>${lamp(on.wan)}Modem</dd>${fact('Wi-Fi', 'Cargo Ship', 'wifi')}</dl><p class="tip">The <b>router</b> joins everything on board, and passes messages in and out.${taught('wifi') ? ' It does the Wi-Fi as well.' : ''}</p>${more(`It has three LAN sockets for the ship’s own devices, and one WAN socket for the way out.${taught('wifi') ? ' Its two aerials make the Wi-Fi.' : ''}`)}${OK()}`,
     );
     gearPic('crouter', 1.02, 44);
   } else if (id === 'cmodem') {
     show(
-      `${head('Modem')}<dl class="facts"><dt>Power</dt><dd>${on.modem ? 'On' : 'Off'}</dd><dt>Line to Earth</dt><dd>${on.line ? 'On' : 'Off'}</dd></dl><p class="tip">${both(
-        'The <b>modem</b> joins the ship to Earth. The line comes in from the dish on the roof.',
-        'The <b>modem</b> translates between the line from the dish and the cable to the router.',
-      )}</p>${OK()}`,
+      `${head('Modem')}<dl class="facts"><dt>Power</dt><dd>${on.modem ? 'On' : 'Off'}</dd><dt>Line to Earth</dt><dd>${on.line ? 'On' : 'Off'}</dd></dl><p class="tip">The <b>modem</b> joins the ship to Earth. The line comes in from the dish on the roof.</p>${more('It is a translator, between the line from the dish and the cable to the router.')}${OK()}`,
     );
     gearPic('cmodem', 0.95, 46);
   } else if (id === 'cargo' || id === 'chelm') {

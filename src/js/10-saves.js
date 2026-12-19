@@ -16,16 +16,16 @@ const RANKS = [
   [2000, 'Squad lead'],
   [3000, 'Ghost'],
 ];
-/* The save: up to four players, each with a name, a look, a mode, XP, and a best time and play count for each mission (`done`).
+/* The save: up to four players, each with a name, a look, XP, and a best time and play count for each mission (`done`).
    Older saves always had exactly two players, made up front, and are still read. docs/levels.md, “Keeping old saves” */
 const KEY = 'suspect-packet-null-v1', // never changes
   SPARE_KEY = 'suspect-packet-null-v1-spare', // a copy, in case an older copy of the page, still open in another tab, writes over KEY
   MOST = 4, // saves
   STOLEN = 'stolen', // older saves and games in progress name no mission: this was the only one
-  blank = (name, color, gear, mode) => ({ name, color, gear, mode, xp: 0, done: {} });
+  blank = (name, color, gear) => ({ name, color, gear, xp: 0, done: {} });
 let save = { v: 2, slot: 0, sound: true, timer: false, read: false, slots: [] };
-/* nobody has a save yet: Explore walks round as Patch, in Recruit mode, and nothing is kept */
-const guest = blank('Patch', 0, 0, 'recruit');
+/* nobody has a save yet: Explore walks round as Patch, and nothing is kept */
+const guest = blank('Patch', 0, 0);
 /* one player from storage, in today's shape. A player from before missions had ids had one best time, for Stolen Address */
 function tidy(s) {
   if (!s || typeof s !== 'object') return null;
@@ -37,7 +37,7 @@ function tidy(s) {
   s.name = String(s.name ?? 'Patch');
   s.color = COLORS[s.color] ? s.color : 0;
   s.gear = GEARS[s.gear] ? s.gear : 0;
-  s.mode = s.mode === 'operator' ? 'operator' : 'recruit';
+  delete s.mode; // the game had two modes once, and players saved one
   s.xp = +s.xp || 0;
   return s;
 }
@@ -93,10 +93,10 @@ const keep = () => {
   } catch (e) {}
 };
 /* A new save, as the New game page makes it: never in place of another. Its look is one nobody else has yet */
-function addSave(name, mode) {
+function addSave(name) {
   const untaken = (n, k) =>
     [...Array(n).keys()].find((i) => !save.slots.some((s) => s[k] === i)) ?? save.slots.length % n;
-  save.slots.push(blank(name, untaken(COLORS.length, 'color'), untaken(GEARS.length, 'gear'), mode));
+  save.slots.push(blank(name, untaken(COLORS.length, 'color'), untaken(GEARS.length, 'gear')));
   save.slot = save.slots.length - 1;
   keep();
 }
@@ -113,8 +113,6 @@ const newName = () => {
   return n > 1 ? 'Patch ' + n : 'Patch';
 };
 const me = () => save.slots[save.slot] || guest,
-  pro = () => me().mode === 'operator',
-  both = (easy, full) => (pro() ? full : easy), // Recruit words, Operator words
   record = (slot, id) => slot.done[id] || { best: 0, plays: 0 }; // one player's best time and play count on one mission
 const rank = (xp) => {
   let i = 0;

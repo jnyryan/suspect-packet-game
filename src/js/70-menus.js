@@ -168,32 +168,17 @@ function dropPage(i) {
   };
   keysFor('#keep');
 }
-/* ---- New game: a name, Recruit or Operator, and Start. It always makes another save ---- */
+/* ---- New game: a name, and Start. It always makes another save ---- */
 function newPage() {
   if (save.slots.length >= MOST) return whoPage(true);
-  let m = 'recruit';
   page(
-    `<div id="newgame" class="sheet"><h2>New game</h2><label for="nm">Name</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(newName())}"><div class="modes" role="group" aria-label="Mode">${[
-      ['recruit', 'Recruit', 'Short words and more help.'],
-      ['operator', 'Operator', 'More detail and less help.'],
-    ]
-      .map(([k, a, b]) => `<button data-m="${k}" aria-pressed="${k === m}"><b>${a}</b><span>${b}</span></button>`)
-      .join('')}</div><div class="row">${btn('leave', 'Back')}${btn('begin', 'Start', 1)}</div></div>`,
-  );
-  const modes = panel.querySelectorAll('[data-m]');
-  modes.forEach(
-    (b) =>
-      (b.onclick = () => {
-        m = b.dataset.m;
-        modes.forEach((x) => x.setAttribute('aria-pressed', x === b));
-        sfx.tap();
-      }),
+    `<div id="newgame" class="sheet"><h2>New game</h2><label for="nm">Name</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(newName())}"><div class="row">${btn('leave', 'Back')}${btn('begin', 'Start', 1)}</div></div>`,
   );
   let made = false;
   $('#begin').onclick = () => {
     if (made) return;
     made = true;
-    addSave($('#nm').value.trim() || newName(), m);
+    addSave($('#nm').value.trim() || newName());
     fleet.pick = null;
     shipPage();
   };
@@ -238,7 +223,7 @@ function shipPage() {
     known = [...new Set(rows.filter((r) => cleared(p, r)).flatMap((r) => r.words))];
   fleet.pick = sel.id;
   page(
-    `<div id="fleet"><header class="fbar"><button id="leave">Back</button><button id="who" aria-label="${esc(p.name)}: change name or look"><canvas aria-hidden="true"></canvas><b>${esc(p.name)}</b></button><span class="cnt">${doneOf(p, rows)} of ${LEVELS} done</span><span class="gap"></span><button id="words">My words</button><button id="mode" aria-label="${pro() ? 'Operator' : 'Recruit'}. Press to change">${pro() ? 'Operator' : 'Recruit'} <span aria-hidden="true">⇄</span></button></header>` +
+    `<div id="fleet"><header class="fbar"><button id="leave">Back</button><button id="who" aria-label="${esc(p.name)}: change name or look"><canvas aria-hidden="true"></canvas><b>${esc(p.name)}</b></button><span class="cnt">${doneOf(p, rows)} of ${LEVELS} done</span><span class="gap"></span><button id="words">My words</button></header>` +
       `<div class="sky"><canvas class="scene" aria-hidden="true"></canvas><div class="ships">${GROUPS.map(
         ([name], i) => {
           const list = rows.filter((r) => r.g === i && r.n);
@@ -324,12 +309,6 @@ function shipPage() {
   });
   $('#leave').onclick = startPage;
   $('#who').onclick = lookPage;
-  $('#mode').onclick = () => {
-    p.mode = pro() ? 'recruit' : 'operator';
-    keep();
-    sfx.tap();
-    again('#mode');
-  };
   $('#words').onclick = () => {
     fleet.words = true;
     sfx.tap();
@@ -433,7 +412,7 @@ function enter() {
 function menu() {
   const tg = (id, s, on) => `<button id="${id}" aria-pressed="${on}">${s}: ${on ? 'on' : 'off'}</button>`;
   show(
-    `<h2>Menu</h2><div class="row">${btn('ok', 'Keep playing', 1)}${btn('re', mission().debrief ? 'New case' : 'Start again')}${btn('home', 'Back to base')}</div><div class="row">${tg('sound', 'Sound', save.sound)}${tg('timer', 'Show timer', save.timer)}${tg('read', 'Read aloud button', save.read)}</div><div class="row"><button data-m="recruit" aria-pressed="${!pro()}">Recruit</button><button data-m="operator" aria-pressed="${pro()}">Operator</button></div>`,
+    `<h2>Menu</h2><div class="row">${btn('ok', 'Keep playing', 1)}${btn('re', mission().debrief ? 'New case' : 'Start again')}${btn('home', 'Back to base')}</div><div class="row">${tg('sound', 'Sound', save.sound)}${tg('timer', 'Show timer', save.timer)}${tg('read', 'Read aloud button', save.read)}</div>`,
   );
   $('#ok').onclick = shut;
   for (const k of ['sound', 'timer', 'read'])
@@ -443,14 +422,6 @@ function menu() {
       list();
       menu();
     };
-  panel.querySelectorAll('[data-m]').forEach(
-    (b) =>
-      (b.onclick = () => {
-        me().mode = b.dataset.m;
-        keep();
-        menu();
-      }),
-  );
   $('#re').onclick = () => begin(S.mission);
   $('#home').onclick = home;
 }

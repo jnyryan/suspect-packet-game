@@ -19,10 +19,7 @@
 
   /* ---- Beacon hands it over ---- */
   function givePanel() {
-    const line = both(
-      'One tablet. Look all round it. No square socket anywhere! It talks by radio.',
-      'One tablet, no Ethernet socket. It talks by radio, and the two aerials on the router listen.',
-    );
+    const line = 'One tablet. Look all round it. No square socket anywhere! It talks by radio.';
     if (!S.chat.some((m) => m.text === line)) msg('beacon', line);
     show(
       `${head('Beacon')}<p class="tip">“${line}”</p><canvas class="scene" role="img" aria-label="The tablet from the front, the side and the back"></canvas><div class="row">${btn('take', 'Take it', 1)}${READ()}</div>`,
@@ -81,23 +78,14 @@
     const heard = Object.entries(NETS)
         .map(([k, n]) => [k, n, bars(signal(S.x, S.y, n.from))])
         .filter(([, , n]) => n),
-      say1 = both(
-        'It says Cargo Ship on the front of the router. So which name looks like ours?',
-        'Our network is named after the ship. The name is on the front of the router, too.',
-      ),
+      say1 = 'It says Cargo Ship on the front of the router. So which name looks like ours?',
       no = {
-        other: both(
-          'No lock, and nobody knows whose it is. Pick ours.',
-          'No lock and no owner. Never join a network just because it is free.',
-        ),
+        other: 'No lock, and nobody knows whose it is. Pick ours.',
         karaoke: 'That is killbot 3’s karaoke machine. Trust me. No.',
       };
     sprung(); // it opens by itself the first time
     show(
-      `<h2 style="padding-right:54px">Choose a network</h2><p>${both(
-        '<b>Wi-Fi</b> carries messages by radio. Which one is ours?',
-        `<b>Wi-Fi</b> carries messages by radio instead of a cable. The tablet can hear ${['no networks', 'one network', 'two networks', 'three networks'][heard.length]}. Which one is ours?`,
-      )}</p><div class="slate"><div class="picks nets">${heard.map(([k, n, b]) => `<button data-net="${k}"><span>${n.name}</span><span class="has">${padlock(n.lock)}</span>${barsPic(b)}</button>`).join('')}</div></div>${speech(say1, ...Object.values(no))}${READ() ? `<div class="row">${READ()}</div>` : ''}`,
+      `<h2 style="padding-right:54px">Choose a network</h2><p><b>Wi-Fi</b> carries messages by radio. Which one is ours?</p><div class="slate"><div class="picks nets">${heard.map(([k, n, b]) => `<button data-net="${k}"><span>${n.name}</span><span class="has">${padlock(n.lock)}</span>${barsPic(b)}</button>`).join('')}</div></div>${speech(say1, ...Object.values(no))}${more('Never join a network just because it has no lock. You cannot tell who is listening.')}${READ() ? `<div class="row">${READ()}</div>` : ''}`,
     );
     faces();
     panel.querySelectorAll('[data-net]').forEach((b) => {
@@ -121,24 +109,18 @@
   const SECRET = ['otter', 'rocket', 'jam'],
     OTHERS = ['moon', 'sock', 'piano'];
   function passPanel() {
-    const easy = !pro(),
-      line = both(
-        'The password is three words: otter, rocket, jam.',
-        `The password is ${SECRET.join('-')}. Do not tell anybody.`,
-      ),
-      wrong = both('Not quite. Otter, then rocket, then jam.', 'The ship said no. Check the spelling.'),
-      start = both('Tap the three words in order.', 'Capitals do not matter here. On most Wi-Fi they do.');
+    const line = 'The password is three words: otter, rocket, jam.',
+      wrong = 'Not quite. Otter, then rocket, then jam.',
+      start = 'Tap the three words in order, or type them.';
     sprung();
     show(
-      `<h2 style="padding-right:54px">Join ${NETS.ship.name}</h2>${beacon(quote(line, 'class="tip"'))}${
-        easy
-          ? `<div class="slots" aria-live="polite">${SECRET.map((_, i) => `<b data-slot="${i}"></b>`).join('')}</div><div class="cards three words6">${mix(
-              [...SECRET, ...OTHERS],
-            )
-              .map((w) => `<button data-word="${w}" aria-pressed="false">${w}</button>`)
-              .join('')}</div>`
-          : `<form id="pass"><label for="word">Password</label><div class="row"><input id="word" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40">${btn('join', 'Join', 1)}</div></form>`
-      }<div class="tip words"><div id="no" aria-live="polite"><p>${start}</p></div>${[start, wrong].map((s) => `<div class="most" aria-hidden="true"><p>${s}</p></div>`).join('')}</div>${READ() ? `<div class="row">${READ()}</div>` : ''}`,
+      `<h2 style="padding-right:54px">Join ${NETS.ship.name}</h2>${beacon(quote(line, 'class="tip"'))}<div class="slots" aria-live="polite">${SECRET.map((_, i) => `<b data-slot="${i}"></b>`).join('')}</div><div class="cards three words6">${mix(
+        [...SECRET, ...OTHERS],
+      )
+        .map((w) => `<button data-word="${w}" aria-pressed="false">${w}</button>`)
+        .join(
+          '',
+        )}</div><form id="pass"><label for="word">Or type it</label><div class="row"><input id="word" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40">${btn('join', 'Join')}</div></form><div class="tip words"><div id="no" aria-live="polite"><p>${start}</p></div>${[start, wrong].map((s) => `<div class="most" aria-hidden="true"><p>${s}</p></div>`).join('')}</div>${READ() ? `<div class="row">${READ()}</div>` : ''}`,
       { top: 1 }, // a keyboard on the screen covers the bottom half
     );
     faces();
@@ -147,21 +129,17 @@
       bring('#no');
       tone(95, 0.16, 0, 'sine', 0.3, 60);
     };
-    if (!easy) {
-      const box = $('#word');
-      $('#pass').onsubmit = (e) => {
-        e.preventDefault();
-        if (box.value.toLowerCase().replace(/[^a-z]/g, '') === SECRET.join('')) {
-          box.blur(); // puts the keyboard away
-          return joined();
-        }
-        no();
-        box.focus({ preventScroll: true });
-      };
-      keysFor();
-      if (matchMedia('(hover:hover)').matches) box.focus({ preventScroll: true });
-      return;
-    }
+    const box = $('#word');
+    $('#pass').onsubmit = (e) => {
+      e.preventDefault();
+      if (!box.value.trim()) return box.focus({ preventScroll: true }); // Join, with nothing typed yet
+      if (box.value.toLowerCase().replace(/[^a-z]/g, '') === SECRET.join('')) {
+        box.blur(); // puts the keyboard away
+        return joined();
+      }
+      no();
+      box.focus({ preventScroll: true });
+    };
     let said = [];
     const all = [...panel.querySelectorAll('[data-word]')],
       paint = () => {
@@ -194,13 +172,10 @@
     [523, 659, 880].forEach((f, i) => tone(f, 0.3, i * 0.09, 'triangle', 0.12));
     sprung();
     show(
-      `${head(both('Connected!', 'Connected'))}<p class="tip">${both(
-        'The router has a radio inside it. It hears your tablet, and passes your messages on.',
-        'This router has a radio as well as sockets, like most home ones. The password also scrambles what you send, so anyone without it hears nonsense.',
-      )}</p><p class="tip">${both(
-        'You are on the <b>LAN</b> now, and you have no cable at all.',
-        'No cable, and still on the <b>LAN</b>. A LAN is everything joined together on board, by cable or by radio.',
-      )}</p><p>${how()} to look at your tablet again.</p>${OK('Let’s go')}`,
+      `${head('Connected!')}<p class="tip">The router has a radio inside it. It hears your tablet, and passes your messages on.</p><p class="tip">You are on the <b>LAN</b> now, and you have no cable at all.</p><p>${how()} to look at your tablet again.</p>${more(
+        'Like most home ones, this router has a radio as well as sockets. The password also scrambles what you send, so anyone without it hears nonsense. On most Wi-Fi the capital letters in it matter. Here they do not.',
+        'A LAN is everything joined together on board, by cable or by radio.',
+      )}${OK('Let’s go')}`,
     );
     gearPic('crouter', 1.02, 44);
     keysFor('#ok');
@@ -218,12 +193,15 @@
         .filter(([k]) => S.heard[k] !== undefined)
         .map(([k, name]) => {
           const s = S.heard[k];
-          return `<div><b>${name}</b>${barsPic(bars(s))}<span>${strong(s)}${pro() ? ` ${s}%` : ''}</span></div>`;
+          return `<div><b>${name}</b>${barsPic(bars(s))}<span>${strong(s)}</span></div>`;
         })
-        .join('')}</div><p class="tip">${both(
-        'The <b>signal</b> fades as you walk away. Walls make it worse.',
-        'The <b>signal</b> spreads out as it travels, and every wall soaks some of it up. A cable is the same at any distance on this ship.',
-      )}</p><div class="row">${btn('next', 'Next', 1)}${READ()}</div>`,
+        .join('')}</div><p class="tip">The <b>signal</b> fades as you walk away. Walls make it worse.</p>${more(
+        `As a number: ${Object.entries(SPOTS)
+          .filter(([k]) => S.heard[k] !== undefined)
+          .map(([k, name]) => `${name.toLowerCase().replace('k-1', 'K-1')} ${S.heard[k]}%`)
+          .join(', ')}.`,
+        'The signal spreads out as it travels, and every steel wall soaks some of it up. With one bar, messages still get through, but some have to be sent twice. A cable is the same at any distance on this ship.',
+      )}<div class="row">${btn('next', 'Next', 1)}${READ()}</div>`,
     );
     taskDone('walk');
     keysFor('#next');
@@ -250,12 +228,9 @@
     sprung();
     show(
       `<h2 style="padding-right:54px">Roll call</h2><div class="slate"><div class="marks roll" id="roll" tabindex="-1">${S.roll ? all() : rows.map((i) => line(i, 0)).join('')}</div></div><div class="tip words"><div id="log" aria-live="polite"><p>${
-        S.roll
-          ? both('K-1 only half answered. What would help?', 'K-1 only half answered. What would help?')
-          : both('Five killbots. Are they all awake?', 'Call the roll, and see who answers.')
+        S.roll ? 'K-1 only half answered. What would help?' : 'Five killbots. Are they all awake?'
       }</p></div>${[
         'Five killbots. Are they all awake?',
-        'Call the roll, and see who answers.',
         'K-1 only half answered. What would help?',
         'Nothing from K-1. The tablet tries again…',
         ...Object.values(HELP).map((h) => h.says),
@@ -397,10 +372,7 @@
       pick = {}; // what each one is joined up with just now
     for (const k of all) if (S.picks[k]) pick[k] = DEVICES[k].best;
     show(
-      `<h2 style="padding-right:54px">Cable or Wi-Fi?</h2><p>${both(
-        'A cable is steady, but it ties you to one spot. Wi-Fi lets you roam, but it fades. What suits each one?',
-        'A cable is steady and ties you to one spot. Wi-Fi lets you roam and fades with distance. Choose for each device.',
-      )}</p><div class="pairs">${all.map((k) => `<div data-dev="${k}" role="group" aria-label="${DEVICES[k].name}"><canvas aria-hidden="true"></canvas><b>${DEVICES[k].name}</b><button data-join="${k}:cable">Cable</button><button data-join="${k}:wifi">Wi-Fi</button></div>`).join('')}</div><div class="tip words"><div id="log" aria-live="polite"><p>${both('Pick one for each.', 'Pick one for each of them.')}</p></div>${all
+      `<h2 style="padding-right:54px">Cable or Wi-Fi?</h2><p>A cable is steady, but it ties you to one spot. Wi-Fi lets you roam, but it fades. What suits each one?</p><div class="pairs">${all.map((k) => `<div data-dev="${k}" role="group" aria-label="${DEVICES[k].name}"><canvas aria-hidden="true"></canvas><b>${DEVICES[k].name}</b><button data-join="${k}:cable">Cable</button><button data-join="${k}:wifi">Wi-Fi</button></div>`).join('')}</div><div class="tip words"><div id="log" aria-live="polite"><p>Pick one for each.</p></div>${all
         .flatMap((k) => [DEVICES[k].cable, DEVICES[k].wifi])
         .map((s) => `<div class="most" aria-hidden="true"><p>${s}</p></div>`)
         .join('')}</div><div class="row">${btn('next', 'Done', 1)}${READ()}</div>`,
@@ -462,10 +434,7 @@
       `${head('Modem')}<dl class="facts"><dt>Power</dt><dd>${state}</dd><dt>Line to Earth</dt><dd>${isOff() ? 'Off' : 'On'}</dd></dl><p class="tip">${
         isOff()
           ? 'You unplugged it. Now send both messages from your tablet.'
-          : both(
-              'This modem joins the ship to Earth.',
-              'This is the ship’s modem. It does the same job as the one in a house.',
-            ) + (ask ? ' Ready to pull the plug?' : '')
+          : 'This modem joins the ship to Earth.' + (ask ? ' Ready to pull the plug?' : '')
       }</p>${
         !ask
           ? OK()
@@ -513,31 +482,13 @@
 
   /* ---- the tablet: a message to the laptop, and one to Earth ---- */
   const RESULT = {
-    lost: () =>
-      both(
-        'No signal here. Walk closer to the router, and try again.',
-        'No signal here, so nothing heard it. Walk closer to the router.',
-      ),
+    lost: () => 'No signal here. Walk closer to the router, and try again.',
     cargo: () =>
       isOff()
-        ? both(
-            'It arrived! Radio to the router, then a cable to the cargo computer.',
-            'Delivered. Radio to the router, then a cable. Nothing on that path needs the modem.',
-          )
-        : both(
-            'It arrived! Radio to the router, then a cable to the cargo computer.',
-            'Delivered. Radio to the router, then a cable.',
-          ),
+        ? 'It arrived! Radio to the router, then a cable to the cargo computer.'
+        : 'It arrived! Radio to the router, then a cable to the cargo computer.',
     earth: () =>
-      isOff()
-        ? both(
-            'No answer. The way out is unplugged.',
-            'No answer. The router has your message, and the way out is unplugged. The Wi-Fi is fine.',
-          )
-        : both(
-            'It arrived! Radio, then a cable to the modem, then Earth.',
-            'Delivered. Radio to the router, a cable to the modem, then the line to Earth.',
-          ),
+      isOff() ? 'No answer. The way out is unplugged.' : 'It arrived! Radio, then a cable to the modem, then Earth.',
   };
   const TO = { cargo: 'Message the cargo computer', earth: 'Message Earth' },
     sent = () => (S.sent[isOff() ? 'off' : 'on'] ??= {});
@@ -551,7 +502,7 @@
       s = signal(S.x, S.y);
     sprung(); // it opens by itself after each message
     show(
-      `<h2 style="padding-right:54px">Your tablet</h2><div class="slate"><div class="status"><span class="yes">✓ ${S.joined}</span><span>${barsPic(bars(s))}${strong(s)}${pro() ? ` ${s}%` : ''}</span></div><div class="cards two">${Object.entries(
+      `<h2 style="padding-right:54px">Your tablet</h2><div class="slate"><div class="status"><span class="yes">✓ ${S.joined}</span><span>${barsPic(bars(s))}${strong(s)}</span></div><div class="cards two">${Object.entries(
         TO,
       )
         .map(
@@ -563,13 +514,10 @@
           ? RESULT[just]()
           : isOff()
             ? `The modem is unplugged. ${done ? 'Plug it back in!' : 'Send both messages.'}`
-            : both('You can send a message from anywhere on the ship.', 'It works anywhere the signal reaches.')
+            : 'You can send a message from anywhere on the ship.'
       }</p>${
         done
-          ? `<p>${both(
-              'So <b>Wi-Fi is not the internet</b>. Wi-Fi joins you to the ship. The modem joins the ship to Earth.',
-              'So <b>Wi-Fi is not the internet</b>. Even four bars only tell you about the radio between you and the router.',
-            )}</p>${beacon(quote(`${(S.guess === 0) === got.cargo ? 'You called it.' : 'Surprised? Most people are.'} Now plug it back in before Earth notices. Quick!`, 'class="tip"'))}`
+          ? `<p>So <b>Wi-Fi is not the internet</b>. Wi-Fi joins you to the ship. The modem joins the ship to Earth.</p>${beacon(quote(`${(S.guess === 0) === got.cargo ? 'You called it.' : 'Surprised? Most people are.'} Now plug it back in before Earth notices. Quick!`, 'class="tip"'))}${more('Even four bars only tell you about the radio between you and the router. Nothing on the way to the cargo computer needs the modem.')}`
           : ''
       }${done ? OK('Next') : READ() && `<div class="row">${READ()}</div>`}`,
     );
@@ -651,23 +599,20 @@
     }),
     open() {
       show(
-        `${head(both('Roll call', 'Something without strings'))}<p class="tip">“${both(
-          'I’m Beacon. I need to know all five killbots are awake. They have no cables! Come and get a tablet.',
-          'I’m Beacon. Somebody has to call the roll before we fly, and not one of those killbots has a cable. Come to the cockpit. I have a tablet for you.',
-        )}”</p>${OK('On my way')}`,
+        `${head('Roll call')}<p class="tip">“I’m Beacon. I need to know all five killbots are awake. They have no cables! Come and get a tablet.”</p>${OK('On my way')}`,
         { play: 1 },
       );
       botIcon($('#pic'), 'beacon');
       $('#ok').onclick = shut;
     },
     todo: () => [
-      [S.tasks.tablet, both('Get the tablet from Beacon', 'Collect the tablet from Beacon')],
+      [S.tasks.tablet, 'Get the tablet from Beacon'],
       [S.tasks.join, 'Join the ship’s Wi-Fi'],
-      [S.tasks.walk, both('Walk to the far killbot. Watch the bars', 'Walk to K-1 and watch the signal')],
+      [S.tasks.walk, 'Walk to the far killbot. Watch the bars'],
       [S.tasks.roll, 'Call the roll'],
-      [S.tasks.choose, both('Choose: cable or Wi-Fi?', 'Choose cable or Wi-Fi for three devices')],
-      [S.tasks.test, both('Unplug the modem. Send two messages', 'Unplug the modem and test')],
-      [S.tasks.plug, both('Plug the modem back in. Quick!', 'Plug the modem back in')],
+      [S.tasks.choose, 'Choose: cable or Wi-Fi?'],
+      [S.tasks.test, 'Unplug the modem. Send two messages'],
+      [S.tasks.plug, 'Plug the modem back in. Quick!'],
     ],
     guide: () => ({ tablet: 'beacon', walk: 'kbots', test: !isOff() && 'cmodem', plug: 'cmodem' })[stage()],
     action: (id) =>
@@ -714,12 +659,9 @@
       S.heard[spot(S.x)] = s;
       if (!S.joined || at !== 'walk') return;
       const line = {
-        4: both('Four bars. Loud and clear.', 'Four bars. Nothing in the way.'),
-        2: both(
-          'Two bars. It is getting quieter.',
-          `Two bars. ${['No walls', 'One steel wall', 'Two steel walls'][walls]}, and a longer walk.`,
-        ),
-        1: both('One bar. Only just.', 'One bar. Messages still get through, but some have to be sent twice.'),
+        4: 'Four bars. Loud and clear.',
+        2: 'Two bars. It is getting quieter.',
+        1: 'One bar. Only just.',
       }[bars(s)];
       if (line) tell('bars' + bars(s), 'pip', line);
     },
@@ -739,20 +681,18 @@
       });
     },
     crew: () => ({
-      beacon: both(
-        'Watch the bars as you walk. I can still hear you. Just about.',
-        'Distance and steel. Those are the two things that eat a radio signal.',
-      ),
+      beacon: 'Watch the bars as you walk. I can still hear you. Just about.',
       crumb: 'I am guarding the cargo computer. Nobody has touched it. I have touched it a bit.',
     }),
     card: () => ({
       badge: 'No strings',
-      learned: both(
+      learned:
         '<b>Wi-Fi</b> carries messages by radio. Cables are steady but stay put. Wi-Fi roams but fades. And <b>Wi-Fi is not the internet</b>.',
-        '<b>Wi-Fi</b> is radio between your device and the router. After that it is cables. It fades with distance and walls, and it can work perfectly with no internet at all.',
-      ),
-      ownEasy: 'At home, most chat apps go out to the internet and back, even to reach the next room.',
-      own: 'Our signal fades in a straight line. Real Wi-Fi drops quickly at first, then slowly. Our messenger goes straight to the cargo computer. Most chat apps go out to the internet and back, so they would stop too.',
+      own: 'At home, most chat apps go out to the internet and back, even to reach the next room.',
+      more: [
+        'Wi-Fi is the radio between your device and the router. After that it is cables. It can work perfectly with no internet at all.',
+        'Our signal fades in a straight line. Real Wi-Fi drops quickly at first, then slowly. And our messenger goes straight to the cargo computer. A chat app that goes out to the internet would have stopped with the modem.',
+      ],
       home: 'With a parent, stand by your internet box and look at the Wi-Fi bars on a phone. Now walk to the furthest room. Where do they drop? What is in the way?',
     }),
   };

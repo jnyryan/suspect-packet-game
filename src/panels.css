@@ -99,6 +99,37 @@
   border-radius: 10px;
   padding: 12px 16px;
 }
+button[data-more] {
+  background: none;
+  border-color: var(--line);
+  color: var(--quiet);
+}
+button[data-more]::after {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin: 0 2px 4px 10px;
+  border: solid currentColor;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+button[data-more][aria-expanded='true']::after {
+  margin-bottom: -2px;
+  transform: rotate(225deg);
+}
+#more {
+  display: grid;
+  gap: 10px;
+  border-left: 4px solid var(--amber);
+  padding: 2px 0 2px 16px;
+}
+#more[hidden] {
+  display: none;
+}
+#more p {
+  margin: 0;
+}
 .bad {
   background: #57251c;
 }
@@ -1227,29 +1258,6 @@ h1 {
 }
 .sheet input {
   font-size: 24px;
-}
-.modes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.modes button {
-  display: grid;
-  gap: 6px;
-  text-align: left;
-  padding: 14px 16px;
-  min-height: 96px;
-}
-.modes b {
-  font-size: 24px;
-}
-.modes span {
-  font:
-    500 17px Barlow,
-    sans-serif;
-}
-.modes button[aria-pressed='true'] b::before {
-  content: '✓ ';
 }
 .sheet .row .go {
   min-width: 160px;

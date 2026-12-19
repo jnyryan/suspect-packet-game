@@ -63,7 +63,7 @@
           return;
         }
         S.sent = 1;
-        msg('juno', both('That is the wrong screen!', `That is not ${The(S.c.a)}.`));
+        msg('juno', 'That is the wrong screen!');
         setTimeout(
           () => {
             if (S !== game || mode !== 'watch' || S.fixed) return;
@@ -92,16 +92,10 @@
               : 'Nothing odd',
       )}${fact('Settings', 'Locked for the night')}</dl><p class="tip">${
         out_ === d
-          ? both(
-              `Unplugged. Now ping <b>.${S.labels[d]}</b> on the terminal. Does it still answer?`,
-              `Unplugged. If the label is right, nothing answers at .${S.labels[d]} now. The terminal can ping it.`,
-            )
+          ? `Unplugged. Now ping <b>.${S.labels[d]}</b> on the terminal. Does it still answer?`
           : out_
             ? `${cap(The(out_))} is still unplugged. Change one thing at a time.`
-            : both(
-                'The label comes from the label list. Is it true? Unplug this, then ping the number and see.',
-                'The label is only a copy of the label list. To find out which number is really its own, unplug it and ping.',
-              )
+            : 'The label comes from the label list. Is it true? Unplug this, then ping the number and see.'
       }</p>${SAVED('d:' + d)}<div class="row">${
         out_ === d
           ? btn('back', 'Plug it back in', 1)
@@ -139,14 +133,11 @@
   function labels(first) {
     if (!S.tasks.list) taskDone('list');
     show(
-      `${head('Label list')}<p class="tip">${both(
-        'An <b>IP address</b> is a number that says where to find a device. It is like a house number. This list says whose is whose.',
-        'Every device on the network has an <b>IP address</b>, a number that says where to find it. Vega looks up a name in this list and sends to the number beside it.',
-      )}</p><dl class="facts">${line(1, 'The router')}${line(3, 'Vega')}${byNumber()
+      `${head('Label list')}<p class="tip">An <b>IP address</b> is a number that says where to find a device. It is like a house number. This list says whose is whose.</p><dl class="facts">${line(1, 'The router')}${line(3, 'Vega')}${byNumber()
         .map((d) => line(S.labels[d], cap(The(d))))
         .join(
           '',
-        )}</dl>${SAVED('list')}<div class="row">${btn('go', first ? 'Use the terminal' : 'Back to the terminal', 1)}${btn('ok', 'Close<kbd>E</kbd>')}${READ()}</div>`,
+        )}</dl>${SAVED('list')}${more('Vega looks up a name in this list, and sends to the number beside it. The labels on the devices are only a copy of it.')}<div class="row">${btn('go', first ? 'Use the terminal' : 'Back to the terminal', 1)}${btn('ok', 'Close<kbd>E</kbd>')}${READ()}</div>`,
     );
     gearPic('labels', 0.8, 46);
     $('#ok').onclick = shut;
@@ -206,10 +197,7 @@
           }),
       );
     };
-    const START_ = both(
-      'Two lines are the wrong way round. Press one, then the other, to swap them.',
-      'Two names have each other’s number. Pick the two lines to swap.',
-    );
+    const START_ = 'Two lines are the wrong way round. Press one, then the other, to swap them.';
     paint(START_);
   }
   const swap = (a, b) => ([S.labels[a], S.labels[b]] = [S.labels[b], S.labels[a]]);
@@ -249,13 +237,7 @@
     },
     open() {
       show(
-        `${head(both('Wrong screen', 'Wrong address'))}<p class="tip">“${both(
-          `I am sending the star map to ${The(S.c.a)}. It keeps going somewhere else. Watch!`,
-          `Every time I send the star map to ${The(S.c.a)}, it turns up on something else. Watch where it goes.`,
-        )}”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> ${both(
-          'find out why, then bring Juno two pieces of proof.',
-          'find out why, then take two pieces of proof to Juno at the ops table.',
-        )}</li></ul>${START('Send it')}`,
+        `${head('Wrong screen')}<p class="tip">“I am sending the star map to ${The(S.c.a)}. It keeps going somewhere else. Watch!”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> find out why, then bring Juno two pieces of proof.</li></ul>${START('Send it')}`,
         { play: 1 },
       );
       botIcon($('#pic'), 'juno');
@@ -264,7 +246,7 @@
     todo: () => [
       [S.seen[S.c.a] && S.seen[S.c.b], `Look at ${The(S.c.a)} and ${The(S.c.b)}`],
       [S.tasks.list, 'Read the label list on the terminal'],
-      [S.tasks.test, both('Unplug one of the two, then ping a number', 'Test who really has which number')],
+      [S.tasks.test, 'Unplug one of the two, then ping a number'],
       [S.fixed, 'Prove it to Juno'],
     ],
     mark: (id) => (id === 'scanner' ? !S.tasks.list : swapped(id) && !S.seen[id]),
@@ -281,13 +263,10 @@
       else if (id === 'plates') {
         learn('plates');
         swInfo(
-          `<p>${both(
-            `The star map was sent to <b>.${S.labels[S.c.a]}</b>. It went down the cable for .${S.labels[S.c.a]}, and no other.`,
-            `The packets with the star map say .${S.labels[S.c.a]} on the front. Every one of them went down the cable for .${S.labels[S.c.a]}, and no other.`,
-          )}</p>${SAVED('plates')}`,
+          `<p>The star map was sent to <b>.${S.labels[S.c.a]}</b>. It went down the cable for .${S.labels[S.c.a]}, and no other.</p>${SAVED('plates')}`,
         );
       } else {
-        if (id === 'latch' && pro()) learn('latch');
+        if (id === 'latch' && S.again) learn('latch');
         return false;
       }
       return true;
@@ -328,34 +307,16 @@
     crew: () => {
       const n = S.labels[S.c.a];
       return {
-        juno: both(
-          `The star map belongs on ${The(S.c.a)}. Find out why it goes to ${The(S.c.b)}. Two pieces of proof, please.`,
-          `I sent it to ${The(S.c.a)}, by name, and it went to ${The(S.c.b)}. Bring me two pieces of proof.`,
-        ),
-        ledger: both(
+        juno: `The star map belongs on ${The(S.c.a)}. Find out why it goes to ${The(S.c.b)}. Two pieces of proof, please.`,
+        ledger:
           'Every device has a number, like a house. My label list on the terminal says whose is whose. I wrote it myself.',
-          'One device, one number. My label list on the terminal says whose is whose. I wrote every line myself, and I do not make mistakes.',
-        ),
-        spool: both(
-          'All the cables are fine. I checked every one.',
-          'Every link light is on, and nothing is in the wrong socket. It is not the cables.',
-        ),
-        latch: both(
-          `${cap(The(S.c.b))} took the star map. I say lock it up.`,
-          `${cap(The(S.c.b))} got new software last night. Now it has our star map. I do not believe in luck.`,
-        ),
-        beacon: both(
-          'Use ping on the terminal. It calls a number to see if anything answers. Like knocking on a door.',
-          'ping a number and whatever has it will reply. Or it will not, and that tells you something too.',
-        ),
-        crumb: both(
-          'I did not send anybody a map. I do not even have a map.',
-          'For once nobody has asked me if I did it. I find that suspicious.',
-        ),
-        core: both(
-          `I look up the name in the label list. Then I send to the number beside it. The list says .${n}.`,
-          `Juno gives me a name. I look it up in the label list and send to the number beside it, which is .${n}. I cannot see who picks it up.`,
-        ),
+        spool: 'All the cables are fine. I checked every one.',
+        latch: S.again
+          ? `${cap(The(S.c.b))} got new software last night. Now it has our star map. I do not believe in luck.`
+          : `${cap(The(S.c.b))} took the star map. I say lock it up.`,
+        beacon: 'Use ping on the terminal. It calls a number to see if anything answers. Like knocking on a door.',
+        crumb: 'I did not send anybody a map. I do not even have a map.',
+        core: `I look up the name in the label list. Then I send to the number beside it. The list says .${n}.`,
       };
     },
     asks: [
@@ -374,12 +335,7 @@
                 ? 'You have your proof. Take it to Juno.'
                 : pulled()
                   ? `${cap(The(pulled()))} is unplugged. Ping its number, and see if anything still answers.`
-                  : both(
-                      'ping calls a number. Try one now. Then unplug a device, and ping again.',
-                      'Type ping and a number, such as ping .' +
-                        S.c.street[0] +
-                        '. Then unplug one device and see which number goes quiet.',
-                    ),
+                  : 'ping calls a number. Try one now. Then unplug a device, and ping again.',
             }
           : {},
     clue(id) {
@@ -408,6 +364,7 @@
             'If a number goes quiet when you unplug something, that number is its own. Is that what the list says?',
           ],
     debrief: {
+      more: () => `Nothing else was changed. The packets went exactly where the number said.`,
       ask: 'Why does the star map go to the wrong screen?',
       names: { plates: 'switch', labels: 'label list' },
       suspects: () => [S.c.a, S.c.b, 'plates', 'labels'],
@@ -433,20 +390,18 @@
         return 'That does not tell me who has which number. Try another pair.';
       },
       solved: () =>
-        both(
-          `Null swapped two lines in the label list. Vega looked up ${The(S.c.a)}, found .${S.labels[S.c.a]}, and sent the map there. But .${S.labels[S.c.a]} is really ${The(S.c.b)}.`,
-          `Null swapped two lines in the label list, and that is all. The list gave .${S.labels[S.c.a]} for ${The(S.c.a)}, and the packets went exactly where the number said: to ${The(S.c.b)}.`,
-        ),
+        `Null swapped two lines in the label list. Vega looked up ${The(S.c.a)}, found .${S.labels[S.c.a]}, and sent the map there. But .${S.labels[S.c.a]} is really ${The(S.c.b)}.`,
       fix,
     },
     card: () => ({
       badge: 'Right address',
-      learned: both(
+      learned:
         'Every device has an <b>IP address</b>, like a house number. Messages travel as <b>packets</b>, with that number on the front. <b>ping</b> calls a number to see if anything answers.',
-        'A <b>packet</b> goes to the <b>IP address</b> on its front, whatever anybody calls the device. A list of names can be wrong. <b>ping</b> asks the network itself.',
-      ),
-      ownEasy: 'Really, you could also look up a device’s number in its own settings. Ours were locked for the night.',
-      own: 'Really, you could read the address off the device, but our settings were locked for the night. And silence does not always mean nobody is there: some devices are set to ignore ping.',
+      own: 'Really, you could also look up a device’s number in its own settings. Ours were locked for the night.',
+      more: [
+        'A packet goes to the address on its front, whatever anybody calls the device. A list of names can be wrong. <b>ping</b> asks the network itself.',
+        'Silence does not always mean nobody is there. Some devices are set to ignore ping.',
+      ],
       home: 'With a parent, find the IP address of a phone or laptop in its Wi-Fi settings. Does it start with 192.168 or 10?',
       last: 'two numbers, swapped. you would not believe how easy that was.',
     }),

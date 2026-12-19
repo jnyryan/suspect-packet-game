@@ -22,6 +22,7 @@ function show(html, o = {}) {
   if (canClose) $('#x').onclick = shut;
   const r = panel.querySelector('[data-read]');
   if (r) r.onclick = read;
+  if ($('#more')) moreButton(r);
   const w = panel.querySelector('[data-remind]');
   if (w)
     w.onclick = () => {
@@ -68,11 +69,43 @@ function read() {
   hush();
   try {
     const u = new SpeechSynthesisUtterance(
-      [...panel.querySelectorAll('h2,p,dt,dd,li,th,td')].map((e) => e.innerText.trim()).join('. '),
+      [...panel.querySelectorAll('h2,p,dt,dd,li,th,td')]
+        .filter((e) => e.getClientRects().length) // not what is still folded away
+        .map((e) => e.innerText.trim())
+        .join('. '),
     );
     u.lang = 'en-IE';
     speechSynthesis.speak(u);
   } catch (e) {}
+}
+/* Tell me more: a button that opens the detail under it, for whoever wants it. Never needed to finish a mission, never more than one to a
+   panel, and no word in it that has not been taught yet. Each argument is a paragraph, or nothing. With none of them there is no button */
+const more = (...all) => {
+  const said = all.filter(Boolean).map((s) => `<p>${s}</p>`);
+  return said.length ? `<div id="more" hidden>${said.join('')}</div>` : '';
+};
+/* show() puts the button itself in the panel's last row, before Read aloud, so that it takes no height of its own */
+function moreButton(before) {
+  const text = $('#more'),
+    rows = panel.querySelectorAll('.row'),
+    b = document.createElement('button');
+  let row = rows[rows.length - 1];
+  if (!row) {
+    row = document.createElement('div');
+    row.className = 'row';
+    panel.append(row);
+  }
+  b.type = 'button';
+  b.dataset.more = '';
+  b.textContent = 'Tell me more';
+  b.setAttribute('aria-expanded', false);
+  b.setAttribute('aria-controls', 'more');
+  b.onclick = () => {
+    b.setAttribute('aria-expanded', !(text.hidden = !text.hidden));
+    sfx.key();
+    if (!text.hidden) text.scrollIntoView({ block: 'nearest' });
+  };
+  row.insertBefore(b, before && before.parentNode === row ? before : null);
 }
 const btn = (id, s, go) => `<button id="${id}"${go ? ' class="go"' : ''}>${s}</button>`;
 /* The words a mission relies on, one line each, behind a button on its opening panel. mission().remind says which */
@@ -110,9 +143,10 @@ const START = (s) =>
 const SAVED = (id) => (S.clues.includes(id) ? '<p class="saved">Saved to Intel</p>' : ''),
   OK = (s) => `<div class="row">${btn('ok', (s || 'Close') + '<kbd>E</kbd>', 1)}${READ()}</div>`,
   head = (s) => `<div class="top"><canvas id="pic"></canvas><h2>${s}</h2></div>`;
-function talk(id, line, note) {
+/* `detail` goes under Tell me more */
+function talk(id, line, note, detail) {
   if (!S.chat.some((m) => m.text === line)) msg(id, line);
-  show(`${head(STUFF[id].name)}<p class="tip">“${esc(line)}”</p>${note ? `<p>${note}</p>` : ''}${OK()}`);
+  show(`${head(STUFF[id].name)}<p class="tip">“${esc(line)}”</p>${note ? `<p>${note}</p>` : ''}${more(detail)}${OK()}`);
   botIcon($('#pic'), id);
   $('#ok').onclick = shut;
 }
@@ -196,11 +230,11 @@ function use(id) {
     extra(id);
     return;
   }
-  const { status, tip, rows = '' } = mission().about?.(id) || {}; // rows: more of them in the router's panel
+  const { status, tip, detail, rows = '' } = mission().about?.(id) || {}; // rows: extra ones in the router's panel. detail: for Tell me more
   if (s.kind === 'dev') {
     learn('d:' + id);
     show(
-      `${head(cap(s.name))}<dl class="facts">${fact('Status', linked(id) ? status || 'Stable all day' : 'Not connected')}${fact('Joined by', wireless(id) ? 'Wi-Fi' : 'Cable', 'wifi')}${fact('IP address', linked(id) ? ipH(c.addr[id]) : 'None', 'address', 'num')}${linked(id) ? fact('Set by', !byHand(id) ? 'The router, automatically' : pro() ? 'Manual entry' : 'Someone, by hand', 'setby') : ''}${pro() ? fact('MAC address', MAC[id], 'mac') : ''}</dl>${tip || taught('address') ? `<p class="tip">${tip || (pro() ? 'No two devices on one network should have the same IP address.' : 'An IP address is how the network finds a device. On this ship they all start 192.168.1, so the last number is the one that matters.')}</p>` : ''}${SAVED('d:' + id)}${OK()}`,
+      `${head(cap(s.name))}<dl class="facts">${fact('Status', linked(id) ? status || 'Stable all day' : 'Not connected')}${fact('Joined by', wireless(id) ? 'Wi-Fi' : 'Cable', 'wifi')}${fact('IP address', linked(id) ? ipH(c.addr[id]) : 'None', 'address', 'num')}${linked(id) ? fact('Set by', byHand(id) ? 'Someone, by hand' : 'The router, automatically', 'setby') : ''}</dl>${tip || taught('address') ? `<p class="tip">${tip || 'An IP address is how the network finds a device. On this ship they all start 192.168.1, so the last number is the one that matters.'}</p>` : ''}${SAVED('d:' + id)}${more(detail, taught('address') && 'No two devices on one network should have the same IP address.', taught('mac') && `Its MAC address, the name it was given in the factory, is <span class="num">${MAC[id]}</span>.`)}${OK()}`,
     );
     devIcon($('#pic'), id);
     $('#ok').onclick = shut;
@@ -211,21 +245,21 @@ function use(id) {
         taught('wan')
           ? 'The router stands between two networks: the ship’s own (LAN) and everything outside (WAN). Blue cable is WAN, orange is LAN.'
           : 'The router stands between the ship’s own devices and everything outside. Anything for Earth goes on to the modem, along the blue cable.'
-      } At home, one box is often the router, ${taught('plates') ? 'the switch ' : ''}and the Wi-Fi all together.</p>${tip ? `<p class="tip">${tip}</p>` : ''}${SAVED(id)}${OK()}`,
+      } At home, one box is often the router, ${taught('plates') ? 'the switch ' : ''}and the Wi-Fi all together.</p>${tip ? `<p class="tip">${tip}</p>` : ''}${SAVED(id)}${more(detail)}${OK()}`,
     );
     devIcon($('#pic'), 'router');
     $('#ok').onclick = shut;
   } else if (id === 'book') {
     learn('book');
     show(
-      `${head('Lease log')}<p>Every address the router has handed out${pro() ? ' over DHCP' : ''}:</p><dl class="facts">${IDS.filter(
+      `${head('Lease log')}<p>Every address the router has handed out:</p><dl class="facts">${IDS.filter(
         (d) => !byHand(d),
       )
         .sort((a, b) => c.addr[a] - c.addr[b])
         .map((d) => `<dt class="num">${ipH(c.addr[d])}</dt><dd>${cap(The(d))}</dd>`)
         .join(
           '',
-        )}<dt>.2 to .6</dt><dd>Terminal, Vega, helm, access point, Vega’s projector</dd><dt>.101 to .105</dt><dd>Killbots</dd><dt>.106</dt><dd>Pip</dd></dl><p class="tip">A device whose address was typed in by hand never shows up in this log.</p>${SAVED(id)}${OK()}`,
+        )}<dt>.2 to .6</dt><dd>Terminal, Vega, helm, access point, Vega’s projector</dd><dt>.101 to .105</dt><dd>Killbots</dd><dt>.106</dt><dd>Pip</dd></dl><p class="tip">A device whose address was typed in by hand never shows up in this log.</p>${SAVED(id)}${more('The way a router hands out addresses is called DHCP.')}${OK()}`,
     );
     gearPic('book', 0.95, 48);
     $('#ok').onclick = shut;

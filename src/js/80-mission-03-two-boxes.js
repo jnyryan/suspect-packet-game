@@ -34,15 +34,13 @@
           : `<dt>Power</dt><dd>${cap(onOff(on.modem))}</dd><dt>Line to Earth</dt><dd>${cap(onOff(on.line))}</dd>`
       }</dl><p class="tip">${
         k === 'router'
-          ? both(
-              'This is the <b>router</b>. Everything on board plugs in here, and it passes messages between them. A message for Earth goes out of the WAN socket.',
-              'This is the <b>router</b>. Your own devices plug into the LAN sockets. It works out which way each message needs to go, and sends the ones for outside through the WAN socket.',
-            )
-          : `${both(
-              'This is the <b>modem</b>. The line to Earth comes in here. It turns what arrives into messages a cable can carry.',
-              'This is the <b>modem</b>, a translator. It turns what comes down the outside line into messages a cable can carry, and back again.',
-            )}<br>${both('At home the line comes in from the street.', 'At home the line is fibre, cable or phone wire from the street.')}`
-      }</p>${is ? '' : `<p><b>You turned it off.</b> Now send both messages from the helm.</p>`}${test && is ? `<div class="row">${btn('off', 'Turn it off', 1)}${READ()}</div>` : OK()}`,
+          ? 'This is the <b>router</b>. Everything on board plugs in here, and it passes messages between them. A message for Earth goes out of the WAN socket.'
+          : `This is the <b>modem</b>. The line to Earth comes in here. It turns what arrives into messages a cable can carry.<br>At home the line comes in from the street.`
+      }</p>${is ? '' : `<p><b>You turned it off.</b> Now send both messages from the helm.</p>`}${more(
+        k === 'router'
+          ? 'Your own devices plug into the LAN sockets. The router works out which way each message needs to go, and sends the ones for outside through the WAN socket.'
+          : 'A modem is a translator, and it works both ways. At home the line is fibre, cable or phone wire from the street.',
+      )}${test && is ? `<div class="row">${btn('off', 'Turn it off', 1)}${READ()}</div>` : OK()}`,
     );
     gearPic(id, k === 'router' ? 1.02 : 0.95, k === 'router' ? 44 : 46);
     keysFor(test && is ? '#off' : '#ok');
@@ -71,32 +69,27 @@
   /* ---- the helm: two messages to send, again and again ---- */
   const RESULT = {
     cargo: {
-      all: () =>
-        both(
-          'It arrived! Into the router, and out to the cargo computer.',
-          'Delivered. In through LAN 2 and out of LAN 1. The modem was not involved.',
-        ),
-      modem: () =>
-        both(
-          'It still arrived! Messages on board do not need the modem.',
-          'Delivered. That is the LAN, and nothing on it has changed.',
-        ),
-      router: () =>
-        both(
-          'Nothing. Everything plugs into the router, and the router is off.',
-          'Nothing. Look at the link lights. Everything on the LAN has lost its own.',
-        ),
+      all: () => 'It arrived! Into the router, and out to the cargo computer.',
+      modem: () => 'It still arrived! Messages on board do not need the modem.',
+      router: () => 'Nothing. Everything plugs into the router, and the router is off.',
     },
     earth: {
-      all: () =>
-        both('It arrived! Router, then modem, then Earth.', 'Delivered. Router, then modem, then the line to Earth.'),
-      modem: () =>
-        both('No answer. The way out is shut.', 'No answer. The router has your message and nowhere to send it.'),
-      router: () =>
-        both(
-          'Nothing. The modem is fine, but nothing can reach it.',
-          'Nothing. The modem still has its line to Earth, and nobody to talk to.',
-        ),
+      all: () => 'It arrived! Router, then modem, then Earth.',
+      modem: () => 'No answer. The way out is shut.',
+      router: () => 'Nothing. The modem is fine, but nothing can reach it.',
+    },
+  };
+  /* and the same, for Tell me more */
+  const DETAIL = {
+    cargo: {
+      all: 'It went in through LAN 2 and out of LAN 1. The modem was not involved.',
+      modem: 'On board is the LAN, and nothing on it has changed.',
+      router: 'Look at the link lights. Everything on the LAN has lost its own.',
+    },
+    earth: {
+      all: 'Change one thing, then test. Never two things at once, or you cannot tell which one did it.',
+      modem: 'The router has your message, and nowhere to send it.',
+      router: 'The modem still has its line to Earth, and nobody to talk to.',
     },
   };
   /* did the guess match what was then seen? The answers are: both, only on board, neither */
@@ -108,9 +101,7 @@
       next = stage();
     if (TESTS[r] && S.guess[r] === undefined) return ask(r, () => helmPanel()); // they closed the question
     if (next === 'look') {
-      show(
-        `${head('Helm')}<p class="tip">${both('Look at the two boxes first. Then come back and send a message.', 'Boxes first. You need to know what your messages will go through.')}</p>${OK()}`,
-      );
+      show(`${head('Helm')}<p class="tip">Look at the two boxes first. Then come back and send a message.</p>${OK()}`);
       gearPic('chelm', 0.5, 60);
       keysFor('#ok');
       return ($('#ok').onclick = shut);
@@ -127,12 +118,9 @@
             : TESTS[next]
               ? `Everything is on, and both messages arrive. Turn the ${next} off, then test again.`
               : next === 'send'
-                ? both(
-                    'Send one to the cargo computer, and one to Earth.',
-                    'Two messages to send. Watch which way each one goes.',
-                  )
+                ? 'Send one to the cargo computer, and one to Earth.'
                 : 'Everything is back on, and both messages arrive.'
-      }</p>${sent('all') ? chart() : ''}${just && all && TESTS[r] ? `<p>Spool: “${called(r) ? both('You called it.', 'Called it.') : both('Surprised? Most people are.', 'Surprised? Most people are. That is why we test.')}”</p>` : ''}${all ? OK(just ? 'Next' : '') : READ() && `<div class="row">${READ()}</div>`}`,
+      }</p>${sent('all') ? chart() : ''}${just && all && TESTS[r] ? `<p>Spool: “${called(r) ? 'You called it.' : 'Surprised? Most people are.'}”</p>` : ''}${more(just && DETAIL[just][r])}${all ? OK(just ? 'Next' : '') : READ() && `<div class="row">${READ()}</div>`}`,
     );
     panel.querySelectorAll('[data-to]').forEach((b) => {
       const k = b.dataset.to;
@@ -182,42 +170,24 @@
     },
     CALL = {
       modem: () => ({
-        call: both(
-          'We can message each other. We cannot reach Earth.',
-          'We can message each other, but none of us can reach Earth. One of the boxes has no lights.',
-        ),
-        yes: both(
-          'Yes. Only the way out is broken, so look at the modem.',
-          'Yes. Everything on board works, so the fault is on the way out. If the modem had its lights on, you would look further along the line.',
-        ),
+        call: 'We can message each other. We cannot reach Earth.',
+        yes: 'Yes. Only the way out is broken, so look at the modem.',
         no: {
           router: 'If the router were off, they could not message each other. They can.',
           cable: 'One bad cable stops one device. All of these are stuck.',
         },
       }),
       router: () => ({
-        call: both(
-          'Nothing works. Not Earth. Not each other.',
-          'Nothing gets through, on board or out. All our link lights are off.',
-        ),
-        yes: both(
-          'Yes. Everything on board goes through the router.',
-          'Yes. One box is shared by everything that stopped.',
-        ),
+        call: 'Nothing works. Not Earth. Not each other.',
+        yes: 'Yes. Everything on board goes through the router.',
         no: {
           modem: 'With the modem off, they could still message each other. They cannot.',
           cable: 'One bad cable stops one device. All of these are stuck.',
         },
       }),
       cable: () => ({
-        call: both(
-          'I’m stuck! Everyone else is fine.',
-          'The cargo computer cannot reach anything. The helm can still reach Earth.',
-        ),
-        yes: both(
-          'Yes. One device in trouble? Start with its own cable.',
-          'Yes. Both boxes are working for the helm. Start with the part only the cargo computer uses.',
-        ),
+        call: 'I’m stuck! Everyone else is fine.',
+        yes: 'Yes. One device in trouble? Start with its own cable.',
         no: {
           router: 'The helm is using the router right now, and it is fine.',
           modem: 'The helm can reach Earth, so the modem is fine.',
@@ -225,11 +195,7 @@
       }),
     };
   const PICKS = { router: 'Router', modem: 'Modem', cable: 'One device’s cable' },
-    askWho = () =>
-      both(
-        'Ask who is stuck. One device, or all of them?',
-        'Two questions. Who is stuck? And can they still reach each other?',
-      );
+    askWho = () => 'Ask who is stuck. One device, or all of them?';
   function callPanel() {
     S.calls ??= { order: record(me(), S.mission).plays ? mix(Object.keys(CALL)) : Object.keys(CALL), at: 0 };
     const { order, at } = S.calls,
@@ -242,13 +208,13 @@
     S.pulled = {};
     sprung(); // a double tap on “Next call” must not answer this one
     show(
-      `<h2 style="padding-right:54px">Call for help ${at + 1} of ${order.length}</h2><div class="case"><canvas class="scene" aria-hidden="true"></canvas><div id="chart"${pro() ? ' hidden' : ''}>${chart()}</div></div><p class="big">“${call}”</p><p>Where do you look first?</p><div class="cards three">${Object.entries(
+      `<h2 style="padding-right:54px">Call for help ${at + 1} of ${order.length}</h2><div class="case"><canvas class="scene" aria-hidden="true"></canvas><div id="chart"${S.again ? ' hidden' : ''}>${chart()}</div></div><p class="big">“${call}”</p><p>Where do you look first?</p><div class="cards three">${Object.entries(
         PICKS,
       )
         .map(([p, name]) => `<button data-pick="${p}"><canvas></canvas>${name}</button>`)
         .join(
           '',
-        )}</div><div class="says"><canvas id="pic"></canvas><div class="tip words">${quote(askWho(), 'id="log" aria-live="polite"')}${[yes, ...Object.values(no)].map((s) => quote(s, 'class="most" aria-hidden="true"')).join('')}</div></div><div class="row">${btn('next', at + 1 < order.length ? 'Next call' : 'Finish', 1)}${pro() ? btn('see', 'Check the chart') : ''}${READ()}</div>`,
+        )}</div><div class="says"><canvas id="pic"></canvas><div class="tip words">${quote(askWho(), 'id="log" aria-live="polite"')}${[yes, ...Object.values(no)].map((s) => quote(s, 'class="most" aria-hidden="true"')).join('')}</div></div><div class="row">${btn('next', at + 1 < order.length ? 'Next call' : 'Finish', 1)}${S.again ? btn('see', 'Check the chart') : ''}${READ()}</div>`,
       { wide: 1 },
     );
     botIcon($('#pic'), 'spool');
@@ -292,7 +258,7 @@
     keysFor();
     $('#next').disabled = true;
     $('#next').onclick = () => (S.tasks.calls ? shut() : callPanel());
-    if (pro())
+    if (S.again)
       $('#see').onclick = () => {
         $('#chart').hidden = !$('#chart').hidden;
         $('#see').textContent = $('#chart').hidden ? 'Check the chart' : 'Hide the chart';
@@ -391,20 +357,17 @@
     }),
     open() {
       show(
-        `${head(both('All aboard', 'Two days adrift'))}<p class="tip">“${both(
-          'I’m Beacon. You came! We have been stuck here for two days. Can you check our network? Spool is beside the two boxes.',
-          'I’m Beacon, and this is my ship. We have been drifting for two days. Before I trust it to fly, I want the network checked. Start with the two boxes in the cockpit.',
-        )}”</p>${OK(both('Let’s test it', 'Start the check'))}`,
+        `${head('All aboard')}<p class="tip">“I’m Beacon. You came! We have been stuck here for two days. Can you check our network? Spool is beside the two boxes.”</p>${OK('Let’s test it')}`,
         { play: 1 },
       );
       botIcon($('#pic'), 'beacon');
       $('#ok').onclick = shut;
     },
     todo: () => [
-      [S.tasks.look, both('Look at the two boxes', 'Inspect the router and the modem')],
-      [S.tasks.send, both('Send two messages from the helm', 'Send a message on board, and one to Earth')],
-      [S.tasks.modem, both('Turn the modem off and test', 'Test with the modem off')],
-      [S.tasks.router, both('Turn the router off and test', 'Test with the router off')],
+      [S.tasks.look, 'Look at the two boxes'],
+      [S.tasks.send, 'Send two messages from the helm'],
+      [S.tasks.modem, 'Turn the modem off and test'],
+      [S.tasks.router, 'Turn the router off and test'],
       [S.tasks.calls, 'Answer three calls for help'],
     ],
     guide() {
@@ -413,13 +376,13 @@
       if (TESTS[k]) return linked(TESTS[k]) ? TESTS[k] : 'chelm';
       return k === 'send' ? 'chelm' : 'spool';
     },
-    /* a Recruit meets two boxes first, and finds out what they are called by looking */
-    label: (id) => !pro() && !S.seen[id] && { crouter: 'Box 1', cmodem: 'Box 2' }[id],
+    /* two boxes first, and then, by looking, what they are called */
+    label: (id) => !S.seen[id] && { crouter: 'Box 1', cmodem: 'Box 2' }[id],
     action: (id) =>
       ({
         chelm: 'Use the helm',
-        crouter: pro() || S.seen.crouter ? 'Check the router' : 'Look at the box',
-        cmodem: pro() || S.seen.cmodem ? 'Check the modem' : 'Look at the box',
+        crouter: S.seen.crouter ? 'Check the router' : 'Look at the box',
+        cmodem: S.seen.cmodem ? 'Check the modem' : 'Look at the box',
         spool: stage() === 'calls' && 'Answer the calls',
       })[id],
     use(id) {
@@ -429,7 +392,7 @@
       else if (id === 'chelm') helmPanel();
       else if (id === 'cargo') {
         show(
-          `${head('Cargo computer')}<dl class="facts"><dt>Network</dt><dd>${cargoLinks().cargo ? 'Connected' : 'Not connected'}</dd><dt>Last message</dt><dd>${S.inbox ? 'From the helm' : 'None yet'}</dd></dl><p class="tip">${both('This is the cargo computer. Messages from the helm come out here.', 'The other end of the test. Whatever the helm sends on board comes out here.')}</p>${OK()}`,
+          `${head('Cargo computer')}<dl class="facts"><dt>Network</dt><dd>${cargoLinks().cargo ? 'Connected' : 'Not connected'}</dd><dt>Last message</dt><dd>${S.inbox ? 'From the helm' : 'None yet'}</dd></dl><p class="tip">This is the cargo computer. Messages from the helm come out here.</p>${OK()}`,
         );
         gearPic('cargo', 0.8, 46);
         $('#ok').onclick = shut;
@@ -459,21 +422,15 @@
         say(
           'spool',
           ...{
-            look: both(
-              ['Two boxes on the wall.', 'Go and see what they do.'],
-              ['Start with the boxes.', 'Everything on board plugs into one of them.'],
-            ),
+            look: ['Two boxes on the wall.', 'Go and see what they do.'],
             send: [
               'The shuttle’s gateway is both of these in one.',
               'Some call it an ISP router, or just the router.',
-              both('Now try the helm.', 'Now the helm. Two messages.'),
+              'Now try the helm.',
             ],
             modem: ['Go on, turn the modem off.', 'That is what tests are for.'],
             router: ['Modem back on.', 'Now the other one.'],
-            calls: both(
-              ['Router back on. Come over here.', 'Three calls for help!'],
-              ['Router back on. Come over here.', 'Three calls for help have come in.'],
-            ),
+            calls: ['Router back on. Come over here.', 'Three calls for help!'],
           }[k],
         );
       }
@@ -489,28 +446,20 @@
     crew: () => ({
       spool:
         {
-          look: both(
-            'Two boxes on the wall. Go and see what they do.',
-            'Start with the boxes. Everything on board plugs into one of them.',
-          ),
-          send: both(
-            'Try the helm. Send one to the cargo computer, and one to Earth.',
-            'The helm, two messages. Watch which way each one goes.',
-          ),
-        }[stage()] ||
-        both('Turn it off, then send both messages again.', 'Change one thing, then test. Never two things at once.'),
-      beacon: both(
-        'I listen to space all day. At the moment it is very good at being quiet.',
-        'If the line to Earth works, somebody will tell us how late we are. I am in two minds about it.',
-      ),
+          look: 'Two boxes on the wall. Go and see what they do.',
+          send: 'Try the helm. Send one to the cargo computer, and one to Earth.',
+        }[stage()] || 'Turn it off, then send both messages again.',
+      beacon: 'I listen to space all day. At the moment it is very good at being quiet.',
     }),
     card: () => ({
       badge: 'Two boxes',
-      learned: both(
+      learned:
         'The <b>router</b> joins your own devices together and passes messages in and out. The <b>modem</b> joins them to the line outside. In many homes one box does both jobs: a <b>gateway</b>. People also call it an <b>ISP router</b> (ISP means your internet company), or just “the router”.',
-        'The <b>router</b> joins your own devices together and decides which messages go outside. The <b>modem</b> translates for the outside line. In many homes one box does both jobs: a <b>gateway</b>, also called an <b>ISP router</b> (the one your internet company gives you) or just “the router”.',
-      ),
-      own: 'Some boxes from an internet company are only a router, with the modem separate. And a home router has more than one machine inside it. The row of LAN sockets is a machine of its own, and a later mission is about it.',
+      own: 'Really, a home router has more than one machine inside it.',
+      more: [
+        'The row of LAN sockets is a machine of its own, and a later mission is about it. And some boxes from an internet company are only a router, with the modem separate.',
+        'Two good questions when something stops: who is stuck, and can they still reach each other? One device alone: start with its own cable. Everybody, on board too: look at the router. Only the way out: look at the modem. If the modem has its lights on, look further along the line.',
+      ],
       home: 'With a parent, find where the internet comes into your home. Is it one box or two? Look, but do not unplug: someone may be using it.',
     }),
   };
