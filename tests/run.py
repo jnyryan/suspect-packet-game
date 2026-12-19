@@ -197,7 +197,7 @@ def playthrough(browser):
         g.put(150, 600)
         g.wait(350)
         g.press('#use')
-        assert g.state()['power'] == 'back'
+        assert g.state()['power'] == 'back' and 'Null has no hands' in g.text('#feed')
         g.use('plates')
         assert (g.pg.locator('#nb').count() == 1) == ('.?' in g.text('.cards') or '?' in g.text('.cards')) == rnd, 'played again, the addresses have to be remembered or looked up'
         wrong = next(d for d in addr if addr[d] != int(g.text('.pkt .num').split('.')[-1]))
@@ -2952,6 +2952,7 @@ def autopilot(browser):
         g.wait(450)
         g.shot('08-confirmed')
         assert 'Confirmed: the autopilot’s setting' in g.text() and 'not_null' in g.text() and 'Crumb is in the clear' in g.text()
+        assert 'our own docking radio' in g.text() and 'Null is in that too' in g.more()
         g.wait(450)
         g.press('#ok') if touch else (g.pg.focus('#ok'), kb.press('Enter'))  # as in Plug It In
         g.wait(200)
@@ -2994,7 +2995,7 @@ def autopilot(browser):
         g.shot('12-win')
         won, s = g.text(), g.state()
         assert 'Back on course' in won and ('Missed: clean call' in won) == wrong and 'No hints' in won and 'Own up' in won
-        assert 'somebody else’s Wi-Fi' in won and 'settings' in g.more() and 'Field mission' in won
+        assert 'the wrong Wi-Fi' in won and 'settings' in g.more() and 'Field mission' in won
         assert 'fine. fly. i will find something else to press.' in won and 'unknown' not in won
         assert s['phase'] == 'won' and s['flying'] and s['tasks']['fly']
         words(g, 6, 'not_null', 'Waiting', 'setting', 'Commander Juno', 'Autopilot’s setting', 'Four bars')
@@ -3524,6 +3525,7 @@ def title(browser):
         # the name and the look
         g.press('#who')
         g.pg.fill('#nm', 'R&D <b>Bo')
+        assert 'Head' in g.text('#set') and 'Dome' in g.text('#set') and not re.search('helmet|suit|hood', g.pg.inner_html('#set'), re.I), 'Patch is a robot'
         g.press('[data-t="1"]')
         g.press('[data-c="2"]')
         g.shot('6-look')

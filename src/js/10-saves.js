@@ -7,7 +7,7 @@ const COLORS = [
   ['Orange', '#e8822e'],
   ['Ice', '#b9d3dc'],
 ];
-const GEARS = ['Fin', 'Antennas', 'Hood', 'Ears'];
+const GEARS = ['Fin', 'Antennas', 'Dome', 'Ears'];
 const RANKS = [
   [0, 'Rookie'],
   [300, 'Scout'],

@@ -23,7 +23,7 @@ const PLAN = {
   },
   14: {
     name: 'Stowaway',
-    line: 'Somebody extra is on board.',
+    line: 'One radio too many.',
     words: ['strong password', 'guest Wi-Fi'],
   },
   15: {
@@ -54,6 +54,7 @@ const TAUGHT = {
   swap: 5,
   null: 6,
   setting: 6, // the word
+  virus: 9, // what Null is. Nobody knows until the end of that mission, so ask sure()
   plates: 7,
   noise: 8, // interference
   scanner: 10,
@@ -71,6 +72,8 @@ const TAUGHT = {
   yesterday: 2, // not a word: mission 1 is the player's first day
 };
 const taught = (k) => !S || (mission().level || 99) >= (TAUGHT[k] || 0);
+/* whether the crew know what Null is: they do from the end of the mission that finds out (S.told), and in every one after it */
+const sure = () => taught('virus') && (mission().level !== TAUGHT.virus || !!S?.told);
 /* how help fades, from docs/levels.md: how many of a mission's hints a player may ask for */
 const helpful = (m) => (!m.hints || m.level > 16 ? 0 : m.level > 12 ? 1 : 2);
 const fresh = (id) => ({
