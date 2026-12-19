@@ -412,7 +412,7 @@ function draw() {
   tf();
   sky(g, -ox, -oy, vw / sc - ox, vh / sc - oy);
   g.drawImage(bg, BG.x, BG.y, BG.w, BG.h);
-  ions(g);
+  if (onShip()) ions(g);
   signs(g);
   showCables(g);
   if (onShip()) innerDoors(g, frameDt);

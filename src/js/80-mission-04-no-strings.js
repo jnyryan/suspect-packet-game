@@ -496,6 +496,7 @@
   function plugBack() {
     plugModem(true);
     taskDone('plug');
+    bank();
     near = null;
     useBtn();
     mode = 'watch';

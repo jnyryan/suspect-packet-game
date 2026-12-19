@@ -236,6 +236,36 @@ function cargoCrate(g, x, y, w, h, c) {
   R(g, x + 5, y + 5, w - 10, 9, 2, '#ffffff33', 0);
   P(g, `M${x + 10} ${y + 26}H${x + w - 10}M${x + 10} ${y + h - 14}H${x + w - 10}`, null, 3.5, '#0004');
 }
+/* the cargo ship with only its crates in it: its hull, rooms, window, doorways and dish. Also its picture in the menus */
+function holdShell(g) {
+  g.save();
+  g.translate(CX, 0);
+  P(g, 'M372 392H520V312H1580Q1682 400 1690 560Q1682 720 1580 808H520V728H372Z', '#b5672c', 7); // the hull
+  P(g, 'M520 790H1590L1580 808H520Z', '#0003', 0);
+  g.translate(-CX, 0);
+  for (const q of CARGO_ROOMS) paintRoom(g, q);
+  g.translate(CX, 0);
+  P(g, 'M1574 352Q1656 430 1662 560Q1656 690 1574 768Z', '#123a44', 6); // the window
+  P(g, 'M1598 410Q1634 470 1638 530', null, 6, '#6fe3ff88');
+  hazard(g, 374, 500, 16, 126); // the outer door, with the shuttle sealed on behind it
+  cargoDoor(g, 527, 590, 110, '#8a4b2d');
+  cargoDoor(g, 1155, 590, 130, '#66736b');
+  cargoCrate(g, 560, 420, 92, 84, '#7d8f4e');
+  cargoCrate(g, 664, 436, 74, 68, '#f5a92f');
+  cargoCrate(g, 750, 420, 92, 84, '#4f7f8c');
+  // the dish on the roof, over the modem
+  R(g, 1366, 300, 40, 16, 4, '#4c5952');
+  P(g, 'M1386 300V234', null, 10);
+  P(g, 'M1386 300V234', null, 4, STEEL);
+  P(g, 'M1346 196Q1368 252 1430 234Q1400 194 1346 196Z', STEEL, 5);
+  g.restore();
+}
+/* the cargo ship from far away, where it is on the map */
+function cargoShip(g) {
+  for (const s of [-1, 1]) cargoEngine(g, s);
+  farAway(g, 'cargo', [CX + 360, 180, 1340, 640], holdShell);
+}
+const cargoEngine = (g, s) => sideEngine(g, CX + 740, s < 0 ? 246 : 874, s);
 let holdArt = null; // the parts of the cargo ship that never change, painted once
 const HOLD = [CX, 30, CX + 1760, 1000];
 function paintHold() {
@@ -249,17 +279,8 @@ function paintHold() {
   g.lineCap = g.lineJoin = 'round';
   g.scale(k, k);
   g.translate(-x0, -y0);
+  holdShell(g);
   g.translate(CX, 0);
-  P(g, 'M372 392H520V312H1580Q1682 400 1690 560Q1682 720 1580 808H520V728H372Z', '#b5672c', 7); // the hull
-  P(g, 'M520 790H1590L1580 808H520Z', '#0003', 0);
-  g.translate(-CX, 0);
-  for (const q of CARGO_ROOMS) paintRoom(g, q);
-  g.translate(CX, 0);
-  P(g, 'M1574 352Q1656 430 1662 560Q1656 690 1574 768Z', '#123a44', 6); // the window
-  P(g, 'M1598 410Q1634 470 1638 530', null, 6, '#6fe3ff88');
-  hazard(g, 374, 500, 16, 126); // the outer door, with the shuttle sealed on behind it
-  cargoDoor(g, 527, 590, 110, '#8a4b2d');
-  cargoDoor(g, 1155, 590, 130, '#66736b');
   for (const [s, x, y] of [
     ['AIRLOCK', 453, 690],
     ['CARGO BAY', 1050, 598],
@@ -274,14 +295,6 @@ function paintHold() {
     P(g, `M${x - 38} 708V782H${x + 38}V708`, null, 4, '#8b9a92');
     R(g, x - 30, 768, 60, 10, 3, '#f5a92f', 3);
   }
-  cargoCrate(g, 560, 420, 92, 84, '#7d8f4e');
-  cargoCrate(g, 664, 436, 74, 68, '#f5a92f');
-  cargoCrate(g, 750, 420, 92, 84, '#4f7f8c');
-  // the dish on the roof, over the modem
-  R(g, 1366, 300, 40, 16, 4, '#4c5952');
-  P(g, 'M1386 300V234', null, 10);
-  P(g, 'M1386 300V234', null, 4, STEEL);
-  P(g, 'M1346 196Q1368 252 1430 234Q1400 194 1346 196Z', STEEL, 5);
   // the shuttle, docked outside the airlock, its door against the outer door, with its name the right way round
   g.save();
   g.translate(372, 562);
@@ -342,8 +355,8 @@ Object.assign(PLACES, {
       thrust += ((S?.flying ? 1 : 0.38) - thrust) * e;
       cruise = S?.flying ? cruise + (1 - cruise) * (still ? 1 : 1 - Math.exp(-frameDt * 0.5)) : 0;
       if (S?.flying && !still) drift += frameDt * 300 * thrust; // the stars stream past
-      if (cruise > 0.01) starCruiser(g, CX + 2090 + 700 * (1 - cruise) ** 2, 560, 0.24 + 0.16 * cruise);
-      for (const s of [-1, 1]) sideEngine(g, CX + 740, s < 0 ? 246 : 874, s);
+      if (cruise > 0.01) comingCloser(g);
+      for (const s of [-1, 1]) cargoEngine(g, s);
       g.drawImage(holdArt, ...holdArt.box);
       cargoDoors(g, frameDt);
       const on = cargoLinks(),
@@ -380,58 +393,17 @@ Object.assign(PLACES, {
 });
 const CARGO_VIEW = [CX + 170, 110, CX + 1700, 900],
   FLY_VIEW = [CX + 300, 110, CX + 2380, 900];
-/* the Star Cruiser from outside, nose to the left, facing the cargo ship, or to the right with face = 1. 1,300 wide at s = 1.
-   From the agreed picture */
-function starCruiser(g, x, y, s, face = -1) {
+/* the Star Cruiser ahead, nose to the left, facing the cargo ship, and bigger as `cruise` goes from 0 to 1 */
+function comingCloser(g) {
+  const s = 0.13 + 0.087 * cruise;
   g.save();
-  g.translate(x, y);
-  g.scale(face * s, s);
-  for (const y of [-120, 0, 120]) {
-    const L = 130 + (still ? 0 : Math.sin(t * 9 + y) * 9);
-    P(
-      g,
-      `M-566 ${y - 31}Q${-566 - L * 0.6} ${y - 25} ${-566 - L} ${y}Q${-566 - L * 0.6} ${y + 25} -566 ${y + 31}Z`,
-      '#a77bff88',
-      0,
-    );
-    P(
-      g,
-      `M-566 ${y - 15}Q${-566 - L * 0.4} ${y - 12} ${-566 - L * 0.6} ${y}Q${-566 - L * 0.4} ${y + 12} -566 ${y + 15}Z`,
-      '#efe4ff',
-      0,
-    );
-    P(g, `M-500 ${y - 30}L-572 ${y - 48}V${y + 48}L-500 ${y + 30}Z`, '#4c5952', 6);
-    R(g, -580, y - 48, 16, 96, 6, '#a77bff', 4);
-  }
-  for (const k of [-1, 1]) {
-    g.save();
-    g.scale(1, k);
-    P(g, 'M-330 190H250V236H-330Z', '#59665f', 6);
-    P(g, 'M-400 230H300L350 262V330L300 362H-400L-440 330V262Z', k < 0 ? '#aab8ac' : '#8b9a92', 6);
-    P(g, 'M-392 244H292', null, 5, '#ffffff55');
-    for (let i = 0; i < 7; i++) R(g, -370 + i * 92, 280, 58, 34, 6, '#123a44', 4);
-    g.restore();
-  }
-  R(g, -510, -206, 830, 412, 28, '#c9d3c4', 7);
-  for (const [c, x, y] of [
-    ['#7c5a4b', -470, -172],
-    ['#4b7078', -70, -172],
-    ['#68764b', -470, 62],
-    ['#8a7a52', -70, 62],
-  ]) {
-    R(g, x, y, 370, 110, 8, c, 5);
-    R(g, x + 6, y + 6, 358, 14, 4, '#ffffff22', 0);
-  }
-  R(g, -470, -42, 770, 84, 8, '#66736b', 5);
-  g.save();
-  g.scale(face, 1); // its name the right way round
-  T(g, 'STAR CRUISER', -85 * face, 2, 44, '#ffffffbb');
-  g.restore();
-  R(g, 318, -60, 60, 120, 4, '#8b9a92', 6);
-  P(g, 'M374 -210L600 -104V104L374 210Z', '#c9d3c4', 7);
-  P(g, 'M420 -158L578 -84V84L420 158Z', '#66736b', 5);
-  P(g, 'M530 -112Q640 0 530 112L596 92Q668 0 596 -92Z', '#123a44', 6);
-  hazard(g, 322, -56, 14, 112);
+  g.translate(CX + 2090 + 700 * (1 - cruise) ** 2, 560);
+  g.scale(-s, s);
+  g.translate(-1090, -620);
+  starCruiser(g);
+  g.translate(800, 650);
+  g.scale(-1, 1); // its name the right way round
+  T(g, 'STAR CRUISER', 0, 0, 130, '#ffffffbb');
   g.restore();
 }
 /* every cable, over the things on the wall and under the player. A cable pulled out of the router hangs down from its device */

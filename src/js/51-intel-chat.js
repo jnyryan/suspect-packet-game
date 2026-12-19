@@ -68,7 +68,7 @@ function paintChat() {
     (unread ? `${unread} new, ` : '') +
     (mission().clue ? `${k} ${k === 1 ? 'clue' : 'clues'}, ` : '') +
     (chat.classList.contains('shut') ? 'show' : 'hide');
-  $('#ask').hidden = !k || S.fixed || S.hints >= helpful(mission());
+  $('#ask').hidden = !k || S.fixed || S.won || S.hints >= helpful(mission());
   feed.scrollTop = feed.scrollHeight;
   chatH = chat.offsetHeight;
 }

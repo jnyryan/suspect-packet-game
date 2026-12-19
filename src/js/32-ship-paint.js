@@ -235,7 +235,6 @@ function paintDrive(g, y) {
   g.restore();
 }
 function ions(g) {
-  if (!onShip()) return;
   const was = g.globalCompositeOperation;
   for (const [i, y] of DRIVES.entries()) {
     const f = still ? 1 : 1 + Math.sin(t * 9 + i * 2) * 0.04 + Math.sin(t * 23 + i) * 0.025,
@@ -377,21 +376,9 @@ function innerDoors(g, dt) {
     for (const k of [y - 6, y + h + 6]) C(g, x, k, 3.4, ajar[i] > 0.5 ? '#8ff0a0' : '#e5482f', 2);
   });
 }
-function paintShip() {
-  bk = Math.min(sc * dpr, 1.7, Math.sqrt(MAX_PIXELS / (BG.w * BG.h)));
-  bg = bg || document.createElement('canvas');
-  bg.width = Math.ceil(BG.w * bk);
-  bg.height = Math.ceil(BG.h * bk);
-  const g = bg.getContext('2d');
-  g.lineCap = g.lineJoin = 'round';
-  g.scale(bk, bk);
-  g.translate(-BG.x, -BG.y);
-  let s = 7;
-  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 420; i++) {
-    const [x, y, a, b] = [BG.x + r() * BG.w, BG.y + r() * BG.h, r(), r()];
-    if (Math.hypot(x - PLANET.x, y - PLANET.y) > PLANET.r + 12) star(g, x, y, a, b); // not in front of the planet
-  }
+/* The ship with nothing in it: its outline, engines, rooms, doors and glass. Painted once for the ship you walk round, and once, small,
+   for the pictures of it, so that the two are always the same ship */
+function paintShell(g) {
   // the hull outline: the tail, the hull, the corridor and nose, the two flanges and the passageways to them. Rim first, then the fill
   const TAIL = 'M60 210L-6 262V978L60 1030Z',
     NOSE = 'M1640 250L2160 420L2214 446Q2290 620 2214 794L2160 820L1640 990Z',
@@ -446,12 +433,57 @@ function paintShip() {
     hazard(g, x - 31, y - 4, 13, h + 8);
     hazard(g, x + 18, y - 4, 13, h + 8);
   }
+  paintGlass(g);
+}
+/* A ship seen from far away, for the menus and for the flight at the end of mission 6: the same painting as the ship you walk round, kept
+   small, and done again when it is wanted at another size. `box` is [x, y, width, height] on the map, and paint(g) does the painting */
+const FAR = {};
+function farAway(g, id, box, paint) {
+  const [x, y, w, h] = box,
+    m = g.getTransform(),
+    k = Math.min(1, 2 ** (Math.ceil(Math.log2(Math.hypot(m.a, m.b)) * 2) / 2)), // in steps, as it may be coming closer
+    art = (FAR[id] ??= document.createElement('canvas'));
+  if (art.k !== k) {
+    art.k = k;
+    art.width = Math.ceil(w * k);
+    art.height = Math.ceil(h * k);
+    const f = art.getContext('2d');
+    f.lineCap = f.lineJoin = 'round';
+    f.scale(k, k);
+    f.translate(-x, -y);
+    paint(f);
+  }
+  g.drawImage(art, x, y, w, h);
+}
+/* the Star Cruiser from far away, where it is on the map */
+function starCruiser(g) {
+  farAway(g, 'ship', [-100, -270, 2380, 1790], (f) => {
+    paintShell(f);
+    comms(f);
+  });
+  ions(g);
+}
+function paintShip() {
+  bk = Math.min(sc * dpr, 1.7, Math.sqrt(MAX_PIXELS / (BG.w * BG.h)));
+  bg = bg || document.createElement('canvas');
+  bg.width = Math.ceil(BG.w * bk);
+  bg.height = Math.ceil(BG.h * bk);
+  const g = bg.getContext('2d');
+  g.lineCap = g.lineJoin = 'round';
+  g.scale(bk, bk);
+  g.translate(-BG.x, -BG.y);
+  let s = 7;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 420; i++) {
+    const [x, y, a, b] = [BG.x + r() * BG.w, BG.y + r() * BG.h, r(), r()];
+    if (Math.hypot(x - PLANET.x, y - PLANET.y) > PLANET.r + 12) star(g, x, y, a, b); // not in front of the planet
+  }
+  paintShell(g);
   // the killbots' pen
   hazard(g, 340, 1410, 430, 10);
   hazard(g, 340, 1474, 430, 10);
   R(g, 340, 1420, 430, 54, 0, '#00000030', 0);
-  // the bridge: the glass, and a rug for the captain's chair
-  paintGlass(g);
+  // a rug for the captain's chair
   R(g, 1800, 612, 226, 150, 20, '#3b4d51', 4);
   R(g, 1812, 624, 202, 126, 14, null, 3, '#f5a92f66');
   const win = (x, y, w) => {

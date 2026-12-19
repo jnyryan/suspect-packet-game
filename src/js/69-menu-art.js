@@ -1,4 +1,4 @@
-/* ---------- pictures for the menus: the hangar on the start page, and the three ships from outside on the ship page ----------
+/* ---------- pictures for the menus: the hangar on the start page, and the three ships from far away on the ship page ----------
    From the agreed designs 3 (Meet the crew) and 4 (Flight path). Everything is drawn to fit the canvas it is given */
 
 /* Earth, big, with a glow round it */
@@ -31,38 +31,12 @@ function bigEarth(g, x, y, r) {
 const fewStars = (g, w, h, n) => {
   for (let i = 0; i < n; i++) star(g, (i * 397.3) % w, (i * 211.7) % h, ((i * 7) % 10) / 10, ((i * 13) % 100) / 100);
 };
-/* the cargo ship from outside, nose to the right. About 860 wide and 430 high, round 0, 0 */
-function cargoHull(g) {
-  for (const s of [-1, 1]) {
-    g.save();
-    g.translate(-150, s * 152);
-    g.scale(0.78, 0.78);
-    sideEngine(g, 0, 0, s);
-    g.restore();
-  }
-  R(g, -366, -44, 40, 88, 6, '#4c5952', 6);
-  hazard(g, -366, -40, 12, 80);
-  R(g, -336, -112, 580, 224, 16, '#8a4b2d', 6);
-  R(g, -326, -102, 560, 20, 8, '#b5672c', 0);
-  P(g, 'M-330 92H238V100Q238 109 228 109H-320Q-330 109 -330 98Z', '#0003', 0);
-  ['#7d8f4e', '#f5a92f', '#4f7f8c', '#cf5b3d'].forEach((c, i) => {
-    const x = -306 + i * 128;
-    R(g, x, -76, 112, 152, 6, c, 5);
-    R(g, x + 6, -70, 100, 14, 3, '#ffffff33', 0);
-    for (let k = 0; k < 5; k++) P(g, `M${x + 16 + k * 20} -48V64`, null, 4, '#0003');
-  });
-  hazard(g, 208, -100, 26, 200);
-  P(g, 'M236 -92H318Q392 -84 412 0Q392 84 318 92H236Z', '#c9d3c4', 6);
-  P(g, 'M236 66H350Q320 92 300 92H236Z', '#0002', 0);
-  P(g, 'M322 -66Q380 -52 392 0Q380 52 322 66Z', '#123a44', 5);
-  P(g, 'M336 -48Q366 -38 376 -10', null, 6, '#6fe3ff88');
-  P(g, 'M322 0H392', null, 4);
-}
-/* each ship from outside, drawn to fit a box: [where its middle is, and how big it is] in its own units */
+/* each ship, drawn to fit a box: [where its middle is, and how big it is] on the map. They are the paintings of the ships you walk round,
+   without the things in them, so a picture always matches its ship */
 const HULLS = [
-  { mid: [2854, 1085], size: [440, 360], k: 0.62, f: (g) => shuttleHull(g) },
-  { mid: [-14, 0], size: [870, 440], k: 0.84, f: (g) => cargoHull(g) },
-  { mid: [-55, 0], size: [1320, 740], k: 0.92, f: (g) => starCruiser(g, 0, 0, 1, 1) },
+  { mid: [2922, 1040], size: [660, 480], k: 0.62, f: (g) => farAway(g, 'shuttle', [2600, 800, 650, 480], cabinShell) },
+  { mid: [CX + 1030, 560], size: [1340, 760], k: 0.84, f: cargoShip },
+  { mid: [945, 620], size: [2680, 1800], k: 0.97, f: starCruiser },
 ]; // k makes each smaller than its box, so that each ship looks bigger than the last
 function hullIn(g, i, x, y, w, h, fill) {
   const k = HULLS[i],
@@ -97,8 +71,9 @@ function fleetSky(g, w, h, boxes) {
   boxes.forEach((b, i) => hullIn(g, i, ...b));
 }
 /* The start page: a hangar with a big window on to the stars and Earth, the squad in a row, and the player in the middle with Pip.
-   `feet` is how far down the floor is, and `top` how far down the title ends */
-function hangar(g, w, h, p, feet, top) {
+   `feet` is how far down the floor is, `top` how far down the title ends, and `title` how wide its words are and where they start: the
+   window is always big enough to go round them */
+function hangar(g, w, h, p, feet, top, title) {
   g.fillStyle = '#2b3531';
   g.fillRect(0, 0, w, h);
   const s = Math.max(0.3, Math.min(w / 1150, (feet - top) / 300, 1.3)),
@@ -106,8 +81,8 @@ function hangar(g, w, h, p, feet, top) {
     mx = w / 2;
   for (let x = mx - 56 - Math.ceil(mx / 112) * 112; x < w; x += 112)
     R(g, x, -10, 108, feet - 40, 4, Math.round((x - mx) / 112) % 2 ? '#46524c' : '#4c5952', 4, '#0005');
-  const ww = Math.min(w - 24, Math.max(780 * s, w * 0.6)),
-    wh = Math.max(120, feet - 70 * s - 20),
+  const ww = Math.min(w - 24, Math.max(780 * s, w * 0.6, (title?.wide || 0) + 84)),
+    wh = Math.max(120, feet - 70 * s - Math.min(20, (title?.top ?? 60) - 34)),
     wx = mx - ww / 2,
     wy = feet - 70 * s - wh;
   R(g, wx, wy, ww, wh, 26, '#8b9a92', 8);
@@ -116,7 +91,7 @@ function hangar(g, w, h, p, feet, top) {
   g.clip(path2(wx + 28, wy + 28, ww - 56, wh - 32));
   g.translate(wx + 28, wy + 28);
   fewStars(g, ww - 56, wh - 32, Math.round(((ww - 56) * (wh - 32)) / 4000));
-  const er = Math.min(wh * 0.38, ww * 0.22);
+  const er = Math.min(wh * 0.38, ww * 0.22, Math.max(30, (wy + wh - top - 8) / 1.7)); // clear of the title, glow and all
   bigEarth(g, ww - 56 - er * 0.9, wh - 32 - er * 0.5, er);
   g.restore();
   hazard(g, wx, feet - 70 * s - 12, ww, 20);

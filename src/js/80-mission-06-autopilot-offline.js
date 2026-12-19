@@ -396,6 +396,7 @@
   function fly(again) {
     S.flying = 1;
     taskDone('fly');
+    bank();
     settle();
     mode = 'watch';
     near = null;

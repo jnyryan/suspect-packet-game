@@ -626,6 +626,7 @@
         keysFor('#plug');
         $('#plug').onclick = () => {
           cured();
+          bank();
           S.off = {};
           sfx.up();
           setTimeout(reveal, 600); // the lights come on first

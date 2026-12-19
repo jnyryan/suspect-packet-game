@@ -493,6 +493,7 @@
     );
     follow(boxTrip('laptop', 'pilot').path, () => {
       S.tasks.hello = true;
+      bank();
       list();
       say('spool', `Hello, ${name}.`, 'Loud and clear.', ...(pro() ? ['Welcome to the network.'] : []));
       setTimeout(() => finish('pilot'), 2200);

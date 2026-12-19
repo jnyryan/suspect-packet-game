@@ -1,8 +1,13 @@
 function start(d) {
   size();
-  if (d && d.S && d.S.phase === 'play' && !d.S.fixed && MISSIONS[d.S.mission || STOLEN]) {
-    if (save.slots[d.slot]) save.slot = d.slot;
-    S = { mission: STOLEN, ...d.S };
+  const game = d?.S,
+    known = game && MISSIONS[game.mission || STOLEN];
+  if (known && save.slots[d.slot]) {
+    save.slot = d.slot;
+    credit(game);
+  }
+  if (known && game.phase === 'play' && !game.fixed) {
+    S = { mission: STOLEN, ...game };
     S.go = 1;
     shade.hidden = true;
     mode = 'play';

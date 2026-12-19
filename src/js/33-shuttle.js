@@ -133,19 +133,8 @@ const globe = (g, x, y, r) => {
   );
   g.restore();
 };
-let cabin = null; // the parts that never change, painted once
-function paintCabin() {
-  const k = Math.min(sc * dpr, 2.5),
-    [x0, y0, x1, y1] = [2560, 800, 3260, 1290];
-  cabin = cabin || document.createElement('canvas');
-  cabin.width = (x1 - x0) * k;
-  cabin.height = (y1 - y0) * k;
-  cabin.box = [x0, y0, x1 - x0, y1 - y0];
-  const g = cabin.getContext('2d'),
-    q = CABIN;
-  g.lineCap = g.lineJoin = 'round';
-  g.scale(k, k);
-  g.translate(-x0, -y0);
+/* the shuttle with nothing in it: its hull, wings, engines, cabin, door and dish. Also its picture in the menus */
+function cabinShell(g) {
   for (const s of [-1, 1]) {
     g.save();
     g.translate(0, 1040);
@@ -173,8 +162,7 @@ function paintCabin() {
   P(g, 'M3174 932C3204 958 3220 1002 3220 1040C3220 1078 3204 1122 3174 1148Z', '#123a44', 5); // cockpit glass
   P(g, 'M3186 966C3200 986 3207 1012 3208 1034', null, 5, '#6fe3ff88');
   P(g, 'M3176 1040H3218', null, 4);
-  paintRoom(g, q);
-  T(g, 'SHUTTLE', 2910, 1158, 25, '#ffffff66');
+  paintRoom(g, CABIN);
   hazard(g, 2683, 1024, 14, 126);
   R(g, 2664, 1030, 26, 114, 5, '#8b9a92', 5); // the door, shut
   P(g, 'M2677 1044V1130', null, 4);
@@ -182,4 +170,20 @@ function paintCabin() {
   R(g, DISH[0] - 20, 862, 40, 16, 4, '#4c5952');
   P(g, `M${DISH[0]} 866V846`, null, 8);
   P(g, `M${DISH[0] - 24} 828Q${DISH[0] - 10} 868 ${DISH[0] + 28} 856Q${DISH[0] + 8} 828 ${DISH[0] - 24} 828Z`, STEEL);
+}
+let cabin = null; // the parts that never change, painted once
+function paintCabin() {
+  const k = Math.min(sc * dpr, 2.5),
+    [x0, y0, x1, y1] = [2560, 800, 3260, 1290];
+  cabin = cabin || document.createElement('canvas');
+  cabin.width = (x1 - x0) * k;
+  cabin.height = (y1 - y0) * k;
+  cabin.box = [x0, y0, x1 - x0, y1 - y0];
+  const g = cabin.getContext('2d'),
+    q = CABIN;
+  g.lineCap = g.lineJoin = 'round';
+  g.scale(k, k);
+  g.translate(-x0, -y0);
+  cabinShell(g);
+  T(g, 'SHUTTLE', 2910, 1158, 25, '#ffffff66');
 }

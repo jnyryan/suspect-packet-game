@@ -55,6 +55,7 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 | `doors` | Every doorway, from all across it |
 | `network` | The modem, the hub and the airlock |
 | `keyboard`, `prompts` | Playing without a mouse, and the labels that say what you can do |
+| `wins` | That a win is kept once, and only once, whenever the page is loaded again, in every mission |
 | `saves`, `missions` | Old saves, one to four saves, Delete, an older page in another tab, and adding a mission |
 | `title` | The start page and the ship page: every mission, Continue, My words, the mode, the name and look, the keyboard |
 | `explore` | Walking round each of the three ships with no mission, with and without a save |

@@ -9,7 +9,7 @@ Browser game teaching networking to a 9-to-10-year-old (Recruit mode) and a 12-y
 ## Commands
 
 - Build: `python3 build.py` writes `dist/index.html`
-- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, sorting, noisy, numbers, tickets, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
+- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, sorting, noisy, numbers, tickets, culprits, doors, network, keyboard, prompts, saves, wins, missions, wording, title, explore). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
 - Storage check: `python3 tests/storage_keys.py` (no Playwright needed). Every localStorage key must start with `suspect-packet-` because the games hub serves all games from one origin. Never call `localStorage.clear()`
 - Format: `npx prettier@3.6.2 --print-width 120 --single-quote --write src/js/*.js src/*.css tests/*.js`
 
@@ -46,7 +46,7 @@ Some ids are older than their names:
 
 ## Adding a mission
 
-Shared code never names a mission. It asks `mission()`, the entry in `MISSIONS` for `S.mission`. To add one, write `src/js/80-mission-NN-name.js`, where NN is its level number (the ship page lists the 15 missions in level order, and the win card offers the next mission in file order), and set `MISSIONS.<id> = { ... }`. Wrap the file in `{ }` so its helpers stay private. Never change an id once it ships: saves use it. `tests/loose-cable.js` is the smallest example.
+Shared code never names a mission. It asks `mission()`, the entry in `MISSIONS` for `S.mission`. To add one, write `src/js/80-mission-NN-name.js`, where NN is its level number (the ship page lists the 15 missions in level order, and the win card offers the next mission in file order), and set `MISSIONS.<id> = { ... }`. Wrap the file in `{ }` so its helpers stay private. Never change an id once it ships: saves use it. `tests/loose-cable.js` is the smallest example. Add it to `MENDS` in `tests/run.py`, so that the wins check plays it.
 
 Every mission needs:
 
@@ -97,7 +97,7 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 | `hints()` | What "Ask Pip" says, in order. Needs clues. `helpful()` decides how many a player gets: two for Recruits, one from mission 12, none in mission 15 and none for Operators |
 | `debrief` | See below |
 
-Call `finish('tv')` with whatever was repaired to win. It saves the best time, play count and XP for that mission, and the win card offers the next mission in file order. `card().last` is the last line on the card. It comes from Null if the mission is `hacked` or the card has `by: 'null'` (Null only watching, with no alert), and from “unknown” if not.
+Call `finish('tv')` with whatever was repaired to win. It calls `bank()`, which saves the best time, play count and XP for that mission at once, before the win card, in case the page is loaded again. If there is something to watch or read between the last thing the player does and `finish()`, call `bank()` yourself as soon as nothing is left to do. It counts once, however often it is called (`S.won`). `credit()` puts it in the save, and `start()` calls that too, in case the page loaded again has a save without the win. The win card offers the next mission in file order. `card().last` is the last line on the card. It comes from Null if the mission is `hacked` or the card has `by: 'null'` (Null only watching, with no alert), and from “unknown” if not.
 
 ### A debrief
 
@@ -112,14 +112,14 @@ Call `finish('tv')` with whatever was repaired to win. It saves the best time, p
 
 ### The menus
 
-70-menus.js draws them, each with `page()`, which fills the screen (`#panel.menu`) and keeps `mode` at `title`. A page's picture is a `canvas.scene`, drawn every frame by the function `page()` is given: `hangar()` and `fleetSky()` in 69-menu-art.js. `title()` opens the start page, and `home()` (Back to base) the ship page.
+70-menus.js draws them, each with `page()`, which fills the screen (`#panel.menu`) and keeps `mode` at `title`. A page's picture is a `canvas.scene`, drawn every frame by the function `page()` is given: `hangar()` and `fleetSky()` in 69-menu-art.js. The pictures of the ships (`HULLS`) are the paintings of the ships themselves, made small by `farAway()`: `cabinShell()`, `holdShell()` and `paintShell()` paint a ship with nothing in it, for the place and for the picture, so change a ship there and its picture follows. `title()` opens the start page, and `home()` (Back to base) the ship page.
 
-- **Start page** (`startPage()`, `#start`): the squad in the hangar, and `#new` (New game), `#cont` (Continue, only if there is a save) and `#explore` (`tourPage()`: `[data-tour]` for each ship). With more than one save Continue opens `whoPage()`: `[data-slot]` for each.
+- **Start page** (`startPage()`, `#start`): the name of the game and what it is about, the squad in the hangar, with a window that is always big enough to go round the words (`lettering()`), and `#new` (New game), `#cont` (Continue, only if there is a save) and `#explore` (`tourPage()`: `[data-tour]` for each ship). With more than one save Continue opens `whoPage()`: `[data-slot]` for each.
 - **New game** (`newPage()`): `#nm` (Patch, or Patch 2 and so on), `[data-m]` for Recruit or Operator, and `#begin`. It always adds a save (`addSave()`), and never more than `MOST`, four. With four it opens `whoPage(true)` instead, with `[data-del]` on each, and `dropPage()` asks again (`#keep`, `#bin`). Back is `#leave` on every page.
 - **Ship page** (`shipPage()`, `#fleet`): `#leave`, `#who` (`lookPage()`: `#nm`, `data-t`, `data-c`, `#done`), the count, `#words` (My words), `#mode` (swaps Recruit and Operator). The ships are `[data-ship]`, the missions of the chosen one `[data-pick]` circles, with `data-mission` on the built ones, and then the name, the line, `#tour` (Explore this ship) and `#play`. `fleet.pick` is the mission picked. It opens on the next mission, or on the one just played if it was not won. The arrow keys go from mission to mission and from ship to ship; Enter or Space on the chosen, built mission starts it.
 - **Levels that are not built** are in `PLAN` (13-missions.js): `name`, `line`, `words`. They show as Coming soon, with a dashed circle and no Play. When you build one, put its `line` and `words` on the mission and delete its entry from `PLAN`. (If you forget, the built mission still wins.) `GROUPS` names the three ships, which missions are on each, and its place.
 - **Cleared** means `record(player, id).plays > 0`. **Next** (`nextUp()`) is the first built level, in level order, that is not cleared, or the last built one if all are. Nothing is locked. A word is learned if any cleared mission has it.
-- **Word-gating exception:** My words, the mission names and the ship names may use words before a level teaches them. All other menu text keeps plain words, and none may say what is wrong: the `title` check looks for both.
+- **Word-gating exception:** My words, the mission names and the ship names may use words before a level teaches them. So may one line, under the name on the start page: “Fix the ships. Learn how the internet works.” The `title` check knows it word for word. All other menu text keeps plain words, and none may say what is wrong: the `title` check looks for both.
 - **Saves** (10-saves.js): `save.slots` holds one to four players, and `me()` is the one playing, or `guest` (Patch, Recruit, never kept) when there is none, for Explore. `keep()` also writes a spare copy (`SPARE_KEY`). An older copy of the page, left open in another tab, writes its two players over the save: on the next load `mend()` puts back the saves it did not know about. An old save's players that nobody used (`unused()`) are left out.
 
 ### Pieces the levels share
