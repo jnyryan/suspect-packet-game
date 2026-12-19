@@ -31,7 +31,7 @@ The player moves through three ships, and each one is bigger than the last. The 
 
 ## The story
 
-The player is **Patch**, a robot: a Tech Mech who repairs networks. In the story Patch is “he”. The name is filled in, and the player can change it. On the screen the game says “you” or the name the player chose, so no line has to call the player “he”.
+The player is **Patch**, a robot like the rest of the squad. He is a **Tech Mech**: he repairs networks. The name is filled in, and the player can change it. So on the screen the game talks to the player as “you”, or by the name they chose, and every line has to work with any name. “He” is for Patch the character, in this plan and in anything written about the game.
 
 1. **The shuttle.** Patch is waiting for the next job. It is the cargo ship, which has broken down with five killbots on board.
 2. **The cargo ship.** Patch docks with it, checks its network and mends it. The autopilot still will not fly, because something called **Null** has changed one of its settings. With that put right, the ship flies to the Star Cruiser and delivers the killbots.
@@ -228,11 +228,11 @@ If a player tries something that has no label yet, Pip says: “That is a job fo
 
 ## Who is where
 
-The crew are robots. None of them is ever the culprit, and neither is Patch. Null came across by itself. Nobody carried it and nobody let it in.
+Everybody here is a robot, and that includes Patch. None of them is ever the culprit, and neither is he. Null came across by itself. Nobody carried it and nobody let it in.
 
 | | Job | Shuttle (1, 2) | Cargo ship (3 to 6) | Star Cruiser (7 to 17) |
 | --- | --- | --- | --- | --- |
-| **Patch** | The player | Yes | Yes | Yes |
+| **Patch** | The player. A Tech Mech: he repairs networks | Yes | Yes | Yes |
 | **Pip** | Patch's drone. Saves clues and gives hints | Flies beside Patch | Same | Same |
 | **Spool** | Cables and repairs | On the right, below the cargo computer | Came over with Patch. In the cockpit, near the two boxes | Server bay. On board the shuttle in 9 (only a voice) and 16 |
 | **Beacon** | Radio. In charge of the cargo ship | Only a voice: the call for help in mission 2 | In the cockpit, by the captain's chair. Hears the evidence in 5 and 6 | By the beds in the barracks |
@@ -350,7 +350,7 @@ A hangar with a big window, stars and Earth. Patch and Pip stand in the middle, 
 | **Explore** | Shows the three ships. Pick one and walk round it, with no mission and nothing broken |
 
 - **On a first visit** there is no save, so there is no Continue. New game takes the big place in the middle.
-- **With more than one save**, the small letters under Continue say “Who is playing?”. It opens a short list with one big button for each save: the helmet in its colour, the name, and how many missions are done. Pick one and the ship page opens.
+- **With more than one save**, the small letters under Continue say “Who is playing?”. It opens a short list with one big button for each save: Patch's head in its colour, the name, and how many missions are done. Pick one and the ship page opens.
 - **Explore needs no save.** With none, you walk round as Patch with Recruit words, and nothing is kept. Nothing done in Explore counts as progress. A ship that is not built yet is not offered.
 - Tapping a crew member could make them say one line. Nice to have, not needed.
 
@@ -368,7 +368,7 @@ One short page. It starts another save and never touches the ones that are there
 | **Start** | Makes the save and opens the ship page |
 
 - Recruit or Operator is asked here and nowhere else. A child who picked the wrong one can change it: the button at the top right of the ship page shows which it is and swaps it, and so does the menu inside a mission, as it does today.
-- Each new save gets its own helmet and colour, so two saves look different without a question. Tapping the name on the ship page changes the name, helmet or colour.
+- Each new save gets its own head and colour, so two saves look different without a question. Tapping the name on the ship page changes the name, head or colour.
 
 **In the code:** a double tap on Start makes one save. Delete asks with “Keep it” picked, and “Delete it” smaller beside it.
 - **There can be four saves.** With four, New game says: “That is four games, which is the most. Delete one to start another.” It opens the same list as Continue, with a Delete button on each save. Delete asks once more, says whose game it is and how many missions are done, and says it cannot be undone. Nothing is ever deleted by starting a new game.
@@ -610,11 +610,28 @@ The game was built when Null was going to stay a mystery. These are the lines th
 | `52-panels.js`, the lease log's tip | “A device whose address was typed in by hand never shows up in this log.” | “was set by hand” | As above |
 | `52-panels.js`, `use()` and `blackout()`, the power cut | “Power is out. Get to the breaker...” and “No power. Nothing here works in the dark.” | Keep both. When the breaker is used, add Spool in the chat. Recruit: “A computer runs the power, and Null told it to turn off. The breaker works by hand. Null has no hands!” Operator: “Null told the power computer to turn off. The breaker is worked by hand, so it wins.” Draw the power computer beside the breaker | Says how a virus can turn the power off |
 | `13-missions.js`, `PLAN` | Stowaway: “Somebody extra is on board.” | “One radio too many.” | It is a device |
+| `page.html`, the search description | “Walk an armoured operator round...” | “Play as Patch, a robot who repairs networks. Walk him round...” | Patch is a robot, not somebody in armour. “Operator” is also the name of the harder mode |
+| `70-menus.js`, `lookPage()` | “Helmet”, “Suit colour”, and “Blue suit” and so on for a screen reader | “Head”, “Colour”, and “Blue” and so on | A robot has no helmet and no suit |
+| `10-saves.js`, `GEARS` | “Fin”, “Antennas”, “Hood”, “Ears” | “Fin”, “Antennas”, “Dome”, “Ears”, in the same order | A hood is clothing. Saves keep the number and not the word, so no save changes |
+| Comments in `70-menus.js` and the name `operator()` in `21-squad.js` | “the player, the helmet and the colour” | Mend the comments. The name of the function can stay | Nobody playing sees it |
 | `page.html`, the search description | “name the device the hacker Null hijacked” | “name the device the virus Null hijacked” | |
 | `game.json` (repo root) | “A hacker is inside the ship's network. Find out what Null changed.” | “A virus is loose in the ship's network. Find out what Null changed.” | Shown on the page that lists the games |
 | `README.md` | Says only that Null changes settings | Say that Null is a virus | It must not claim that before the game does |
 
+**Does Patch look like a robot?** Nearly. The glowing visor, the antennas, the ears and the round joints already match the rest of the squad, and nothing in the drawing shows a face or skin. But boots, a backpack and a hood could also be a person in a suit. So:
+
+| Part | Needs to change? | What to do |
+| --- | --- | --- |
+| **The look page** | Yes, its words | The two rows above. The page itself stays |
+| **The four heads** | Only the hood | Draw a seam and two bolts on it, so it is a metal dome and not cloth. Keep its outline. The fin, antennas and ears are fine |
+| **The body**, `operator()` in `21-squad.js` | Not needed, but worth doing | Small touches, with the size and outline kept: a joint at each knee and elbow, grippers for hands, and a charge light on the pack, so that it is a battery |
+| **Colours, saves, walking, carrying** | No | |
+
+It is one drawing, used on the ship, in the chat, in the debrief and in the menus, so one change reaches them all. Look at it small, at the size on the ship, as well as big.
+
 **Looked at, and fine as they are:**
+
+- **The rest of what players read** about Patch. It says “you” or the player's name. Nothing calls Patch a person, “they” or “he”.
 
 - **No Strings:** “No lock, and nobody knows whose it is.” Still true at that point. Nobody has found the docking radio yet.
 - **Autopilot Offline:** every line Null says, “Null’s choice. Not ours.”, and the replay with killbot 3's karaoke machine.
@@ -622,7 +639,7 @@ The game was built when Null was going to stay a mystery. These are the lines th
 - **Stolen Address:** “Which device did Null hijack?”, “Null got into one of our devices and changed a setting.”, and all of Null's own lines.
 - **Plug It In, Sorting Room, Noisy Neighbours:** no line blames Null. Broken things are bad luck.
 
-**The checks in `tests/run.py`** that look for lines in this table have to change with them: `autopilot`, `settings` and `hurry` (mission 6), `sorting` (the reveal) and `playthrough` (Stolen Address and the power cut). The word lists need “firewall” and “virus” at 9.
+**The checks in `tests/run.py`** that look for lines in this table have to change with them: `autopilot`, `settings` and `hurry` (mission 6), `sorting` (the reveal) and `playthrough` (Stolen Address and the power cut). `title` covers the look page. The word lists need “firewall” and “virus” at 9.
 
 ---
 
@@ -1682,6 +1699,7 @@ Then send a hello to Juno from the laptop. The message goes out, the answer come
 | 5, 6 | Beacon hears the evidence | It is Beacon's ship, and Juno is on another one |
 | 6 | The autopilot has a cable and a radio, and a setting that picks one | The agreed drawing has it on a cable, and the agreed story has it on the wrong Wi-Fi. This makes both true |
 | 6 | Cable and Cargo Ship are both right answers | Both really would work |
+| All | Patch is a robot, and “he” | It was open when the story was first written, and it has been decided since |
 | All | Null is a virus, and the game says so at the end of 9 | Mission 6 already has its new idea, the setting. And a firewall is easier to explain when you know what it keeps out |
 | 9 | The firewall comes before addresses | Asked for or not asked for is enough to explain it. Who sent it and which number it has can wait |
 | 9 | Messages to the shuttle go from dish to dish, not along a cable | The shuttle really is outside, like Earth, and everything comes in by the same door |
