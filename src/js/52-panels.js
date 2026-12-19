@@ -138,6 +138,7 @@ const WORDS = {
   hand: ['Set by hand', 'The address was set on the device itself, so the lease log does not know about it.'],
   arp: ['arp-scan', 'A command. Every device that is awake says its number.'],
   mac: ['MAC address', 'The name a device is given in the factory.'],
+  provider: ['Internet provider', 'The company that the line outside belongs to.'],
   guest: ['Guest Wi-Fi', 'A Wi-Fi for visitors. It reaches the internet, and nothing else on board.'],
   gate: ['Default gateway', 'The number of the way out. Anything for outside goes there first.'],
 };

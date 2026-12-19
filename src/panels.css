@@ -1881,3 +1881,51 @@ button.bad {
     margin: 4px 0;
   }
 }
+
+/* Full Bars: the way to Earth, one hop after another, and a light on a box */
+.hops {
+  list-style: none;
+  counter-reset: hop;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+}
+.hops li {
+  counter-increment: hop;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  align-content: start;
+  padding: 6px 10px;
+  border: 2px solid var(--line, #566459);
+  border-radius: 6px;
+  font-size: 16px;
+  line-height: 1.2;
+}
+.hops li::before {
+  content: counter(hop);
+  grid-row: span 2;
+  opacity: 0.7;
+}
+.hops li.ok {
+  border-color: var(--ok);
+}
+.hops li.bad {
+  border-color: #ff7a5c;
+  background: #5a1f18;
+}
+.lamp {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+.lamp.on {
+  background: #5cc8f2;
+  box-shadow: 0 0 8px #5cc8f2;
+}

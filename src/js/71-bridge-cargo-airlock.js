@@ -99,6 +99,17 @@ const ASK = [
     'guest',
   ],
   [
+    'What is an internet provider?',
+    () => 'The company at the other end of the line outside. If that line breaks, only they can mend it.',
+    'provider',
+  ],
+  [
+    'What is a hop?',
+    () => 'One step on the way from here to there. If something does not arrive, test one hop at a time.',
+    'provider',
+    () => 'Earth is many hops away. Each one is a box that reads the address, and passes the packet on.',
+  ],
+  [
     'Who is Null?',
     () =>
       taught('virus')

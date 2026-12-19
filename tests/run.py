@@ -385,8 +385,8 @@ def keyboard(browser):
 
 def prompts(browser):
     """Whatever is in reach has a prompt over it that says what you can do. It stays clear of the boxes, and can be pressed."""
-    for (name, (w, h)), mission in share([*zip(SIZES.items(), itertools.cycle(['stolen', 'welcome'])), *((z, m) for m in ['orders', 'boxes', 'strings', 'plug', 'autopilot', 'sorting', 'noisy', 'firewall', 'numbers', 'tickets', 'wayout', 'stowaway'] for z in SIZES.items())]):
-        touch, big = name != 'laptop', mission in ('stolen', 'sorting', 'noisy', 'firewall', 'numbers', 'tickets', 'wayout', 'stowaway')  # on the big ship, or on one of the small ones past it
+    for (name, (w, h)), mission in share([*zip(SIZES.items(), itertools.cycle(['stolen', 'welcome'])), *((z, m) for m in ['orders', 'boxes', 'strings', 'plug', 'autopilot', 'sorting', 'noisy', 'firewall', 'numbers', 'tickets', 'wayout', 'stowaway', 'fullbars'] for z in SIZES.items())]):
+        touch, big = name != 'laptop', mission in ('stolen', 'sorting', 'noisy', 'firewall', 'numbers', 'tickets', 'wayout', 'stowaway', 'fullbars')  # on the big ship, or on one of the small ones past it
         g = Game(browser, f'prompts-{name}-{mission}', w, h, touch, mission=mission)
         box = lambda: g.pg.evaluate('suspectPacket.hint?.box')
 
@@ -556,7 +556,7 @@ def saves(browser):
 
 # what each mission mends at the end, as it tells finish()
 MENDS = {'welcome': ['pilot'], 'orders': ['box'], 'boxes': ['spool'], 'strings': ['beacon'], 'plug': ['cargo'], 'autopilot': ['autopilot'],
-         'sorting': ['mini'], 'noisy': ['ap'], 'firewall': ['router'], 'numbers': ['tv'], 'tickets': ['itab', 'router'], 'stolen': ['tv', 'console'], 'wayout': ['laptop'], 'stowaway': ['ap'], 'loose': ['fridge']}
+         'sorting': ['mini'], 'noisy': ['ap'], 'firewall': ['router'], 'numbers': ['tv'], 'tickets': ['itab', 'router'], 'stolen': ['tv', 'console'], 'wayout': ['laptop'], 'stowaway': ['ap'], 'fullbars': ['tv'], 'loose': ['fridge']}
 
 
 def won_by_now(g, mission, plays=1):
@@ -749,7 +749,7 @@ WORDS = {1: 'gateway', 2: 'WAN|internet|earth', 3: 'router|modem|ISP', 4: r'wi-?
          6: r'settings?|null|hacker|hacked', 7: r'switch\w*|hub', 8: r'interference|noise|[\d.]*GHz|access point',
          9: r'firewall\w*|virus\w*|worms?', 10: r'IP|address\w*|192\.168[\d.]*|packets?|terminal|ping|reply|replies|timed out|\d*ms|servers?(?! bay)',
          11: r'DHCP|leases?|range|by hand|manual entry|arp-scan|MAC|169\.254', 12: r'conflict|flag\w*|DUP|duplicate',
-         13: 'default gateway', 14: 'guest', 15: 'provider|hops?|traceroute|broadband'}
+         13: 'default gateway', 14: 'guest', 15: 'provider|hops?|traceroute|broadband', 16: 'updates?|updated|virus scans?'}
 TAUGHT = {'tv': 3, 'fridge': 3, 'router': 4, 'modem': 4, 'ap': 8, 'plates': 7, 'server': 10, 'scanner': 10, 'book': 11}  # from 13-missions.js: before these, the ship says it is for another day
 
 
@@ -3919,7 +3919,7 @@ def player_of(g, how, hasty=False):
         if keys:
             g.pg.focus(sel)
             kb.press('Enter')
-        elif hasty and sel.startswith(('#pull', '#back', '#go', '#play', '#let', '#watch', '#call', '#sets', '[data-gate', '[data-send', '[data-let', '[data-free', '[data-time', '[data-who', '[data-pass', '[data-net', '#red')):
+        elif hasty and sel.startswith(('#pull', '#back', '#go', '#play', '#let', '#watch', '#call', '#sets', '[data-gate', '[data-send', '[data-let', '[data-free', '[data-time', '[data-who', '[data-pass', '[data-net', '#red', '[data-hop', '[data-mend', '#send', '#film', '#cycle')):
             g.pg.locator(sel).scroll_into_view_if_needed()
             b = g.pg.query_selector(sel).bounding_box()
             for _ in range(3):
@@ -4913,6 +4913,220 @@ def stowaway(browser):
         g.done()
 
 
+def fullbars(browser):
+    """Mission 15 from the ship page to the win card: the first time, and again with the fault at every other hop, with wrong turns: the
+    way out of order, Earth tested first, the modem turned off and on, every wrong call, weak proof, facts nobody can use and the
+    wrong repair. The bars are full every time. What the terminal says agrees with the tablet. With reloads at each step."""
+    WAY = ['mytab', 'ap', 'router', 'modem', 'relay', 'earth']
+    for size, mode, how, fault, still in share([
+            ('laptop', 'first', 'keys', None, False), ('upright', 'first', 'taps', None, False), ('land', 'first', 'taps', None, True),
+            ('phone', 'again', 'taps', 'mytab', False), ('wide', 'again', 'taps', 'ap', False),
+            ('pane', 'again', 'mouse', 'router', False), ('laptop', 'again', 'keys', 'modem', True), ('phone', 'again', 'taps', 'relay', False)]):
+        taps, case = mode == 'first', fault  # the commands are tapped, or typed
+        g = Game(browser, f'fullbars-{size}-{fault or mode}', *LAND[size], how == 'taps', mode, start=False, spy=SPY, still=still)
+        hit, act, shut, order, unknown = player_of(g, how, size == 'phone')
+        reload = lambda *musts: (words(g, 15, *musts), g.resume())
+
+        def tablet():
+            g.pg.keyboard.press('t') if how == 'keys' else g.press('#meter')
+            g.wait(450)
+
+        def ping(what):
+            """From the tablet, with its window closed again."""
+            tablet()
+            hit('#call')
+            g.wait(450)
+            said = order('ping ' + what, taps, 'term2')
+            g.pg.evaluate('suspectPacket.state.term2.splice(1)')
+            shut()
+            return said
+
+        g.pick_keys('fullbars')
+        assert g.text('.pick h2') == 'Full Bars, No Internet' and g.text('.pick p') == 'Everything looks fine, but nothing loads.'
+        hit('#play', 0)
+        if case:
+            replay(g, 'fullbars', {'fault': fault})
+            g.pg.evaluate('seen.clear()')
+        hit('[data-remind]')
+        assert 'Modem' in g.text('#words') and 'ping' in g.text('#words')
+        g.shot('00-open')
+        fitting(g)
+        shut()
+        s = g.state()
+        c, f = s['c'], s['c']['fault']
+        assert f == (fault or 'relay') and c['culprit'] == f
+        works, gets = (lambda k: k != f), (lambda k: WAY.index(k) < WAY.index(f))
+        g.wait(300)
+        assert 'Four bars' == g.pg.get_attribute('#meter .bars', 'aria-label'), 'full bars, whatever is wrong'
+
+        act('table')
+        assert 'evidence' in g.text() and 'the way to Earth' in g.text()
+        shut()
+        for d in ['beacon', 'latch', 'crumb', 'ledger', 'spool', 'core', 'bots', 'tv', 'book', 'plates']:
+            act(d)
+            assert g.mode() == 'panel', d
+            fitting(g)
+            shut()
+        assert ('spool' in g.state()['clues']) == s['again']
+
+        # the way, in order
+        tablet()
+        assert 'bars' not in g.state()['clues'], 'it has to be full to say so'
+        g.wait(450)
+        shut()
+        g.put(900, 1440)
+        g.wait(300)
+        tablet()
+        assert 'bars' in g.state()['clues']
+        assert 'Press them in order' in g.text('#log')
+        g.shot('01-order')
+        for k in WAY[1:]:
+            wrong = WAY[WAY.index(k) + 1:]
+            if wrong:
+                hit(f'[data-hop={wrong[-1]}]')
+                assert 'Not yet' in g.text('#log') and g.state()['way'] == WAY.index(k)
+            if k == 'modem' and size in ('upright', 'phone'):
+                g.wait(450)
+                shut()
+                reload('Not yet')
+                tablet()
+            fitting(g, '#log')
+            hit(f'[data-hop={k}]')
+        assert g.state()['tasks']['order'] and g.pg.locator('.hops.tested li').count() == 6 and 'hop' in g.text('#log')
+        assert ('No address' in g.text('.hops li:first-child')) == (f == 'mytab') and ('light' in g.state()['clues']) == (f == 'mytab')
+        g.shot('02-way')
+        fitting(g)
+        g.wait(450)
+        shut()
+
+        # far end first says that something is wrong, and not where
+        said = ping('earth')
+        assert 'timed out' in said and 'does not say where' in said
+        assert 'It is Null' in g.text('#feed') and 'wasn’t me' in g.text('#feed') and not g.pg.evaluate('suspectPacket.alert'), 'Null is innocent'
+        assert not g.state()['tasks']['near']
+        reload('does not say where')
+        for n, k in [('.1', 'router'), ('.5', 'ap')]:
+            assert ('reply' in ping(n)) == gets(k), (n, f)
+        assert g.state()['tasks']['near'] and 'near' in g.state()['clues']
+        assert ('reply' in ping(f'.{c["addr"]["tv"]}')) == gets('ap')
+        if size == 'upright':
+            g.put(1300, 280)  # far away the bars are low, and nothing else is different
+            g.wait(300)
+            assert 'Four bars' != g.pg.get_attribute('#meter .bars', 'aria-label')
+            assert 'reply' in ping('.1')
+
+        # the terminal has a cable, so it needs neither the tablet nor the access point
+        act('scanner')
+        assert ('reply' in order('ping earth', taps)) == (f in ('mytab', 'ap'))
+        assert ('reply' in order('ping .1', taps)) == works('router') and ('reply' in order('ping .5', taps)) == works('ap')
+        out = order('arp-scan', taps)
+        assert ('192.168.1.1 ' in out) == works('router') and ('killbot 3' in out) == works('ap') and (f'.{c["tab"]} ' in out) == (f not in ('mytab', 'ap'))
+        counted = sum('02:' in line for line in out.splitlines())
+        assert f'{counted} devices answered' in out, out
+        if case:
+            out = order('traceroute', False)
+            assert ('192.168.1.1' in out) == works('router') and ('642 ms' in out) == (f in ('mytab', 'ap'))
+            shut()
+            tablet()
+            hit('#call')
+            g.wait(450)
+            out = order('traceroute', True, 'term2')
+            assert ('192.168.1.1' in out) == gets('router') and '642 ms' not in out
+            g.shot('03-trace')
+            fitting(g)
+        else:
+            unknown(15, 'traceroute')
+            assert 'traceroute' not in g.text('#chips')
+        shut()
+
+        # every box, with the lights it has
+        for d in ['ap', 'router']:
+            act(d)
+            assert ('Stuck' in g.text()) == (d == f) and ('Blinking' in g.text()) == (d != f)
+            fitting(g)
+            g.shot(f'04-{d}')
+            shut()
+        act('modem')
+        lamps = g.pg.locator('.lamp').count(), g.pg.locator('.lamp.on').count()
+        assert lamps == (3, {'modem': 0, 'relay': 2}.get(f, 3)), lamps
+        g.shot('05-modem')
+        hit('#cycle')
+        assert 'Off, and on again' in g.text('#log') and g.pg.locator('.lamp.on').count() == lamps[1] and 'cycle' in g.state()['clues']
+        fitting(g)
+        g.wait(450)
+        shut()
+        assert all(g.state()['tasks'].values())
+        reload('Ship side')
+        tablet()
+        bad = g.pg.evaluate("[...document.querySelectorAll('.hops li')].map((e) => e.className)")
+        assert bad[WAY.index(f)] == 'bad' and set(bad[:WAY.index(f)]) <= {'ok'}, bad
+        assert ('The first one fails already' if f == 'mytab' else 'first part that fails') in g.text('#log')
+        g.shot('06-tested')
+        fitting(g)
+        shut()
+
+        act('table')
+        assert g.pg.locator('[data-s]').count() == 5
+        fitting(g)
+        g.shot('07-debrief')
+        for k, (bad, why) in enumerate([(d, w) for d, w in [('mytab', 'number of my own'), ('ap', 'on my radio'), ('router', '3 ms'), ('modem', 'power light is on'), ('relay', 'terminal still reaches' if f in ('mytab', 'ap') else 'thought you were asleep')] if d != f]):
+            accuse(g, hit, bad, 'near', 'light')
+            assert 'Wrong call' in g.text() and why in g.text() and g.state()['wrong'] == k + 1
+            hit('#ok')
+        for k, (weak, why) in enumerate([(['light', 'cycle'], 'how far a message gets'), (['near', 'order'], 'What did you see'), (['bars', 'order'], 'our own radio')]):
+            accuse(g, hit, f if not k else None, *weak)
+            assert why in g.text('#log') and g.pg.locator('#log.bad').count(), (weak, g.text('#log'))
+        accuse(g, hit, None, 'near', 'light')
+        assert 'Confirmed' in g.text() and 'Nobody did this' in g.text() and 'but you still have to fix it' not in g.text()
+        g.shot('08-solved')
+        fitting(g)
+        reload('Confirmed')
+        act('table')
+        if f == 'relay':
+            assert 'internet provider' in g.text('#log') and g.pg.is_disabled('#send')
+            for k in ['bars', 'null', 'film']:
+                hit(f'[data-fact={k}]', 100)
+            assert g.text('#send') == 'Send it'
+            for k in range(3):
+                hit('#send')
+                assert g.pg.locator('#log.bad').count() and g.pg.locator('[data-fact][aria-pressed=true]').count() == 2 and g.pg.is_disabled('#send')
+                fitting(g, '#log')
+                hit(f'[data-fact={["router", "light", "time"][k]}]', 100)
+            g.shot('09-report')
+            hit('#send')
+            assert 'small meteor situation' in g.text()
+        else:
+            right = {'mytab': 'join', 'ap': 'cycle', 'router': 'cycle', 'modem': 'plug'}[f]
+            for k in g.pg.eval_on_selector_all('[data-mend]', 'bs => bs.map((b) => b.dataset.mend)'):
+                if k != right:
+                    hit(f'[data-mend={k}]')
+                    assert g.pg.locator('#log.bad').count() and not g.state().get('won'), k
+            g.shot('09-repair')
+            fitting(g)
+            hit(f'[data-mend={right}]')
+            assert 'It works!' in g.text() and 'Earth answers again' in g.text()
+        fitting(g)
+        g.shot('10-reply')
+        won_by_now(g, 'fullbars', 2 if case else 1)
+        if not still:  # the win is kept, and the film is still to come
+            reload('Play the film')
+            g.pg.wait_for_selector('#film', timeout=9000)
+        hit('#film')
+        g.wait(300 if still else 1500)
+        g.shot('11-film')
+        if case and not still:
+            reload('Play the film')
+        g.pg.wait_for_selector('.medals', timeout=25000)
+        g.wait(200)
+        g.shot('12-win')
+        won = g.text()
+        assert 'Pathfinder' in won and 'Missed: clean call' in won and 'Own up' in won and ('see? sometimes things just break' in won) == (f == 'relay') and 'traceroute' in g.more()
+        words(g, 15, 'Pathfinder')
+        assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
+        assert g.saved()['slots'][0]['done']['fullbars']['plays'] == (2 if case else 1)
+        g.done()
+
+
 def detail(browser):
     """Tell me more: a tap, a click or the keyboard opens it, and opening it does nothing else. It is shut again the next time, it can be
     reached on every screen, a screen reader is told whether it is open, and Read aloud reads it only when it is."""
@@ -4982,8 +5196,8 @@ def detail(browser):
             g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, wins, missions, wording, title, explore, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, detail)}
-CUT = {'detail': 3, 'wins': 4, 'numbers': 6, 'tickets': 6, 'wayout': 7, 'stowaway': 7, 'sorting': 5, 'noisy': 4, 'firewall': 8, 'playthrough': 2, 'orders': 5, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2}  # how many parts to play side by side
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, wins, missions, wording, title, explore, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, detail)}
+CUT = {'detail': 3, 'wins': 4, 'numbers': 6, 'tickets': 6, 'wayout': 7, 'stowaway': 7, 'fullbars': 8, 'sorting': 5, 'noisy': 4, 'firewall': 8, 'playthrough': 2, 'orders': 5, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2}  # how many parts to play side by side
 
 
 def play(job):

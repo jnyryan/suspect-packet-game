@@ -210,7 +210,8 @@ const GEAR = {
     }
   },
   modem(g, t, o) {
-    const on = !o.down && !(S && S.wan === false);
+    const bulbs = S && mission().bulbs?.(), // which of the four lights are on, in a mission that says so
+      on = !o.down && !(S && S.wan === false) && (!bulbs || bulbs.every(Boolean));
     R(g, -34, -58, 68, 58, 7, '#2b3f4a');
     P(g, 'M-20 -58V-84M20 -58V-84', null, 6);
     R(g, -26, -50, 52, 16, 3, '#101a1f', 2.5);
@@ -220,7 +221,17 @@ const GEAR = {
         -18 + i * 12,
         -42,
         3.6,
-        on ? (i < 2 || still || Math.sin(t * (6 + i)) > -0.2 ? '#5cc8f2' : '#23505f') : i ? '#23343a' : '#ff5a3c',
+        bulbs
+          ? bulbs[i]
+            ? '#5cc8f2'
+            : '#23343a'
+          : on
+            ? i < 2 || still || Math.sin(t * (6 + i)) > -0.2
+              ? '#5cc8f2'
+              : '#23505f'
+            : i
+              ? '#23343a'
+              : '#ff5a3c',
         0,
       );
     P(g, on ? 'M-16 -20Q-8 -32 0 -20T16 -20' : 'M-10 -26L10 -12M10 -26L-10 -12', null, 4, on ? '#5cc8f2' : '#ff5a3c');
