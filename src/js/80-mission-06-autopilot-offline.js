@@ -123,16 +123,10 @@
       }</dl><p class="tip">${
         note ||
         (S.tasks.right
-          ? both('Press Go. This time it should listen.', 'Press Go, and see if it listens now.')
+          ? 'Press Go. This time it should listen.'
           : !S.tasks.go
-            ? both(
-                'Press Go, and the autopilot does the rest.',
-                'Go sends the order to the autopilot. It does the rest.',
-              )
-            : both(
-                'Send a message to the cargo computer. Does the helm work?',
-                'Test the helm: send a message to the cargo computer, through the router.',
-              ))
+            ? 'Press Go, and the autopilot does the rest.'
+            : 'Send a message to the cargo computer. Does the helm work?')
       }</p><div class="picks">${btn('go', 'Go', 1)}${S.tasks.go && !S.tasks.right ? btn('send', 'Send a message to the cargo computer') + btn('look', 'Open the helm’s screen') : ''}</div>${OK()}`,
     );
     gearPic('chelm', 0.5, 60);
@@ -157,14 +151,7 @@
         if (!S.tasks.right) learn('helm'); // what it says is about the setting as Null left it
         later(() => {
           settle();
-          helmPanel(
-            o.heard
-              ? both(
-                  'It got there. So the helm and the router both work.',
-                  'Delivered. The helm works, and so does the router.',
-                )
-              : both('It never got there.', 'It never reached the cargo computer. It never even reached the router.'),
-          );
+          helmPanel(o.heard ? 'It got there. So the helm and the router both work.' : 'It never got there.');
         }, 1000);
       },
       { radio: o.radio, tail: o.tail, stuck: !o.heard, speed: 300, size: 1.15, lift: 66 },
@@ -189,11 +176,7 @@
             say('beacon', 'Who is that?');
           } else if (S.swapped && !S.clues.includes('cable')) {
             learn('cable');
-            say(
-              'spool',
-              'New cable, and still nothing.',
-              both('So it is not the cable.', 'So it was never the cable.'),
-            );
+            say('spool', 'New cable, and still nothing.', 'So it is not the cable.');
           } else say('beacon', 'Still nothing.');
         }, 1400);
       },
@@ -217,13 +200,13 @@
           on ? 'The cable is alive. Something is awake at the other end.' : 'The cable is not alive.',
         ],
         ap && ['to', 'Flying to', 'Star Cruiser', 'That is where we want to go.'],
-        ap && pro() && ['speed', 'Speed', 'Slow', 'Cargo ships are slow. That is normal.'],
+        ap && S.again && ['speed', 'Speed', 'Slow', 'Cargo ships are slow. That is normal.'],
         [
           'signal',
           'Signal',
           air ? COUNT[n] : 'Not in use',
           !air
-            ? both('It uses the cable, so it does not need one.', 'No radio in use. It is on the cable.')
+            ? 'It uses the cable, so it does not need one.'
             : n >= 3
               ? 'A strong signal. But who from?'
               : `${COUNT[n]}. And who from?`,
@@ -241,19 +224,11 @@
               : null, // the one that is wrong
         ],
       ].filter(Boolean),
-      found = both(
+      found =
         'That is not our Wi-Fi! Every part works. Somebody changed a <b>setting</b>. A setting is something you choose on a screen. You cannot see it by looking at the cable.',
-        'Every part works, and it is still wrong. What is wrong is a <b>setting</b>: something chosen on a screen. A swap test would never find it.',
-      ),
       start = ap
-        ? both(
-            'This is what the autopilot is set to. Does anything look wrong?',
-            'What the autopilot is set to. Read every line.',
-          )
-        : both(
-            'This is what the helm is set to. Does anything look wrong?',
-            'What the helm is set to. Read every line.',
-          );
+        ? 'This is what the autopilot is set to. Does anything look wrong?'
+        : 'This is what the helm is set to. Does anything look wrong?';
     if (ap) S.seen.screen = 1;
     else S.seen.hscreen = 1;
     sprung();
@@ -291,10 +266,7 @@
   /* ---- Spool swaps the autopilot's cable for a new one. Its light goes off, then on again ---- */
   function swapPanel() {
     show(
-      `${head('Spool')}<p class="tip">“${both(
-        'Want a new cable on the autopilot? I can swap it. Then press Go and see.',
-        'I can swap the autopilot’s cable for you. If the light is already on, I know what I would bet.',
-      )}”</p><div class="row">${btn('swap', 'Swap it', 1)}${btn('ok', 'Not now')}${READ()}</div>`,
+      `${head('Spool')}<p class="tip">“Want a new cable on the autopilot? I can swap it. Then press Go and see.”</p><div class="row">${btn('swap', 'Swap it', 1)}${btn('ok', 'Not now')}${READ()}</div>`,
     );
     botIcon($('#pic'), 'spool');
     $('#ok').onclick = shut;
@@ -320,7 +292,7 @@
       sfx.up();
       settle();
       mode = 'play';
-      say('spool', 'New one in. The light is back on.', both('Now press Go and see.', 'Now try Go again.'));
+      say('spool', 'New one in. The light is back on.', 'Now press Go and see.');
       list();
     }, 1500);
   }
@@ -341,9 +313,7 @@
         cable: ap ? 'It can hear us!' : 'It sends down the cable again!',
         ship: 'That works too. But it never moves, so I would use the cable.',
       },
-      start = ap
-        ? both('Where should the autopilot listen for its orders?', 'Pick where the autopilot takes its orders from.')
-        : both('How should the helm send its orders?', 'Pick how the helm sends its orders.');
+      start = ap ? 'Where should the autopilot listen for its orders?' : 'How should the helm send its orders?';
     sprung();
     show(
       `<h2 style="padding-right:54px">The ${SHORT[id]}’s setting</h2><div class="slate"><div class="picks nets">${opts
@@ -402,7 +372,7 @@
     near = null;
     useBtn();
     sfx.up();
-    if (!again) say('beacon', both('We are moving!', 'And we are moving.'));
+    if (!again) say('beacon', 'We are moving!');
     focus = AHEAD; // after say(), which would turn the camera to Beacon. On a phone, where the camera follows, look ahead
     later(dock, again ? 1500 : still ? 3500 : 5000, true);
   }
@@ -458,10 +428,7 @@
     },
     open() {
       show(
-        `${head(both('Ready to go', 'Ready when it is'))}<p class="tip">“${both(
-          'I’m Beacon. Five killbots, all packed. The Star Cruiser is waiting. Press Go at the helm!',
-          'I’m Beacon. The engines are warm, the crates are tied down, and we are two days late. Press Go at the helm and the autopilot will do the rest.',
-        )}”</p><ul class="clues">${CONTROLS}</ul>${START('Let’s fly')}`,
+        `${head('Ready to go')}<p class="tip">“I’m Beacon. Five killbots, all packed. The Star Cruiser is waiting. Press Go at the helm!”</p><ul class="clues">${CONTROLS}</ul>${START('Let’s fly')}`,
         { play: 1 },
       );
       botIcon($('#pic'), 'beacon');
@@ -471,10 +438,7 @@
       [S.tasks.go, 'Press Go at the helm, in the cockpit'],
       [
         S.tasks.find,
-        both(
-          'Find out why the autopilot will not fly. The helm, the autopilot and Spool are all in the cockpit',
-          'Find out why the autopilot will not fly',
-        ),
+        'Find out why the autopilot will not fly. The helm, the autopilot and Spool are all in the cockpit',
       ],
       [S.tasks.tell, 'Tell Beacon, at the captain’s chair'],
       [S.tasks.right, 'Put it right'],
@@ -496,7 +460,7 @@
       else if (id === 'autopilot' && !S.tasks.go) {
         // nothing to see until it has had an order
         show(
-          `${head('Autopilot')}<p class="tip">${both('Asleep until it gets an order. Press Go at the helm first.', 'Asleep. It wakes up when the helm sends it an order. Press Go first.')}</p>${OK()}`,
+          `${head('Autopilot')}<p class="tip">Asleep until it gets an order. Press Go at the helm first.</p>${OK()}`,
         );
         gearPic('autopilot', 0.8, 48);
         $('#ok').onclick = shut;
@@ -504,13 +468,13 @@
       else if (id === 'spool' && S.tasks.go && !S.swapped && !S.tasks.right) swapPanel();
       else if (id === 'cargo') {
         show(
-          `${head('Cargo computer')}<dl class="facts"><dt>Network</dt><dd>${cargoLinks().cargo ? 'Connected' : 'Not connected'}</dd><dt>Last message</dt><dd>${S.inbox ? 'From the helm' : 'None yet'}</dd></dl><p class="tip">${both('It knows what is in every crate.', 'It knows what is in every crate, and it hears whatever the helm sends it.')}</p>${OK()}`,
+          `${head('Cargo computer')}<dl class="facts"><dt>Network</dt><dd>${cargoLinks().cargo ? 'Connected' : 'Not connected'}</dd><dt>Last message</dt><dd>${S.inbox ? 'From the helm' : 'None yet'}</dd></dl><p class="tip">It knows what is in every crate.</p>${OK()}`,
         );
         gearPic('cargo', 0.8, 46);
         $('#ok').onclick = shut;
       } else {
         if (id === 'crumb') learn(id);
-        if (id === 'spool' && pro()) learn('ledger'); // the clue about the old helm. Games saved half way have this name for it
+        if (id === 'spool' && S.again) learn('ledger'); // the clue about the old helm. Games saved half way have this name for it
         return false;
       }
       return true;
@@ -533,26 +497,17 @@
     },
     crew: () => ({
       beacon: !S.tasks.go
-        ? both(
-            'Five killbots, all packed. Press Go at the helm!',
-            'The helm is by the window. Press Go and the autopilot does the rest.',
-          )
+        ? 'Five killbots, all packed. Press Go at the helm!'
         : S.tasks.right
-          ? both(
-              'Press Go! Quick, before anything else changes.',
-              'Press Go. I would like to leave before anything else changes.',
-            )
-          : both(
-              'It worked before. Then it stopped. Nobody dropped it.',
-              'Nothing is broken, and nothing works. I find that very annoying.',
-            ),
+          ? 'Press Go! Quick, before anything else changes.'
+          : 'It worked before. Then it stopped. Nobody dropped it.',
       spool: !S.tasks.go
-        ? pro()
+        ? S.again
           ? 'Press Go first. For the record, the helm is the oldest thing on this ship. I would start there.'
           : 'Press Go first. Then we will know what we are fixing.'
         : S.tasks.right
           ? 'Go on, press Go.'
-          : both('New cable, light on. So that is not it.', 'New cable, same result. I lost the bet, and I am glad.'),
+          : 'New cable, light on. So that is not it.',
       crumb: 'I bumped that cable yesterday. Gently. It was like that when I bumped it.',
     }),
     clue(id) {
@@ -592,16 +547,14 @@
       ask: 'What is stopping the autopilot?',
       names: NAMES,
       suspects: () =>
-        record(me(), 'autopilot').plays || S.c.culprit === 'hset'
-          ? ['apcable', 'crouter', 'aset', 'hset']
-          : ['apcable', 'crouter', 'aset', ...(pro() ? ['chelm'] : [])],
+        S.again || S.c.culprit === 'hset' ? ['apcable', 'crouter', 'aset', 'hset'] : ['apcable', 'crouter', 'aset'],
       need: () =>
         S.tasks.right
           ? ['press Go at the helm']
           : [!S.tasks.go && 'press Go at the helm', !S.tasks.find && 'find out why the autopilot will not fly'].filter(
               Boolean,
             ),
-      problem: () => both('The autopilot will not fly.', 'Go was pressed, and the autopilot did nothing.'),
+      problem: () => 'The autopilot will not fly.',
       alibi(d) {
         const helmFine = S.c.culprit !== 'hset';
         return {
@@ -613,9 +566,6 @@
             : S.clues.includes('helm')
               ? 'The cargo computer heard us. That went through the router.'
               : 'Every light on me is on. Send a message from the helm to the cargo computer. It goes through me.',
-          chelm: S.clues.includes('helm')
-            ? 'The cargo computer got its message. The helm sent it.'
-            : 'Send a message from me to the cargo computer, and see.',
           aset: 'I am listening to the cable, as I should. Nothing came down it.',
           hset: 'I send down the cable, as I should. The order got all the way to the autopilot.',
         }[d];
@@ -640,14 +590,9 @@
       },
       solved: (d) =>
         (d === 'aset'
-          ? both(
-              `Null told the autopilot to listen to a Wi-Fi called ${netName(S.c.net)}. Our orders went down the cable, and it was not listening.`,
-              `Null changed one setting: the autopilot listened to a Wi-Fi called ${netName(S.c.net)}. Our orders came down the cable, and it ignored them.`,
-            )
-          : both(
-              `Null told the helm to send its orders by Wi-Fi, to ${netName(S.c.net)}. They went the wrong way, and the autopilot never heard a thing.`,
-              `Null changed one setting: the helm sent its orders by Wi-Fi, to ${netName(S.c.net)}. The autopilot never heard a thing.`,
-            )) + (S.clues.includes('crumb') ? ' Crumb is in the clear.' : ''),
+          ? `Null told the autopilot to listen to a Wi-Fi called ${netName(S.c.net)}. Our orders went down the cable, and it was not listening.`
+          : `Null told the helm to send its orders by Wi-Fi, to ${netName(S.c.net)}. They went the wrong way, and the autopilot never heard a thing.`) +
+        (S.clues.includes('crumb') ? ' Crumb is in the clear.' : ''),
       fix,
     },
     card: () => {
@@ -655,12 +600,12 @@
         n = bars(signal(...SPOT[wrong()], CARGO_NETS[S.c.net].from));
       return {
         badge: 'Back on course',
-        learned: both(
-          `Every part worked, but a <b>setting</b> was wrong. The ${ap ? 'autopilot was listening to' : 'helm was sending to'} somebody else’s Wi-Fi. ${n >= 3 ? 'A strong signal does not mean it is the right one.' : 'The bars do not say whose Wi-Fi it is.'}`,
-          'When every part passes, look at the <b>settings</b>. The bars only tell you how strong a network is. They do not tell you whose it is.',
-        ),
-        ownEasy: 'Really, most machines with a cable and Wi-Fi use the cable without being told.',
-        own: 'Most machines with both use the cable by themselves. A real autopilot would also check who an order came from before doing it. And joining a network with no password is never a good idea, for a ship or a phone.',
+        learned: `Every part worked, but a <b>setting</b> was wrong. The ${ap ? 'autopilot was listening to' : 'helm was sending to'} somebody else’s Wi-Fi. ${n >= 3 ? 'A strong signal does not mean it is the right one.' : 'The bars do not say whose Wi-Fi it is.'}`,
+        own: 'Really, most machines with a cable and Wi-Fi use the cable without being told.',
+        more: [
+          'When every part passes, look at the <b>settings</b>. A swap test would never find one that is wrong. And the bars only tell you how strong a network is, not whose it is.',
+          'A real autopilot would also check who an order came from before doing it. And joining a network with no password is never a good idea, for a ship or a phone.',
+        ],
         home: 'With a parent, look at the name of the Wi-Fi your tablet or TV has joined. Is it yours?',
         last: 'fine. fly. i will find something else to press.',
       };

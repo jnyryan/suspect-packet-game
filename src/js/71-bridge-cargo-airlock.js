@@ -149,7 +149,7 @@ function extra(id) {
     info(
       id,
       'Shuttle dock',
-      `<p>Sealed. The shuttle is docked right outside.</p><p class="tip">Its door and ours fit together with a tight rubber seal, so no air can get out. That is why this end is safe.${pro() ? ' The airlock at the other end of the cargo bay has nothing outside it but space.' : ' The other airlock is not!'}</p>`,
+      `<p>Sealed. The shuttle is docked right outside.</p><p class="tip">Its door and ours fit together with a tight rubber seal, so no air can get out. That is why this end is safe. The other airlock is not!</p>${more('The airlock at the other end of the cargo bay has nothing outside it but space.')}`,
       1.1,
       48,
     );
@@ -223,15 +223,7 @@ function floatEnd() {
 function whyOut(pipOut) {
   const who = pipOut ? 'Pip' : 'you';
   show(
-    `${head(pipOut ? 'Why did Pip fly out?' : 'Why did you fly out?')}<p>${
-      pro()
-        ? `Space did not pull ${who} out. The air pushed. The air in here presses on everything, with about the weight of ten tonnes on every square metre. Outside there is no air to press back.`
-        : `The ship is full of air. Space has none. Open the door, and all the air rushes out and takes ${who} with it.`
-    }</p><p>${
-      pro()
-        ? 'So when the door opened, the air rushed out and took everything loose with it.'
-        : 'It is like letting go of a balloon: the air inside wants to get out.'
-    }</p><p class="tip">A real airlock has two doors, and never opens both at once. It lets the air out slowly before the outside door opens, so nobody goes flying. The shuttle dock is safe, because the shuttle is sealed against the door.</p>${OK()}`,
+    `${head(pipOut ? 'Why did Pip fly out?' : 'Why did you fly out?')}<p>The ship is full of air. Space has none. Open the door, and all the air rushes out and takes ${who} with it.</p><p>It is like letting go of a balloon: the air inside wants to get out.</p><p class="tip">A real airlock has two doors, and never opens both at once. It lets the air out slowly before the outside door opens, so nobody goes flying. The shuttle dock is safe, because the shuttle is sealed against the door.</p>${more(`Space did not pull ${who} out. The air pushed. The air in here presses on everything, with about the weight of ten tonnes on every square metre. Outside there is no air to press back.`)}${OK()}`,
   );
   gearPic('airlock', 1.1, 48);
   $('#ok').onclick = shut;

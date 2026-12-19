@@ -61,10 +61,11 @@ const TAUGHT = {
   yesterday: 2, // not a word: mission 1 is the player's first day
 };
 const taught = (k) => !S || (mission().level || 99) >= (TAUGHT[k] || 0);
-/* how help fades, from docs/levels.md: how many of a mission's hints this player may ask for. Operators get none */
-const helpful = (m) => (pro() || !m.hints || m.level > 14 ? 0 : m.level > 11 ? 1 : 2);
+/* how help fades, from docs/levels.md: how many of a mission's hints a player may ask for */
+const helpful = (m) => (!m.hints || m.level > 14 ? 0 : m.level > 11 ? 1 : 2);
 const fresh = (id) => ({
   mission: id,
+  again: record(me(), id).plays > 0, // cleared before: the extra suspects and false leads are for now, and never for the first time
   phase: 'play',
   c: healthy(),
   clues: [],

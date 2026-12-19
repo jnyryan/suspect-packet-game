@@ -131,7 +131,7 @@ function verdict(d, p) {
   sprung();
   sfx.win();
   show(
-    `<canvas id="scene" class="scene"></canvas><h2>Confirmed: the ${nm(d)}</h2><p class="tip">${m.solved(d)}</p>${hacked() ? nq('fine. but you still have to fix it.') : ''}<div class="row">${btn('ok', 'Fix it', 1)}${READ()}</div>`,
+    `<canvas id="scene" class="scene"></canvas><h2>Confirmed: the ${nm(d)}</h2><p class="tip">${m.solved(d)}</p>${more(m.more?.(d))}${hacked() ? nq('fine. but you still have to fix it.') : ''}<div class="row">${btn('ok', 'Fix it', 1)}${READ()}</div>`,
     { wide: 1, close: false },
   );
   scene(d, hacked() ? 'null' : 'broken');
@@ -144,7 +144,7 @@ function bank() {
   const p = me(),
     old = record(p, S.mission),
     badges = medals(),
-    gain = 50 + 50 * badges.filter(([won]) => won).length + (pro() ? 50 : 0),
+    gain = 50 + 50 * badges.filter(([won]) => won).length,
     rec = !old.best || S.time < old.best,
     best = rec ? Math.round(S.time) : old.best;
   S.won = { badges, gain, rec, best, time: S.time, was: rank(p.xp), plays: old.plays + 1 };
@@ -214,7 +214,6 @@ function win() {
   const p = me(),
     { badges, gain, rec, best, time, was } = S.won,
     card = mission().card(),
-    own = pro() ? card.own : card.ownEasy,
     r = rank(p.xp),
     nx = RANKS[r + 1],
     all = Object.keys(MISSIONS).filter((id) => !MISSIONS[id].free),
@@ -222,7 +221,7 @@ function win() {
     last = card.last || (hacked() ? 'you win this one. see you next time.' : '');
   sfx.win();
   show(
-    `<h2>Mission complete, ${esc(p.name)}</h2><div class="medals">${badges.map(badge).join('')}</div><div class="row" style="justify-content:space-between"><b>${RANKS[r][1]}${r > was ? ' (promoted)' : ''}</b><span>+${gain} XP${nx ? `, ${nx[0] - p.xp} to ${nx[1]}` : ''}</span></div><div class="xp"><i style="width:${nx ? Math.round((100 * (p.xp - RANKS[r][0])) / (nx[0] - RANKS[r][0])) : 100}%"></i></div><p>Time ${mmss(time)}${rec ? ', your new best.' : `. Your best is ${mmss(best)}.`}</p><p class="tip">${card.learned}</p>${own ? `<p><b>Own up:</b> ${own}</p>` : ''}${card.home ? `<p><b>Field mission:</b> ${card.home}</p>` : ''}${last ? (hacked() || card.by === 'null' ? nq(last) : unknown(last)) : ''}<div class="row">${btn('ok', next ? 'Next mission' : mission().debrief ? 'Next case' : 'Play again', 1)}${btn('home', 'Back to base')}${READ()}</div>`,
+    `<h2>Mission complete, ${esc(p.name)}</h2><div class="medals">${badges.map(badge).join('')}</div><div class="row" style="justify-content:space-between"><b>${RANKS[r][1]}${r > was ? ' (promoted)' : ''}</b><span>+${gain} XP${nx ? `, ${nx[0] - p.xp} to ${nx[1]}` : ''}</span></div><div class="xp"><i style="width:${nx ? Math.round((100 * (p.xp - RANKS[r][0])) / (nx[0] - RANKS[r][0])) : 100}%"></i></div><p>Time ${mmss(time)}${rec ? ', your new best.' : `. Your best is ${mmss(best)}.`}</p><p class="tip">${card.learned}</p>${card.own ? `<p><b>Own up:</b> ${card.own}</p>` : ''}${more(...(card.more || []))}${card.home ? `<p><b>Field mission:</b> ${card.home}</p>` : ''}${last ? (hacked() || card.by === 'null' ? nq(last) : unknown(last)) : ''}<div class="row">${btn('ok', next ? 'Next mission' : mission().debrief ? 'Next case' : 'Play again', 1)}${btn('home', 'Back to base')}${READ()}</div>`,
     { close: false },
   );
   $('#ok').onclick = () => {

@@ -20,11 +20,8 @@
   /* each device, and a stretch of its cable on the floor, where the player can look at it */
   const TALE = {
     cargo: {
-      head: ['The missing list', 'What is in the box?'],
-      open: [
-        'I’m Spool. The cargo computer has gone quiet, so nobody knows what is in the crates. One part is broken. Let’s find out which!',
-        'I’m Spool. The cargo computer has dropped off the network, and one of those crates is ticking. One part is broken. I want to know which, not which might be.',
-      ],
+      head: 'The missing list',
+      open: 'I’m Spool. The cargo computer has gone quiet, so nobody knows what is in the crates. One part is broken. Let’s find out which!',
       short: 'computer',
       why: 'Nobody knows what is in the crates!',
       back: 'Its list is back. The ticking crate is full of alarm clocks.',
@@ -32,7 +29,7 @@
       crumb: [CX + 1060, 600],
     },
     chelm: {
-      head: ['Hands off', 'Nobody at the wheel'],
+      head: 'Hands off',
       short: 'helm',
       why: 'Nobody can steer.',
       back: 'Beacon can steer again. Not that we are going anywhere yet.',
@@ -40,7 +37,7 @@
       crumb: [CX + 1330, 600],
     },
     autopilot: {
-      head: ['Lights out', 'Lights out'],
+      head: 'Lights out',
       short: 'autopilot',
       why: 'Its link light is out. It is asleep most of the time, but it should at least have a light.',
       back: 'The autopilot has its light back. It is still asleep.',
@@ -51,7 +48,7 @@
   const tale = () => TALE[dev()],
     short = () => tale().short,
     where = () => (dev() === 'cargo' ? 'in the cargo bay' : 'in the cockpit'),
-    /* Operators hear from Spool about one more thing that has nothing to do with it: the old socket, or the device if it is the socket
+    /* on a replay Spool mentions one more thing that has nothing to do with it: the old socket, or the device if it is the socket
        that is broken. The name is the clue's: games saved half way have it */
     gossip = () => (S.c.culprit === 'socket' ? 'spool' : 'ledger');
 
@@ -164,12 +161,7 @@
     if (id === dev()) learn('d:' + id);
     show(
       `${head(cap(NAMES[id]))}<dl class="facts"><dt>Power</dt><dd>On</dd><dt>Network</dt><dd>${on ? 'Connected' : 'Not connected'}</dd><dt>Link light</dt><dd>${lamp(on)}</dd></dl><p class="tip">${
-        on
-          ? both('This one works.', 'Link light on. Nothing wrong here.')
-          : both(
-              `It has power, so it is awake. But its link light is off. ${tale().why}`,
-              `It has power. It has no link light, so no message gets in or out. ${tale().why}`,
-            )
+        on ? 'This one works.' : `It has power, so it is awake. But its link light is off. ${tale().why}`
       }</p>${on ? '' : SAVED('d:' + id)}${OK()}`,
     );
     devIcon($('#pic'), id, '', !on);
@@ -213,10 +205,7 @@
   function socketPanel() {
     learn('socket');
     show(
-      `<h2 style="padding-right:54px">The ${short()}’s socket</h2><canvas class="scene" role="img" aria-label="The router’s row of sockets with a cable in each. One has its link light off"></canvas><p class="tip">${both(
-        `Every cable on board ends here, in the router. The ${short()}’s socket is clean, and nothing is stuck in it. But its link light is off.`,
-        `Every cable on board ends at the router, each in a socket of its own. This one is clean, with nothing stuck in it. Its link light is off, like the one on the ${short()}.`,
-      )}</p>${SAVED('socket')}${OK()}`,
+      `<h2 style="padding-right:54px">The ${short()}’s socket</h2><canvas class="scene" role="img" aria-label="The router’s row of sockets with a cable in each. One has its link light off"></canvas><p class="tip">Every cable on board ends here, in the router. The ${short()}’s socket is clean, and nothing is stuck in it. But its link light is off.</p>${SAVED('socket')}${OK()}`,
     );
     icon(panel.querySelector('.scene'), (g, w, h) => {
       const s = h / 150,
@@ -257,10 +246,7 @@
         : 'The old parts are all back. Change one, then plug it in.';
     if (o.fixing)
       return [
-        both(
-          'Swap the broken part for a new one, then plug it in. Only that one!',
-          'Fit one new part, and plug it in. Leave the two that work alone.',
-        ),
+        'Swap the broken part for a new one, then plug it in. Only that one!',
         on
           ? `That is it! The ${name()} is back. ${tale().back}`
           : `No light. The ${x} was fine. Put it back, and change the broken part.`,
@@ -272,38 +258,22 @@
     if (!n)
       return o.tested
         ? `That is how we found it. No light. ${o.known ? 'Go and tell Beacon which part is broken.' : 'Now change one part.'}`
-        : both(
-            'This is how we found it. No light. Swap <b>one</b> part for one with a ✓. Those all work. Then plug it in.',
-            'Three old parts, no light. Time for a <b>swap test</b>: change one part for one you know works, and see if that fixes it. Everything with a ✓ works.',
-          );
+        : 'This is how we found it. No light. Swap <b>one</b> part for one with a ✓. Those all work. Then plug it in.';
     if (n === 1 && on)
-      return both(
-        'The light is on! And you changed only one part. So now you know which one. Go and tell Beacon.',
-        'One change, and the light came on. That is proof. Take it to Beacon.',
-      );
+      return 'The light is on! And you changed only one part. So now you know which one. Go and tell Beacon.';
     if (n === 1)
       return (
-        both(`No light. So it is not the ${x}. `, `No light, so the ${x} is not the problem. `) +
+        `No light. So it is not the ${x}. ` +
         (o.known
           ? 'But you already know which part it is. Go and tell Beacon.'
           : o.ruled === 2
-            ? both('That leaves one. Try it, to be sure.', 'That leaves one. Test it before you tell Beacon.')
-            : both(
-                `Put the ${old} back, then try another part.`,
-                `Put the ${old} back before you change anything else.`,
-              ))
+            ? 'That leaves one. Try it, to be sure.'
+            : `Put the ${old} back, then try another part.`)
       );
-    if (n === 2 && !on)
-      return both(
-        'Two good parts, and still no light. So it has to be the old one. Go and tell Beacon.',
-        'Two parts that work, and still no light. That leaves one. Take it to Beacon.',
-      );
+    if (n === 2 && !on) return 'Two good parts, and still no light. So it has to be the old one. Go and tell Beacon.';
     if (o.known) return 'It works. But you already know which part was broken. Go and tell Beacon.';
     return n === 2
-      ? both(
-          'Good! Which one was it? You changed two parts. Put one back, and plug it in again.',
-          'Good! Which one was it? You changed two parts, and the light cannot say which. Put one back, and test again.',
-        )
+      ? 'Good! Which one was it? You changed two parts. Put one back, and plug it in again.'
       : 'Three good parts. Of course it works! Put the old ones back, one at a time.';
   }
   function bench(fixing) {
@@ -665,13 +635,10 @@
     open() {
       const t = tale();
       show(
-        `${head(both(...t.head))}<p class="tip">“${
+        `${head(t.head)}<p class="tip">“${
           t.open
-            ? both(...t.open)
-            : both(
-                `I’m Spool. The ${name()} says “Not connected”. ${t.why} One part is broken. Help me find out which.`,
-                `I’m Spool. The ${name()} has dropped off the network. ${t.why} It is the ${short()}, its cable or its socket. Find out which, and prove it.`,
-              )
+            ? t.open
+            : `I’m Spool. The ${name()} says “Not connected”. ${t.why} One part is broken. Help me find out which.`
         }”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> look at all three parts, then try them on my test bench. What you find out is saved in Intel.</li></ul>${START('Let’s go')}`,
         { play: 1 },
       );
@@ -703,25 +670,19 @@
       else if (id === 'bench') bench();
       else {
         if (id === 'crumb') learn(id);
-        if (id === 'spool' && pro()) learn(gossip());
+        if (id === 'spool' && S.again) learn(gossip());
         return false;
       }
       return true;
     },
     crew: () => ({
-      beacon: both(
-        `I hear plenty from the crates. Nothing from the ${short()}. Find the broken part, then prove it to me.`,
-        'Bring me one test I can believe. I do not need a theory.',
-      ),
+      beacon: `I hear plenty from the crates. Nothing from the ${short()}. Find the broken part, then prove it to me.`,
       spool:
-        pro() && gossip() === 'spool'
+        S.again && gossip() === 'spool'
           ? `Somebody moved that ${short()} yesterday. I do not like it when things get moved.`
-          : pro()
+          : S.again
             ? 'Change one thing on my test bench, and watch the light. That is the oldest socket on the router, mind.'
-            : both(
-                `Three parts: the ${short()}, its cable and its socket. One of them is broken. Try them on my test bench.`,
-                'My spares all work. I checked them this morning. So change one thing, and watch the light.',
-              ),
+            : `Three parts: the ${short()}, its cable and its socket. One of them is broken. Try them on my test bench.`,
       crumb: 'I know how this looks. I drove past that cable. I did not drive over it.',
     }),
     clue(id) {
@@ -754,6 +715,13 @@
           ],
     debrief: {
       clues: 1,
+      more: (d) =>
+        ({
+          cable:
+            'From the outside it looks perfect. Cables get bent in the same place for years, and one day one of the thin wires inside gives up.',
+          socket: 'The strip no longer touches the plug, so nothing gets across.',
+        })[d] ||
+        `It is the part inside the ${short()} that talks to the cable. Nobody needs a new ${short()}, only a new part.`,
       ask: 'Which part is broken?',
       names: { socket: 'socket' },
       suspects: () => [dev(), 'cable', 'socket'],
@@ -782,29 +750,20 @@
       },
       solved: (d) =>
         (({
-          cable: both(
-            'A wire has snapped inside the cable, where nobody can see it. That happens to old cables.',
-            'One of the thin wires inside the cable has snapped. From the outside it looks perfect. Cables get bent in the same place for years, and one day a wire gives up.',
-          ),
-          socket: both(
-            'A tiny metal strip inside the socket has worn out. You cannot see it from the front.',
-            'One of the tiny metal strips inside the socket has worn out and no longer touches the plug. From the front it looks perfect.',
-          ),
-        })[d] ||
-          both(
-            `The part of the ${short()} that the cable plugs into has stopped working. The rest of it is fine.`,
-            `The ${short()} works, but the part inside it that talks to the cable has burnt out. Nobody needs a new ${short()}, only a new part.`,
-          )) + (S.clues.includes('crumb') ? ' Crumb is in the clear.' : ''),
+          cable: 'A wire has snapped inside the cable, where nobody can see it. That happens to old cables.',
+          socket: 'A tiny metal strip inside the socket has worn out. You cannot see it from the front.',
+        })[d] || `The part of the ${short()} that the cable plugs into has stopped working. The rest of it is fine.`) +
+        (S.clues.includes('crumb') ? ' Crumb is in the clear.' : ''),
       fix: () => bench(true),
     },
     card: () => ({
       badge: 'Fault found',
-      learned: both(
-        `You changed <b>one part at a time</b> for one you knew worked. That is a <b>swap test</b>. The ${short()}, the cable and the socket are <b>hardware</b>: the parts you can touch.`,
-        'A <b>swap test</b>: change one part for one you know works, and see if that fixes it. Change two at once and you cannot tell which one it was. <b>Hardware</b> is the parts you can touch, and it can break without looking broken.',
-      ),
-      ownEasy: 'Some broken cables still light the link light, but messages go missing on the way.',
-      own: 'A damaged cable can leave the link light on while messages go missing. And really, you carry the spares to the fault, not the parts to a bench.',
+      learned: `You changed <b>one part at a time</b> for one you knew worked. That is a <b>swap test</b>. The ${short()}, the cable and the socket are <b>hardware</b>: the parts you can touch.`,
+      own: 'Some broken cables still light the link light, but messages go missing on the way.',
+      more: [
+        'Change two parts at once and you cannot tell which one it was. And hardware can break without looking broken.',
+        'Really, you carry the spares to the fault, not the parts to a bench. And with a bad socket you would use another one, if one was free.',
+      ],
       home: 'With a parent, find something at home that you could fix by swapping one part. A torch with a flat battery will do.',
       last: `nice ${NAMES[S.c.culprit] ? 'part' : S.c.culprit}.`,
     }),

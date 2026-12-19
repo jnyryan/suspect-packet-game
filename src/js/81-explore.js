@@ -55,10 +55,7 @@
         else if (id === 'box') {
           const { lit } = boxLinks();
           show(
-            `${head('The gateway')}<dl class="facts"><dt>LAN</dt><dd>${['pilot', 'cargo', 'laptop'].map((k) => lamp(lit[k])).join('')}</dd><dt>WAN</dt><dd>${lamp(lit.line)}</dd></dl><p class="tip">${both(
-              'The gateway joins everything on board, and joins the shuttle to the outside too.',
-              'The gateway does every job: the LAN sockets for the shuttle’s own computers, and one WAN socket for the line from outside.',
-            )}</p>${OK()}`,
+            `${head('The gateway')}<dl class="facts"><dt>LAN</dt><dd>${['pilot', 'cargo', 'laptop'].map((k) => lamp(lit[k])).join('')}</dd><dt>WAN</dt><dd>${lamp(lit.line)}</dd></dl><p class="tip">The gateway joins everything on board, and joins the shuttle to the outside too.</p>${more('It does every job: the LAN sockets are for the shuttle’s own computers, and the one WAN socket is for the line from outside.')}${OK()}`,
           );
           gearPic('box', 0.62, 58);
           $('#ok').onclick = shut;
@@ -67,7 +64,7 @@
       }
       if (S.where === 'cargo' && id === 'autopilot') {
         show(
-          `${head('Autopilot')}<dl class="facts"><dt>Status</dt><dd>Ready</dd></dl><p class="tip">${both('It flies the ship when nobody is at the helm.', 'It flies the ship when nobody is at the helm. Nothing is wrong with it today.')}</p>${OK()}`,
+          `${head('Autopilot')}<dl class="facts"><dt>Status</dt><dd>Ready</dd></dl><p class="tip">It flies the ship when nobody is at the helm.</p>${OK()}`,
         );
         gearPic('autopilot', 0.8, 48);
         $('#ok').onclick = shut;
@@ -97,24 +94,15 @@
         : S.where === 'cargo'
           ? {
               beacon: 'My ship. Not fast, not pretty, but she flies. Have a look round.',
-              spool: both(
-                'Two boxes here, not one. Follow each cable and see where it goes.',
-                'A separate modem and router on this ship. Follow each cable from the router to its device.',
-              ),
+              spool: 'Two boxes here, not one. Follow each cable and see where it goes.',
               crumb: 'Nothing is broken and it was not me. Both of those are true today.',
             }
           : {
               juno: 'No orders today. Have a look round. The bridge is at the front, and the cargo bay is downstairs.',
-              spool: both(
-                'See the orange box? Nearly every cable on the ship ends there. Pick a colour and follow it!',
-                'Every cable ends at the switch. Pick a colour and follow it to its device. Some things have none: they use the Wi-Fi.',
-              ),
+              spool: 'See the orange box? Nearly every cable on the ship ends there. Pick a colour and follow it!',
               ledger: 'I keep count of everything on this ship. Today that includes you.',
               latch: 'You may look at anything. I will be looking at you.',
-              beacon: both(
-                'Look for the little wave sign. It means no cable: messages go through the air.',
-                'The wave sign marks what is on the Wi-Fi. It all goes by radio to one access point, down in the cargo bay.',
-              ),
+              beacon: 'Look for the little wave sign. It means no cable: messages go through the air.',
               crumb: 'Nothing is broken and it was not me. Both of those are true today.',
               core: `Welcome, ${me().name}. There is no mission today. Ask me anything you like.`,
             },

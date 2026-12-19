@@ -12,20 +12,8 @@
 
   /* ---- the laptop: two messages, one on board and one outside ---- */
   const RESULT = {
-    cargo: (ok) =>
-      ok
-        ? both(
-            'It arrived! Everything on board is fine.',
-            'Delivered. In one side of the gateway and out to the other computer.',
-          )
-        : both('It stopped at the gateway.', 'No answer. It got as far as the gateway.'),
-    earth: (ok) =>
-      ok
-        ? both('It arrived! We can hear Earth again.', 'Delivered. Out through the WAN socket and up to the dish.')
-        : both(
-            'It stopped at the gateway. It cannot get out.',
-            'No answer. It got as far as the gateway, and went no further.',
-          ),
+    cargo: (ok) => (ok ? 'It arrived! Everything on board is fine.' : 'It stopped at the gateway.'),
+    earth: (ok) => (ok ? 'It arrived! We can hear Earth again.' : 'It stopped at the gateway. It cannot get out.'),
   };
   const chart = () =>
     `<table class="chart"><tr><th scope="col">Message to</th><th scope="col">Cargo computer</th><th scope="col">Earth</th></tr><tr><th scope="row">Your laptop</th>${[
@@ -52,12 +40,7 @@
       `<button data-to="${k}"><canvas></canvas>${name}<b class="${k in S.rows ? (S.rows[k] ? 'yes' : 'not') : ''}">${k in S.rows ? (S.rows[k] ? '✓ It arrived' : '✕ It stopped') : '&nbsp;'}</b></button>`;
     show(
       `<h2 style="padding-right:54px">Your laptop</h2><div class="status"><span class="${boxLinks().lit.laptop ? 'yes">✓ Connected' : 'not">✕ Not connected'}</span></div><div class="cards two">${card('cargo', 'Message the cargo computer')}${card('earth', 'Message Earth')}</div><p class="tip" id="log">${
-        just
-          ? RESULT[just](S.rows[just])
-          : both(
-              'Send one to the cargo computer, and one to Earth.',
-              'Two messages to send. Watch where each one goes.',
-            )
+        just ? RESULT[just](S.rows[just]) : 'Send one to the cargo computer, and one to Earth.'
       }</p>${sent() ? chart() : ''}${sent() ? OK(just ? 'Next' : '') : READ() && `<div class="row">${READ()}</div>`}`,
     );
     panel.querySelectorAll('[data-to]').forEach((b) => {
@@ -111,26 +94,13 @@
     S.tags.wan = Math.max(1, S.tags.wan);
     after = () => (S.tags.wan = 2); // the word goes up beside Earth too
     const spool =
-      S.guess == null || S.tasks.look
-        ? ''
-        : S.guess === 1
-          ? both('You called it.', 'Called it.')
-          : both('Surprised? Most people are.', 'Surprised? Most people are. That is why we test.');
+      S.guess == null || S.tasks.look ? '' : S.guess === 1 ? 'You called it.' : 'Surprised? Most people are.';
     show(
-      `${head('The gateway')}<dl class="facts"><dt>LAN</dt><dd>${['pilot', 'cargo', 'laptop'].map((k) => light(lit[k])).join('')}${lans} of 3 lights on</dd><dt>WAN</dt><dd>${light(lit.line)}${lit.line ? 'Light on' : 'Light off'}</dd></dl><p class="tip">${both(
-        `<b>LAN</b> means <b>Local Area Network</b>. That is the small one, on board. ${lans === 3 ? 'All its lights are on.' : 'Some of its lights are off.'}`,
-        `<b>LAN</b>, <b>Local Area Network</b>: the small one, on board. Three cables, ${lans} lights.`,
-      )}</p><p class="tip">${
+      `${head('The gateway')}<dl class="facts"><dt>LAN</dt><dd>${['pilot', 'cargo', 'laptop'].map((k) => light(lit[k])).join('')}${lans} of 3 lights on</dd><dt>WAN</dt><dd>${light(lit.line)}${lit.line ? 'Light on' : 'Light off'}</dd></dl><p class="tip"><b>LAN</b> means <b>Local Area Network</b>. That is the small one, on board. ${lans === 3 ? 'All its lights are on.' : 'Some of its lights are off.'}</p><p class="tip">${
         lit.line
-          ? both(
-              '<b>WAN</b> means <b>Wide Area Network</b>. That is the big one, outside. Its light is on.',
-              '<b>WAN</b>, <b>Wide Area Network</b>: the big one, outside. Cable in, light on.',
-            )
-          : both(
-              '<b>WAN</b> means <b>Wide Area Network</b>. That is the big one, outside. Its light is off!',
-              `<b>WAN</b>, <b>Wide Area Network</b>: the big one, outside. One socket, no light, and ${ports().line ? 'nothing useful in it.' : 'no cable in it.'}`,
-            )
-      }</p>${spool ? `<p>Spool: “${spool}”</p>` : ''}${OK()}`,
+          ? '<b>WAN</b> means <b>Wide Area Network</b>. That is the big one, outside. Its light is on.'
+          : '<b>WAN</b> means <b>Wide Area Network</b>. That is the big one, outside. Its light is off!'
+      }</p>${spool ? `<p>Spool: “${spool}”</p>` : ''}${more('They can fail separately. The LAN can work perfectly with no way out, so test both.')}${OK()}`,
     );
     gearPic('box', 0.62, 58);
     taskDone('look');
@@ -141,30 +111,16 @@
     socketPanel({
       title: 'The line from outside',
       cable: 'line',
-      ask: both(
-        'This is the line from outside. Where does it go?',
-        'The line from outside, and two empty sockets. It fits either one. Which?',
-      ),
-      most: [
-        both(
-          'It fits, but nothing happens. LAN is for things on board. This line comes from outside.',
-          'It fits, and nothing lights up. LAN sockets are for your own devices. This line leads outside.',
-        ),
-      ],
+      ask: 'This is the line from outside. Where does it go?',
+      most: ['It fits, but nothing happens. LAN is for things on board. This line comes from outside.'],
       said: (k) =>
         k === 'wan'
           ? {
-              text: both(
-                'Click! The light is on. We can hear Earth again.',
-                'Click. Link light on, and the dish has its beam back.',
-              ),
+              text: 'Click! The light is on. We can hear Earth again.',
               end: true,
             }
           : {
-              text: both(
-                'It fits, but nothing happens. LAN is for things on board. This line comes from outside.',
-                'It fits, and nothing lights up. LAN sockets are for your own devices. This line leads outside.',
-              ),
+              text: 'It fits, but nothing happens. LAN is for things on board. This line comes from outside.',
             },
       done: () => btn('ok', 'Close<kbd>E</kbd>', 1),
       wire() {
@@ -199,10 +155,7 @@
     sprung();
     const news = NEWS[S.news] ? `<p class="tip"><b>From Earth</b><br>“${NEWS[S.news]}”</p>` : '';
     show(
-      `${head(news ? 'Two messages for you' : 'A message for you')}${news}<p class="tip"><b>From Beacon, on the cargo ship</b><br>“${both(
-        'This is Beacon, on the cargo ship. We have broken down! We have five killbots on board and we are late. Can anybody help?',
-        'This is Beacon, on the cargo ship. We have broken down, with five killbots to deliver to the Star Cruiser. The network is in a mess and the ship will not fly. Can anybody help?',
-      )}”</p><p>${both('It has been waiting since breakfast.', 'It went to Earth first, and Earth sent it on to us. It has been waiting since breakfast.')}</p><p>Spool: “${both('There is our next job. Hold on to something!', 'There is our next job. Strap in.')}”</p>${OK('We’re on our way')}`,
+      `${head(news ? 'Two messages for you' : 'A message for you')}${news}<p class="tip"><b>From Beacon, on the cargo ship</b><br>“This is Beacon, on the cargo ship. We have broken down! We have five killbots on board and we are late. Can anybody help?”</p><p>It has been waiting since breakfast.</p><p>Spool: “There is our next job. Hold on to something!”</p>${OK('We’re on our way')}`,
     );
     botIcon($('#pic'), 'beacon');
     keysFor('#ok');
@@ -218,13 +171,10 @@
       line = asked
         ? 'LAN means Local Area Network. That is the small one, on board. WAN means Wide Area Network. That is the big one, outside.'
         : {
-            send: both(
-              'Send one to the cargo computer and one to Earth. Watch where they go.',
-              'Two messages. One stays on board and one goes outside. That tells us which side to look at.',
-            ),
-            look: both('One of those lights is off. Which one?', 'Never mind the cable yet. Read the lights.'),
-            plug: both('So that is where the trouble is.', 'Found it. Now put it right.'),
-          }[k] || both('There is our next job!', 'There is our next job.');
+            send: 'Send one to the cargo computer and one to Earth. Watch where they go.',
+            look: 'One of those lights is off. Which one?',
+            plug: 'So that is where the trouble is.',
+          }[k] || 'There is our next job!';
     if (asked) msg('you', 'LAN or WAN?');
     msg('spool', line);
     show(
@@ -259,18 +209,15 @@
     }),
     open() {
       show(
-        `${head(both('No news', 'Very quiet out there'))}<p class="tip">“${both(
-          'Our next job should be here by now. Nothing has come in at all. Is it us, or is it them?',
-          'Earth sends us our jobs, and there has been nothing all morning. Either nobody needs us, or we cannot hear them. Find out which.',
-        )}”</p>${OK('Let’s find out')}`,
+        `${head('No news')}<p class="tip">“Our next job should be here by now. Nothing has come in at all. Is it us, or is it them?”</p>${OK('Let’s find out')}`,
         { play: 1 },
       );
       botIcon($('#pic'), 'spool');
       $('#ok').onclick = shut;
     },
     todo: () => [
-      [S.tasks.send, both('Send two messages from your laptop', 'Send a message on board, and one to Earth')],
-      [S.tasks.look, both('Look at the gateway', 'Inspect the gateway')],
+      [S.tasks.send, 'Send two messages from your laptop'],
+      [S.tasks.look, 'Look at the gateway'],
       [S.tasks.plug, 'Plug the outside line back in'],
       [S.tasks.read, 'Read the new message'],
     ],
@@ -308,13 +255,7 @@
       if (S.told !== k) {
         S.told = k;
         if (k === 'send')
-          say(
-            'spool',
-            ...both(
-              ['Send one to the cargo computer', 'and one to Earth.', 'Watch where they go.'],
-              ['Two messages.', 'One on board, one outside.'],
-            ),
-          );
+          say('spool', ...['Send one to the cargo computer', 'and one to Earth.', 'Watch where they go.']);
       }
       if (S.tasks.plug && !S.got && flying !== S && boxLinks().lit.line) incoming();
       S.idle = moving || S.rows.cargo !== undefined ? 0 : (S.idle || 0) + dt;
@@ -347,11 +288,14 @@
     },
     card: () => ({
       badge: 'Line open',
-      learned: both(
+      learned:
         'The <b>LAN</b> is the small network on board. The <b>WAN</b> is the big one outside. The LAN kept working when the WAN was cut off. The biggest one of all is the <b>internet</b>: everybody’s networks, joined together.',
-        'The <b>LAN</b> (Local Area Network) is yours. The <b>WAN</b> (Wide Area Network) is everything past the gateway. They can fail separately, so test both. The <b>internet</b> is everybody’s networks joined together, and the WAN socket is your way to it.',
-      ),
-      own: 'At home the socket for the outside line may say WAN, Internet, DSL or Line. It is often a different shape from the others, so it cannot go in the wrong hole.',
+      own: 'At home the line outside often has a plug of another shape, so it cannot go in the wrong hole.',
+      more: [
+        'A message on board goes in one side of the gateway and out to the other computer. One for Earth goes out through the WAN socket and up to the dish.',
+        'They can fail separately, so test both. LAN sockets are for your own devices. The WAN socket is your way to the <b>internet</b>.',
+        'At home the socket for the line outside may say WAN, Internet, DSL or Line.',
+      ],
       home: 'With a parent, look at the back of your internet box, which may be called a gateway. Can you find the word LAN, or a row of numbers? Which socket goes outside? Look, but do not unplug: someone may be using it.',
     }),
   };

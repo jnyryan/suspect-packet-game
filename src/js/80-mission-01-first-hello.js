@@ -19,14 +19,8 @@
         joined()
           ? 'Everything is plugged in. Your hello is ready to go.'
           : tried
-            ? both(
-                '<b>Not connected.</b> Nothing is plugged in, so your hello has no way out.',
-                '<b>Not connected.</b> The laptop works, but nothing joins it to the shuttle. Your hello has no way out.',
-              )
-            : both(
-                'It is running on its battery. Try sending Spool a hello.',
-                'It is running on battery, 9% left. Try sending Spool a hello.',
-              )
+            ? '<b>Not connected.</b> Nothing is plugged in, so your hello has no way out.'
+            : 'It is running on its battery. Try sending Spool a hello.'
       }</p><div class="row">${tried ? btn('look', 'Find the cables', 1) : btn('send', 'Send hello', 1)}${READ()}</div>`,
     );
     if (tried) $('#look').onclick = plugPanel;
@@ -144,29 +138,13 @@
   /* what a cable does. `alone` is true while the other one is not in yet, `lit` once the link light is on */
   const about = (k, alone, lit) =>
     k === 'power'
-      ? both(
-          'That is the <b>power cable</b>. It brings electricity. The battery is filling up.',
-          'That is the <b>power cable</b>. It brings electricity and nothing else.',
-        ) +
-        (alone
-          ? both(
-              ' Still not connected, though.',
-              ' The battery is charging, but the laptop still says “Not connected”.',
-            )
-          : '')
-      : both(
-          'That is an <b>Ethernet cable</b>. It carries messages.',
-          'That is an <b>Ethernet cable</b>. It carries messages.',
-        ) +
+      ? 'That is the <b>power cable</b>. It brings electricity. The battery is filling up.' +
+        (alone ? ' Still not connected, though.' : '')
+      : 'That is an <b>Ethernet cable</b>. It carries messages.' +
         (lit
-          ? both(
-              ' See the green light? That is the <b>link light</b>. The cable works, and something is awake at the other end.',
-              ' The green <b>link light</b> means the laptop can feel something turned on at the far end.',
-            ) + (alone ? both(' Now the battery, before it runs out.', ' Now the power, before the battery dies.') : '')
-          : both(
-              ' Now the other end needs somewhere to go.',
-              ' One end is in. The other end is loose, so there is still no light.',
-            ));
+          ? ' See the green light? That is the <b>link light</b>. The cable works, and something is awake at the other end.' +
+            (alone ? ' Now the battery, before it runs out.' : '')
+          : ' Now the other end needs somewhere to go.');
   function plugPanel() {
     const part = { plug: null, hole: null }, // what is picked so far
       since = {}, // when each plug went in, or bumped against the wrong socket
@@ -202,9 +180,7 @@
         b.querySelector('span').textContent = label(a, k);
       }
       log.innerHTML =
-        (bump && `<p>${bump}</p>`) ||
-        words(order, lit) ||
-        `<p>${both('Drag each plug across to the socket it fits.', 'Drag each plug across to its socket. Go by the shape.')}</p>`;
+        (bump && `<p>${bump}</p>`) || words(order, lit) || `<p>Drag each plug across to the socket it fits.</p>`;
       $('#send').disabled = !allIn();
       $('#box').hidden = !S.plugs.net || lit;
       $('#send').hidden = !$('#box').hidden;
@@ -224,10 +200,7 @@
           since.which = hole;
           since.plug = plug;
           tone(95, 0.16, still || dropped ? 0.03 : 0.2, 'sine', 0.3, 60); // a soft thud
-          bump = both(
-            'That does not fit. Look at the shapes.',
-            'Wrong shape. Round goes to round, square goes to square.',
-          );
+          bump = 'That does not fit. Look at the shapes.';
         }
       }
       paint();
@@ -450,23 +423,14 @@
 
   /* ---- the box: the other end of the Ethernet cable ---- */
   const LIGHT = () =>
-      both(
-        'Click! Two lights came on. That is the <b>link light</b>. The cable works, and something is awake at the other end.',
-        'Click. The <b>link light</b> is on at both ends. Each end can feel something turned on at the other.',
-      ),
+      'Click! Two lights came on. That is the <b>link light</b>. The cable works, and something is awake at the other end.',
     LAN = () =>
-      both(
-        'See the letters? <b>LAN</b> means <b>Local Area Network</b>. That is the small network, here on board. You are part of it now.',
-        'The label says <b>LAN</b>, for <b>Local Area Network</b>. Local means nearby: everything joined together on board.',
-      );
+      'See the letters? <b>LAN</b> means <b>Local Area Network</b>. That is the small network, here on board. You are part of it now.';
   function boxPanel() {
     socketPanel({
       title: 'The gateway',
       cable: 'laptop',
-      ask: both(
-        'This is the gateway. Every cable on board ends here. Find an empty socket.',
-        'This is the gateway. Every cable on board ends here. Any empty socket on this side will do.',
-      ),
+      ask: 'This is the gateway. Every cable on board ends here. Find an empty socket.',
       most: [`${LIGHT()}</p><p>${LAN()}`],
       refuse: (k) => k === 'wan' && 'That is a job for another day.',
       said() {
@@ -487,15 +451,12 @@
   function send() {
     const name = me().name;
     shut();
-    msg(
-      'pip',
-      both('There it goes, along the cable!', 'Along your cable, through the gateway, and along Spool’s cable.'),
-    );
+    msg('pip', 'There it goes, along the cable!');
     follow(boxTrip('laptop', 'pilot').path, () => {
       S.tasks.hello = true;
       bank();
       list();
-      say('spool', `Hello, ${name}.`, 'Loud and clear.', ...(pro() ? ['Welcome to the network.'] : []));
+      say('spool', `Hello, ${name}.`, 'Loud and clear.');
       setTimeout(() => finish('pilot'), 2200);
     });
   }
@@ -503,18 +464,12 @@
     const line = asked
       ? 'Devices joined together so they can send each other messages. We have a small one in here.'
       : S.tasks.desk
-        ? both(
-            'See a little light next to a plug? If it is on, that cable is alive.',
-            'First rule of fixing anything: look for the little light by the plug. No light? Start with the cable.',
-          )
-        : both(
-            'You could just say hello. But I want to see it on my screen.',
-            'I know you are standing right there. Send it anyway. That is the test.',
-          );
+        ? 'See a little light next to a plug? If it is on, that cable is alive.'
+        : 'You could just say hello. But I want to see it on my screen.';
     if (asked) msg('you', 'What is a network?');
     msg('spool', line);
     show(
-      `${head('Spool')}<p class="tip">“${line}”</p><div class="row">${asked ? '' : '<button id="q">What is a network?</button>'}</div>${OK()}`,
+      `${head('Spool')}<p class="tip">“${line}”</p><div class="row">${asked ? '' : '<button id="q">What is a network?</button>'}</div>${more(!asked && S.tasks.desk && 'First rule of fixing anything: look for that light. If it is off, start with the cable.')}${OK()}`,
     );
     botIcon($('#pic'), 'spool');
     if (!asked) $('#q').onclick = () => spoolPanel(1);
@@ -544,10 +499,7 @@
     }),
     open() {
       show(
-        `${head(`Welcome aboard, ${esc(me().name)}`)}<p class="tip">“${both(
-          'I’m Spool. I look after the cables. Put your laptop on the table, plug it in, and send me a hello!',
-          'I’m Spool, and I look after the cables. Put that laptop on the table and join it to our network. Then send me a hello.',
-        )}”</p><ul class="clues">${CONTROLS}</ul>${OK('Let’s go')}`,
+        `${head(`Welcome aboard, ${esc(me().name)}`)}<p class="tip">“I’m Spool. I look after the cables. Put your laptop on the table, plug it in, and send me a hello!”</p><ul class="clues">${CONTROLS}</ul>${OK('Let’s go')}`,
         { play: 1 },
       );
       botIcon($('#pic'), 'spool');
@@ -556,7 +508,7 @@
     },
     todo: () => [
       [S.tasks.desk, 'Put your laptop on the table'],
-      [S.tasks.cables, both('Plug in two cables', 'Plug in both cables')],
+      [S.tasks.cables, 'Plug in two cables'],
       [S.tasks.hello, 'Send Spool a hello'],
     ],
     guide: () => 'desk',
@@ -575,22 +527,11 @@
       else if (id === 'cargo')
         talk('spool', 'This one keeps the list of what we carry. Today that is you and a laptop.');
       else if (id === 'pilot')
-        talk(
-          'spool',
-          S.tasks.hello
-            ? `Hello, ${me().name}.`
-            : both(
-                'This is my screen. Your hello will show up here.',
-                'My screen. That is where your hello has to land.',
-              ),
-        );
+        talk('spool', S.tasks.hello ? `Hello, ${me().name}.` : 'This is my screen. Your hello will show up here.');
       else if (id === 'box')
         talk(
           'spool',
-          both(
-            'This is the gateway. Every cable on board ends here.',
-            'This is the gateway. Every cable on board ends here. Ours go in the sockets on the left.',
-          ),
+          'This is the gateway. Every cable on board ends here.',
           'The end with the little metal door is a job for another day.',
         );
       else if (id !== 'desk') return false;
@@ -624,11 +565,14 @@
     },
     card: () => ({
       badge: 'First hello',
-      learned: both(
+      learned:
         'Your laptop joined a <b>network</b>: devices joined together so they can send each other messages. An <b>Ethernet cable</b> carried your hello. The small network on board is the <b>LAN</b>, which means Local Area Network.',
-        'A <b>network</b> is two or more devices joined so they can pass messages. The one on board is the <b>LAN</b>, the Local Area Network. The <b>link light</b> proves the cable reaches something that is turned on. It does not prove your hello arrived. Spool’s answer did that.',
-      ),
-      own: 'The gateway did more than join two cables: it chose which cable to use. And at home the sockets may only have numbers, with no “LAN” at all.',
+      own: 'The gateway did more than join two cables: it chose which cable to use.',
+      more: [
+        'Your hello went along your cable, through the gateway, and along Spool’s cable.',
+        'The <b>link light</b> proves the cable reaches something that is turned on. It does not prove your hello arrived. Spool’s answer did that.',
+        'Local means nearby, so the <b>LAN</b> is everything joined together on board. At home the sockets may only have numbers, with no “LAN” at all.',
+      ],
       home: 'With a parent, look at the back of your TV or games console. Can you find a square socket like your laptop’s? Is a cable in it? Look, but do not unplug anything.',
     }),
   };

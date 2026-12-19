@@ -8,11 +8,10 @@ function term() {
     desk = mission().desk || [];
   if (!S.term.length) S.term = [['h', 'SHIP TERMINAL. Type help for commands.']];
   show(
-    `<h2 style="padding-right:54px">Terminal</h2><p>This terminal is on the ship’s network too. Its address is <b>${ip(TERM)}</b>.</p><div id="out" role="log" tabindex="0"></div><form id="cmd"><label for="in">&gt;</label><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" placeholder="type a command">${btn('run', 'Run', 1)}</form><div class="row" id="chips"></div><p class="tip" id="log"></p><div class="row">${desk.map(([id, words]) => btn(id, words)).join('')}${btn('ok', 'Leave terminal<kbd>Esc</kbd>')}${READ()}</div>`,
+    `<h2 style="padding-right:54px">Terminal</h2><p>This terminal is on the ship’s network too. Its address is <b>${ip(TERM)}</b>.</p><div id="out" role="log" tabindex="0"></div><form id="cmd"><label for="in">&gt;</label><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" placeholder="type a command">${btn('run', 'Run', 1)}</form><div class="row" id="chips"></div><p class="tip" id="log"></p>${more('Type a command, or tap the buttons. They do the same thing. On a keyboard, Tab finishes a word for you.', cmds.includes('arp-scan') && 'Only a device that is awake can answer a ping or a scan.')}<div class="row">${desk.map(([id, words]) => btn(id, words)).join('')}${btn('ok', 'Leave terminal<kbd>Esc</kbd>')}${READ()}</div>`,
   );
   const o = $('#out'),
     inp = $('#in');
-  let chips = !pro();
   const paint = () => {
     o.replaceChildren(
       ...S.term.map(([c, s]) => {
@@ -34,14 +33,6 @@ function term() {
     const v = inp.value.trim().split(/\s+/)[0],
       arg = v === 'ping' || v === 'flag',
       e = $('#chips');
-    if (!chips) {
-      e.innerHTML = '<button type="button" id="more">Show buttons</button>';
-      $('#more').onclick = () => {
-        chips = true;
-        menuChips();
-      };
-      return;
-    }
     e.innerHTML = arg
       ? S.c.street.map((n) => `<button type="button" data-a="${n}">${v} .${n}</button>`).join('') +
         (v === 'ping' ? '<button type="button" data-e="1">ping earth</button>' : '') +
@@ -110,7 +101,7 @@ function term() {
         else if (!w.length) {
           say(
             'e',
-            `${ip(n)}: no answer. ${IDS.every(awake) && !more().length ? 'Nobody is using it.' : 'Nobody is using it, or whatever does is off or asleep.'}`,
+            `${ip(n)}: no answer. ${IDS.every(awake) && !extras().length ? 'Nobody is using it.' : 'Nobody is using it, or whatever does is off or asleep.'}`,
           );
         } else if (w.length > 1) {
           for (const r of ['reply, 3 ms', 'timed out', 'reply, 4 ms', 'timed out'])

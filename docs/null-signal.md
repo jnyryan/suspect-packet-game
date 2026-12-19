@@ -22,8 +22,8 @@ The first case on a device is always the games console stealing the wall screen'
 
 ## Simplifications
 
-- The switch sorts by IP address here. A real switch uses the MAC address. Operator mode says so.
-- `flag` is not a real command. `ping` and `arp-scan` are real, with simplified output.
+- The switch sorts by IP address here. A real switch uses the MAC address. The switch says so, under Tell me more.
+- `flag` is not a real command. The win card says so. `ping` and `arp-scan` are real, with simplified output.
 - Vega's answers are scripted, not a live AI.
 
 ## Not tested yet

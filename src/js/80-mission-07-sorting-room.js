@@ -171,26 +171,17 @@
       show(
         `${head('Why a switch?')}<p class="tip" id="log" aria-live="polite">“${
           stage === 2
-            ? both(
-                'This is a <b>switch</b>. It has a socket for everybody, and one cable from it goes to the router.',
-                'A <b>switch</b> has a socket for everybody. One cable from it goes to the router, so everything still gets in and out of the ship.',
-              )
+            ? 'This is a <b>switch</b>. It has a socket for everybody, and one cable from it goes to the router.'
             : stage === 1
-              ? both(
-                  'No socket left! A router only has a few. So we use one of these.',
-                  'Full. A router only has a few sockets for your own devices. So we use one of these.',
-                )
+              ? 'No socket left! A router only has a few. So we use one of these.'
               : n
                 ? `${n} in. Keep going.`
-                : both(
-                    'This router came from the cargo ship. Plug these cables in for me.',
-                    'This is the cargo ship’s router. It ran that whole ship. Plug in our cables, one each.',
-                  )
+                : 'This router came from the cargo ship. Plug these cables in for me.'
         }”</p><canvas id="why" class="scene" style="height:min(230px,30vh)" role="img" aria-label="${stage === 2 ? 'A switch with a socket for every cable, and one cable to the router' : `A router with three sockets. ${n} cables in`}"></canvas><div class="row">${
           stage === 2
             ? btn('ok', 'Got it<kbd>E</kbd>', 1)
             : stage === 1
-              ? btn('more', 'Show me', 1)
+              ? btn('sw', 'Show me', 1)
               : btn('plug', `Plug in the ${CALLED[left[0]].toLowerCase()}`, 1)
         }${READ()}</div>`,
         { wide: 1 },
@@ -207,10 +198,10 @@
             sfx.no();
           }
           paint();
-          $('#plug, #more').focus({ preventScroll: true });
+          $('#plug, #sw').focus({ preventScroll: true });
         };
-      if ($('#more'))
-        $('#more').onclick = () => {
+      if ($('#sw'))
+        $('#sw').onclick = () => {
           stage = 2;
           sfx.up();
           paint();
@@ -239,10 +230,7 @@
     const q = mix(['tv', 'fridge', 'bot', 'console', 'helm', 'laptop', 'pip', 'fridge']);
     let i = 0,
       run = 0,
-      say_ = both(
-        'You are the main switch. Send each message down the cable that leads to whoever it is for.',
-        'You are the main switch. Read who each message is for, and send it down one cable only.',
-      ),
+      say_ = 'You are the main switch. Send each message down the cable that leads to whoever it is for.',
       cls = '',
       hit = '';
     const paint = () => {
@@ -264,10 +252,7 @@
             if (p === 'trunk' && broken()) {
               cls = 'clash';
               tone(160, 0.25, 0, 'sine', 0.12);
-              say_ = both(
-                'Sent to the small switch. Nothing came back.',
-                'Sent down the cable to the small switch. No answer came back.',
-              );
+              say_ = 'Sent to the small switch. Nothing came back.';
             } else {
               cls = 'hit';
               tone(420 + run * 60, 0.09, 0, 'square', 0.05);
@@ -303,14 +288,11 @@
     show(
       `${head(cap(name(d)))}<dl class="facts">${fact('Status', dead ? 'On, but nothing gets through' : 'Working')}${fact('Joined by', 'Cable, to the small switch')}${fact('Room', 'Rec deck')}</dl><p class="tip">${
         d === 'console'
-          ? both(
-              'It used the Wi-Fi until today. Spool gave it a cable for games night.',
-              'It used the Wi-Fi until today. Spool gave it a cable for games night, because a cable is steadier for games.',
-            )
+          ? 'It used the Wi-Fi until today. Spool gave it a cable for games night.'
           : d === 'laptop'
             ? 'Somebody borrowed it from the barracks for games night, with its cable.'
-            : both('The big screen for games night.', 'The big screen for games night. It was showing the scores.')
-      } ${dead ? both('Stand close, and its cable lights up. Where does it go?', 'Stand close, and its cable lights up. Follow it.') : ''}</p>${SAVED('d:' + d)}<div class="row">${seen() === 3 && !S.tasks.share ? btn('share', 'What do the three share?', 1) : ''}${btn('ok', 'Close<kbd>E</kbd>', !(seen() === 3 && !S.tasks.share))}${READ()}</div>`,
+            : 'The big screen for games night.'
+      } ${dead ? 'Stand close, and its cable lights up. Where does it go?' : ''}</p>${SAVED('d:' + d)}${more(d === 'console' && 'A cable is steadier than Wi-Fi, and in a game that matters.')}<div class="row">${seen() === 3 && !S.tasks.share ? btn('share', 'What do the three share?', 1) : ''}${btn('ok', 'Close<kbd>E</kbd>', !(seen() === 3 && !S.tasks.share))}${READ()}</div>`,
     );
     devIcon($('#pic'), d, undefined, dead);
     $('#ok').onclick = shut;
@@ -325,13 +307,7 @@
   function share() {
     sprung();
     show(
-      `<h2 style="padding-right:54px">What do they share?</h2><p class="big">${both(
-        'The wall screen, the games console and the field laptop went quiet together. What do all three have?',
-        'The wall screen, the games console and the field laptop all went quiet at once. What do all three share, that nothing still working shares?',
-      )}</p><div class="picks">${ANSWERS.map(([k, s]) => `<button data-a="${k}">${s}</button>`).join('')}</div><p class="tip" id="log" aria-live="polite">${both(
-        'It has to be true of all three, and of nothing that still works.',
-        'True of all three, and of nothing that still works.',
-      )}</p><div class="row">${btn('ok', 'Close')}${READ()}</div>`,
+      `<h2 style="padding-right:54px">What do they share?</h2><p class="big">The wall screen, the games console and the field laptop went quiet together. What do all three have?</p><div class="picks">${ANSWERS.map(([k, s]) => `<button data-a="${k}">${s}</button>`).join('')}</div><p class="tip" id="log" aria-live="polite">It has to be true of all three, and of nothing that still works.</p><div class="row">${btn('ok', 'Close')}${READ()}</div>`,
     );
     $('#ok').onclick = shut;
     panel.querySelectorAll('[data-a]').forEach(
@@ -343,22 +319,10 @@
           log.classList.toggle('ok', a === 'switch');
           if (a !== 'switch') sfx.no();
           log.textContent = {
-            room: both(
-              'Pip is in the rec deck too, on the Wi-Fi, and Pip is fine. So it is not the room.',
-              'Pip is in the same room, on the Wi-Fi, and works perfectly. So does Latch. It is not the room.',
-            ),
-            router: both(
-              'Everything uses the router. The smart fridge and the helm do too, and they work.',
-              'Every device on the ship uses the router, and most of them still work. That rules the router out.',
-            ),
-            cable: both(
-              'The smart fridge has the same kind of cable, and it works.',
-              'Nearly every device here has the same kind of cable, and the rest still work.',
-            ),
-            switch: both(
-              'Yes! All three plug into the small switch, and nothing else does.',
-              'Yes. All three plug into the small switch, and nothing that works does.',
-            ),
+            room: 'Pip is in the rec deck too, on the Wi-Fi, and Pip is fine. So it is not the room.',
+            router: 'Everything uses the router. The smart fridge and the helm do too, and they work.',
+            cable: 'The smart fridge has the same kind of cable, and it works.',
+            switch: 'Yes! All three plug into the small switch, and nothing else does.',
           }[a];
           if (a === 'switch') {
             taskDone('share');
@@ -383,10 +347,8 @@
         !broken() ? 'All on' : power() ? 'None' : 'Off on the cable from the main switch',
       )}</dl><p class="tip">${
         broken()
-          ? both(
-              'Spool put this here for games night, so the rec deck would have more sockets.',
-              'Spool put it here for games night, so the rec deck has more sockets. One cable joins it to the main switch.',
-            ) + (S.tasks.share ? '' : ' What do the quiet devices have to do with it?')
+          ? 'Spool put this here for games night, so the rec deck would have more sockets.' +
+            (S.tasks.share ? '' : ' What do the quiet devices have to do with it?')
           : 'All lights on. The rec deck is back.'
       }</p>${SAVED('mini')}${OK()}`,
     );
@@ -398,10 +360,7 @@
   function reveal() {
     sprung();
     show(
-      `${head('You had one all along')}<p class="tip">“${both(
-        'This is the shuttle’s gateway. It has a modem, a router and the Wi-Fi inside. See the sockets marked LAN? Behind them is a little <b>switch</b>.',
-        'Inside the shuttle’s gateway: a modem, a router and the radio for the Wi-Fi, in one case. The row of LAN sockets is a small <b>switch</b>, built in. That is how two computers on the shuttle could swap messages. The Star Cruiser needs a bigger one, so it has a box of its own.',
-      )}”</p><canvas id="open" class="scene" style="height:min(220px,28vh)" role="img" aria-label="The gateway from the shuttle, open at the back: a modem, a router, the Wi-Fi radio, and a switch behind the LAN sockets"></canvas><div class="row">${btn('ok', 'Got it<kbd>E</kbd>', 1)}${READ()}</div>`,
+      `${head('You had one all along')}<p class="tip">“This is the shuttle’s gateway. It has a modem, a router and the Wi-Fi inside. See the sockets marked LAN? Behind them is a little <b>switch</b>.”</p><canvas id="open" class="scene" style="height:min(220px,28vh)" role="img" aria-label="The gateway from the shuttle, open at the back: a modem, a router, the Wi-Fi radio, and a switch behind the LAN sockets"></canvas>${more('That is how two computers on the shuttle could swap messages. The Star Cruiser needs a bigger switch, so it has a box of its own.')}<div class="row">${btn('ok', 'Got it<kbd>E</kbd>', 1)}${READ()}</div>`,
       { wide: 1, close: false },
     );
     botIcon($('#pic'), 'spool');
@@ -468,13 +427,7 @@
     places: { latch: [660, 340], spool: [1100, 330] },
     open() {
       show(
-        `${head(both('Welcome aboard', 'Welcome to the Star Cruiser'))}<p class="tip">“${both(
-          `Welcome to the Star Cruiser, ${esc(me().name)}. It is games night, and the whole rec deck just went quiet. Every other room is fine.`,
-          `Welcome aboard, ${esc(me().name)}. Games night, and the rec deck went quiet all at once: the wall screen, the games console, the laptop. Every other room is fine. Find out why.`,
-        )}”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> ${both(
-          'help Spool first, then find out what the quiet things share. Bring me one piece of proof.',
-          'start with Spool in the server bay. Then work out what the quiet things share, and bring me one piece of proof.',
-        )}</li></ul>${START('Let’s go')}`,
+        `${head('Welcome aboard')}<p class="tip">“Welcome to the Star Cruiser, ${esc(me().name)}. It is games night, and the whole rec deck just went quiet. Every other room is fine.”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> help Spool first, then find out what the quiet things share. Bring me one piece of proof.</li></ul>${START('Let’s go')}`,
         { play: 1 },
       );
       botIcon($('#pic'), 'juno');
@@ -512,7 +465,7 @@
       else if (id === 'mini') mini();
       else {
         if (id === 'latch') learn('loud');
-        if (id === 'ledger' && pro()) learn('router');
+        if (id === 'ledger' && S.again) learn('router');
         return false;
       }
       return true;
@@ -521,30 +474,14 @@
     crew: () => {
       const n = me().name;
       return {
-        juno: both(
-          `Welcome aboard, ${n}. The rec deck went quiet. Find out why, then bring me one piece of proof.`,
-          'You walked all the way here to say hello? Good. Now find out why the rec deck went quiet, and prove it.',
-        ),
-        ledger: both(
-          `${n}. One new crew member. You are now officially on my list.`,
-          'One new crew member, three quiet devices. And for the record: all three use the router.',
-        ),
-        latch: both(
-          `New face. I have my eye on you. And on the ${name(S.c.loud)}. It was the loudest thing in here.`,
-          `Four minutes aboard and already on my deck. Noted. The ${name(S.c.loud)} was the loudest thing in here, right up until it all went quiet.`,
-        ),
-        beacon: both(
-          'You made it! Everything in the barracks still works.',
-          'Nearly everything works. It is only the rec deck. My radio is fine, before you ask.',
-        ),
-        crumb: both(
-          'I did not touch the rec deck. I was nowhere near it.',
-          'If anything on the rec deck is broken, it was like that when I got here.',
-        ),
-        spool: both(
-          'Every cable on this ship goes to the main switch. Well, nearly every one.',
-          'I put a small switch on the rec deck for games night. More sockets. What could go wrong?',
-        ),
+        juno: `Welcome aboard, ${n}. The rec deck went quiet. Find out why, then bring me one piece of proof.`,
+        ledger: S.again
+          ? `${n}, back on my list. Three quiet devices. And for the record: all three use the router.`
+          : `${n}. One new crew member. You are now officially on my list.`,
+        latch: `New face. I have my eye on you. And on the ${name(S.c.loud)}. It was the loudest thing in here.`,
+        beacon: 'You made it! Everything in the barracks still works.',
+        crumb: 'I did not touch the rec deck. I was nowhere near it.',
+        spool: 'Every cable on this ship goes to the main switch. Well, nearly every one.',
         core: `Welcome aboard, ${n}. I am Vega, the ship’s AI. Ask me anything. Except about the airlock.`,
       };
     },
@@ -582,6 +519,10 @@
           ],
     debrief: {
       clues: 1,
+      more: () =>
+        power()
+          ? 'No power, no sorting. The three devices behind it were cut off together, and nothing else was.'
+          : 'The small switch kept its three devices, but they could not reach the rest of the ship.',
       ask: 'What silenced the rec deck?',
       names: NAMES,
       suspects: () => [S.c.loud, 'plates', 'mini'],
@@ -608,14 +549,8 @@
       },
       solved: () =>
         power()
-          ? both(
-              'The small switch’s power lead came out. With no power it cannot pass anything on, so everything plugged into it went quiet.',
-              'The small switch’s power lead came out. No power, no sorting: all three devices behind it were cut off together, and nothing else was.',
-            )
-          : both(
-              'The cable between the two switches came out. The small switch was on, but nothing could get to it.',
-              'The cable joining the small switch to the main switch came out. The small switch kept its three devices, but they could not reach the rest of the ship.',
-            ),
+          ? 'The small switch’s power lead came out. With no power it cannot pass anything on, so everything plugged into it went quiet.'
+          : 'The cable between the two switches came out. The small switch was on, but nothing could get to it.',
       fix() {
         sprung();
         show(
@@ -638,12 +573,13 @@
     },
     card: () => ({
       badge: 'Rec deck sorted',
-      learned: both(
+      learned:
         'A <b>switch</b> sends each message down the one cable that leads to whoever it is for. An old <b>hub</b> copied every message to every cable. And when three things break at once, ask what they share.',
-        'A <b>switch</b> reads who each message is for and sends it down one cable only. An old <b>hub</b> copied every message to every cable. When several things fail together, find what they share that nothing working does.',
-      ),
-      ownEasy: 'A real switch goes by a name each device is given in the factory, not the name we call it.',
-      own: 'Our switch sorts by name. A real one uses a name each device is given in the factory, which comes in a later mission. You can also add a switch at home, when the box runs out of sockets.',
+      own: 'A real switch goes by a name each device is given in the factory, not the name we call it.',
+      more: [
+        'When several things fail together, look for what they share that nothing working does.',
+        'That name from the factory comes in a later mission. And you can add a switch at home too, when the box runs out of sockets.',
+      ],
       home: 'With a parent, look at the sockets on the back of your internet box. How many are there for your own devices? How many are in use? Look, but do not unplug.',
       last: 'so that is what a switch does. good to know.',
       by: 'null',

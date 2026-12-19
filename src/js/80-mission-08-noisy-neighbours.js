@@ -138,13 +138,8 @@
     }
     show(
       `${head('Tablet')}<dl class="facts"><dt>Signal</dt><dd>${barsPic(bars(s))} ${strong(s)}</dd><dt>Noise here</dt><dd>${NOISE.find(([least]) => (on() ? din(S.x, S.y) : 0) >= least)[1]}</dd><dt>The ${noisy()}</dt><dd>${on() ? 'On' : 'Off'}</dd></dl>${
-        close
-          ? note
-          : `<p class="tip bad">${both('Your own signal is too weak here. Go closer to the access point.', 'Your own signal is too weak to trust the test. Stand where you have three bars or more.')}</p>`
-      }<p class="tip">${both(
-        `Send ten messages to the killbots. Try it with the ${noisy()} on, and with it off.`,
-        `Ten messages to the killbots, by radio. Test with the ${noisy()} on and with it off: change one thing, and compare.`,
-      )}</p>${SAVED(on() ? 'on' : 'off')}<div class="row">${btn('send', 'Send ten messages', 1)}${btn('ok', 'Close<kbd>E</kbd>')}${READ()}</div>`,
+        close ? note : `<p class="tip bad">Your own signal is too weak here. Go closer to the access point.</p>`
+      }<p class="tip">Send ten messages to the killbots. Try it with the ${noisy()} on, and with it off.</p>${SAVED(on() ? 'on' : 'off')}<div class="row">${btn('send', 'Send ten messages', 1)}${btn('ok', 'Close<kbd>E</kbd>')}${READ()}</div>`,
     );
     icon($('#pic'), (g, w, h) => {
       g.translate(w / 2, h / 2);
@@ -164,14 +159,8 @@
     show(
       `${head(Noisy())}<dl class="facts">${fact('Status', on() ? `On, ${Math.ceil(S.mw)} seconds left` : 'Off')}${fact('Next to it', STUFF.ap.x === SHELF[0] ? 'The Wi-Fi access point' : 'Nothing')}</dl><p class="tip">${
         S.c.noisy === 'micro'
-          ? both(
-              'Crumb keeps making popcorn in it.',
-              'Crumb keeps making popcorn. It runs for a few seconds at a time.',
-            )
-          : both(
-              'It listens to killbot 5 sleeping, and sends the snores to Crumb by radio.',
-              'An old baby monitor. It sends killbot 5’s snores to Crumb, by radio.',
-            )
+          ? 'Crumb keeps making popcorn in it.'
+          : 'It listens to killbot 5 sleeping, and sends the snores to Crumb by radio.'
       }</p><div class="row">${btn('go', on() ? 'Turn it off' : 'Turn it on', 1)}</div>${OK()}`,
     );
     gearPic('micro', 0.85, 30);
@@ -267,31 +256,16 @@
         n = lost(k, true);
       return `<dl class="facts"><dt>Killbots</dt><dd>${barsPic(b)} ${COUNT[b]}</dd><dt>Lost with the ${noisy()} on</dt><dd>${n} of 10</dd><dt>Film in the mess</dt><dd>${barsPic(f)} ${COUNT[f]}</dd></dl><p class="tip ${k === 'cargo' ? 'ok' : 'bad'}">${
         {
-          mess: both(
-            `Right beside the ${noisy()}. The noise drowns it out.`,
-            `Right beside the ${noisy()}: the access point cannot hear the killbots over the noise.`,
-          ),
-          fridge: both(
-            'The fridge is a big metal box. The signal cannot get through it.',
-            'Metal soaks up radio. Behind the fridge, the killbots barely hear it.',
-          ),
-          rec: both(
-            'Too far from the killbots, with too many walls.',
-            'Three walls and most of the ship away from the killbots.',
-          ),
-          cargo: both(
-            `Strong for the killbots, and far from the ${noisy()}. The film still works.`,
-            `Four bars for the killbots, well away from the ${noisy()}, and the film still gets three.`,
-          ),
+          mess: `Right beside the ${noisy()}. The noise drowns it out.`,
+          fridge: 'The fridge is a big metal box. The signal cannot get through it.',
+          rec: 'Too far from the killbots, with too many walls.',
+          cargo: `Strong for the killbots, and far from the ${noisy()}. The film still works.`,
         }[k]
       }</p>`;
     };
     const paint = () => {
       show(
-        `<h2 style="padding-right:54px">Where should the access point go?</h2><p class="tip">${both(
-          `You cannot move the ${noisy()}. Move the access point instead. Pick a spot.`,
-          `The ${noisy()} stays. The access point can go anywhere its cable reaches. Pick a spot and look at what it reaches.`,
-        )}</p><div class="placing"><div><canvas id="map" class="scene" role="img" aria-label="Map of the ship. The fill is the signal. The stripes are the noise. Where the stripes pack together, it drowns the signal."></canvas><p class="mapkey"><span><i class="sig" aria-hidden="true"></i> Signal</span><span><i class="din" aria-hidden="true"></i> Noise</span></p><p class="tip">Where the stripes pack together, it drowns the signal.</p></div><div><div class="picks spots">${Object.entries(
+        `<h2 style="padding-right:54px">Where should the access point go?</h2><p class="tip">You cannot move the ${noisy()}. Move the access point instead. Pick a spot.</p><div class="placing"><div><canvas id="map" class="scene" role="img" aria-label="Map of the ship. The fill is the signal. The stripes are the noise. Where the stripes pack together, it drowns the signal."></canvas><p class="mapkey"><span><i class="sig" aria-hidden="true"></i> Signal</span><span><i class="din" aria-hidden="true"></i> Noise</span></p><p class="tip">Where the stripes pack together, it drowns the signal.</p></div><div><div class="picks spots">${Object.entries(
           SPOTS,
         )
           .map(([k, p], i) => `<button data-spot="${k}" aria-pressed="${k === pick_}">${i + 1}. ${p.name}</button>`)
@@ -314,10 +288,7 @@
       $('#put').onclick = () => {
         if (pick_ !== 'cargo') {
           sfx.no();
-          $('#rep').insertAdjacentHTML(
-            'beforeend',
-            `<p class="tip bad">“${both('Not there. Look at the killbots’ row.', 'Not there. Look at how many go missing.')}”</p>`,
-          );
+          $('#rep').insertAdjacentHTML('beforeend', `<p class="tip bad">“Not there. Look at the killbots’ row.”</p>`);
           return;
         }
         cured();
@@ -389,10 +360,7 @@
     },
     open() {
       show(
-        `${head('Film night')}<p class="tip">“${both(
-          'It is film night. Every so often the killbots freeze, and Pip drops to the floor. Then they are fine again. Find out why!',
-          'Film night. Every so often the killbots freeze and Pip drops out of the air. A couple of minutes later, all fine. Something is going on.',
-        )}”</p><ul class="clues">${CONTROLS}<li><b>The tablet:</b> press T or tap the meter. It shows the signal, and now the noise too.</li><li><b>Solve it:</b> ${both('test the Wi-Fi, then bring Juno one piece of proof.', 'test the Wi-Fi, then take one piece of proof to Juno at the ops table.')}</li></ul>${START('Let’s go')}`,
+        `${head('Film night')}<p class="tip">“It is film night. Every so often the killbots freeze, and Pip drops to the floor. Then they are fine again. Find out why!”</p><ul class="clues">${CONTROLS}<li><b>The tablet:</b> press T or tap the meter. It shows the signal, and now the noise too.</li><li><b>Solve it:</b> test the Wi-Fi, then bring Juno one piece of proof.</li></ul>${START('Let’s go')}`,
         { play: 1 },
       );
       botIcon($('#pic'), 'beacon');
@@ -415,10 +383,7 @@
       else if (id === 'ap') {
         learn('ap');
         show(
-          `${head('Wi-Fi access point')}<dl class="facts">${fact('Where', S.apAt === 'mess' ? `On the mess shelf, beside the ${noisy()}` : 'On the cargo bay wall')}${fact('Joined by', 'A cable, to the switch')}${fact('Signal', strong(signal(STUFF.ap.x, STUFF.ap.y + 40)))}</dl><p class="tip">${both(
-            'This is an <b>access point</b>. Its only job is to join the Wi-Fi to the cables. On the cargo ship, the Wi-Fi came from inside the router. This ship is too big for that.',
-            'An <b>access point</b>: a box whose only job is to join the Wi-Fi to the cables. On the cargo ship the radio was inside the router. This ship is too big for one radio in the server bay, so the radio has a box of its own, on a cable from the switch. You put it where it is needed.',
-          )}${S.apAt === 'mess' ? ' Somebody moved it into the mess so the film would play better.' : ''}</p>${SAVED('ap')}${OK()}`,
+          `${head('Wi-Fi access point')}<dl class="facts">${fact('Where', S.apAt === 'mess' ? `On the mess shelf, beside the ${noisy()}` : 'On the cargo bay wall')}${fact('Joined by', 'A cable, to the switch')}${fact('Signal', strong(signal(STUFF.ap.x, STUFF.ap.y + 40)))}</dl><p class="tip">This is an <b>access point</b>. Its only job is to join the Wi-Fi to the cables. On the cargo ship, the Wi-Fi came from inside the router. This ship is too big for that.${S.apAt === 'mess' ? ' Somebody moved it into the mess so the film would play better.' : ''}</p>${SAVED('ap')}${more('One radio in the server bay could not reach the whole ship. So the radio has a box of its own, on a cable from the switch, and you can put it where it is needed.')}${OK()}`,
         );
         gearPic('ap', 0.95, 44);
         $('#ok').onclick = shut;
@@ -449,20 +414,11 @@
     },
     crew: () => ({
       juno: 'Find out what is freezing my killbots, and bring me one piece of proof. Then I want the access point back where it belongs.',
-      beacon: both(
-        'Flat batteries, I bet. Oh, and I made the Wi-Fi password easy tonight, for the visitors.',
-        'My money is on flat batteries. Also, I changed the Wi-Fi password to something easy tonight. Visitors.',
-      ),
+      beacon: 'Flat batteries, I bet. Oh, and I made the Wi-Fi password easy tonight, for the visitors.',
       crumb:
         S.c.noisy === 'micro'
-          ? both(
-              'I only made popcorn. Three times. Maybe four.',
-              'I made popcorn. That is all. Popcorn is not a crime.',
-            )
-          : both(
-              'I only listen to killbot 5 snore. It helps me sleep.',
-              'That baby monitor is how I know killbot 5 is asleep. Do not touch it.',
-            ),
+          ? 'I only made popcorn. Three times. Maybe four.'
+          : 'I only listen to killbot 5 snore. It helps me sleep.',
       spool: 'Somebody moved the access point into the mess for the film. Not me. I would have asked.',
       latch: 'Visitors on board for film night. I am watching all of them.',
       ledger: 'Ninety percent battery on every killbot. I checked. Twice.',
@@ -507,6 +463,7 @@
           ],
     debrief: {
       clues: 1,
+      more: () => `The ${noisy()} uses the same channels as the Wi-Fi. The signal is strong, but the noise is louder.`,
       ask: 'What is freezing the killbots?',
       get names() {
         return { batt: 'killbots’ batteries', micro: noisy(), ap: 'access point' };
@@ -529,20 +486,18 @@
         return 'That clears the batteries. It does not point at anything. Show me a test.';
       },
       solved: () =>
-        both(
-          `The ${noisy()} makes a racket on the same radio as the Wi-Fi. That is called <b>interference</b>. Right beside it, the access point cannot hear the killbots.`,
-          `The ${noisy()} leaks a little radio on the same channels as the Wi-Fi. That is <b>interference</b>: the signal is strong, but the noise is louder, and the access point right beside it cannot hear the killbots.`,
-        ),
+        `The ${noisy()} makes a racket on the same radio as the Wi-Fi. That is called <b>interference</b>. Right beside it, the access point cannot hear the killbots.`,
       fix: place,
     },
     card: () => ({
       badge: 'Signal clear',
-      learned: both(
+      learned:
         '<b>Interference</b> is other things making a racket on the same radio as the Wi-Fi. An <b>access point</b> is the box that joins the Wi-Fi to the cables, and where you put it matters.',
-        '<b>Interference</b>: other things on the same radio, drowning the Wi-Fi out. Full bars do not mean messages get through. An <b>access point</b> joins the Wi-Fi to the cables, and it goes where the devices are and away from the noise.',
-      ),
-      ownEasy: 'A microwave leaks a tiny bit of radio. It is safe for people, but loud to Wi-Fi.',
-      own: 'Microwave ovens and a lot of Wi-Fi share the same radio channels, around 2.4 GHz. The leak is tiny and safe for people, but loud to a radio. Most Wi-Fi can also use 5 GHz, well away from the microwave, and at home that is often the easiest fix.',
+      own: 'A microwave leaks a tiny bit of radio. It is safe for people, but loud to Wi-Fi.',
+      more: [
+        'Full bars do not mean messages get through. An access point goes where the devices are, and away from the noise. Metal gets in the way too: it soaks up radio.',
+        'Microwave ovens and a lot of Wi-Fi share the same radio channels, around 2.4 GHz. Most Wi-Fi can also use 5 GHz, well away from the microwave, and at home that is often the easiest fix.',
+      ],
       home: 'With a parent, look at where your internet box lives. Is it in the open, or behind a TV or inside a cupboard? Is the microwave close by?',
       last: S.c.noisy === 'micro' ? 'mmm. popcorn.' : 'aww. it snores.',
       by: 'null',

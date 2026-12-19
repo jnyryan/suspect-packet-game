@@ -68,10 +68,7 @@
   function tab() {
     learn('itab');
     show(
-      `${head('Inspector’s tablet')}<dl class="facts"><dt>Wi-Fi</dt><dd>Joined</dd><dt>Signal</dt><dd>${barsPic(bars(signal(STUFF.itab.x, STUFF.itab.y)))} ${strong(signal(STUFF.itab.x, STUFF.itab.y))}</dd><dt>IP address</dt><dd class="bad">None</dd></dl><p class="tip">${both(
-        'It is on the Wi-Fi, but it has no number. So nothing can be sent to it. Who hands out the numbers?',
-        '“Asking for an address. No answer. Asking again.” It has joined the Wi-Fi, but with no address it cannot send or get a thing.',
-      )}</p>${SAVED('itab')}${OK()}`,
+      `${head('Inspector’s tablet')}<dl class="facts"><dt>Wi-Fi</dt><dd>Joined</dd><dt>Signal</dt><dd>${barsPic(bars(signal(STUFF.itab.x, STUFF.itab.y)))} ${strong(signal(STUFF.itab.x, STUFF.itab.y))}</dd><dt>IP address</dt><dd class="bad">None</dd></dl><p class="tip">It is on the Wi-Fi, but it has no number. So nothing can be sent to it. Who hands out the numbers?</p>${SAVED('itab')}${OK()}`,
     );
     gearPic('itab', 1.05, 46);
     $('#ok').onclick = shut;
@@ -90,17 +87,11 @@
     if (S.arp) learn('scan');
     found();
     show(
-      `${head('Lease log')}<p class="tip">${both(
-        'A <b>lease</b> is a number you borrow, like a ticket. The router has ten, .10 to .19.',
-        'A <b>lease</b> is an address you borrow for a while. The router hands them out (that is called DHCP) from its range, .10 to .19.',
-      )}</p><dl class="facts"><dt>Tickets taken</dt><dd>${taken().length} of 10</dd><dt>Each one lasts</dt><dd>${TIMES[S.lasts]}</dd></dl><ul class="tix${S.arp ? ' three' : ''}">${TICKETS.map((n) => `<li>${row(n)}</li>`).join('')}</ul><p class="tip">${
+      `${head('Lease log')}<p class="tip">A <b>lease</b> is a number you borrow, like a ticket. The router has ten, .10 to .19.</p><dl class="facts"><dt>Tickets taken</dt><dd>${taken().length} of 10</dd><dt>Each one lasts</dt><dd>${TIMES[S.lasts]}</dd></dl><ul class="tix${S.arp ? ' three' : ''}">${TICKETS.map((n) => `<li>${row(n)}</li>`).join('')}</ul><p class="tip">${
         S.arp
           ? 'The marks come from your scan.'
-          : both(
-              'Are all of these still on board? arp-scan on the terminal asks everybody.',
-              'The log says who took a ticket. It does not say who is still here. A scan would.',
-            )
-      } The ship’s own machines, the killbots and Pip have numbers kept aside.</p>${SAVED('book')}${OK()}`,
+          : 'Are all of these still on board? arp-scan on the terminal asks everybody.'
+      } The ship’s own machines, the killbots and Pip have numbers kept aside.</p>${SAVED('book')}${more('The way the router hands out addresses is called DHCP. This log says who took one. It does not say who is still here.', 'Some devices never take a ticket. Somebody types a number in by hand, and this log knows nothing about it.')}${OK()}`,
       { wide: 1 },
     );
     gearPic('book', 0.95, 48);
@@ -123,11 +114,7 @@
     S.arp = true; // the scan goes beside the log
     show(
       `<h2>Free a ticket</h2><p class="tip${bad ? ' bad' : ''}" id="log" aria-live="polite">${
-        note ||
-        both(
-          'The inspector’s tablet needs a number. Which ticket does nobody need any more?',
-          'The log and the scan, side by side. Free one ticket that nobody needs, for the inspector’s tablet.',
-        )
+        note || 'The inspector’s tablet needs a number. Which ticket does nobody need any more?'
       }</p><div class="tix three">${TICKETS.map((n) => `<button data-free="${n}">${row(n)}</button>`).join('')}</div>${READ() ? `<div class="row">${READ()}</div>` : ''}`,
       { wide: 1, close: false },
     );
@@ -164,10 +151,9 @@
   }
   function time(news) {
     show(
-      `${head('How long should a ticket last?')}<p class="tip ok" id="log" aria-live="polite">${news || `The inspector’s tablet has .${S.freed}.`} ${both(
-        'Now stop it happening again.',
-        'That is one visitor. Now change the setting, or it will happen again.',
-      )}</p><div class="picks">${Object.entries(TIMES)
+      `${head('How long should a ticket last?')}<p class="tip ok" id="log" aria-live="polite">${news || `The inspector’s tablet has .${S.freed}.`} Now stop it happening again.</p><div class="picks">${Object.entries(
+        TIMES,
+      )
         .map(
           ([k, s]) =>
             `<button data-time="${k}" aria-pressed="${k === S.lasts}">${s}${k === S.lasts ? ' (now)' : ''}</button>`,
@@ -189,10 +175,7 @@
             l.textContent =
               k === 'forever'
                 ? 'That is what it is now. Visitors go home, and their tickets never come back.'
-                : both(
-                    'Then everybody has to ask for their ticket again every minute. That is a lot of asking!',
-                    'That would work, but every device would be back at the desk all day long to keep its ticket. Pick something longer.',
-                  );
+                : 'Then everybody has to ask for their ticket again every minute. That is a lot of asking!';
             return;
           }
           S.lasts = k;
@@ -246,13 +229,7 @@
     places: { latch: [985, 1445], ledger: [1235, 345] },
     open() {
       show(
-        `${head(both('No number', 'No address'))}<p class="tip">“${both(
-          'We have an inspector on board. Their tablet is on the Wi-Fi, but it says “no address”. It cannot send a thing. Sort it out!',
-          'An inspector, today of all days. Their tablet has joined the Wi-Fi with full bars, and it says “no address”. It cannot send a thing. Find out why.',
-        )}”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> ${both(
-          'find out why, then bring Juno two pieces of proof.',
-          'find out why, then take two pieces of proof to Juno at the ops table.',
-        )}</li></ul>${START('Let’s go')}`,
+        `${head('No number')}<p class="tip">“We have an inspector on board. Their tablet is on the Wi-Fi, but it says “no address”. It cannot send a thing. Sort it out!”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> find out why, then bring Juno two pieces of proof.</li></ul>${START('Let’s go')}`,
         { play: 1 },
       );
       botIcon($('#pic'), 'juno');
@@ -292,10 +269,7 @@
       else if (id === 'sofa') {
         learn('sofa');
         show(
-          `${head('Sofa')}<p>${both(
-            `Something is glowing down the back. It is a <b>${stray().name}</b>, and it is still awake!`,
-            `Down the back, under some popcorn: a <b>${stray().name}</b>. Its battery is nearly flat, but it is awake.`,
-          )}</p><p class="tip">Left behind after film night. It still has its ticket, and it still answers.</p>${SAVED('sofa')}${OK()}`,
+          `${head('Sofa')}<p>Something is glowing down the back. It is a <b>${stray().name}</b>, and it is still awake!</p><p class="tip">Left behind after film night. It still has its ticket, and it still answers.</p>${SAVED('sofa')}${OK()}`,
         );
         icon($('#pic'), (g, w, h) => {
           g.translate(w / 2, h * 0.72);
@@ -311,7 +285,7 @@
         $('#ok').onclick = shut;
       } else {
         if (id === 'ap') learn('ap');
-        if (id === 'spool' && pro()) learn('spool');
+        if (id === 'spool' && S.again) learn('spool');
         return false;
       }
       return true;
@@ -331,31 +305,18 @@
       ];
     },
     crew: () => ({
-      juno: both(
-        'Get that tablet a number. And find out why it did not get one. Two pieces of proof.',
-        'The inspector is in the mess, drinking our tea and writing things down. Find out why there was no address to give, and bring me two pieces of proof.',
-      ),
-      ledger: both(
+      juno: 'Get that tablet a number. And find out why it did not get one. Two pieces of proof.',
+      ledger:
         'Every visitor takes a number, like a ticket. I have ten. After one day, a ticket comes back to me. That is the rule.',
-        'Ten tickets, .10 to .19, for one day each. That is the rule. Some devices never take one: somebody types a number in by hand, and my log knows nothing about it. They had better not pick one of mine.',
-      ),
-      latch: both(
-        'I have checked that tablet twice. Full bars. No number. Very suspicious.',
-        'Full bars and no address. I have searched it twice. I have also arrested the rec deck sofa. It was glowing.',
-      ),
-      beacon: both(
-        'Film night was great! Six visitors. They all went home days ago.',
-        'Six visitors for film night, and every one of them joined the Wi-Fi. They all went home days ago.',
-      ),
-      spool: both(
-        'The Wi-Fi is fine. You can see that from the bars.',
-        'I turned the access point off and on this morning. It came straight back. I am sure that is nothing to do with it.',
-      ),
+      latch: S.again
+        ? 'Full bars and no number. I have searched that tablet twice. I have also arrested the rec deck sofa. It was glowing.'
+        : 'I have checked that tablet twice. Full bars. No number. Very suspicious.',
+      beacon: 'Film night was great! Six visitors. They all went home days ago.',
+      spool: S.again
+        ? 'I turned the access point off and on this morning. It came straight back. I am sure that is nothing to do with it.'
+        : 'The Wi-Fi is fine. You can see that from the bars.',
       crumb: 'There were tickets? Nobody told me there were tickets.',
-      core: both(
-        'The tablet asked for a number. The router said there were none left.',
-        'The tablet keeps asking the router for an address. Every time, the router says it has none left to give.',
-      ),
+      core: 'The tablet asked for a number. The router said there were none left.',
     }),
     asks: [
       [
@@ -369,27 +330,19 @@
       if (id === 'router')
         return {
           rows: `<dt>Hands out</dt><dd>.10 to .19</dd><dt>Ticket time</dt><dd>${TIMES[S.lasts]}</dd>`,
-          tip: both(
-            'The router lends every visitor a number, like a ticket.',
-            'The router runs the ticket desk too. It is called DHCP, and the ticket time is one of its settings.',
-          ),
+          tip: 'The router lends every visitor a number, like a ticket.',
+          detail: 'The router runs the ticket desk. That is called DHCP, and the ticket time is one of its settings.',
         };
       if (id === 'scanner')
         return {
           tip: S.tasks.scan
             ? 'The first column is the IP address. The second is the MAC address, the name a device is given in the factory.'
-            : both(
-                'arp-scan asks the whole ship: who has this number? Try it.',
-                'arp-scan asks the whole ship who has each number. Only a device that is awake can answer. Press Tab to finish a command.',
-              ),
+            : 'arp-scan asks the whole ship: who has this number? Try it.',
         };
       if (id === S.nap)
         return {
           status: 'Asleep',
-          tip: both(
-            'Fast asleep, so it answers nobody. It still needs its number when it wakes up.',
-            'It is asleep, so it will not answer a ping or a scan. It still needs its ticket for when it wakes up.',
-          ),
+          tip: 'Fast asleep, so it answers nobody. It still needs its number when it wakes up.',
         };
       return {};
     },
@@ -444,20 +397,18 @@
         return 'That does not tell me where the numbers went. Try another pair.';
       },
       solved: () =>
-        both(
-          'Null changed the ticket time from one day to forever. The visitors went home, but their tickets never came back. So there were none left.',
-          'Null changed one setting: the ticket time, from one day to forever. Visitors took tickets and went home, and not one ever came back to the desk. Ten out, none left.',
-        ),
+        'Null changed the ticket time from one day to forever. The visitors went home, but their tickets never came back. So there were none left.',
       fix,
     },
     card: () => ({
       badge: 'Next, please',
-      learned: both(
+      learned:
         'The router lends out numbers, like tickets. That is a <b>lease</b>. When the time is up, the number goes to somebody else. <b>arp-scan</b> shows who is really here.',
-        'The router hands out addresses with <b>DHCP</b>. Each one is a <b>lease</b>, for a set time. <b>arp-scan</b> asks who has each address, and lists the <b>MAC address</b> of whoever answers.',
-      ),
-      ownEasy: 'Most routers have far more than ten numbers, so at home this is rare. It can happen in a busy café.',
-      own: 'Ten tickets is far fewer than most routers have, so at home this is rare. It happens more in busy cafés and schools. A real device with no ticket often makes up an address starting 169.254. If you ever see one, this is why.',
+      own: 'Most routers have far more than ten numbers, so at home this is rare. It can happen in a busy café.',
+      more: [
+        'The router hands out addresses with DHCP. arp-scan asks the whole ship who has each address, and lists the <b>MAC address</b> of whoever answers.',
+        'A real device with no ticket often makes up an address starting 169.254. If you ever see one, this is why.',
+      ],
       home: 'With a parent, find the list of connected devices on your own router. Is there anything on it that left weeks ago?',
       last: 'forever is a nice long time :)',
     }),

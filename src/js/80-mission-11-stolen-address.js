@@ -20,7 +20,7 @@
       n = dupe(),
       o = others(),
       spare = c.street.find((x) => !answers(x).length),
-      opts = mix([n, c.addr[o[0]], spare, 1, ...(pro() ? [300] : [])]);
+      opts = mix([n, c.addr[o[0]], spare, 1, ...(S.again ? [300] : [])]);
     show(
       `${head(`Lock Null out of the ${nm(c.culprit)}`)}<p>Give it an address nobody else is using.</p><div class="row">${opts.map((x) => `<button class="num" data-f="${x}">${ip(x)}</button>`).join('')}</div><p class="tip" id="log" aria-live="polite">Pick carefully. A taken address just moves the problem.</p>${READ()}`,
       { close: false },
@@ -81,7 +81,7 @@
       ];
     },
     use(id) {
-      if (id === 'latch' && pro()) learn('joined');
+      if (id === 'latch' && S.again) learn('joined');
       if (id !== 'plates') return false;
       board();
       return true;
@@ -93,7 +93,7 @@
       juno: 'Null got into one of our devices and changed a setting. Find which one. Then meet me at the ops table with two pieces of intel.',
       spool: 'Every cable is solid and every link light is on. So it is not the hardware. Somebody changed something.',
       ledger: 'A ledger is a book of records, and mine is never wrong. One device, one address. Check the lease log.',
-      latch: pro()
+      latch: S.again
         ? `${cap(The(others()[0]))} joined the network last night. New arrival, same night as the attack. I would lock it up now.`
         : 'I trust nobody. Neither should you. Somebody set an address by hand on this ship.',
       beacon:
@@ -111,15 +111,12 @@
         return {
           tip: S.tasks.scan
             ? 'Address flagged. It is in the Intel chat. Leave the terminal when you are ready.'
-            : pro()
-              ? 'Find the address with a problem and flag it. Press Tab to complete a command.'
-              : S.arp
-                ? 'One address shows up twice. Use flag with that address.'
-                : 'Start with arp-scan. It makes every device on the network answer.',
+            : S.arp
+              ? 'One address shows up twice. Use flag with that address.'
+              : 'Start with arp-scan. It makes every device on the network answer.',
         };
       return {
         status: id === S.c.victim ? 'Keeps dropping out' : id === S.c.culprit && 'Cuts out now and then too',
-        tip: pro() && 'No two devices on one network should have the same IP address. Compare this with the others.',
       };
     },
     clue(id) {
@@ -170,7 +167,11 @@
     },
     card: () => ({
       badge: 'Network secured',
-      learned: `<b>What you just fixed:</b> an IP address conflict. ${pro() ? 'Two devices on one network held the same address, so replies could go to either. Engineers avoid it by letting the router assign addresses with DHCP, or by keeping manual ones out of the range it uses.' : 'Every device needs its own IP address. When two share one, packets go to the wrong place and both cut out.'}`,
+      learned: `<b>What you just fixed:</b> an IP address conflict. Every device needs its own IP address. When two share one, packets go to the wrong place and both cut out.`,
+      own: 'The flag command is only in this game. ping and arp-scan are real.',
+      more: [
+        'Two devices on one network held the same address, so replies could go to either. Engineers avoid it by letting the router hand out the addresses with DHCP, or by keeping the ones set by hand out of the range it uses.',
+      ],
       home: 'With a parent, look at the Wi-Fi settings on a phone or laptop. Is its address automatic, or set by hand?',
     }),
   };

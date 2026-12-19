@@ -76,7 +76,7 @@ function meter() {
   if (!on) return;
   const s = signal(S.x, S.y),
     n = mission().noise?.(S.x, S.y), // the second needle, in a mission with something noisy on board
-    now = `${barsPic(bars(s))}<span>${strong(s)}${pro() ? ` ${s}%` : ''}</span>${n === undefined ? '' : `<span class="noise">Noise: ${NOISE.find(([least]) => n >= least)[1]}</span>`}<kbd>T</kbd>`;
+    now = `${barsPic(bars(s))}<span>${strong(s)}</span>${n === undefined ? '' : `<span class="noise">Noise: ${NOISE.find(([least]) => n >= least)[1]}</span>`}<kbd>T</kbd>`;
   b.classList.toggle('call', mode === 'play' && !!mission().calls?.());
   if (now === metered) return;
   b.innerHTML = metered = now;
