@@ -31,7 +31,7 @@ The player moves through three ships, and each one is bigger than the last. The 
 
 ## The story
 
-The player is **Patch**, a tech mech who repairs networks. The name is filled in for them, and they can change it. Nobody has decided yet whether Patch is a robot or a person in a suit, so the game never says. Write “Patch”, “you” or “they”.
+The player is **Patch**, a robot: a Tech Mech who repairs networks. In the story Patch is “he”. The name is filled in, and the player can change it. On the screen the game says “you” or the name the player chose, so no line has to call the player “he”.
 
 1. **The shuttle.** Patch is waiting for the next job. It is the cargo ship, which has broken down with five killbots on board.
 2. **The cargo ship.** Patch docks with it, checks its network and mends it. The autopilot still will not fly, because something called **Null** has changed one of its settings. With that put right, the ship flies to the Star Cruiser and delivers the killbots.
