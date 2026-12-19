@@ -341,7 +341,7 @@ function closeBox(g, w, s, y) {
   P(g, `M${w * 0.07} ${y - 56 * s}H${w * 0.6}`, null, 4, '#fff');
   if (tagged('lan'))
     T(g, 'LAN', (portAt('lan1') + portAt('lan4')) * 0.5 * w, y - 44 * s, 20 * Math.min(s, 1.3), '#a85d00');
-  if (tagged('wan')) T(g, 'WAN', portAt('wan') * w, y - 44 * s, 20 * Math.min(s, 1.3), '#0f5f86');
+  if (tagged('wan')) T(g, 'WAN', portAt('wan') * w, y - 55 * s, 20 * Math.min(s, 1.3), '#0f5f86');
   P(g, `M${w * 0.7} ${y - 62 * s}V${y + 40 * s}`, null, 3, '#0c121066');
 }
 function closeSocket(g, x, y, s) {

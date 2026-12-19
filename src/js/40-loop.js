@@ -187,11 +187,13 @@ function step(dt) {
       ? 0.4
       : mode === 'float'
         ? 0.08
-        : S.fixed || mail
-          ? 0.06
-          : out()
-            ? 0.965
-            : (mission().night ?? 0.3);
+        : S.unlit // every light on board is off, and the network is not
+          ? 0.84
+          : S.fixed || mail
+            ? 0.06
+            : out()
+              ? 0.965
+              : (mission().night ?? 0.3);
   night += (want - night) * (still ? 1 : 1 - Math.exp(-dt * (out() ? 14 : 3)));
   const fx = focus ? focus.x : S && mode !== 'title' ? S.x : MID.x,
     fy = focus ? focus.y : S && mode !== 'title' ? S.y - 30 : MID.y,
@@ -384,14 +386,26 @@ function lights(ox, oy) {
   }
   if (onShip()) for (const y of DRIVES) glow(-150, y, 240, 0.9);
   if (!out()) {
-    for (const id in STUFF)
-      if (id !== 'breaker')
-        glow(
-          STUFF[id].x,
-          STUFF[id].y - 50,
-          id === 'table' ? 230 : id === 'bots' ? 300 : id === 'helm' ? 220 : 150,
-          0.75,
-        );
+    if (S?.unlit) {
+      // what has power has a little light of its own, and the squad have torches
+      for (const id in STUFF)
+        if (STUFF[id].kind === 'bot') glow(STUFF[id].x, STUFF[id].y - 50, 130, 0.8);
+        else if (id !== 'breaker' && linked(id)) glow(STUFF[id].x, STUFF[id].y - 40, 80, 0.6);
+      lg.fillStyle = 'rgba(0,0,0,.95)';
+      for (const q of ROOMS.filter((r) => S.bright?.includes(r.n))) {
+        lg.beginPath();
+        q.poly ? q.poly.forEach(([x, y]) => lg.lineTo(x, y)) : lg.rect(q.x - 10, q.y - 40, q.w + 20, q.h + 50);
+        lg.fill();
+      }
+    } else
+      for (const id in STUFF)
+        if (id !== 'breaker')
+          glow(
+            STUFF[id].x,
+            STUFF[id].y - 50,
+            id === 'table' ? 230 : id === 'bots' ? 300 : id === 'helm' ? 220 : 150,
+            0.75,
+          );
     for (const p of packs) {
       const [x, y] = along(p.path || p.to, p.d);
       glow(x, y, 60, 0.7);
@@ -533,6 +547,7 @@ function draw() {
   if (mode === 'float') floatDraw();
   lights(ox, oy);
   tf();
+  if (S && mode !== 'title') mission().over?.(g); // what a mission draws on top of the dark
   if (out())
     for (const b of BOTS) {
       const x = STUFF.bots.x + b + (still ? 0 : Math.sin(t * 1.6 + b * 0.007) * 11);

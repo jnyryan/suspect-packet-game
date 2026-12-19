@@ -395,6 +395,7 @@
           answers:
             '“So that is how Null got in. We were docked with the cargo ship, and our door was open. Nobody did anything wrong. Nobody had looked.”',
         }[k];
+        $('#log').scrollIntoView({ block: 'nearest' });
         if (k !== 'answers') return tone(95, 0.16, 0, 'sine', 0.3, 60);
         S.wall = k;
         taskDone('door');

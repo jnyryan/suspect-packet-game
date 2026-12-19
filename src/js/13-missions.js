@@ -10,7 +10,7 @@ const LEVELS = 17,
     ['Cargo ship', 3, 6, 'cargo'],
     ['Star Cruiser', 7, 17, 'ship'],
   ];
-const PLAN = {};
+const PLAN = {}; // every mission is built
 /* The mission that teaches each thing, from docs/levels.md. Until then the ship draws it but never names it */
 const TAUGHT = {
   tv: 3, // plain things on the big ship, but the shuttle's missions are about one laptop

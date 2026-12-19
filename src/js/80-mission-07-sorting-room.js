@@ -13,15 +13,15 @@
 
   /* ---- the small switch: four sockets with a link light over each, and a power light. Its cables are in cables() ---- */
   GEAR.mini = (g, t, o) => {
-    const on = !o.down && !(S?.mission === 'sorting' && S.off.mini),
-      out = S?.mission === 'sorting' && S.off.trunk; // the cable from the main switch has come out
+    const on = !o.down && !S?.off?.mini,
+      out = S?.off?.trunk; // the cable from the main switch has come out
     P(g, 'M-38 -40V0M38 -40V0', null, 7); // a little stand
     R(g, -48, -46, 96, 10, 3, '#6a756c');
     R(g, -46, -84, 92, 40, 6, '#e8a33a');
     R(g, -46, -84, 92, 8, 4, '#ffc766', 0);
     R(g, -46, -84, 92, 40, 6, null);
     for (const [k, x] of Object.entries(SOCK)) {
-      const lit = on && (k !== 'trunk' || !out); // a device that is plugged in and awake lights its socket, even if nothing gets past
+      const lit = on && (k === 'trunk' ? !out : !onShip() || !!VIA[k]); // a device that is plugged in and awake lights its socket, even if nothing gets past
       R(g, x - 5, -60, 10, 11, 1.5, '#1a1f1d', 1.5);
       C(g, x, -68, 2.8, lit ? '#8dffab' : '#26443a', 1.2);
     }
