@@ -49,6 +49,27 @@ function lead(k, port = ports()[k]) {
   return port === 'wan' ? [DISH, [DISH[0], PORT_Y], [x, PORT_Y]] : [DISH, [DISH[0], 900], [x, 900], [x, PORT_Y]];
 }
 const LOOSE_LINE = [DISH, [DISH[0], 990], [3012, 1024], [3002, 1040]]; // the line from outside, fallen out: its plug on the floor
+/* S.homes says which socket each cable belongs in, in a mission where every one of them can be pulled out and put back. A cable that
+   is out then lies on the floor by its own computer. cablePanel() is the close-up for that */
+const LOOSE = {
+  pilot: [
+    [2789, 975],
+    [2789, 1024],
+    [2812, 1034],
+    [2824, 1046],
+  ],
+  cargo: [
+    [3067, 975],
+    [3067, 1024],
+    [3050, 1034],
+    [3040, 1046],
+  ],
+  laptop: [
+    [DESK.x + 4, DESK.y - 52],
+    [2882, 1036],
+    [2866, 1042],
+  ],
+};
 /* a message from one of pilot, cargo, laptop or earth to another: the way it goes, as far as it gets, and whether it arrives */
 function boxTrip(from, to) {
   const { lit } = boxLinks(),
@@ -78,7 +99,7 @@ function wanDoor(g) {
 }
 Object.assign(GEAR, {
   /* the one box: four LAN sockets, one WAN socket, a link light over each */
-  box(g, t) {
+  box(g, t, o = {}) {
     const { at, lit } = boxLinks();
     cabinet(g, 132);
     P(g, 'M-56 -84V-118M56 -84V-118', null, 8); // aerials
@@ -93,6 +114,7 @@ Object.assign(GEAR, {
       lamp(g, x, -59, !!lit[at[k]], t, 0.65);
     }
     wanDoor(g);
+    if (o.face) face(g, 0, -62, t, o.face);
   },
   /* a little folding table, and the laptop on it unless the player is holding it */
   desk(g, t) {
@@ -120,6 +142,7 @@ Object.assign(GEAR, {
     g.restore();
   },
 });
+GEAR.box.fit = [130, 62];
 /* every cable on the wall, over the computers and under the player */
 function leads(g) {
   const line = (c, col) => {
@@ -134,18 +157,20 @@ function leads(g) {
       g.stroke();
     }
   };
+  const loose = (c, k) => {
+    line(c, LEAD_HUE[k]); // and its plug, on the floor
+    g.save();
+    g.translate(...c[c.length - 1]);
+    g.rotate(k === 'pilot' ? -0.5 : 0.5);
+    R(g, -7, -2, 14, 18, 3, '#dfe9dd', 3);
+    g.restore();
+  };
   const p = ports();
   for (const k of ['pilot', 'cargo', 'laptop'])
     if (p[k] && (k !== 'laptop' || S?.carry !== 'laptop')) line(lead(k), LEAD_HUE[k]);
+    else if (S?.homes) loose(LOOSE[k], k);
   if (p.line) line(lead('line'), LEAD_HUE.line);
-  else {
-    line(LOOSE_LINE, LEAD_HUE.line);
-    g.save();
-    g.translate(...LOOSE_LINE[3]);
-    g.rotate(0.5);
-    R(g, -7, -2, 14, 18, 3, '#dfe9dd', 3);
-    g.restore();
-  }
+  else loose(LOOSE_LINE, 'line');
 }
 /* where the two words stand, and what each one is short for */
 const AREAS = {
@@ -270,6 +295,7 @@ function floorTags(g) {
 }
 Object.assign(PLACES, {
   shuttle: {
+    crew: ['spool'],
     floor: [[2712, 1022, 3134, 1166]],
     blocks: [[DESK.x - 60, DESK.y - 34, DESK.x + 60, DESK.y + 4]],
     view: [2628, 742, 3250, 1216], // the camera shows all of this at once and stays put
@@ -309,6 +335,23 @@ Object.assign(PLACES, {
   },
 });
 
+/* the box seen close: the white front with the two words over its two ends, and one empty socket */
+function closeBox(g, w, s, y) {
+  R(g, w * 0.03, y - 70 * s, w * 0.94, 118 * s, 18 * s, '#e6ece2', 4);
+  P(g, `M${w * 0.07} ${y - 56 * s}H${w * 0.6}`, null, 4, '#fff');
+  if (tagged('lan'))
+    T(g, 'LAN', (portAt('lan1') + portAt('lan4')) * 0.5 * w, y - 44 * s, 20 * Math.min(s, 1.3), '#a85d00');
+  if (tagged('wan')) T(g, 'WAN', portAt('wan') * w, y - 44 * s, 20 * Math.min(s, 1.3), '#0f5f86');
+  P(g, `M${w * 0.7} ${y - 62 * s}V${y + 40 * s}`, null, 3, '#0c121066');
+}
+function closeSocket(g, x, y, s) {
+  g.save();
+  g.translate(x, y);
+  g.scale(s, s);
+  R(g, -17, -14, 34, 30, 4, '#dfe6da', 3.5);
+  R(g, -11, -8, 22, 18, 2, '#0b1110', 0);
+  g.restore();
+}
 /* ---------- a close-up of the box, to plug one cable in ----------
    Drag the plug to a socket, or tap a socket, or move between them with the arrow keys and press Enter. o.cable says whose cable it
    is (S.ports gets its socket), o.title and o.ask go at the top, o.said(port) gives the words for where it went and whether that is
@@ -441,21 +484,10 @@ function socketPanel(o) {
       ease = (from, secs) => (still ? 1 : Math.max(0, Math.min(1, (t - from) / secs))),
       { at: who, lit } = boxLinks(),
       mine = ports()[o.cable];
-    // the box, seen close: white, with the two words over its two ends
-    R(g, w * 0.03, y - 70 * s, w * 0.94, 118 * s, 18 * s, '#e6ece2', 4);
-    P(g, `M${w * 0.07} ${y - 56 * s}H${w * 0.6}`, null, 4, '#fff');
-    if (tagged('lan'))
-      T(g, 'LAN', (portAt('lan1') + portAt('lan4')) * 0.5 * w, y - 44 * s, 20 * Math.min(s, 1.3), '#a85d00');
-    if (tagged('wan')) T(g, 'WAN', portAt('wan') * w, y - 44 * s, 20 * Math.min(s, 1.3), '#0f5f86');
-    P(g, `M${w * 0.7} ${y - 62 * s}V${y + 40 * s}`, null, 3, '#0c121066');
+    closeBox(g, w, s, y);
     for (const k of [...LANS, 'wan']) {
       const x = portAt(k) * w;
-      g.save();
-      g.translate(x, y);
-      g.scale(s, s);
-      R(g, -17, -14, 34, 30, 4, '#dfe6da', 3.5);
-      R(g, -11, -8, 22, 18, 2, '#0b1110', 0);
-      g.restore();
+      closeSocket(g, x, y, s);
       const on = who[k] && lit[who[k]] ? (who[k] === o.cable ? ease(since.lit, 0.3) : 1) : 0;
       g.save();
       g.translate(x, y - 34 * s);
@@ -527,3 +559,91 @@ function socketPanel(o) {
 }
 /* how far across the close-up each socket is, from 0 to 1 */
 const portAt = (k) => ({ lan1: 0.14, lan2: 0.28, lan3: 0.42, lan4: 0.56, wan: 0.84 })[k];
+
+/* ---------- the same close-up, to pull any cable out and put it back ----------
+   Every cable has a button over its own socket (S.homes), so there is nothing to aim: press it to pull, and again to put back.
+   o.title goes at the top, o.words() says how things stand, o.refuse(cable) gives any words for one that may not go back yet, and
+   o.moved(cable) runs after each one. o.row() is the buttons at the bottom, and o.wire() makes them work: both again after each move */
+function cablePanel(o) {
+  const all = Object.keys(S.homes).sort((a, b) => portAt(S.homes[a]) - portAt(S.homes[b])),
+    short = { pilot: 'Pilot', cargo: 'Cargo', laptop: 'Laptop', line: 'Outside' },
+    long = { pilot: 'pilot computer', cargo: 'cargo computer', laptop: 'laptop', line: 'outside line' },
+    pull = Object.fromEntries(all.map((k) => [k, ports()[k] ? 0 : 1])); // how far out each one is, from 0 to 1
+  sprung();
+  show(
+    `<h2 style="padding-right:54px">${o.title}</h2><div class="ports pulls"><canvas aria-hidden="true"></canvas>${all
+      .map(
+        (k) =>
+          `<button data-lead="${k}" style="left:${portAt(S.homes[k]) * 100 - 8}%"><b>${short[k]}</b><i></i></button>`,
+      )
+      .join('')}</div><p class="tip" id="log" aria-live="polite"></p><div class="row" id="end"></div>`,
+    { wide: 1 },
+  );
+  const log = $('#log'),
+    at = (k) => panel.querySelector(`[data-lead="${k}"]`);
+  function paint(words) {
+    for (const k of all) {
+      at(k).setAttribute('aria-pressed', !!ports()[k]);
+      at(k).setAttribute(
+        'aria-label',
+        `${cap(long[k])}: ${ports()[k] ? 'plugged in. Pull it out' : 'out. Plug it in'}`,
+      );
+      at(k).querySelector('i').textContent = ports()[k] ? 'in' : 'out';
+    }
+    log.innerHTML = words || o.words();
+    const row = $('#end'),
+      was = document.activeElement?.id;
+    row.innerHTML = o.row() + READ();
+    const r = row.querySelector('[data-read]');
+    if (r) r.onclick = read;
+    o.wire();
+    if (was && row.querySelector('#' + was)) row.querySelector('#' + was).focus({ preventScroll: true });
+  }
+  for (const k of all)
+    at(k).onclick = () => {
+      const no = !ports()[k] && o.refuse?.(k);
+      if (no) {
+        tone(95, 0.16, 0, 'sine', 0.3, 60);
+        return paint(no);
+      }
+      S.ports[k] = ports()[k] ? null : S.homes[k];
+      tone(ports()[k] ? 1900 : 700, 0.03, 0, 'square', 0.07);
+      tone(ports()[k] ? 950 : 350, 0.05, 0.045, 'square', 0.08);
+      o.moved?.(k);
+      list();
+      paint();
+    };
+  paint();
+  choices('[data-lead], #end button');
+  keysFor();
+  (function animate() {
+    if (!log.isConnected || shade.hidden) return;
+    redraw(panel.querySelector('.ports canvas'), (g, w, h) => {
+      const s = Math.min(w * 0.0031, (h / 250) * 1.1),
+        y = h * 0.4,
+        { lit } = boxLinks();
+      closeBox(g, w, s, y);
+      for (const p of [...LANS, 'wan']) {
+        const x = portAt(p) * w,
+          k = all.find((c) => S.homes[c] === p);
+        closeSocket(g, x, y, s);
+        g.save();
+        g.translate(x, y - 34 * s);
+        g.scale(s * 0.55, s * 0.55);
+        linkLight(g, 0, 0, k && lit[k] ? 1 : 0, t);
+        g.restore();
+        if (!k) continue;
+        pull[k] += ((ports()[k] ? 0 : 1) - pull[k]) * (still ? 1 : 0.25);
+        g.save();
+        g.translate(x, y);
+        g.scale(s, s);
+        const d = pull[k] * 46; // its plug drops down out of the socket
+        P(g, `M0 ${14 + d}V200`, null, 15);
+        P(g, `M0 ${14 + d}V200`, null, 8, LEAD_HUE[k]);
+        R(g, -14, 4 + d, 28, 30, 3, '#dfe9dd', 3.5);
+        g.restore();
+      }
+    });
+    requestAnimationFrame(animate);
+  })();
+}

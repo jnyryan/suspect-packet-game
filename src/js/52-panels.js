@@ -130,6 +130,8 @@ const WORDS = {
   setting: ['Setting', 'Something you choose on a screen. You cannot see it by looking at the machine.'],
   firewall: ['Firewall', 'A guard on the door between two networks. It lets in answers to you, and stops strangers.'],
   virus: ['Virus', 'A program that copies itself from one computer to another.'],
+  scan: ['Virus scan', 'Looks for a virus. It only finds what is on its list.'],
+  update: ['Update', 'A newer version of a program. It mends the weak spots that a virus gets in by.'],
   address: ['IP address', 'The number that tells the network where to find a device.'],
   packet: ['Packet', 'A small piece of a message, with the address on the front.'],
   terminal: ['Terminal', 'A screen where you type commands.'],

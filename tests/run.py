@@ -385,7 +385,7 @@ def keyboard(browser):
 
 def prompts(browser):
     """Whatever is in reach has a prompt over it that says what you can do. It stays clear of the boxes, and can be pressed."""
-    for (name, (w, h)), mission in share([*zip(SIZES.items(), itertools.cycle(['stolen', 'welcome'])), *((z, m) for m in ['orders', 'boxes', 'strings', 'plug', 'autopilot', 'sorting', 'noisy', 'firewall', 'numbers', 'tickets', 'wayout', 'stowaway', 'fullbars'] for z in SIZES.items())]):
+    for (name, (w, h)), mission in share([*zip(SIZES.items(), itertools.cycle(['stolen', 'welcome'])), *((z, m) for m in ['orders', 'boxes', 'strings', 'plug', 'autopilot', 'sorting', 'noisy', 'firewall', 'numbers', 'tickets', 'wayout', 'stowaway', 'fullbars', 'sweep'] for z in SIZES.items())]):
         touch, big = name != 'laptop', mission in ('stolen', 'sorting', 'noisy', 'firewall', 'numbers', 'tickets', 'wayout', 'stowaway', 'fullbars')  # on the big ship, or on one of the small ones past it
         g = Game(browser, f'prompts-{name}-{mission}', w, h, touch, mission=mission)
         box = lambda: g.pg.evaluate('suspectPacket.hint?.box')
@@ -556,7 +556,7 @@ def saves(browser):
 
 # what each mission mends at the end, as it tells finish()
 MENDS = {'welcome': ['pilot'], 'orders': ['box'], 'boxes': ['spool'], 'strings': ['beacon'], 'plug': ['cargo'], 'autopilot': ['autopilot'],
-         'sorting': ['mini'], 'noisy': ['ap'], 'firewall': ['router'], 'numbers': ['tv'], 'tickets': ['itab', 'router'], 'stolen': ['tv', 'console'], 'wayout': ['laptop'], 'stowaway': ['ap'], 'fullbars': ['tv'], 'loose': ['fridge']}
+         'sorting': ['mini'], 'noisy': ['ap'], 'firewall': ['router'], 'numbers': ['tv'], 'tickets': ['itab', 'router'], 'stolen': ['tv', 'console'], 'wayout': ['laptop'], 'stowaway': ['ap'], 'fullbars': ['tv'], 'sweep': ['desk'], 'loose': ['fridge']}
 
 
 def won_by_now(g, mission, plays=1):
@@ -755,7 +755,7 @@ TAUGHT = {'tv': 3, 'fridge': 3, 'router': 4, 'modem': 4, 'ap': 8, 'plates': 7, '
 
 def later(level):
     """Finds every word that is taught after this level."""
-    return re.compile(r'\b(%s)\b' % '|'.join(w for n, w in WORDS.items() if n > level), re.I)
+    return re.compile(r'\b(%s)\b' % '|'.join([w for n, w in WORDS.items() if n > level] or ['(?!)']), re.I)  # after the last one, nothing
 
 
 # collects every word the player could have read since the mission began: panels, crew, chat, to-do list, buttons, and text drawn on the ship
@@ -3919,7 +3919,7 @@ def player_of(g, how, hasty=False):
         if keys:
             g.pg.focus(sel)
             kb.press('Enter')
-        elif hasty and sel.startswith(('#pull', '#back', '#go', '#play', '#let', '#watch', '#call', '#sets', '[data-gate', '[data-send', '[data-let', '[data-free', '[data-time', '[data-who', '[data-pass', '[data-net', '#red', '[data-hop', '[data-mend', '#send', '#film', '#cycle')):
+        elif hasty and sel.startswith(('#pull', '#back', '#go', '#play', '#let', '#watch', '#call', '#sets', '[data-gate', '[data-send', '[data-let', '[data-free', '[data-time', '[data-who', '[data-pass', '[data-net', '#red', '[data-hop', '[data-mend', '#send', '#film', '#cycle', '#scan', '#off', '#up', '#hello', '#door')):
             g.pg.locator(sel).scroll_into_view_if_needed()
             b = g.pg.query_selector(sel).bounding_box()
             for _ in range(3):
@@ -5127,6 +5127,299 @@ def fullbars(browser):
         g.done()
 
 
+def sweep(browser):
+    """Mission 16 from the ship page to the win card: the first time and again, with one or two computers that have Null, every kind among
+    them, with wrong turns: the debrief too early, the wrong cable, two computers left side by side until the clean one has it too, every
+    wrong call, weak proof, a clean without the update, an update without the clean, and the wrong door. With reloads at each step."""
+    ALL = ['pilot', 'cargo', 'laptop']
+    name = lambda k: k if k == 'laptop' else k + ' computer'
+    place = lambda k: 'desk' if k == 'laptop' else k
+    for size, mode, how, sick, still in share([
+            ('laptop', 'first', 'keys', None, False), ('upright', 'first', 'taps', None, False), ('land', 'first', 'taps', None, True),
+            ('phone', 'again', 'taps', ['laptop'], False), ('wide', 'again', 'taps', ['pilot', 'laptop'], False),
+            ('pane', 'again', 'mouse', ['cargo'], False), ('laptop', 'again', 'keys', ['laptop', 'cargo'], True)]):
+        g = Game(browser, f'sweep-{size}-{mode}', *LAND[size], how == 'taps', mode, start=False, spy=SPY, still=still)
+        hit, act, shut, _, _ = player_of(g, how, size == 'phone')
+        reload = lambda *musts: (words(g, 16, *musts), g.resume())
+
+        def plugged(*want):
+            """At the gateway, with the panel left open: these cables in, and the rest out."""
+            act('box')
+            for k in [*ALL, 'line']:
+                if (g.state()['ports'].get(k) is not None) != (k in want):
+                    hit(f'[data-lead={k}]')
+            fitting(g, '#log')
+
+        def alone(k):
+            """One computer on its own, until the gateway has heard enough."""
+            plugged(k)
+            assert f'Only the {name(k)}' in g.text('#log') and g.text('#ok') == 'Watch'
+            shut()
+            g.pg.wait_for_function(f"suspectPacket.state.own.{k}", timeout=9000)
+
+        def scan(k):
+            act(place(k))
+            hit('#scan')
+            g.pg.wait_for_selector('#ok', timeout=9000)
+            g.wait(450)
+
+        g.pick_keys('sweep')
+        assert g.text('.pick h2') == 'Clean Sweep' and g.text('.pick p') == 'The shuttle needs a good clean.'
+        hit('#play', 0)
+        if sick:
+            replay(g, 'sweep', {})
+            assert 1 <= len(g.state()['sick']) <= 2 and g.state()['sick'] == g.state()['c']['culprit']
+            g.pg.evaluate(f"Object.assign(suspectPacket.state, {{sick: {sick}}}); Object.assign(suspectPacket.state.c, {{culprit: {sick}, first: {sick}}})")
+            g.pg.evaluate('seen.clear()')
+        hit('[data-remind]')
+        assert 'Virus' in g.text('#words') and 'WAN' in g.text('#words')
+        g.shot('00-open')
+        fitting(g)
+        shut()
+        s = g.state()
+        assert (s['ports']['pilot'] is None) == bool(sick) and s['ports']['laptop'] is None and s['ports']['line'] == 'wan'
+        assert g.pg.evaluate('suspectPacket.alert'), 'everybody knows it is Null'
+        sick, clean = s['sick'], [k for k in ALL if k not in s['sick']]
+        g.wait(1500)
+        g.shot('01-strays')
+        for d, must in [('spool', 'scan on the pilot'), ('hatch', 'Nobody leaves'), ('desk', 'looks fine'), ('cargo', 'looks fine')]:
+            act(d)
+            assert must in g.text(), (d, g.text())
+            fitting(g)
+            shut()
+        # the questions
+        act('spool')
+        hit('[data-q=ship]')
+        assert 'docking radio took me all day' in g.text()
+        hit('[data-q=us]')
+        assert 'We are the ones sending it away' in g.text() and 'copied itself' in g.more()
+        shut()
+
+        # the old scan
+        act('pilot')
+        assert 'It has a scan on it' in g.text()
+        g.shot('02-pilot')
+        hit('#scan')
+        g.pg.wait_for_selector('#ok', timeout=9000)
+        assert 'Nothing found.' in g.text() and 'before your first mission' in g.text() and 'it knows' in g.more()
+        fitting(g)
+        g.shot('03-old')
+        shut()
+        assert 'i am not on it' in g.text('#feed')
+        reload('only a little list')
+
+        # cut it off
+        act('box')
+        fitting(g, '#log')
+        g.shot('04-gateway')
+        assert 'Which cable goes outside' in g.text('#log')
+        if mode == 'first':
+            hit('[data-lead=cargo]')
+            assert 'The others can still get out' in g.text('#log') and not g.state()['tasks']['cut']
+        hit('[data-lead=line]')
+        assert g.state()['tasks']['cut']
+        hit('[data-lead=line]')
+        assert 'Not yet' in g.text('#log') and g.state()['ports']['line'] is None
+        g.shot('05-cut')
+        shut()
+        assert g.state()['stick'] and 'memory stick' in g.text('#feed')
+
+        # nobody can be named before there is proof
+        for _ in range(3):
+            act('spool')
+            assert g.pg.locator('[data-s]').count() == 0 and 'table' in g.text()
+            fitting(g)
+            shut()
+        assert 'blink' in g.state()['clues'] and ('slow' in g.state()['clues']) == ('laptop' in clean and s['again'])
+
+        # every computer out, then each on its own
+        plugged()
+        assert 'Every computer is unplugged' in g.text('#log')
+        shut()
+        g.pg.wait_for_function("suspectPacket.state.clues.includes('gate')", timeout=9000)
+        g.shot('06-quiet')
+        for k in ALL:
+            alone(k)
+            assert (g.state()['own'][k] == 'yes') == (k in sick) and f'own:{k}:{"yes" if k in sick else "no"}' in g.state()['clues']
+            g.shot(f'07-{k}')
+        assert 'I have written it all down. ' + ', '.join('not quiet' if k in sick else 'quiet' for k in ALL).capitalize() in g.text('#feed')
+        for k in ALL:
+            scan(k)
+            assert ('Null is on' in g.text('#log')) == (k in sick) and g.state()['scan'][k] == ('yes' if k in sick else 'no')
+            fitting(g)
+            g.shot(f'08-{k}')
+            shut()
+            reload('New scan')
+
+        # every wrong call, and weak proof
+        act('spool')
+        assert g.pg.locator('[data-s]').count() == 4 and 'Which computer has it?' in g.text()
+        fitting(g)
+        g.shot('09-debrief')
+        yes = lambda k: (f'own:{k}:yes', f'new:{k}:yes')
+        wrong = 0
+        for bad in [*clean, 'box']:
+            accuse(g, hit, bad, *yes(sick[0]))
+            wrong += 1
+            assert 'Wrong call' in g.text() and g.state()['wrong'] == wrong
+            assert ('it went quiet' if bad == 'box' else 'did not make a sound') in g.text()
+            hit('#ok')
+        for i, (weak, why) in enumerate([(['old', f'own:{sick[0]}:yes'], 'not on its list'), (['gate', f'own:{sick[0]}:yes'], 'not the gateway'), (['blink', f'own:{sick[0]}:yes'], 'not a test')]):
+            accuse(g, hit, None if i else sick[0], *weak)
+            assert why in g.text('#log') and g.pg.locator('#log.bad').count()
+        if len(sick) > 1:
+            accuse(g, hit, None, f'own:{sick[0]}:yes', f'new:{sick[1]}:yes')
+            assert f'not about the {name(sick[0])}' in g.text('#log')
+        fitting(g)
+        accuse(g, hit, None, *yes(sick[0]))
+        assert 'Confirmed' in g.text() and 'still have to fix it' in g.text()
+        g.shot('10-solved')
+        fitting(g)
+        reload('Confirmed')
+        act('spool')  # straight back to the fix
+        assert 'Two jobs' in g.text()
+        shut()
+
+        # cleaning: without the update, beside one that has it, it comes back
+        a = sick[0]
+        if len(sick) > 1:
+            plugged(a, sick[1])
+            assert 'Careful' in g.text('#log')
+            shut()
+            act(place(a))
+            hit('#off')
+            assert 'other end of the cable' in g.text('#log') and a not in g.state()['sick'] and 'weak spots' in g.more()
+            g.shot('11-off')
+            shut()
+            g.pg.wait_for_function(f"suspectPacket.state.sick.includes('{a}')", timeout=9000)
+            assert 'miss me?' in g.text('#feed') and len(g.state()['c']['culprit']) == 2
+            g.shot('12-back')
+            act('spool')
+            assert 'Two jobs' in g.text()
+            shut()
+        # a clean one that never had it catches it too, and then it is one more to find
+        if size in ('upright', 'wide'):
+            v = clean[0]
+            plugged(sick[1], v)
+            shut()
+            g.pg.wait_for_function(f"suspectPacket.state.sick.includes('{v}')", timeout=9000)
+            s = g.state()
+            assert 'has caught it too' in g.text('#feed') and v in s['c']['culprit'] and not [c for c in s['clues'] if f':{v}:' in c] and v not in s['own']
+            g.shot('13-caught')
+            sick, clean = [*sick, v], clean[1:]
+            reload('caught it too')
+        for i, k in enumerate(sick):
+            if i:
+                if k not in g.state()['own']:
+                    alone(k)
+                    scan(k)
+                    shut()
+                act('spool')
+                assert g.pg.locator('[data-s]').count() == 4 - i and not g.pg.locator(f'[data-s={sick[0]}]').count()
+                accuse(g, hit, k, *yes(k))
+                assert 'Confirmed' in g.text()
+                hit('#ok')
+                shut()
+            plugged(k)
+            shut()
+            act(place(k))
+            if i or mode == 'first':
+                hit('#up')
+                assert 'does not get it out' in g.text('#log') and k in g.state()['sick']
+                hit('#off')
+            else:
+                hit('#off')
+                assert 'way in is still open' in g.text('#log')
+                fitting(g)
+                hit('#up')
+            assert 'stays that way' in g.text('#log') and g.state()['cured'][-1] == k
+            g.shot(f'14-clean-{k}')
+            shut()
+        assert not g.pg.evaluate('suspectPacket.alert'), 'the red alert stops when the last one is clean'
+        words(g, 16, 'stays that way')
+        act('spool')
+        assert 'Which computer' not in g.text()
+        shut()
+        # the ones that never had it still need the update
+        act('pilot')
+        if clean:
+            hit('#scan')
+            assert 'catch Null tomorrow?' in g.text()
+            g.shot('15-tomorrow')
+            hit('[data-pick="1"]')
+            assert 'the way in is still open' in g.text()
+            shut()
+            for k in clean:
+                act(place(k))
+                hit('#up')
+                assert 'cannot get in here now' in g.text('#log')
+                shut()
+            act('pilot')
+        else:
+            shut()
+            act('pilot')
+        hit('#scan')
+        g.pg.wait_for_selector('#ok', timeout=9000)
+        assert 'the list is new' in g.text() and 'updated today' in g.text() and 'best a scan can say' in g.more()
+        fitting(g)
+        g.shot('16-last')
+        g.wait(450)
+        shut()
+        reload('This list was updated today')
+
+        # the door, and the cable
+        act('box')
+        hit('[data-lead=line]')
+        assert 'Set its door first' in g.text('#log')
+        hit('#door')
+        fitting(g)
+        for k, why in [('all', 'anybody at all'), ('none', 'no answer can ever')]:
+            hit(f'[data-let={k}]')
+            assert why in g.text('#log') and g.state()['wall'] == 'all'
+        hit('[data-let=answers]')
+        assert 'Nobody had looked' in g.text('#log') and g.state()['wall'] == 'answers'
+        fitting(g)
+        g.shot('17-door')
+        hit('#ok')
+        hit('[data-lead=line]')
+        if g.state()['ports']['laptop'] is None:
+            assert 'Plug the laptop in too' in g.text('#log')
+            shut()
+            act('desk')
+            assert not g.pg.locator('#hello').count() and 'cannot send anything' in g.text()
+            shut()
+            act('box')
+            hit('[data-lead=laptop]')
+        for k in ['pilot', 'cargo']:
+            if g.state()['ports'][k] is None:
+                hit(f'[data-lead={k}]')
+        assert 'nothing leaves by itself' in g.text('#log')
+        shut()
+        g.wait(2500)
+        g.shot('18-joined')
+        act('desk')
+        hit('#hello')
+        won_by_now(g, 'sweep', 2 if mode == 'again' else 1)
+        if not still:
+            g.wait(1200)
+            g.shot('19-hello')
+            reload('Say hello to Juno')
+        g.pg.wait_for_selector('#panel:visible', timeout=25000)
+        assert 'Loud and clear.' in g.text() and 'Nothing came in behind it' in g.text()
+        fitting(g)
+        g.shot('20-answer')
+        g.wait(450)
+        shut()
+        g.pg.wait_for_selector('.medals', timeout=9000)
+        g.wait(200)
+        g.shot('21-win')
+        won = g.text()
+        assert 'Spotless' in won and 'Missed: clean call' in won and 'Own up' in won and 'too tidy' in won and 'wipe the whole computer' in g.more()
+        words(g, 16, 'Spotless')
+        assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
+        g.done()
+
+
 def detail(browser):
     """Tell me more: a tap, a click or the keyboard opens it, and opening it does nothing else. It is shut again the next time, it can be
     reached on every screen, a screen reader is told whether it is open, and Read aloud reads it only when it is."""
@@ -5196,8 +5489,8 @@ def detail(browser):
             g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, wins, missions, wording, title, explore, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, detail)}
-CUT = {'detail': 3, 'wins': 4, 'numbers': 6, 'tickets': 6, 'wayout': 7, 'stowaway': 7, 'fullbars': 8, 'sorting': 5, 'noisy': 4, 'firewall': 8, 'playthrough': 2, 'orders': 5, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2}  # how many parts to play side by side
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, wins, missions, wording, title, explore, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, detail)}
+CUT = {'detail': 3, 'wins': 4, 'numbers': 6, 'tickets': 6, 'wayout': 7, 'stowaway': 7, 'fullbars': 8, 'sweep': 7, 'sorting': 5, 'noisy': 4, 'firewall': 8, 'playthrough': 2, 'orders': 5, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2}  # how many parts to play side by side
 
 
 def play(job):
