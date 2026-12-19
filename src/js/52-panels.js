@@ -103,7 +103,7 @@ function moreButton(before) {
   b.onclick = () => {
     b.setAttribute('aria-expanded', !(text.hidden = !text.hidden));
     sfx.key();
-    if (!text.hidden) text.scrollIntoView({ block: 'nearest' });
+    if (!text.hidden) for (const e of [row, text]) e.scrollIntoView({ block: 'nearest' }); // the text last: it matters more
   };
   row.insertBefore(b, before && before.parentNode === row ? before : null);
 }

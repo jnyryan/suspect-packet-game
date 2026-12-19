@@ -1823,6 +1823,14 @@ def strings(browser):
             assert height() == tall, f'the panel jumped, {g.name}'
             go('[data-word=jam]')
         else:
+            g.press('#other')  # type it instead, and there and back again
+            g.wait(450)
+            g.press('#other')
+            g.wait(450)
+            assert g.text('.slots').split() == ['1', '2', '3'] and not g.pg.query_selector('#word')
+            g.press('#other')
+            g.wait(450)
+            tall = height()
             if touch:  # the screen's own keyboard covers the bottom half, and does not tell the page
                 g.pg.evaluate("""() => { const v = visualViewport, h = Math.round(innerHeight * .52);
                     Object.defineProperty(v, 'height', {get: () => h, configurable: true}); v.dispatchEvent(new Event('resize')) }""")
@@ -1837,7 +1845,7 @@ def strings(browser):
                 g.pg.focus('#word')
             kb.type('Otter, the rocket')  # every letter that is a shortcut elsewhere: e, t and n
             kb.press('Enter')
-            assert 'said no' in g.text('#no') and g.mode() == 'panel' and height() == tall, f'a wrong password, {g.name}'
+            assert 'Not quite' in g.text('#no') and g.mode() == 'panel' and height() == tall, f'a wrong password, {g.name}'
             g.pg.fill('#word', '')
             kb.type({'tablet': 'OTTER ROCKET JAM', 'laptop': 'otter-rocket-jam'}.get(size, 'Otter-Rocket-Jam '))
             if touch:
@@ -2059,6 +2067,7 @@ def radio(browser):
             assert g.text('.slots').split() == ['1', '2', '3'], 'the taps after the first did not pick a word'
             press('[data-word=otter]', '[data-word=rocket]', '#x')
         else:
+            press('#other')
             g.pg.fill('#word', 'otter')
             press('#x')
         kb.press('t')
@@ -2069,8 +2078,8 @@ def radio(browser):
             press('[data-word=otter]', '[data-word=rocket]')
             thrice('[data-word=jam]')
         else:
-            press('#join')
-            assert 'said no' in g.text('#no'), 'nothing typed'
+            press('#other', '#join')
+            assert 'Not quite' in g.text('#no'), 'nothing typed'
             g.pg.fill('#word', 'otter rocket  JAM')
             thrice('#join')
         g.wait(450)

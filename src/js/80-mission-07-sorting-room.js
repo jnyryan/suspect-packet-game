@@ -198,7 +198,7 @@
             sfx.no();
           }
           paint();
-          $('#plug, #more').focus({ preventScroll: true });
+          $('#plug, #sw').focus({ preventScroll: true });
         };
       if ($('#sw'))
         $('#sw').onclick = () => {

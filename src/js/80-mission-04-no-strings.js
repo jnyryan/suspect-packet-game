@@ -108,38 +108,49 @@
   /* ---- the password. It belongs to the game and to nothing else ---- */
   const SECRET = ['otter', 'rocket', 'jam'],
     OTHERS = ['moon', 'sock', 'piano'];
-  function passPanel() {
+  /* Tap the words or type them. One at a time: with a keyboard on the screen there is no room for both */
+  function passPanel(typing) {
     const line = 'The password is three words: otter, rocket, jam.',
       wrong = 'Not quite. Otter, then rocket, then jam.',
-      start = 'Tap the three words in order, or type them.';
+      start = typing ? 'Type the three words in order.' : 'Tap the three words in order.';
     sprung();
     show(
-      `<h2 style="padding-right:54px">Join ${NETS.ship.name}</h2>${beacon(quote(line, 'class="tip"'))}<div class="slots" aria-live="polite">${SECRET.map((_, i) => `<b data-slot="${i}"></b>`).join('')}</div><div class="cards three words6">${mix(
-        [...SECRET, ...OTHERS],
-      )
-        .map((w) => `<button data-word="${w}" aria-pressed="false">${w}</button>`)
-        .join(
-          '',
-        )}</div><form id="pass"><label for="word">Or type it</label><div class="row"><input id="word" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40">${btn('join', 'Join')}</div></form><div class="tip words"><div id="no" aria-live="polite"><p>${start}</p></div>${[start, wrong].map((s) => `<div class="most" aria-hidden="true"><p>${s}</p></div>`).join('')}</div>${READ() ? `<div class="row">${READ()}</div>` : ''}`,
+      `<h2 style="padding-right:54px">Join ${NETS.ship.name}</h2>${beacon(quote(line, 'class="tip"'))}${
+        typing
+          ? `<form id="pass"><label for="word">Password</label><div class="row"><input id="word" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40">${btn('join', 'Join', 1)}</div></form>`
+          : `<div class="slots" aria-live="polite">${SECRET.map((_, i) => `<b data-slot="${i}"></b>`).join('')}</div><div class="cards three words6">${mix(
+              [...SECRET, ...OTHERS],
+            )
+              .map((w) => `<button data-word="${w}" aria-pressed="false">${w}</button>`)
+              .join('')}</div>`
+      }<div class="tip words"><div id="no" aria-live="polite"><p>${start}</p></div>${[start, wrong].map((s) => `<div class="most" aria-hidden="true"><p>${s}</p></div>`).join('')}</div><div class="row">${btn('other', typing ? 'Tap the words' : 'Type it instead')}${READ()}</div>`,
       { top: 1 }, // a keyboard on the screen covers the bottom half
     );
     faces();
+    $('#other').onclick = () => {
+      sfx.key();
+      passPanel(!typing);
+    };
     const no = () => {
       $('#no').innerHTML = `<p>${wrong}</p>`;
       bring('#no');
       tone(95, 0.16, 0, 'sine', 0.3, 60);
     };
-    const box = $('#word');
-    $('#pass').onsubmit = (e) => {
-      e.preventDefault();
-      if (!box.value.trim()) return box.focus({ preventScroll: true }); // Join, with nothing typed yet
-      if (box.value.toLowerCase().replace(/[^a-z]/g, '') === SECRET.join('')) {
-        box.blur(); // puts the keyboard away
-        return joined();
-      }
-      no();
-      box.focus({ preventScroll: true });
-    };
+    if (typing) {
+      const box = $('#word');
+      $('#pass').onsubmit = (e) => {
+        e.preventDefault();
+        if (box.value.toLowerCase().replace(/[^a-z]/g, '') === SECRET.join('')) {
+          box.blur(); // puts the keyboard away
+          return joined();
+        }
+        no();
+        box.focus({ preventScroll: true });
+      };
+      keysFor();
+      box.focus({ preventScroll: true }); // they asked to type
+      return;
+    }
     let said = [];
     const all = [...panel.querySelectorAll('[data-word]')],
       paint = () => {
