@@ -10,8 +10,8 @@ A parent wanted to teach their two children, aged 10 and 12, how networks work, 
 
 There are two versions:
 
-- **Null Signal** (`src/`): the one being developed. It starts in a hangar with the squad, and up to four players each keep a game. The ship page shows the three ships from Earth, with every mission as a numbered circle (the unbuilt ones as Coming soon) and one short line about it. Three ships at night, something called Null that keeps changing settings, and a real terminal. There is one version of every mission, in short words, with the detail behind a **Tell me more** button. Extra suspects and false leads come when a cleared mission is played again. Eleven missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings, Plug It In and Autopilot Offline on a broken-down cargo ship, and The Sorting Room, Noisy Neighbours, House Numbers, Take a Ticket and Stolen Address on the Star Cruiser.
-  **What comes next:** the plan has 17 missions on three ships that grow: the shuttle, a cargo ship and the Star Cruiser. It is written down in `docs/levels.md`. The shuttle and the cargo ship are done, and the Star Cruiser has five of its eleven missions. The plan also says what Null really is, and adds two missions about it. None of that is in the game yet, and the game still counts to 15.
+- **Null Signal** (`src/`): the one being developed. It starts in a hangar with the squad, and up to four players each keep a game. The ship page shows the three ships from Earth, with every mission as a numbered circle (the unbuilt ones as Coming soon) and one short line about it. Three ships at night, a virus called Null that keeps changing settings, and a real terminal. There is one version of every mission, in short words, with the detail behind a **Tell me more** button. Extra suspects and false leads come when a cleared mission is played again. Twelve missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings, Plug It In and Autopilot Offline on a broken-down cargo ship, and The Sorting Room, Noisy Neighbours, Nobody Asked, House Numbers, Take a Ticket and Stolen Address on the Star Cruiser.
+  **What comes next:** the plan has 17 missions on three ships that grow: the shuttle, a cargo ship and the Star Cruiser. It is written down in `docs/levels.md`. The shuttle and the cargo ship are done, and the Star Cruiser has six of its eleven missions. Missions 13 to 17 are still to come.
 - **Classic** (`classic/index.html`): the first, brighter version, with one level. Kept as it was.
 
 ## Play it
@@ -49,6 +49,7 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 | `settings` | Autopilot Offline again: the wrong setting on the autopilot or the helm, set to either wrong Wi-Fi |
 | `sorting` | All of The Sorting Room, the first time and again, at five sizes, with wrong turns, and both faults and both false leads on replay |
 | `noisy` | All of Noisy Neighbours, the first time and again, with wrong turns, the wrong spots, and both noisy things on replay |
+| `firewall` | All of Nobody Asked, the first time and again, with every wrong setting tried, every device the stranger writes to, wrong turns, reduced motion, and reloads at every step |
 | `numbers` | All of House Numbers, the first time and again, with commands tapped and typed, at five sizes, with each way of proving it, wrong turns, replays and reloads |
 | `tickets` | All of Take a Ticket, the first time and again, with commands tapped and typed, at five sizes, with every ticket that must not be freed, each device asleep, and reloads |
 | `culprits` | The shared parts of a mystery, with two things broken at once |
@@ -67,4 +68,4 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 - `docs/original-prompt.md`: the request this game started from, word for word, and how it grew from there.
 - `docs/original-spec.md`: the 24-level plan, concepts and crew. Written for the classic version.
 - `docs/null-signal.md`: what Null Signal changed, and ideas for later.
-- `docs/levels.md`: the plan for what comes next, with 17 missions on three ships, what Null is, the menus and the order to build things in. The game uses its numbers for missions 1 to 8. The later ones have moved up in the plan, and a table there shows how. Build from this.
+- `docs/levels.md`: the plan for what comes next, with 17 missions on three ships, what Null is, the menus and the order to build things in. Build from this.

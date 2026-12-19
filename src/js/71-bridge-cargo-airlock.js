@@ -72,13 +72,20 @@ const ASK = [
     'wan',
   ],
   [
+    'What is a firewall?',
+    () => 'A guard on the door between two networks. It lets in answers to us, and keeps strangers out.',
+    'firewall',
+    () =>
+      'It can tell an answer from a stranger, because it remembers who we wrote to. Ours is inside the router, as it is in most homes.',
+  ],
+  [
     'Who is Null?',
     () =>
-      sure()
+      taught('virus')
         ? 'Null is a virus: a program that copies itself from one computer to another. Who made it? Unknown.'
         : 'Unknown. It types in lower case, and it likes changing settings.',
     'null',
-    () => sure() && 'It crosses networks by itself, so its proper name is a <b>worm</b>.',
+    () => taught('virus') && 'It crosses networks by itself, so its proper name is a <b>worm</b>.',
   ],
   ['Can I keep a killbot?', () => 'No. You asked yesterday as well.', 'yesterday'],
   ['Should I press the airlock button?', () => 'I advise against it. I have calculated that you will do it anyway.'],

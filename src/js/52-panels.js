@@ -118,6 +118,8 @@ const WORDS = {
   ],
   router: ['Router', 'Joins your own devices together and passes messages in and out.'],
   modem: ['Modem', 'Joins them to the line outside.'],
+  lan: ['LAN', 'Local Area Network. The small one, on board.'],
+  wan: ['WAN', 'Wide Area Network. The big one, outside.'],
   internet: ['Internet', 'Everything outside, joined together.'],
   wifi: ['Wi-Fi', 'Messages carried by radio.'],
   switch: ['Switch', 'Sends each message down the one cable that leads to whoever it is for.'],
@@ -126,6 +128,8 @@ const WORDS = {
   swap: ['Swap test', 'Change one part for one you know works, and see if that fixes it.'],
   hardware: ['Hardware', 'The parts you can touch.'],
   setting: ['Setting', 'Something you choose on a screen. You cannot see it by looking at the machine.'],
+  firewall: ['Firewall', 'A guard on the door between two networks. It lets in answers to you, and stops strangers.'],
+  virus: ['Virus', 'A program that copies itself from one computer to another.'],
   address: ['IP address', 'The number that tells the network where to find a device.'],
   packet: ['Packet', 'A small piece of a message, with the address on the front.'],
   terminal: ['Terminal', 'A screen where you type commands.'],
@@ -245,7 +249,7 @@ function use(id) {
   } else if (id === 'router') {
     learn('router');
     show(
-      `${head('Router')}<dl class="facts"><dt>Lights</dt><dd>All normal</dd><dt>Cables</dt><dd>Secure</dd>${fact('Ship side (LAN)', ipH(1), 'address', 'num')}${fact('Outside (WAN)', '203.0.113.7', 'address', 'num')}${rows}</dl><p class="tip">${taught('address') ? 'The router has two numbers, one for each side. ' : ''}${
+      `${head('Router')}<dl class="facts"><dt>Lights</dt><dd>All normal</dd><dt>Cables</dt><dd>Secure</dd>${fact('Ship side (LAN)', ipH(1), 'address', 'num')}${fact('Outside (WAN)', '203.0.113.7', 'address', 'num')}${fact('Door to the outside', 'Answers to us, and nothing else', 'firewall')}${rows}</dl><p class="tip">${taught('address') ? 'The router has two numbers, one for each side. ' : ''}${
         taught('wan')
           ? 'The router stands between two networks: the ship’s own (LAN) and everything outside (WAN). Blue cable is WAN, orange is LAN.'
           : 'The router stands between the ship’s own devices and everything outside. Anything for Earth goes on to the modem, along the blue cable.'

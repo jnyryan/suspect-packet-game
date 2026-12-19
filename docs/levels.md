@@ -2,9 +2,9 @@
 
 The plan for Null Signal: 17 missions on three ships. It says what each mission teaches, in what order, and how it plays.
 
-**This is a plan, not a description of the game.** Eleven missions are built: 1 and 2 on the shuttle, 3 to 6 on the cargo ship, and five on the Star Cruiser. So are the new menus. Two things here are newer than the game: [what Null is](#null), and two more missions, which move the later numbers up.
+**This is a plan, not a description of the game.** Twelve missions are built: 1 and 2 on the shuttle, 3 to 6 on the cargo ship, and 7 to 12 on the Star Cruiser. So are the new menus, and [what Null is](#null) is in the game. Missions 13 to 17 are still to come.
 
-**The numbers here are the new ones. The game still counts to 15.** Missions 1 to 8 have the same number in both. After that, use the table in [What changes](#what-changes-old-number-and-new). Step 7 puts the new numbers into the game.
+**The numbers here are the game's own.** Older notes and commits may use an older number: the table in [What changes](#what-changes-old-number-and-new) shows how they match.
 
 Missions 1 to 11 and 16 are written out in enough detail to build from. The rest have about half a page each.
 
@@ -72,11 +72,11 @@ The office and galaxy levels in `original-spec.md` (its levels 9 to 24) come aft
 
 ## What changes: old number and new
 
-The plan has been numbered three times. **First** is the old 13-level plan. **Game** is the number the game uses today. **New** is the number in this plan, and the one the game will use after step 7.
+The plan has been numbered three times. **First** is the old 13-level plan. **Second** is the number the game used until step 7. **New** is the number in this plan and in the game.
 
 **The id never changes.** Saves use it, so a child who has cleared a mission keeps it when its number or its ship changes.
 
-| First | Game | New | Mission | Id | Ship | State |
+| First | Second | New | Mission | Id | Ship | State |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 1 | 1 | First Hello (was Welcome Aboard) | `welcome` | Shuttle | Built |
 | | 2 | 2 | Come In, Earth | `orders` | Shuttle | Built |
@@ -86,10 +86,10 @@ The plan has been numbered three times. **First** is the old 13-level plan. **Ga
 | | 6 | 6 | Autopilot Offline | `autopilot` | Cargo ship | Built |
 | 5 | 7 | 7 | The Sorting Room | `sorting` | Star Cruiser | Built |
 | 6 | 8 | 8 | Noisy Neighbours | `noisy` | Star Cruiser | Built |
-| | | **9** | Nobody Asked | `firewall` | Star Cruiser | Not built. New |
-| 7 | 9 | **10** | House Numbers | `numbers` | Star Cruiser | Built, numbered 9 |
-| 8 | 10 | **11** | Take a Ticket | `tickets` | Star Cruiser | Built, numbered 10 |
-| 9 | 11 | **12** | Stolen Address | `stolen` | Star Cruiser | Built, numbered 11 |
+| | | **9** | Nobody Asked | `firewall` | Star Cruiser | Built. New |
+| 7 | 9 | **10** | House Numbers | `numbers` | Star Cruiser | Built |
+| 8 | 10 | **11** | Take a Ticket | `tickets` | Star Cruiser | Built |
+| 9 | 11 | **12** | Stolen Address | `stolen` | Star Cruiser | Built |
 | 10 | 12 | **13** | The Way Out | Chosen when it is built | Star Cruiser | Not built |
 | 11 | 13 | **14** | Stowaway | Chosen when it is built | Star Cruiser | Not built |
 | 12 | 14 | **15** | Full Bars, No Internet | Chosen when it is built | Star Cruiser | Not built |
@@ -100,7 +100,7 @@ Three things that are easy to mix up:
 
 - **Two Boxes (`boxes`) is now mission 3, not mission 2.** It keeps its id and its tests, and moves to the cargo ship.
 - **Come In, Earth (`orders`) is a new mission with a new id.** Never give it the id `boxes`. It was called Next Mission in the first draft of this plan, which clashed with the “Next mission” button on the win card.
-- **“Level” in the code means the mission's number.** A mission's `level` field is what decides which words it may use. Until step 7, that is the number in the “Game” column.
+- **“Level” in the code means the mission's number.** A mission's `level` field is what decides which words it may use.
 
 The full scripts of the game as it was before any of this was built are in [the plan as it was](https://github.com/jnyryan/suspect-packet-game/blob/6708261/docs/levels.md).
 
@@ -118,7 +118,7 @@ Each step is built on its own branch, gets its own pull request, and leaves a ga
 | 4 | **Autopilot Offline.** Mission 6 | Patch can fly the killbots to the Star Cruiser. **Built** |
 | 5 | **The new menus.** Start page, New game, ship page, up to four saves | A child can start, stop and come back, and no old save is lost. **Built** |
 | 6 | **The first Star Cruiser missions.** The Sorting Room, Noisy Neighbours, House Numbers and Take a Ticket | They play, along with Stolen Address. **Built** |
-| 7 | **The new story, and mission 9.** The new numbers everywhere, every line in [the list](#lines-in-the-game-that-must-change), then Nobody Asked | The game counts to 17, no line says anything the new story makes untrue, and mission 9 plays |
+| 7 | **The new story, and mission 9.** The new numbers everywhere, every line in [the list](#lines-in-the-game-that-must-change), then Nobody Asked | The game counts to 17, no line says anything the new story makes untrue, and mission 9 plays. **Built** |
 | 8 | **The harder cases.** Missions 13 to 15 | Missions 1 to 15 play in order |
 | 9 | **The last two.** Mission 16, Clean Sweep, then 17, Lights Out | All 17 missions play |
 
@@ -152,10 +152,10 @@ What each step has to watch for:
 
 - Stolen Address got its “Remind me” list when House Numbers and Take a Ticket were built.
 
-**Step 7, the new story and mission 9**
+**Step 7, the new story and mission 9** (built)
 
-- Do it in this order, each in a commit of its own: the numbers, then the lines, then the mission. Everything should still pass after each.
-- **The numbers** change in one go, as in step 2. Half old and half new would let a word appear too early.
+- It was done in this order, each in a commit of its own: the numbers, then the lines, then the mission.
+- **The numbers** changed in one go, as in step 2. Half old and half new would let a word appear too early.
   - `13-missions.js`: `LEVELS` becomes 17 and the Star Cruiser in `GROUPS` becomes 7 to 17. Every entry in `PLAN` moves, and the two new missions get one. In `TAUGHT`, what is 9 becomes 10 and what is 10 becomes 11. `helpful()` gives one hint from 13 and none at 17.
   - The `level` of `numbers`, `tickets` and `stolen`, and the names of their files.
   - `tests/run.py`: the word lists, which go by number, the checks that count “of 15”, and the pretend missions at 12 and 15.
@@ -210,7 +210,7 @@ In the mission tables, **What it says** is what everybody reads, and **Tell me m
 
 That is the first time through. When a mission is played again it has one more false lead, and in some of them one more suspect, with the same number of hints.
 
-**In the code:** `helpful()` goes by the game's own numbers, so today it gives one hint from 12 and none at 15. Step 7 makes those 13 and 17.
+**In the code:** `helpful()` says how many hints there are: two, one from 13 and none at 17.
 
 ### What the ship may say, and when
 
@@ -343,7 +343,7 @@ The big ship that is in the game today. Its rooms, cables and devices stay as th
 | --- | --- |
 | Its network | Modem, router and switch side by side in the server bay. Each device has its own cable to the switch. A separate access point in the cargo bay does the Wi-Fi |
 | What changes | Its name on the screen, and nothing before mission 7 happens here any more |
-| What runs the power | Not built yet: a small **power computer** beside the breaker on the ops deck. It turns the lights and the power on and off, so Null can too. The breaker itself is worked by hand, so Null cannot hold it. See [the lights](#the-lights) |
+| What runs the power | A small **power computer** beside the breaker on the ops deck. It is only a drawing so far. It turns the lights and the power on and off, so Null can too. The breaker itself is worked by hand, so Null cannot hold it. See [the lights](#the-lights) |
 | What it says on arrival | The welcome lines the crew had in Welcome Aboard fit mission 7, when Patch first comes on board. They are under [Mission 7](#mission-7-the-sorting-room) |
 
 ## The menus
@@ -397,7 +397,7 @@ The journey is the menu. It is the same page for a new game and for one in progr
 
 - It opens on the ship with the next mission, with that mission picked.
 - **Nothing is locked.** Any ship and any mission can be picked. “Next” is the first built mission, in number order, that this save has not cleared. If all are cleared, it is the last one, and Play says “Play again”.
-- A mission that is not built has a dashed circle and says “Coming soon”, with no Play button. The count is out of 17 all the same. (The game says 15 until step 7.)
+- A mission that is not built has a dashed circle and says “Coming soon”, with no Play button. The count is out of 17 all the same.
 - **My words** lists the words from every mission this save has cleared. With none yet: “None yet. Play a mission to find some.”
 - Use shape as well as colour for done, next and coming soon.
 - Touch, keyboard and phone must all work. On a phone the three ships still fit in a row, and the numbered circles wrap.
@@ -604,7 +604,7 @@ Nothing is left. These were mended when House Numbers and Take a Ticket were bui
 
 ## Lines in the game that must change
 
-The game was built when Null was going to stay a mystery. These are the lines that the new story makes wrong. Step 7 changes them. File names are the ones in the game today, all in `src/js/` unless it says otherwise.
+The game was built when Null was going to stay a mystery. These are the lines that the new story made wrong. **All of them were changed in step 7**, and “Today” is what they said before. File names are from before step 7 too, all in `src/js/` unless it says otherwise. Of the small touches to Patch's drawing, only the seam and bolts on the dome are done: the joints, grippers and charge light are not.
 
 | File | Today | Change it to | Why |
 | --- | --- | --- | --- |
@@ -1025,7 +1025,7 @@ Beacon: “Now plug it back in before Earth notices. Quick!” Plugging it in wi
 - A tap on the killbots during the walk takes the player all the way to K-1, then the signal check opens.
 - K-1 is drawn on its own, and `S.k1` says how far along the row it is.
 - The three networks are in `CARGO_NETS`, which mission 6 uses too. `not_null` comes from just outside the nose with a power of 140 and one wall, so it has four bars all over the cockpit and none at the far end of the bay.
-- Still to do, in step 7: draw the docking radio there. See [the list](#lines-in-the-game-that-must-change).
+- The docking radio is drawn there, on the outside of the nose, in `holdShell()`.
 
 ## Mission 5: Plug It In
 
@@ -1197,7 +1197,7 @@ That line of Ledger's says “settings”, so it only shows after the word has b
 - Flying: the engines, the stars and the Star Cruiser in the window.
 - The debrief with Beacon, from mission 5.
 
-**Still to change, in step 7.** The docking radio has to be drawn, and the player has to hear about it once the case is solved. [The list](#lines-in-the-game-that-must-change) has the lines. The rest of the mission stays as it is: Null is named and met here, and nobody finds out that it is a virus until mission 9.
+**Changed in step 7.** The docking radio is drawn, and the player hears about it once the case is solved. Null is named and met here, and nobody finds out that it is a virus until mission 9.
 
 **As built**
 
@@ -1283,7 +1283,7 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 
 ## Mission 9: Nobody Asked
 
-**State:** not built. **Id:** `firewall`. **Teaches:** a firewall guards the door between two networks, and it does not remove what is already inside. **New words:** firewall, virus. Worm is only under Tell me more. **Length:** about 6 minutes. **Place:** the ops deck and the server bay. **Crew:** Juno and Latch. Spool is on board the shuttle, and is only a voice. **What is faulty:** the firewall in the router is set to let everything in. Null did not change it. It came like that.
+**State:** built. **Id:** `firewall`. **Teaches:** a firewall guards the door between two networks, and it does not remove what is already inside. **New words:** firewall, virus. Worm is only under Tell me more. **Length:** about 6 minutes. **Place:** the ops deck and the server bay. **Crew:** Juno and Latch. Spool is on board the shuttle, and is only a voice. **What is faulty:** the firewall in the router is set to let everything in. Null did not change it. It came like that.
 
 **Story.** Patch sends Spool a message on the shuttle. Spool's answer comes back. So does something else, and nobody asked for it.
 
@@ -1309,7 +1309,7 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 | Step | What it says |
 | --- | --- |
 | 1 | Send Spool a message |
-| 2 | Find out how the other message got in (“Try the wall screen, the modem and the router”) |
+| 2 | Find out how the other message got in. Try the wall screen in the rec deck, and the modem and the router in the server bay |
 | 3 | Tell Juno, at the ops table |
 | 4 | Put it right |
 | 5 | Send Spool another message |
@@ -1324,7 +1324,7 @@ Juno: “Who sent *that*?” In the chat it is signed “???”, as Null's first
 | --- | --- | --- |
 | **The wall screen** | “Messages sent today: none. Messages received: one.” So it did not ask for anything | “Wall screen: got a message, and had not sent one.” |
 | **The modem** | All its lights are on. “It turns what comes down the line into messages. It does not choose which ones.” | “Modem: working. It passes on everything, both ways.” |
-| **The router** | A list of what came in through the door, and the setting. See below | “Firewall: set to let everything in, asked for or not.” **Proof** |
+| **The router** | A list of what came in through the door, and the setting. See below | “Firewall: set to let in everything, asked for or not.” **Proof** |
 
 There is also a test on the tablet: **Wait and watch.** Send nothing for a moment. Another grey envelope comes in anyway. “We sent nothing, and something still came in.” It shows that Patch's message did not cause it. On its own it proves nothing about which part let it in.
 
@@ -1333,7 +1333,7 @@ There is also a test on the tablet: **Wait and watch.** Send nothing for a momen
 | Row | What it says |
 | --- | --- |
 | What came in | Spool’s answer: **we asked**. A message for the wall screen: **nobody asked**. When it is played again there is an older line too: last night, for the games console, nobody asked |
-| Let in | **Everything** |
+| Door to the outside | **Everything** |
 
 When they tap the setting:
 
@@ -1350,13 +1350,13 @@ The red alert starts, with the mask: “the door was open. so i said hello.”
 | Juno asks | “What let it in?” |
 | Suspects | The wall screen, the modem, the firewall's setting. When it is played again, the switch as well |
 | False lead | Latch: “It came in through the modem. I was standing right here. I say we arrest the modem.” It did come that way. So does everything else |
-| When it is played again | Ledger: “The switch handed it to the wall screen. I saw the light blink.” It did its job: the message had the wall screen's name on it |
-| A weak clue | Wait and watch: “So nobody asked for it. Then who opened the door?” |
-| Wrong call: the wall screen | “It has not sent a thing all day. How could it ask?” |
-| Wrong call: the modem | “Everything comes through the modem. Spool’s answer did too. It is not the modem’s job to choose.” |
-| Wrong call: the switch (played again) | “By the time it got to the switch, it was already inside.” |
-| Solved | “The firewall was set to let everything in. Spool’s answer came in, and so did something we never asked for.” |
-| Solved, Tell me more | “It let in anything that knocked. Spool’s answer was asked for. The other one was not. One setting makes the difference.” |
+| When it is played again | Ledger: “The switch passed one on to the wall screen. I saw the light blink.” It did its job: the message had the wall screen's name on it |
+| A weak clue | Wait and watch: “So nobody asked for it. Then what let it in?” |
+| Wrong call: the wall screen | “I have not sent a thing all day. How could I ask?” |
+| Wrong call: the modem | “Everything comes through me. Spool’s answer did too. It is not my job to choose.” |
+| Wrong call: the switch (played again) | “By the time it got to me, it was already inside.” |
+| Solved | “The firewall was set to let in everything. Spool’s answer came in, and so did something we never asked for.” |
+| Solved, Tell me more | “It did not check who had been asked. Spool’s answer was asked for. The other one was not. One setting makes the difference. Nobody changed it: it came like that.” |
 
 **Step 4. Put it right.** The setting again, as a list to choose from. Any choice can be tried, and the sample envelopes show what it does.
 
@@ -1401,7 +1401,7 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 | Badge | Doorkeeper |
 | What you learned | A **firewall** guards the door between your network and outside. It lets in answers to you, and keeps strangers out. Null is a **virus**, and it got in before the door was shut. |
 | Own up | Your box at home almost certainly does this already, without being asked. |
-| Tell me more | The usual setting is: let our own messages out, let the answers back in, and stop everything else. Real firewalls do not look at who is writing but at numbers on the front, and some owners let a few strangers in on purpose, to run a game for friends. A real **worm** also needs a weak spot in the computer it lands on. And no firewall stops a thing that somebody carries in by hand or downloads themselves. |
+| Tell me more | The usual setting is: let our own messages out, let the answers back in, and stop everything else. Real firewalls do not look at who is writing but at numbers on the front, and some owners let a few strangers in on purpose, to run a game for friends. A real **worm** also needs a weak spot in the computer it lands on. And no firewall stops a thing that somebody carries on board or downloads themselves. |
 | Field mission | With a parent, look for the word “firewall” in the settings of a computer or your internet box. Is it on? Look, but do not change it. |
 | Last line, from Null | “good door. shame about the timing.” |
 
@@ -1409,7 +1409,17 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 
 **On replay.** The stranger's message goes to the wall screen, the games console or the fridge, and that one is a suspect. The wrong setting is “Everything” or “Anything from the shuttle”. There is one more suspect, the switch, and one more false lead, Ledger's. Ledger's line names the device the stranger's message went to. Patch asks Spool for something else. Vega's last scene is shorter: “It is Null again.” Every line of text must still be true.
 
-**To build**
+**As built**
+
+- `lets(from, asked, set)` in the mission is the one function. What came to the door is kept in `S.came`, and the list, the wall screen, Ledger's count and the ending are worked out from it.
+- The wall screen says `I`, like every other suspect in the game. “What let it in?” and not “who”, so that nobody is accused.
+- “By hand” waits for mission 11, so the win card says “carries on board”.
+- `notYet()` holds back “firewall” until the setting is found, and “virus” until Vega says it: Vega's questions and the router's usual row would give them away.
+- The everyday envelopes that go round the ship stay away from the wall screen and the modem, or they would contradict “Messages received: one”. `silent()` does it.
+- Everything watched can be shown again from the beginning if the page is loaded again in the middle, and is counted once.
+- The win is kept as soon as the stranger has been stopped, before the twist.
+
+**What it needed**
 
 - `TAUGHT.firewall` and `TAUGHT.virus` at 9, two entries in `WORDS`, and the row “Door to the outside” in the router's panel from this mission on. From 10 on it says “Answers to us, and nothing else”. Vega gets “What is a firewall?” and the second answer to “Who is Null?”. That one waits for the twist, because `taught()` is true for the whole mission.
 - One function that says whether something from outside gets in, from the setting and from what we have sent: `lets(from, asked)`. The envelopes, the router's list, the sample envelopes and the ending all ask it. Nothing is written down by hand.
@@ -1463,7 +1473,7 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 
 ## Mission 12: Stolen Address
 
-**State:** built. Its number changes from 11 to 12 in step 7, and so do [a few lines](#lines-in-the-game-that-must-change). **Id:** `stolen`. **Teaches:** two devices cannot share a number. **Place:** the whole ship. **Null:** steals an address, then tells the power computer to turn everything off.
+**State:** built. **Id:** `stolen`. **Teaches:** two devices cannot share a number. **Place:** the whole ship. **Null:** steals an address, then tells the power computer to turn everything off.
 
 [null-signal.md](null-signal.md#the-mission-stolen-address) says how it plays. It has a “Remind me” list with the words from missions 10 and 11, and when it is played again Latch has one more false lead and the addresses at the switch have to be looked up. Its own up: “The flag command is only in this game. ping and arp-scan are real.” Its field mission is: “With a parent, look at the Wi-Fi settings on a phone or laptop. Is its address automatic, or set by hand?”
 

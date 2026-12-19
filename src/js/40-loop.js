@@ -23,7 +23,9 @@ let t = 0,
   chatH = 0,
   air = [],
   lit = {};
-const out = () => S && S.power === 'off';
+const out = () => S && S.power === 'off',
+  /* silent(): who sends and gets nothing but what the mission says, so that its counts are true. 'wan' is everything from outside */
+  silent = (d) => !!S && !!mission().silent?.().includes(d);
 function step(dt) {
   t += dt;
   if (S && S.phase === 'play' && !S.fixed && (mode === 'play' || mode === 'panel') && S.go) {
@@ -39,7 +41,11 @@ function step(dt) {
     nextPack = hub > t ? 1.1 : 0.9;
     if (S) {
       const busy = S.c.victim ? [S.c.victim, S.c.victim] : [],
-        d = pick([...IDS, ...IDS, ...busy, 'scanner', 'server', 'helm', 'core', 'ap', 'ap'].filter(awake)),
+        d = pick(
+          [...IDS, ...IDS, ...busy, 'scanner', 'server', 'helm', 'core', 'ap', 'ap'].filter(
+            (d) => awake(d) && !silent(d),
+          ),
+        ),
         own = S.c.addr[d] === undefined,
         bot = rnd(6), // who on the Wi-Fi it is for: a killbot, or Pip
         n = own ? { scanner: TERM, server: 3, helm: 4, core: 6, ap: 101 + bot }[d] : S.c.addr[d],

@@ -60,8 +60,7 @@ function operator(g, o) {
   led(g, 9, -86, 26, 7, '#6fe3ff');
   P(g, 'M-14 -74H8', null, 3, c);
   C(g, -13, -85, 5, c, 3);
-  if (k === 2)
-    for (const x of [-12, 14]) C(g, x, -109, 2.8, STEEL, 2);
+  if (k === 2) for (const x of [-12, 14]) C(g, x, -109, 2.8, STEEL, 2);
   if (o.carry) {
     g.save();
     g.translate(7, -32);

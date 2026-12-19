@@ -91,7 +91,8 @@
     },
     crew: () => ({
       juno: 'Null got into one of our devices and changed a setting. Find which one. Then meet me at the ops table with two pieces of intel.',
-      spool: 'Every cable is solid and every link light is on. So it is not the hardware. So something has been changed.',
+      spool:
+        'Every cable is solid and every link light is on. So it is not the hardware. So something has been changed.',
       ledger: 'A ledger is a book of records, and mine is never wrong. One device, one address. Check the lease log.',
       latch: S.again
         ? `${cap(The(others()[0]))} joined the network last night. New arrival, same night as the attack. I would lock it up now.`

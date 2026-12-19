@@ -900,6 +900,9 @@ h1 {
   font-size: 16px;
   color: var(--quiet);
 }
+.nets [aria-pressed='true'] .has {
+  color: inherit;
+}
 .nets .tried {
   opacity: 0.45;
 }
@@ -1450,7 +1453,7 @@ button.bad {
 .nodes {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 14px;
+  gap: 10px; /* the Star Cruiser's eleven fit in one row on an upright tablet */
 }
 .node {
   position: relative;
@@ -1639,6 +1642,32 @@ button.bad {
   inset: 0;
   clip-path: inset(50%);
 }
+/* what a setting does to two sample messages */
+.samples {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+}
+.samples > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 3px solid var(--line);
+  border-radius: 12px;
+}
+.samples svg {
+  flex: none;
+  width: 44px;
+  height: 34px;
+}
+.samples .in {
+  border-color: var(--ok);
+}
+.samples .kept {
+  border-style: dashed;
+}
 /* a device's own screen: one line for each thing it is set to, each a button */
 .lines button {
   min-height: 48px;
@@ -1734,5 +1763,44 @@ button.bad {
 @media (min-width: 760px) {
   .tix {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Nobody Asked, on a phone: the list and the setting share the width, and held sideways the choices and what they do are side by side */
+.facts.came {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+.door button {
+  flex-wrap: wrap;
+}
+.door button span:first-child {
+  flex: 1 0 auto;
+}
+.tryout .row {
+  margin-top: 14px;
+}
+@media (max-width: 480px), (max-height: 480px) {
+  .samples svg {
+    width: 34px;
+    flex: none;
+  }
+  .samples > div {
+    padding: 8px;
+    gap: 8px;
+    font-size: 14px;
+  }
+}
+@media (max-height: 480px) and (min-width: 640px) {
+  .tryout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+  }
+  .tryout .picks {
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+  .tryout .samples {
+    margin-top: 0;
   }
 }

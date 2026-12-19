@@ -6,6 +6,8 @@ function shuttle(g) {
   T(g, 'SHUTTLE', 2807, 1078, 25, '#39443f');
   g.restore();
 }
+/* where the dish on its roof is, for a message to or from the shuttle */
+const PARKED = [1650, 1216];
 /* the shuttle from outside, with its door at the left. Its name is left off, so that it can be drawn facing either way */
 function shuttleHull(g) {
   for (const s of [-1, 1]) {
@@ -19,6 +21,11 @@ function shuttleHull(g) {
     R(g, -164, 60, 96, 8, 4, '#ffffff22', 0);
     g.restore();
   }
+  // the dish on the roof
+  R(g, 2776, 986, 44, 16, 4, '#4c5952');
+  P(g, 'M2798 990V966', null, 10);
+  P(g, 'M2798 990V966', null, 4, STEEL);
+  P(g, 'M2766 944Q2784 990 2834 976Q2808 944 2766 944Z', STEEL, 5);
   R(g, 2640, 1014, 34, 142, 4, '#2b3531', 5); // the rubber seal between the two doors
   P(g, 'M2650 1020V1150M2662 1020V1150', null, 3);
   P(
