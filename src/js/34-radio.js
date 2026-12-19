@@ -44,13 +44,14 @@ const SHIP_RADIO = {
     on: () => linked('ap'),
   },
   radio = () => here.radio || SHIP_RADIO,
-  wallsAt = (x, y) => (here.walls || (S && onShip() && mission().walls?.()) || WALLS)[roomAt(x, y)]; // a mission can move the access point
+  wallsAt = (x, y, map) => (map || here.walls || (S && onShip() && mission().walls?.()) || WALLS)[roomAt(x, y)]; // a mission can move the access point
 /* How well a spot on the floor can hear a radio, from 0 to 100. This is the only place that works it out: the meter, the waves,
-   the tablet and what Pip says all ask here. `from` is another radio: where it is, how loud, and any extra wall in the way */
+   the tablet and what Pip says all ask here. `from` is another radio: where it is, how loud, any extra wall in the way, and a `map`
+   of how many walls each room is from it, if it is not where the Wi-Fi comes from */
 function signal(x, y, from) {
   if (!from && (!radio().on() || out())) return 0;
   const r = from || radio(),
-    s = (r.power || 100) - radio().fade * Math.hypot(x - r.x, y - r.y) - 17 * (wallsAt(x, y) + (r.walls || 0));
+    s = (r.power || 100) - radio().fade * Math.hypot(x - r.x, y - r.y) - 17 * (wallsAt(x, y, r.map) + (r.walls || 0));
   return Math.max(0, Math.round(s));
 }
 const bars = (s) => STRENGTH.find(([least]) => s >= least)[1],
@@ -66,23 +67,26 @@ const barsPic = (n) =>
   `<svg class="bars" viewBox="0 0 47 30" role="img" aria-label="${COUNT[n]}">${[0, 1, 2, 3].map((i) => `<rect x="${2 + i * 12}" y="${20 - i * 6}" width="8" height="${8 + i * 6}" rx="1.5" fill="${i < n ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"/>`).join('')}</svg>`;
 
 /* ---- the meter, under the to-do list for as long as the player carries the tablet. mission().tablet() is what it opens,
-   and mission().calls() is true while that is the next thing to do ---- */
-const holding = () => S?.carry === 'tablet' && !!mission().tablet;
+   and mission().calls() is true while that is the next thing to do. mission().tracks() is another radio that it listens for instead of
+   the Wi-Fi, in the shape signal() takes, or nothing ---- */
+const holding = () => S?.carry === 'tablet' && !!mission().tablet,
+  tracked = () => (onShip() && mission().tracks?.()) || undefined;
 let metered = '';
 function meter() {
   const b = $('#meter'),
     on = holding();
   if (b.hidden === on) b.hidden = !on;
   if (!on) return;
-  const s = signal(S.x, S.y),
+  const other = tracked(),
+    s = signal(S.x, S.y, other),
     n = mission().noise?.(S.x, S.y), // the second needle, in a mission with something noisy on board
-    now = `${barsPic(bars(s))}<span>${strong(s)}</span>${n === undefined ? '' : `<span class="noise">Noise: ${NOISE.find(([least]) => n >= least)[1]}</span>`}<kbd>T</kbd>`;
+    now = `${barsPic(bars(s))}<span>${other ? `Stranger: ${strong(s).toLowerCase()}` : strong(s)}</span>${n === undefined ? '' : `<span class="noise">Noise: ${NOISE.find(([least]) => n >= least)[1]}</span>`}<kbd>T</kbd>`;
   b.classList.toggle('call', mode === 'play' && !!mission().calls?.());
   if (now === metered) return;
   b.innerHTML = metered = now;
   b.setAttribute(
     'aria-label',
-    `Signal: ${strong(s)}. ${COUNT[bars(s)]}.${n === undefined ? '' : ` Noise: ${NOISE.find(([least]) => n >= least)[1]}.`} Open the tablet`,
+    `${other ? 'The stranger' : 'Signal'}: ${strong(s)}. ${COUNT[bars(s)]}.${n === undefined ? '' : ` Noise: ${NOISE.find(([least]) => n >= least)[1]}.`} Open the tablet`,
   );
 }
 function openTablet() {
@@ -110,7 +114,7 @@ function tablet(g, o = {}) {
 CARRY.tablet = (g, t, o) => {
   if (o.dir < 0) g.scale(-1, 1); // the player is drawn the other way round, but their screen is not
   g.translate(o.dir < 0 ? -2 : 2, 0);
-  tablet(g, { bars: S?.joined ? bars(signal(S.x, S.y)) : undefined });
+  tablet(g, { bars: S?.joined ? bars(signal(S.x, S.y, tracked())) : undefined });
 };
 
 /* ---- waves ---- */
@@ -128,7 +132,7 @@ function ripple(g, x, y, a, s, hue = '#6fe3ff') {
 /* between the access point and the tablet. Each wave is as thick as the signal is strong at the spot it has got to, so you can
    see the walls take a bite out of it */
 function waves(g) {
-  if (!holding() || !S.joined || out() || mail || mode === 'float') return; // a message makes waves of its own
+  if (!holding() || !S.joined || tracked() || out() || mail || mode === 'float') return; // a message makes waves of its own
   const [x0, y0] = aerial(),
     [x1, y1] = inHand(),
     far = Math.hypot(x1 - x0, y1 - y0),

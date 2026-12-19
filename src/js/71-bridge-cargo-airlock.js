@@ -87,6 +87,18 @@ const ASK = [
       'It can tell an answer from a stranger, because it remembers who we wrote to. Ours is inside the router, as it is in most homes.',
   ],
   [
+    'What is a strong password?',
+    () => 'One that is long, and that nobody would guess. Three random words are good. Your own name is not.',
+    'guest',
+    () =>
+      'Long beats clever. Each extra letter gives a guesser many times more to try. Swapping an o for a 0 hardly helps.',
+  ],
+  [
+    'What is guest Wi-Fi?',
+    () => 'A second Wi-Fi, with a password of its own, for visitors. It reaches the internet, and nothing on board.',
+    'guest',
+  ],
+  [
     'Who is Null?',
     () =>
       taught('virus')

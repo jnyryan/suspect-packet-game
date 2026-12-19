@@ -11,11 +11,6 @@ const LEVELS = 17,
     ['Star Cruiser', 7, 17, 'ship'],
   ];
 const PLAN = {
-  14: {
-    name: 'Stowaway',
-    line: 'One radio too many.',
-    words: ['strong password', 'guest Wi-Fi'],
-  },
   15: {
     name: 'Full Bars, No Internet',
     line: 'Everything looks fine, but nothing loads.',
@@ -60,6 +55,7 @@ const TAUGHT = {
   mac: 11,
   arp: 11, // the arp-scan command
   setby: 11,
+  guest: 14, // guest Wi-Fi, and what makes a password strong
   gate: 13, // the default gateway, the setting that says where the way out is
   yesterday: 2, // not a word: mission 1 is the player's first day
 };

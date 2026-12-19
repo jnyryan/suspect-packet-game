@@ -224,6 +224,9 @@ button[data-more][aria-expanded='true']::after {
 .cards.four {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+.cards.six {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
 .cards button {
   display: flex;
   flex-direction: column;
@@ -384,7 +387,8 @@ h1 {
     width: 100%;
     height: 120px;
   }
-  .cards {
+  .cards,
+  .cards.six {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .cards.four {
@@ -1846,4 +1850,34 @@ button.bad {
 .versus .odd {
   background: #57251c;
   border-color: var(--red);
+}
+
+/* Stowaway: the name that is not on the list, and what each of the two Wi-Fis reaches */
+.tix button.odd {
+  border-color: #ff7a5c;
+  background: #5a1f18;
+}
+.twonets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.twonets p {
+  margin: 0;
+  font-size: 16px;
+}
+.twonets b {
+  display: block;
+}
+.joiner {
+  font-size: 20px;
+}
+.joiner span {
+  opacity: 0.75;
+  font-size: 16px;
+}
+@media (max-height: 480px) {
+  .joiner {
+    margin: 4px 0;
+  }
 }

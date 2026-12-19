@@ -61,7 +61,7 @@ function debrief() {
   const all = typeof m.suspects === 'function' ? m.suspects() : m.suspects;
   hacked() ? sfx.alarm() : sfx.clue();
   show(
-    `<canvas id="scene" class="scene"></canvas><h2>${m.ask}</h2><p>${m.problem()} Make your call.</p><div class="cards${{ 3: ' three', 4: ' four' }[all.length] || ''}">${all.map((d) => `<button data-s="${d}"><canvas></canvas>${cap(nm(d))}</button>`).join('')}</div><div class="row">${btn('ok', 'Not sure yet')}${READ()}</div>`,
+    `<canvas id="scene" class="scene"></canvas><h2>${m.ask}</h2><p>${m.problem()} Make your call.</p><div class="cards${{ 3: ' three', 4: ' four', 6: ' six' }[all.length] || ''}">${all.map((d) => `<button data-s="${d}"><canvas></canvas>${cap(nm(d))}</button>`).join('')}</div><div class="row">${btn('ok', 'Not sure yet')}${READ()}</div>`,
     { wide: 1 },
   );
   scene();
@@ -198,7 +198,7 @@ function finish(...ids) {
   ids.forEach((id, i) => {
     if (LEN[id] && CABLE[id])
       for (let k = 0; k < 3; k++)
-        packs.push({ d: Math.max(0, LEN[id] - 260 - k * 200), to: id, n: S.c.addr[id], meant: id });
+        packs.push({ d: Math.max(0, LEN[id] - 260 - k * 200), to: id, n: S.c.addr[id] || 5, meant: id }); // only the access point has a fixed one
     if (i) setTimeout(() => cheer(STUFF[id]), still ? 0 : i * 2100);
     else cheer(STUFF[id]);
   });
