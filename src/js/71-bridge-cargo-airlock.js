@@ -118,6 +118,16 @@ const ASK = [
     'null',
     () => taught('virus') && 'It crosses networks by itself, so its proper name is a <b>worm</b>.',
   ],
+  [
+    'What is an update?',
+    () => 'A newer version of a program. It mends the weak spots that a virus gets in by.',
+    'update',
+  ],
+  [
+    'What is a virus scan?',
+    () => 'It looks for a virus. It only finds what is on its list, so the list has to be new.',
+    'scan',
+  ],
   ['Can I keep a killbot?', () => 'No. You asked yesterday as well.', 'yesterday'],
   ['Should I press the airlock button?', () => 'I advise against it. I have calculated that you will do it anyway.'],
 ];

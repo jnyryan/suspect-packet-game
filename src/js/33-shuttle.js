@@ -97,12 +97,13 @@ function computer(g, t, id, side, art, o = {}) {
   lamp(g, side * 12, -25, on, t);
 }
 Object.assign(GEAR, {
-  pilot(g, t) {
-    computer(g, t, 'pilot', 1, (g) => {
+  pilot(g, t, o) {
+    const way = (g) => {
       P(g, 'M-24 -68L-8 -82L4 -74L24 -92', null, 3.5, '#6fe3ff'); // the way home
       C(g, 24, -92, 4, '#f5a92f', 0);
       P(g, 'M-24 -90H-12M-24 -84H-16', null, 2.5, '#6fe3ff88');
-    });
+    };
+    computer(g, t, 'pilot', 1, way, o);
   },
   cargo(g, t, o) {
     computer(

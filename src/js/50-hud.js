@@ -10,10 +10,13 @@ function list() {
   const li = (d, s, c = '') => `<li class="${d ? 'done' : c}">${s}</li>`,
     all = mission().todo(),
     now = all.findIndex(([done]) => !done),
-    from = here.view && vh < 500 ? now : 0; // on a phone held sideways, a long list would cover what it is about
+    tight = here.view && vh < 500, // on a phone held sideways, a long list would cover what it is about
+    from = tight ? now : 0;
   $('#list').innerHTML =
     (out() ? li(0, 'Restore power: breaker, far left of the ops deck', 'hot') : '') +
-    (mission().guide && now >= 0 ? all.slice(from, now + 1) : all).map(([done, text]) => li(done, text)).join(''); // a guided mission shows one step at a time
+    ((mission().guide || tight) && now >= 0 ? all.slice(from, now + 1) : all)
+      .map(([done, text]) => li(done, text))
+      .join(''); // a guided mission shows one step at a time
   paintChat();
   $('#clock').textContent = save.timer ? mmss(S.time) : '';
 }

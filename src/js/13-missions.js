@@ -10,14 +10,7 @@ const LEVELS = 17,
     ['Cargo ship', 3, 6, 'cargo'],
     ['Star Cruiser', 7, 17, 'ship'],
   ];
-const PLAN = {
-  16: {
-    name: 'Clean Sweep',
-    line: 'The shuttle needs a good clean.',
-    words: ['virus scan', 'update'],
-  },
-  17: { name: 'Lights Out', line: 'Everything at once.', words: [] },
-};
+const PLAN = {}; // every mission is built
 /* The mission that teaches each thing, from docs/levels.md. Until then the ship draws it but never names it */
 const TAUGHT = {
   tv: 3, // plain things on the big ship, but the shuttle's missions are about one laptop
@@ -52,6 +45,8 @@ const TAUGHT = {
   setby: 11,
   provider: 15, // the internet provider, and what a hop is
   guest: 14, // guest Wi-Fi, and what makes a password strong
+  scan: 16, // a virus scan
+  update: 16,
   gate: 13, // the default gateway, the setting that says where the way out is
   yesterday: 2, // not a word: mission 1 is the player's first day
 };

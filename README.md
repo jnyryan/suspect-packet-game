@@ -10,8 +10,8 @@ A parent wanted to teach their two children, aged 10 and 12, how networks work, 
 
 There are two versions:
 
-- **Null Signal** (`src/`): the one being developed. It starts in a hangar with the squad, and up to four players each keep a game. The ship page shows the three ships from Earth, with every mission as a numbered circle (the unbuilt ones as Coming soon) and one short line about it. Three ships at night, a virus called Null that keeps changing settings, and a real terminal. There is one version of every mission, in short words, with the detail behind a **Tell me more** button. Extra suspects and false leads come when a cleared mission is played again. Fifteen missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings, Plug It In and Autopilot Offline on a broken-down cargo ship, and The Sorting Room, Noisy Neighbours, Nobody Asked, House Numbers, Take a Ticket, Stolen Address, The Way Out, Stowaway and Full Bars, No Internet on the Star Cruiser.
-  **What comes next:** the plan has 17 missions on three ships that grow: the shuttle, a cargo ship and the Star Cruiser. It is written down in `docs/levels.md`. The shuttle and the cargo ship are done, and the Star Cruiser has nine of its eleven missions. Missions 16 and 17 are still to come.
+- **Null Signal** (`src/`): the one being developed. It starts in a hangar with the squad, and up to four players each keep a game. The ship page shows the three ships from Earth, with every mission as a numbered circle and one short line about it. Three ships at night, a virus called Null that keeps changing settings, and a real terminal. There is one version of every mission, in short words, with the detail behind a **Tell me more** button. Extra suspects and false leads come when a cleared mission is played again. All 17 missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings, Plug It In and Autopilot Offline on a broken-down cargo ship, and The Sorting Room, Noisy Neighbours, Nobody Asked, House Numbers, Take a Ticket, Stolen Address, The Way Out, Stowaway, Full Bars, No Internet and Lights Out on the Star Cruiser, with Clean Sweep played back on board the shuttle.
+  **What comes next:** the plan has 17 missions on three ships that grow: the shuttle, a cargo ship and the Star Cruiser. It is written down in `docs/levels.md`. All of it is built.
 - **Classic** (`classic/index.html`): the first, brighter version, with one level. Kept as it was.
 
 ## Play it
@@ -32,7 +32,7 @@ then open `http://<this computer's address>:8000` on the tablet.
     pip install playwright && playwright install chromium
     python3 build.py && python3 tests/run.py
 
-This plays every level from start to finish, on screens from phone to laptop, by touch and by keyboard. It walks through every door and tries the modem, the airlock and the prompts. It also checks that the first levels never use a word too early, that Tell me more never does either, that old saves still load, and that another mission can be added. Several checks run side by side, half as many as the computer has cores, so it takes about 14 minutes on a 10-core Mac. On a slow or busy computer, `JOBS=1 python3 tests/run.py` plays them one at a time. Screenshots land in `tests/shots/`.
+This plays every level from start to finish, on screens from phone to laptop, by touch and by keyboard. It walks through every door and tries the modem, the airlock and the prompts. It also checks that the first levels never use a word too early, that Tell me more never does either, that old saves still load, and that another mission can be added. Several checks run side by side, half as many as the computer has cores, so it takes about 40 minutes on a 10-core Mac. On a slow or busy computer, `JOBS=1 python3 tests/run.py` plays them one at a time. Screenshots land in `tests/shots/`.
 
 To run just one check, name it. For example, `python3 tests/run.py doors`.
 
@@ -55,6 +55,8 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 | `wayout` | All of The Way Out, the first time and again, with each kind of wrong setting on each device, every wrong call and number, and reloads |
 | `stowaway` | All of Stowaway, the first time and again, with each of the three old machines, the meter all over the ship, bad passwords, the wrong Wi-Fi, and reloads |
 | `fullbars` | All of Full Bars, No Internet, with the fault at each of the five places it can be, every test from the tablet and the terminal, and reloads |
+| `sweep` | All of Clean Sweep, the first time and again, with cleaning in the wrong order, every wrong call and reloads |
+| `blackout` | All of Lights Out, with each fault and each setting, every wrong call and repair, reloads, and what happens once all 17 are done |
 | `culprits` | The shared parts of a mystery, with two things broken at once |
 | `doors` | Every doorway, from all across it |
 | `network` | The modem, the hub and the airlock |

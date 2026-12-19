@@ -65,7 +65,7 @@ const CABLE = {
 /* These have no cable, unless a mission gives them one. What is sent to them goes down the access point's cable and the rest of the
    way by radio, and a small Wi-Fi sign beside each one says so */
 const AIRED = ['console', 'core'],
-  wireless = (k) => AIRED.includes(k) && !CABLE[k],
+  wireless = (k) => (AIRED.includes(k) || (!!S && !!mission().aired?.includes(k))) && !CABLE[k], // aired: what a mission puts on the Wi-Fi
   wire = (k) => (wireless(k) ? 'ap' : k); // the cable a message for it goes along
 const HUE = {
   tv: '#d9694f',
