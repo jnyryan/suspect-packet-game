@@ -11,7 +11,8 @@ let vw = 0,
 /* The painting of the ship goes on one canvas, a little way past the ship all round. Some phones refuse a canvas of more than
    16.7 million pixels, so paintShip() makes it less sharp on a big ship instead of making it too big to draw */
 const M = 180,
-  BG = { x: SHIP.x0 - M, y: SHIP.y0 - M, w: SHIP.x1 - SHIP.x0 + 2 * M, h: SHIP.y1 - SHIP.y0 + 2 * M },
+  TAIL = -470, // the painting stops just behind the engines: ions() draws the flames, and sky() the stars round them
+  BG = { x: TAIL, y: SHIP.y0 - M, w: SHIP.x1 - TAIL + M, h: SHIP.y1 - SHIP.y0 + 2 * M },
   MAX_PIXELS = 16e6;
 const MID = { x: (SHIP.x0 + SHIP.x1) / 2, y: (SHIP.y0 + SHIP.y1) / 2 },
   cam = { ...MID };
@@ -220,10 +221,11 @@ function paintGlass(g) {
   P(g, 'M2226 470Q2284 620 2226 770', null, 5, '#c9f6ff');
 }
 /* Three ion drives at the back. paintDrive() is the metal, and ions() the glow: a purple plume from each, as hot nitrogen gives */
-const DRIVES = [330, 620, 910];
+const DRIVES = [370, 620, 870],
+  DRIVE_X = -330; // where they join the hull
 function paintDrive(g, y) {
   g.save();
-  g.translate(0, y);
+  g.translate(DRIVE_X, y);
   R(g, -8, -82, 50, 164, 10, '#4c5952', 6);
   P(g, 'M0 -70Q-34 -78 -66 -112V112Q-34 78 0 70Z', '#8b9a92', 6);
   P(g, 'M-14 -74V74M-34 -86V86', null, 4, '#4c5952');
@@ -257,7 +259,7 @@ function ions(g) {
         g.fill();
       };
     g.save();
-    g.translate(0, y);
+    g.translate(DRIVE_X, y);
     g.globalCompositeOperation = 'lighter';
     blob(-110, 230, ['#a24dff88', '#7a2bff33', '#5a1bff00']);
     plume(98, 400 * f, ['#b44dffcc', '#8a3dffaa', '#5a2bff00']);
@@ -281,8 +283,8 @@ function ions(g) {
   }
   g.globalCompositeOperation = was;
 }
-/* The cables lie in open channels in the floor: a steel edge, a dark bed, and a bar across now and then to walk on. Those that
-   run side by side share one. litCables() picks out one at a time */
+/* The cables lie in open channels in the floor: a steel edge, a dark bed, and a bar across now and then. Those that run side by side
+   share one, and mesh() covers them where people walk. litCables() picks out one at a time */
 function gutters(g, all, line) {
   for (const c of all) line(c, 34, INK);
   for (const c of all) line(c, 29, '#6b7871');
@@ -306,17 +308,22 @@ function grating(g, all) {
 function collars(g, all) {
   const holes = [];
   for (const q of ROOMS) {
-    if (q.plain || q.lean || q.n === 'Front passage') continue;
+    if (q.plain || q.lean) continue;
     for (const c of all)
       for (let i = 1; i < c.length; i++) {
         const [[x0, y0], [x1, y1]] = [c[i - 1], c[i]],
           inside = (v, a, b) => v > Math.min(a, b) && v < Math.max(a, b);
-        if (x0 === x1 && x0 > q.x && x0 < q.x + q.w)
+        if (x0 === x1 && x0 > q.x && x0 < q.x + q.w && (x0 < DUCT[0] - 30 || x0 > DUCT[0] + DUCT[1] + 30))
           for (const y of [q.y, q.y + q.h])
-            if (inside(y, y0, y1) && !DOORS.some(([dx, dy]) => x0 > dx && x0 < dx + 120 && y > dy - 10 && y < dy + 170))
+            if (
+              inside(y, y0, y1) &&
+              !DOORS.some(([dx, dy]) => x0 > dx && x0 < dx + DOOR_W && y > dy - 10 && y < dy + 170)
+            )
               holes.push([x0, y, 1]);
         if (y0 === y1 && y0 > q.y && y0 < q.y + q.h)
-          for (const x of [q.x, q.x + q.w]) if (inside(x, x0, x1) && x < 1500) holes.push([x, y0, 0]);
+          for (const x of [q.x, q.x + q.w])
+            if (inside(x, x0, x1) && !SIDE.some(([dx, dy]) => Math.abs(x - dx) < 40 && y0 > dy - 60))
+              holes.push([x, y0, 0]);
       }
   }
   // cables side by side go through one hole
@@ -376,50 +383,193 @@ function innerDoors(g, dt) {
     for (const k of [y - 6, y + h + 6]) C(g, x, k, 3.4, ajar[i] > 0.5 ? '#8ff0a0' : '#e5482f', 2);
   });
 }
-/* the hull outline: the tail, the hull, the corridor, the nose and the two flanges, filled one by one. It gives back the shape of each.
+/* ---- the doors of the ship. Each has a still part, the frame, painted with the ship, and two slabs that slide apart for the player and shut
+   behind them. The lamp is amber while it is shut and green while it is open, and the slabs say the same without the colour ---- */
+const LAMP = ['#ffb84a', '#8ff0a0'],
+  BIG = 92; // how tall the slabs of a big door are
+/* a small door, at the edge of its room */
+function sliderFrame(g, [x, y]) {
+  const w = DOOR_W;
+  R(g, x - 12, y - 2, w + 24, 20, 4, '#4c5952', 4.5);
+  for (const k of [x - 12, x + w]) R(g, k, y + 10, 12, 70, 3, '#b5672c', 4);
+}
+function slider(g, [x, y], o) {
+  const h = (DOOR_W / 2) * (1 - 0.8 * o);
+  for (const s of [0, 1]) {
+    const a = s ? x + DOOR_W - h : x;
+    R(g, a, y + 18, h, 60, 3, '#a3b1a9', 4.5);
+    hazard(g, s ? a + 3 : a + h - 12, y + 22, 9, 52);
+    if (h > 40) {
+      R(g, a + h / 2 - 13, y + 28, 26, 20, 4, '#123a44', 3.5);
+      P(g, `M${a + h / 2 - 7} ${y + 42}L${a + h / 2 + 3} ${y + 32}`, null, 3, '#6fe3ff88');
+    }
+  }
+  C(g, x + DOOR_W / 2, y + 8, 5.5, LAMP[+(o > 0.5)], 3);
+}
+/* a big one, facing us, at the end of the corridor */
+function grandFrame(g, [x, y]) {
+  const w = DOOR_W;
+  R(g, x, y + 26, w, BIG + 4, 0, '#131a18', 0);
+  deck(g, x + 2, y + 28, w - 4, BIG, '#4d4b41');
+  R(g, x - 22, y - 4, w + 28, 32, 6, '#4c5952', 6);
+  hazard(g, x + 18, y + 6, w - 36, 11);
+  R(g, x - 22, y + 26, 26, BIG + 8, 4, '#59665f', 5.5);
+  R(g, x + w - 7, y + 26, 14, BIG + 8, 4, '#59665f', 5.5);
+  P(g, `M${x - 4} ${y + BIG + 34}H${x + w + 4}`, null, 7, '#f5a92f');
+}
+function grand(g, [x, y], o) {
+  const x0 = x + 6,
+    w = DOOR_W - 12,
+    q = (w / 2) * (1 - 0.8 * o),
+    top = y + 28;
+  for (const s of [0, 1]) {
+    const a = s ? x0 + w - q : x0;
+    R(g, a, top, q, BIG, 3, '#93a39a', 5);
+    if (q > 52) {
+      R(g, a + 10, top + 10, q - 34, BIG - 20, 4, '#7c8c84', 3.5);
+      R(g, a + 16, top + 16, q - 46, 26, 4, '#123a44', 3.5);
+      P(g, `M${a + 22} ${top + 36}L${a + q - 34} ${top + 22}`, null, 3.5, '#6fe3ff88');
+    }
+    hazard(g, s ? a + 3 : a + q - 15, top + 4, 12, BIG - 8);
+  }
+  for (const k of [x + 4, x + DOOR_W - 4]) C(g, k, y + 12, 7, LAMP[+(o > 0.5)], 3.5);
+  P(g, `M${x - 9} ${y + 42}V${y + BIG + 18}`, null, 5, LAMP[+(o > 0.5)]);
+}
+/* a big one in a side wall, seen from above: a thick wall with a gap, and two slabs that slide into it */
+function sideFrame(g, [x, y, h]) {
+  deck(g, x - 30, y, 60, h, '#4d4b41');
+  for (const k of [x - 25, x + 25]) P(g, `M${k} ${y}V${y + h}`, null, 5, '#f5a92f');
+  R(g, x - 9, y, 18, h, 0, '#1a1f1d', 0);
+}
+/* the two ends of the wall, over the slabs, so that they plainly slide into it */
+function sideDoor(g, [x, y, h], o) {
+  const q = (h / 2) * (1 - 0.84 * o);
+  for (const s of [0, 1]) {
+    const a = s ? y + h - q : y;
+    R(g, x - 15, a, 30, q, 3, '#a3b1a9', 5);
+    R(g, x - 12, a + 3, 6, q - 6, 2, '#d5dfd9', 0);
+    if (q > 50)
+      for (const e of [0.3, 0.62]) P(g, `M${x - 13} ${a + q * (s ? 1 - e : e)}H${x + 13}`, null, 3, '#5b6962');
+    hazard(g, x - 13, s ? a + 2 : a + q - 13, 26, 11);
+  }
+  for (const k of [y - 58, y + h]) {
+    const c = k < y ? k + 36 : k + 26;
+    R(g, x - 30, k, 60, 58, 4, '#59665f', 6);
+    R(g, x - 26, k + 4, 52, 7, 3, '#7c8c84', 0);
+    R(g, x - 11, c - 11, 22, 22, 5, '#1a1f1d', 3);
+    C(g, x, c, 6.5, LAMP[+(o > 0.5)], 0);
+  }
+}
+/* every door that slides for the player on the big ship: how it is drawn, and the box to stand in that opens it, x0, y0, x1, y1 */
+const SLIDING = [
+    ...SLIDERS.map((d) => [slider, d, [d[0] - 10, d[1] - 50, d[0] + DOOR_W + 10, d[1] + 165]]),
+    ...GRAND.map((d) => [grand, d, [d[0] - 20, d[1] - 60, d[0] + DOOR_W + 20, d[1] + 200]]),
+    ...SIDE.map((d) => [sideDoor, d, [d[0] - 115, d[1] - 10, d[0] + 115, d[1] + d[2] + 30]]),
+  ],
+  apart = SLIDING.map(() => 0);
+function slideDoors(g, dt) {
+  SLIDING.forEach(([paint, d, [x0, y0, x1, y1]], i) => {
+    const want = S && mode !== 'float' && mode !== 'title' && S.x > x0 && S.x < x1 && S.y > y0 && S.y < y1 ? 1 : 0;
+    apart[i] += (want - apart[i]) * (still ? 1 : 1 - Math.exp(-dt * 11));
+    paint(g, d, apart[i]);
+  });
+  innerDoors(g, dt);
+}
+/* see-through floor over the cables, where people walk */
+function mesh(g, [x, y, w, h]) {
+  g.save();
+  g.clip(path2(x, y, w, h));
+  g.fillStyle = '#7d8f8740';
+  g.fillRect(x, y, w, h);
+  let d = '';
+  for (let k = -h; k < w + h; k += 13) d += `M${x + k} ${y}l${h} ${h}M${x + k} ${y}l${-h} ${h}`;
+  P(g, d, null, 2.2, '#a9b8b0aa');
+  g.restore();
+  R(g, x, y, w, h, 4, null, 7);
+  R(g, x, y, w, h, 4, null, 3.5, '#8b9a92');
+  for (const a of [x + 1, x + w - 1]) for (const b of [y + 1, y + h - 1]) C(g, a, b, 3.2, '#c3cfc8', 1.5);
+}
+/* the back of an engine, seen from inside engineering */
+function chamber(g, y) {
+  const x = -304,
+    q = g.createRadialGradient(x + 40, y, 2, x + 40, y, 120);
+  R(g, x + 4, y - 92, 74, 184, 10, '#4c5952', 6);
+  for (const k of [-62, 0, 62]) R(g, x + 66, y + k - 11, 26, 22, 4, '#f5a92f', 4);
+  q.addColorStop(0, '#c36bffaa');
+  q.addColorStop(1, '#8a3dff00');
+  C(g, x + 40, y, 120, q, 0);
+  C(g, x + 40, y, 31, '#2b3531', 5, INK, 62);
+  C(g, x + 40, y, 22, '#b45bff', 3, '#f0d0ff', 50);
+  C(g, x + 36, y, 10, '#fff4ff', 0, INK, 34);
+  P(g, `M${x + 18} ${y - 20}H${x + 62}M${x + 18} ${y + 20}H${x + 62}`, null, 5, '#2b3531');
+}
+/* a strip of light in the floor */
+const strip = (g, d) => {
+  P(g, d, null, 14, '#8feaff22');
+  P(g, d, null, 5, '#8feaff');
+};
+/* words on the floor, and arrows that say the same: x, y, the words, and which way, as [dx, dy] */
+const SIGNS = [
+  [830, 440, 'SERVER BAY', 0, -1],
+  [830, 1120, 'CARGO BAY', 0, 1],
+  [118, 620, 'ENGINEERING', -1, 0],
+  [1492, 651, 'BRIDGE', 1, 0],
+];
+function floorSign(g, [x, y, words, dx, dy]) {
+  for (const k of [0, 1])
+    P(
+      g,
+      dy
+        ? `M${x - 18} ${y + dy * (28 + k * 16)}L${x} ${y + dy * (40 + k * 16)}L${x + 18} ${y + dy * (28 + k * 16)}`
+        : `M${x + dx * (k * 16 - 8)} ${y - 18}L${x + dx * (k * 16 + 4)} ${y}L${x + dx * (k * 16 - 8)} ${y + 18}`,
+      null,
+      6,
+      '#f5a92f',
+    );
+  T(g, words, x - dx * (words.length * 5.5 + 34), y, 17, '#f4f1e6cc');
+}
+/* the hull outline: engineering, the hull, the nose and the two flanges, filled one by one. It gives back the shape of each.
    cruiserRoof() uses it too, so the picture in the menus is always the same shape */
 function hullLine(g, fill, lw, edge = '#5b6962') {
-  const TAIL = 'M60 210L-6 262V978L60 1030Z',
-    NOSE = 'M1640 250L2160 420L2214 446Q2290 620 2214 794L2160 820L1640 990Z',
+  const BACK = 'M70 180L-330 240V1000L70 1060Z',
+    NOSE = 'M1500 30L1612 128L2160 405L2214 446Q2290 620 2214 794L2160 835L1612 1112L1500 1210Z',
     flange = (q) => 'M' + q.poly.map(([x, y]) => `${x} ${y}`).join('L') + 'Z',
     pods = ROOMS.filter((q) => q.poly && !q.lean && !['Airlock', 'Shuttle dock'].includes(q.n)),
     all = [
-      TAIL,
+      BACK,
       'M70 30h1440a40 40 0 0 1 40 40v1100a40 40 0 0 1 -40 40h-1440a40 40 0 0 1 -40 -40v-1100a40 40 0 0 1 40 -40z',
-      'M1530 466H1660V774H1530Z',
       NOSE,
       ...pods.map(flange),
     ];
   for (const d of all) P(g, d, fill, lw, edge);
   return all;
 }
-/* The ship with nothing in it: its outline, engines, rooms, doors and glass, for the ship you walk round */
+/* The ship with nothing in it: its outline, engines, rooms, doorways and glass, for the ship you walk round */
 function paintShell(g) {
   hullLine(g, '#5b6962', 26); // rim first, then the fill
   hullLine(g, '#2a3430', 0);
   for (const y of DRIVES) paintDrive(g, y);
-  for (const [x, y] of DOORS) R(g, x - 12, y - 6, 144, 96, 0, '#1d2623', 5);
-  for (const [x, a, b] of PASS) R(g, x - 12, a, 104, b - a, 0, '#1d2623', 5);
+  for (const [x, y] of DOORS) R(g, x - 12, y - 6, DOOR_W + 24, 96, 0, '#1d2623', 5);
+  for (const [x, a, b] of PASS) R(g, x - 12, a, DOOR_W + 24, b - a, 0, '#1d2623', 5);
   for (const q of ROOMS) if (!q.plain) (q.poly ? paintPod : paintRoom)(g, q);
   for (const [x, y] of DOORS) {
     const y1 = y - 4,
       y2 = y + 156;
-    deck(g, x, y1, 120, y2 - y1);
-    P(g, `M${x} ${y1}V${y2}M${x + 120} ${y1}V${y2}`, null, 6);
+    deck(g, x, y1, DOOR_W, y2 - y1);
+    P(g, `M${x} ${y1}V${y2}M${x + DOOR_W} ${y1}V${y2}`, null, 6);
     R(g, x - 12, y + 70, 16, 82, 3, '#b5672c', 4);
-    R(g, x + 116, y + 70, 16, 82, 3, '#b5672c', 4);
+    R(g, x + DOOR_W - 4, y + 70, 16, 82, 3, '#b5672c', 4);
   }
-  // the two passageways, one up and one down the middle line, and the only way into the flanges
+  // the corridor, up and down, with a light along each side: the only way into the flanges
   for (const [x, a, b] of PASS) {
-    deck(g, x, a, 80, b - a);
-    P(g, `M${x} ${a}V${b}M${x + 80} ${a}V${b}`, null, 6);
+    const w = DOOR_W;
+    deck(g, x, a, w, b - a);
+    strip(g, `M${x + 11} ${a + 4}V${b - 4}M${x + w - 11} ${a + 4}V${b - 4}`);
+    P(g, `M${x} ${a}V${b}M${x + w} ${a}V${b}`, null, 6);
   }
-  for (const [x, y, h] of HDOORS) {
-    if (y > 1200) continue; // these two have doors of their own, below
-    R(g, x - 8, y - 8, 96, h + 16, 0, '#1d2623', 5);
-    deck(g, x - 6, y, 92, h);
-    P(g, `M${x - 6} ${y}H${x + 86}M${x - 6} ${y + h}H${x + 86}`, null, 6);
-  }
+  // the cables' own channel, beside it
+  R(g, DUCT[0] - 5, 24, DUCT[1] + 10, 1184, 0, '#59665f', 5);
+  R(g, DUCT[0] + 2, 24, DUCT[1] - 4, 1184, 0, '#131a18', 3);
   // the outer doors, each in a collar that sticks out of the flange: the shuttle is parked at one, and nothing at the other
   R(g, 1422, 1283, 62, 134, 8, '#59665f', 5);
   hazard(g, 1414, 1291, 14, 118);
@@ -437,6 +587,8 @@ function paintShell(g) {
     hazard(g, x + 18, y - 4, 13, h + 8);
   }
   paintGlass(g);
+  for (const y of DRIVES) chamber(g, y);
+  hazard(g, -200, 400, 8, 540); // stay this side of it
 }
 /* A ship seen from far away, for the menus and for the flight at the end of mission 6: a painting of its roof (37-ship-roofs.js), kept
    small, and done again when it is wanted at another size. `box` is [x, y, width, height] on the map, and paint(g) does the painting */
@@ -460,7 +612,7 @@ function farAway(g, id, box, paint) {
 }
 /* the Star Cruiser from far away, where it is on the map */
 function starCruiser(g) {
-  farAway(g, 'ship', [-100, -270, 2380, 1790], (f) => {
+  farAway(g, 'ship', [-430, -270, 2710, 1790], (f) => {
     cruiserRoof(f);
     comms(f);
   });
@@ -483,29 +635,26 @@ function paintShip() {
   }
   paintShell(g);
   // the killbots' pen
-  hazard(g, 340, 1410, 430, 10);
-  hazard(g, 340, 1474, 430, 10);
-  R(g, 340, 1420, 430, 54, 0, '#00000030', 0);
+  const pen = STUFF.bots.x - 215;
+  hazard(g, pen, 1410, 430, 10);
+  hazard(g, pen, 1474, 430, 10);
+  R(g, pen, 1420, 430, 54, 0, '#00000030', 0);
   // a rug for the captain's chair
   R(g, 1800, 612, 226, 150, 20, '#3b4d51', 4);
   R(g, 1812, 624, 202, 126, 14, null, 3, '#f5a92f66');
-  const win = (x, y, w) => {
-    R(g, x, y, w, 30, 5, '#0b1316', 5);
+  for (const [x, y, w] of [
+    [130, 516, 220],
+    [1350, 516, 160],
+  ]) {
+    R(g, x, y, w, 30, 5, '#0b1316', 5); // a window
     for (let i = 0; i < w / 9; i++) C(g, x + 8 + r() * (w - 16), y + 5 + r() * 20, r() * 1.4 + 0.5, '#fff', 0);
     P(g, `M${x + 12} ${y + 7}h${w * 0.3}`, null, 3, '#ffffff40');
-  };
-  win(400, 96, 120);
-  win(560, 516, 190);
-  win(990, 516, 110);
-  win(1300, 516, 200);
-  win(520, 876, 60);
-  win(1050, 876, 60);
+  }
   for (const q of ROOMS) {
     if (!LABEL[q.n]) continue;
     const [x, y] = LABEL[q.n];
     T(g, q.n.toUpperCase(), x, y, 25, '#ffffff66');
   }
-  C(g, STUFF.table.x, 668, 150, null, 5, '#f5a92f55', 66);
   const line = (c, w, col) => {
     g.beginPath();
     c.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
@@ -520,7 +669,13 @@ function paintShip() {
     line(CABLE[k], 6, HUE[k]);
   }
   grating(g, runs);
+  for (const m of MESH) mesh(g, m);
   collars(g, runs);
+  strip(g, 'M1640 574H1798M1640 728H1798');
+  SLIDERS.forEach((d) => sliderFrame(g, d));
+  GRAND.forEach((d) => grandFrame(g, d));
+  SIDE.forEach((d) => sideFrame(g, d));
+  SIGNS.forEach((d) => floorSign(g, d));
   for (const c of [UP]) {
     line(c, 13, INK);
     line(c, 7, '#f5a92f');
@@ -539,24 +694,50 @@ function paintShip() {
 function signs(g) {
   if (taught('earth')) T(g, 'Relay to Earth', 1950, -146, 17, '#cfe9f5cc');
 }
-const crate = (g, x, y, w, h, c) => {
-  R(g, x, y - h, w, h, 4, c);
-  P(g, `M${x + 8} ${y - h + 8}L${x + w - 8} ${y - 8}M${x + w - 8} ${y - h + 8}L${x + 8} ${y - 8}`, null, 3, '#0005');
-};
+/* the power computer, beside the breaker. It turns the power on and off, so a program can. The breaker is worked by hand */
+const POWER_AT = [-38, 351];
+function powerComputer(g) {
+  const on = !out();
+  P(g, 'M-34 -38H-101', null, 9);
+  P(g, 'M-34 -38H-101', null, 4, '#f5a92f');
+  R(g, -32, -78, 64, 62, 6, '#37433e');
+  R(g, -24, -70, 48, 32, 3, on ? '#123a44' : '#1d1417', 3);
+  P(g, 'M3 -67L-8 -52H0L-3 -41L9 -57H1Z', on ? '#ffd257' : '#5b3a3a', 2);
+  for (const x of [-18, -6, 6]) R(g, x - 4, -31, 8, 6, 1.5, '#8b9a92', 0);
+  led(g, 20, -28, 9, 7, on ? '#5dff92' : '#ff5a3c');
+}
+/* what always stands on the mess counter. Noisy Neighbours makes one of them a thing to use, and then GEAR draws that one. `left` is how many
+   seconds it still has to run. Drawn with its foot on the counter, 62 up from the floor */
+const ON_COUNTER = { micro: 17, monitor: -42 }; // how far each is from the middle
+function gadget(g, k, left = 0) {
+  if (k === 'monitor') {
+    R(g, -20, -108, 40, 46, 8, '#e9ecdf');
+    P(g, 'M12 -108V-126', null, 4);
+    C(g, 12, -128, 3.5, '#ff7a5c', 2);
+    for (let i = 0; i < 3; i++) P(g, `M-10 ${-96 + i * 8}h20`, null, 2.5, '#8b9a92');
+    C(g, 0, -70, 3.5, left ? '#8dffab' : '#3a4a42', 1.5);
+    return;
+  }
+  R(g, -42, -114, 84, 52, 6, '#c9d3c4');
+  R(g, -34, -106, 50, 36, 3, left ? '#ffd257' : '#26312d', 3);
+  if (left) C(g, -9, -80, 14, '#f5a92f', 2, INK, 4); // the plate going round
+  R(g, 22, -106, 14, 36, 2, '#8b9a92', 2.5);
+  T(g, left ? '0:' + String(Math.ceil(left)).padStart(2, '0') : '--', 29, -98, 9, '#1a1405');
+}
+function bed(g, y) {
+  g.translate(160, y);
+  R(g, -90, -84, 180, 86, 7, '#333d3a');
+  R(g, -80, -74, 160, 66, 5, '#cfd6c6', 3);
+  R(g, -34, -76, 116, 70, 5, '#6b7a46', 3);
+  P(g, 'M-34 -52H82', null, 4, '#55633a');
+  R(g, -74, -60, 32, 40, 5, '#eef2e6', 3);
+}
 const DECOR = [
   {
-    // the power computer, beside the breaker. It turns the power on and off, so a program can. The breaker is worked by hand
-    y: 561,
+    y: POWER_AT[1],
     d(g) {
-      const on = !out();
-      g.translate(232, 561);
-      P(g, 'M-34 -38H-52', null, 9);
-      P(g, 'M-34 -38H-52', null, 4, '#f5a92f');
-      R(g, -32, -78, 64, 62, 6, '#37433e');
-      R(g, -24, -70, 48, 32, 3, on ? '#123a44' : '#1d1417', 3);
-      P(g, 'M3 -67L-8 -52H0L-3 -41L9 -57H1Z', on ? '#ffd257' : '#5b3a3a', 2);
-      for (const x of [-18, -6, 6]) R(g, x - 4, -31, 8, 6, 1.5, '#8b9a92', 0);
-      led(g, 20, -28, 9, 7, on ? '#5dff92' : '#ff5a3c');
+      g.translate(...POWER_AT);
+      powerComputer(g);
     },
   },
   {
@@ -570,34 +751,42 @@ const DECOR = [
       R(g, 74, -34, 24, 38, 7, '#4a3a2f');
     },
   },
+  { y: 1030, d: (g) => bed(g, 1030) },
+  { y: 1150, d: (g) => bed(g, 1150) },
   {
-    y: 1150,
+    // lockers
+    y: 975,
     d(g) {
-      g.translate(160, 1150);
-      R(g, -90, -84, 180, 86, 7, '#333d3a');
-      R(g, -80, -74, 160, 66, 5, '#cfd6c6', 3);
-      R(g, -34, -76, 116, 70, 5, '#6b7a46', 3);
-      P(g, 'M-34 -52H82', null, 4, '#55633a');
-      R(g, -74, -60, 32, 40, 5, '#eef2e6', 3);
+      g.translate(322, 975);
+      for (const x of [-50, 0, 50]) {
+        R(g, x - 24, -118, 46, 118, 4, '#59665f', 5);
+        P(g, `M${x - 14} -104H${x + 12}M${x - 14} -94H${x + 12}`, null, 4, '#39443f');
+        R(g, x + 8, -64, 6, 16, 2, '#f5a92f', 2);
+      }
     },
   },
   {
+    // the mess counter
     y: 975,
     d(g) {
-      g.translate(1415, 975);
+      g.translate(COUNTER, 975);
       R(g, -58, -56, 116, 56, 6, '#4c5952');
       R(g, -62, -64, 124, 14, 4, '#8b9a92');
       R(g, -46, -40, 40, 28, 3, '#1d2623', 3);
       R(g, 6, -40, 40, 28, 3, '#333d3a', 3);
-      R(g, -40, -92, 34, 30, 5, '#333d3a');
-      C(g, -23, -77, 8, '#e5482f', 3);
-      P(g, 'M14 -64V-78H34V-64', null, 5);
+      for (const k in ON_COUNTER) {
+        if (STUFF.micro && S?.c.noisy === k) continue;
+        g.save();
+        g.translate(ON_COUNTER[k], 0);
+        gadget(g, k);
+        g.restore();
+      }
     },
   },
   {
     y: 1140,
     d(g) {
-      g.translate(1330, 1140);
+      g.translate(1400, 1140);
       R(g, -64, -30, 10, 30, 2, '#333d3a');
       R(g, 54, -30, 10, 30, 2, '#333d3a');
       R(g, -78, -62, 156, 34, 6, '#8b9a92');
@@ -605,29 +794,6 @@ const DECOR = [
       C(g, -30, -48, 15, '#4c5952', 3, INK, 8);
       C(g, -30, -50, 10, '#c9812f', 2.5, INK, 5);
       R(g, 18, -70, 18, 22, 3, '#e5482f', 4);
-    },
-  },
-  {
-    y: 384,
-    d(g) {
-      crate(g, 1440, 384, 50, 44, '#6b7a46');
-      crate(g, 1468, 384, 52, 36, '#8a6f3a');
-      crate(g, 1450, 340, 38, 34, '#5d6a3c');
-    },
-  },
-  {
-    y: -70,
-    d(g) {
-      crate(g, 330, -70, 62, 80, '#6b7a46');
-      crate(g, 420, -70, 62, 66, '#8a6f3a');
-      crate(g, 510, -70, 62, 74, '#5d6a3c');
-    },
-  },
-  {
-    y: 590,
-    d(g) {
-      crate(g, 1400, 590, 52, 44, '#6b7a46');
-      crate(g, 1415, 546, 36, 32, '#8a6f3a');
     },
   },
 ];

@@ -85,7 +85,7 @@ function term(at) {
     } else if (c === 'arp-scan' || c === 'arp') {
       S.arp = true;
       const seen = {};
-      const up = [1, 3, 4, 5, 6, 101, 102, 103, 104, 105, 106].filter((x) => !mute(x)); // the ship's own machines, the killbots and Pip
+      const up = [1, 3, 4, 5, 6, 8, 101, 102, 103, 104, 105, 106].filter((x) => !mute(x)); // the ship's own machines, the killbots and Pip
       let count = up.length;
       say('', `Scanning from ${ip(TERM)} (this terminal)`);
       say('h', 'IP address      MAC address');

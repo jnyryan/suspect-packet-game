@@ -45,12 +45,7 @@
   /* ---- the cables for games night: each quiet device has its own cable into the small switch, and one cable joins the two
      switches. None of them cross ---- */
   const CABLES = {
-    trunk: [
-      [871, 205],
-      [871, 72],
-      [500, 72],
-      [500, 176],
-    ],
+    trunk: [outlet(1), [908, 50], [MINI[0], 50], [MINI[0], 176]],
     laptop: [
       [470, 205],
       [470, 250],
@@ -66,8 +61,8 @@
     console: [
       [515, 205],
       [515, 250],
-      [610, 250],
-      [610, 200],
+      [650, 250],
+      [650, 200],
     ],
   };
 
@@ -79,7 +74,7 @@
       laptop: 'Field laptop',
       fridge: 'Smart fridge',
       helm: 'Helm',
-      scanner: 'Barracks desk',
+      scanner: 'Operations desk',
     },
     TINT = { ...HUE, console: '#e8c547', scanner: '#6fc39a' };
   function why() {
@@ -290,7 +285,7 @@
         d === 'console'
           ? 'It used the Wi-Fi until today. Spool gave it a cable for games night.'
           : d === 'laptop'
-            ? 'Somebody borrowed it from the barracks for games night, with its cable.'
+            ? 'Somebody borrowed it from the bunk room for games night, with its cable.'
             : 'The big screen for games night.'
       } ${dead ? 'Stand close, and its cable lights up. Where does it go?' : ''}</p>${SAVED('d:' + d)}${more(d === 'console' && 'A cable is steadier than Wi-Fi, and in a game that matters.')}<div class="row">${seen() === 3 && !S.tasks.share ? btn('share', 'What do the three share?', 1) : ''}${btn('ok', 'Close<kbd>E</kbd>', !(seen() === 3 && !S.tasks.share))}${READ()}</div>`,
     );
@@ -410,8 +405,8 @@
       const first = !record(me(), 'sorting').plays, // everybody starts with the same one
         fault = first ? 'power' : pick(['power', 'link']);
       return {
-        x: 1150,
-        y: 1400, // just through the door from the shuttle
+        x: 1165,
+        y: 1455, // just through the door from the shuttle
         dir: -1,
         c: { ...healthy(), fault, loud: first ? 'console' : pick(['console', 'tv']), culprit: 'mini' },
         off: { ...Object.fromEntries(QUIET.map((d) => [d, 1])), [fault === 'power' ? 'mini' : 'trunk']: 1 },
@@ -424,7 +419,7 @@
       mini: { name: 'small switch', x: MINI[0], y: MINI[1], hw: 42, kind: 'spot', solid: true },
       laptop: { ...ORIGIN.laptop, x: 380, y: 200, room: 'rec deck', solid: true }, // borrowed for games night
     }),
-    places: { latch: [660, 340], spool: [1100, 330] },
+    places: { latch: [660, 340], spool: [800, -40] },
     open() {
       show(
         `${head('Welcome aboard')}<p class="tip">“Welcome to the Star Cruiser, ${esc(me().name)}. It is games night, and the whole rec deck just went quiet. Every other room is fine.”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> help Spool first, then find out what the quiet things share. Bring me one piece of proof.</li></ul>${START('Let’s go')}`,
@@ -479,7 +474,7 @@
           ? `${n}, back on my list. Three quiet devices. And for the record: all three use the router.`
           : `${n}. One new crew member. You are now officially on my list.`,
         latch: `New face. I have my eye on you. And on the ${name(S.c.loud)}. It was the loudest thing in here.`,
-        beacon: 'You made it! Everything in the barracks still works.',
+        beacon: 'You made it! Everything on the bridge still works.',
         crumb: 'I did not touch the rec deck. I was nowhere near it.',
         spool: 'Every cable on this ship goes to the main switch. Well, nearly every one.',
         core: `Welcome aboard, ${n}. I am Vega, the ship’s AI. Ask me anything. Except about the airlock.`,

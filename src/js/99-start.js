@@ -15,6 +15,12 @@ function start(d) {
     cam.y = S.y;
     pet = { x: S.x, y: S.y - 96 };
     enter();
+    if (!free(S.x, S.y)) {
+      // a game from before the ship was rebuilt may have left the player inside a wall
+      const k = nearCell(S.x, S.y);
+      S.x = GX + (k % GW) * CELL + 10;
+      S.y = GY + ((k / GW) | 0) * CELL + 10;
+    }
   } else {
     title();
     tapped = sprang = -Infinity; // nobody has tapped anything yet

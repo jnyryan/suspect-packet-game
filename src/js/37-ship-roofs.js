@@ -114,34 +114,35 @@ function cargoRoof(g) {
     P(f, 'M1395 700H1431M1413 682V718', null, 6);
   });
 }
-/* the Star Cruiser: a raised block over each of the four rooms, a spine over the ops deck, and rows of lit windows. Its star, or its name,
-   goes in the middle of the spine, at 766, 620 */
+/* the Star Cruiser: a raised block over each of the four rooms, one over engineering, a spine over the main deck, and rows of lit windows. Its
+   star, or its name, goes in the middle of the spine, at 766, 620 */
 function cruiserRoof(g) {
   hullLine(g, INK, 34);
   for (const y of DRIVES) paintDrive(g, y);
   const parts = hullLine(g, '#59665f', 8, INK);
   parts.forEach((d, i) =>
     within(g, d, () => {
-      const c = ['#59665f', '#8b9a92', '#59665f', '#8b9a92', '#4f7f8c', '#4f7f8c'][i];
-      skin(g, -10, -250, 2300, 1740, [c, c], 190, 118);
+      const c = ['#59665f', '#8b9a92', '#8b9a92', '#4f7f8c', '#4f7f8c'][i];
+      skin(g, -340, -250, 2630, 1740, [c, c], 190, 118);
       const q = g.createLinearGradient(0, -250, 0, 1490); // one light over the whole ship
       q.addColorStop(0, '#ffffff55');
       q.addColorStop(0.5, '#ffffff00');
       q.addColorStop(1, '#00000055');
       g.fillStyle = q;
-      g.fillRect(-10, -250, 2300, 1740);
+      g.fillRect(-340, -250, 2630, 1740);
     }),
   );
-  for (const [x, y] of [
-    [110, 110],
-    [860, 110],
-    [110, 820],
-    [860, 820],
-  ]) {
-    R(g, x, y, 600, 300, 30, '#a9b6ae', 9);
-    R(g, x + 26, y + 26, 548, 120, 16, '#c3cec6', 5);
-    for (let i = 0; i < 8; i++) roofWindow(g, x + 38 + i * 67, y + 196, 44, 56, (i * 7 + x + y) % 5 > 0);
-  }
+  for (const [x, w] of [
+    [90, 640],
+    [960, 520],
+  ])
+    for (const y of [110, 820]) {
+      const n = Math.floor((w - 60) / 67);
+      R(g, x, y, w, 300, 30, '#a9b6ae', 9);
+      R(g, x + 26, y + 26, w - 52, 120, 16, '#c3cec6', 5);
+      for (let i = 0; i < n; i++)
+        roofWindow(g, x + (w - n * 67) / 2 + 12 + i * 67, y + 196, 44, 56, (i * 7 + x + y) % 5 > 0);
+    }
   R(g, 60, 500, 1480, 240, 40, '#46524c', 9);
   P(g, 'M90 528H1510M90 712H1510', null, 12, '#f5a92f');
   for (const x of [250, 1280]) {
@@ -151,12 +152,18 @@ function cruiserRoof(g) {
   }
   for (const y of [-180, 1300]) for (let i = 0; i < 9; i++) roofWindow(g, 250 + i * 124, y, 64, 50, (i + y) % 4 !== 0);
   P(g, 'M200 -230H1390M200 1470H1390', null, 14, '#f5a92f');
-  P(g, 'M1700 330L2080 452V788L1700 910Z', '#c3cec6', 9); // over the bridge
+  // over engineering: a glass strip that glows like what is under it
+  P(g, 'M-280 320L-20 280V960L-280 920Z', '#8b9a92', 9);
+  R(g, -178, 400, 60, 440, 26, '#b45bff', 8);
+  R(g, -160, 424, 14, 392, 7, '#f0d0ff', 0);
+  for (const y of [440, 540, 640, 740]) P(g, `M-178 ${y + 20}H-118`, null, 8);
+  P(g, 'M-250 380V860', null, 14, '#f5a92f');
+  P(g, 'M1640 236L2080 456V784L1640 1004Z', '#c3cec6', 9); // over the bridge
   P(g, 'M2110 426L2196 456Q2262 620 2196 784L2110 814Q2150 620 2110 426Z', '#123a44', 9);
   P(g, 'M2140 540H2224M2140 700H2224', null, 8);
   P(g, 'M2166 476Q2208 560 2210 640', null, 12, '#6fe3ffaa');
-  P(g, 'M1760 470L1990 540M1760 770L1990 700', null, 14, '#f5a92f');
-  for (const y of [552, 604, 656]) roofWindow(g, 1800, y, 120, 32);
+  P(g, 'M1700 350L1990 496M1700 890L1990 744', null, 14, '#f5a92f');
+  for (const y of [552, 604, 656]) roofWindow(g, 1760, y, 150, 32);
 }
 function cruiserStar(g) {
   const p = Array.from({ length: 10 }, (_, i) => {

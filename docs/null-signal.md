@@ -33,15 +33,17 @@ The first case on a device is always the games console stealing the wall screen'
 
 ## The ship
 
-This is the big ship, the Star Cruiser. The plan leaves its rooms, cables and devices as they are. The shuttle and the cargo ship are described in [levels.md](levels.md).
+This is the big ship, the Star Cruiser. The shuttle and the cargo ship are described in [levels.md](levels.md). It is the same in every mission, unless the story moves something, and then the mission says why.
 
-- **The hull:** rec deck and server bay at the top (from the back: lease log, switch, router, modem), ops deck across the middle, barracks and mess at the bottom.
-- **The nose, at the front:** the bridge, wide at the door and narrow at the window, with the helm facing the glass, the captain's chair and the projector that shows Vega. A short corridor, nearly all door, joins it to the ops deck.
-- **The top flange:** Vega's server bay, with the AI server inside and the dish on an arm off its front end, close to the modem.
+- **The hull:** the main deck across the middle, with four rooms round it. At the top are the rec deck and the operations bay (the terminal, the lease log and the ops table), and at the bottom the bunk room and the mess. Each has one door, to the main deck.
+- **Engineering, at the back:** the breaker, the power computer and the engine core, with the backs of the three engines behind a striped line. The **engine core** makes the light the engines use. It has a cable and an address like everything else, so the bridge can ask how it is doing.
+- **The bridge, at the front:** wide at the door and narrow at the window, with the helm facing the glass, the captain's chair and the projector that shows Vega. The hull tapers straight from the main ship to the window, with no neck between.
+- **The top flange:** the server bay. From the back: the AI server, the switch, the router and the modem, with the dish on an arm off the front end, close to the modem.
 - **The bottom flange:** the cargo bay, with the killbots and the Wi-Fi access point (mission 8 is where its name is taught). The shuttle is always docked at the front end. At the back end is the airlock, with nothing outside: open it and the rushing air takes you along, and the game says why.
-- **Two passageways**, one up and one down, run from the middle of the ops deck. They are the only way into the flanges.
+- **One wide corridor** goes straight up and down through the middle, with a light along each side. It is the only way into the flanges. Signs on the floor say where each way leads.
+- **Sliding doors:** every way between two places has a door that slides apart for the player. The big ones are for the bridge, engineering, the server bay and the cargo bay. A lamp is amber while a door is shut and green while it is open.
 - **Three ion drives, at the back:** only for show. The plume is purple because hot nitrogen glows that colour.
-- **The gutters:** every cable lies in an open channel, with a bar across now and then. Cables go through walls as well as along the floor, so each takes a short way and the floors stay clear. A steel collar marks each hole. Stand at a device and its own cable lights up all the way to the switch. Stand at the switch and they light up one by one.
+- **The gutters:** every cable lies in an open channel, with a bar across now and then. From the switch they go down a channel of their own beside the corridor, so nobody walks along them, and where people do cross one the floor is see-through mesh. Cables go through walls as well as along the floor, so each takes a short way and the floors stay clear. A steel collar marks each hole. Stand at a device and its own cable lights up all the way to the switch. Stand at the switch and they light up one by one.
 
 ## Ideas, not yet built
 

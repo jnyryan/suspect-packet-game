@@ -37,7 +37,7 @@ let hub = 0;
 function hubMode() {
   shut();
   hub = t + 9;
-  focus = { x: 935, y: 330 };
+  focus = { x: STUFF.plates.x, y: 100 };
   packs = [];
   mode = 'watch';
   msg(

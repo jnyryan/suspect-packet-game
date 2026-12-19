@@ -202,8 +202,8 @@
         stay = first ? 'phone' : pick(Object.keys(VISITORS)),
         nap = first ? 'laptop' : pick(['laptop', 'console', 'tv']);
       return {
-        x: 1130,
-        y: 1400, // in the cargo bay, not far from the tablet
+        x: 1170,
+        y: 1455, // in the cargo bay, not far from the tablet
         dir: -1,
         c: {
           addr: Object.fromEntries(IDS.map((d, i) => [d, pool[i]])),
@@ -224,10 +224,10 @@
       };
     },
     things: () => ({
-      itab: { name: 'inspector’s tablet', x: 920, y: 1345, hw: 30, kind: 'spot' },
+      itab: { name: 'inspector’s tablet', x: 990, y: 1345, hw: 30, kind: 'spot' },
       sofa: { name: 'sofa', x: 230, y: 352, hw: 70, kind: 'spot', ay: -46, flat: true },
     }),
-    places: { latch: [985, 1445], ledger: [1235, 345] },
+    places: { latch: [1055, 1445] },
     open() {
       show(
         `${head('No number')}<p class="tip">“We have an inspector on board. Their tablet is on the Wi-Fi, but it says “no address”. It cannot send a thing. Sort it out!”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> find out why, then bring Juno two pieces of proof.</li></ul>${START('Let’s go')}`,
@@ -366,7 +366,7 @@
             'The lease log says how long a ticket lasts. Show Juno that, and your scan.',
           ]
         : [
-            'The lease log, in the server bay, says who has a ticket. The terminal says who is still here.',
+            'The lease log, in the operations bay, says who has a ticket. The terminal says who is still here.',
             'Type arp-scan on the terminal. Then count how many of the ten answered.',
           ],
     debrief: {

@@ -13,7 +13,7 @@ function list() {
     tight = here.view && vh < 500, // on a phone held sideways, a long list would cover what it is about
     from = tight ? now : 0;
   $('#list').innerHTML =
-    (out() ? li(0, 'Restore power: breaker, far left of the ops deck', 'hot') : '') +
+    (out() ? li(0, 'Restore power: breaker, in engineering at the back', 'hot') : '') +
     ((mission().guide || tight) && now >= 0 ? all.slice(from, now + 1) : all)
       .map(([done, text]) => li(done, text))
       .join(''); // a guided mission shows one step at a time
