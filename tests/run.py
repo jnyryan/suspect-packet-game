@@ -126,9 +126,9 @@ class Game:
         self.pg.reload(wait_until='commit')
         self.pg.wait_for_selector('#panel.menu')
 
-    def resume(self):
+    def resume(self, slot=0):
         """Load the page again in the middle of a game, as the page that holds the game does: everything but the state is lost."""
-        at = self.pg.evaluate('({S: suspectPacket.state, slot: 0})')
+        at = self.pg.evaluate(f'({{S: suspectPacket.state, slot: {slot}}})')
         self.pg.add_init_script('window.claude = {hot: {data: ' + json.dumps(at) + '}}')
         self.pg.reload(wait_until='commit')
         self.pg.wait_for_selector('#list li:visible, #panel:visible')  # or the win card, if there was nothing left to do
@@ -544,6 +544,89 @@ def saves(browser):
     assert 'Stolen Address' in pg.inner_text('#job') and pg.locator('#list li.done').count() == 1
     pg.wait_for_timeout(1500)
     g.done()
+
+
+# what each mission mends at the end, as it tells finish()
+MENDS = {'welcome': ['pilot'], 'orders': ['box'], 'boxes': ['spool'], 'strings': ['beacon'], 'plug': ['cargo'], 'autopilot': ['autopilot'],
+         'sorting': ['mini'], 'noisy': ['ap'], 'numbers': ['tv'], 'tickets': ['itab', 'router'], 'stolen': ['tv', 'console'], 'loose': ['fridge']}
+
+
+def won_by_now(g, mission, plays=1):
+    """The win is in the save before there is a win card: in a mission with something to watch or read first."""
+    done = g.saved()['slots'][0]['done'].get(mission)
+    assert done and done['plays'] == plays and not g.pg.locator('.medals').count(), f'{mission} is won, and not kept yet: {done}'
+
+
+def wins(browser):
+    """A win is kept once, and only once, whenever the page is loaded again: before the fault is fixed, in the two seconds before the win
+    card, with the card up, and after it. In every mission, in both modes, with reduced motion and without, and only for whoever is playing."""
+    html, extra = PAGE.read_text(), (ROOT / 'tests' / 'loose-cable.js').read_text()
+    spot = '/* ---------- input ---------- */'
+    page = Path(tempfile.mkdtemp()) / 'index.html'
+    page.write_text(html.replace(spot, extra + 'window.inside = { finish, MISSIONS };' + spot))
+    for mission, mode, still in share(list(itertools.product(MENDS, ['recruit', 'operator'], [False, True]))):
+        case = (mission, mode, still)
+        g = Game(browser, 'wins', page=page, start=None, still=still)
+        assert set(g.pg.evaluate('Object.keys(inside.MISSIONS).filter((id) => !inside.MISSIONS[id].free)')) == set(MENDS), 'a new mission goes in MENDS'
+        ana, bo = player('Ana', ['welcome']), player('Bo', [mission], mode=mode)
+        g.load(put_save(0, ana, bo))
+        gain = g.pg.evaluate(f'100 + 50 * (!!inside.MISSIONS.{mission}.debrief + !!inside.MISSIONS.{mission}.hints)') + 50 * (mode == 'operator')
+
+        def begin(seconds):
+            g.press('#cont')
+            g.press('[data-slot="1"]')
+            g.pick(mission)
+            g.start()
+            g.pg.evaluate(f'suspectPacket.state.time = {seconds}')
+
+        def mend(times=1):  # mends it, and says what is in the save at that very moment
+            return json.loads(g.pg.evaluate(f"(() => {{ for (let i = 0; i < {times}; i++) inside.finish(...{json.dumps(MENDS[mission])}); return localStorage.getItem('{KEY}'); }})()"))
+
+        def reload():
+            g.pg.reload(wait_until='commit')
+            g.pg.wait_for_selector('#start')
+
+        def kept(plays, best, s=None):
+            s = s or g.saved()
+            assert s['slots'][0] == ana, (case, 'somebody else was playing')
+            me = s['slots'][1]
+            assert me['done'] == {mission: {'best': best, 'plays': plays}} and me['xp'] == 100 + gain * (plays - 1), (case, plays, me)
+
+        begin(200)
+        reload()
+        kept(1, 300)  # nothing was mended yet
+        begin(200)
+        kept(2, 200, mend())
+        reload()
+        kept(2, 200)
+        assert '2 of 15' not in g.text('#start')
+        begin(400)
+        kept(3, 200, mend(2))  # even if it is told twice
+        g.pg.wait_for_selector('.medals', timeout=9000)
+        assert f'+{gain} XP' in g.text() and 'Time 6:40. Your best is 3:20.' in g.text(), (case, g.text())
+        kept(3, 200)
+        reload()
+        kept(3, 200)
+        begin(100)
+        kept(4, 100, mend())
+        g.pg.wait_for_selector('.medals', timeout=9000)
+        assert 'Time 1:40, your new best.' in g.text(), (case, g.text())
+        g.press('#home')
+        reload()
+        kept(4, 100)
+        # handed over by the page that holds it, with the card up, and while the mended thing is on show
+        begin(400)
+        mend()
+        g.pg.wait_for_selector('.medals', timeout=9000)
+        g.resume(1)
+        kept(5, 100)
+        g.pg.wait_for_selector('#start')
+        begin(400)
+        at = g.pg.evaluate(f'(() => {{ inside.finish(...{json.dumps(MENDS[mission])}); return {{ S: suspectPacket.state, slot: 1 }}; }})()')
+        g.pg.add_init_script('window.claude = {hot: {data: ' + json.dumps(at) + '}}')
+        reload()
+        kept(6, 100)
+        g.done()
 
 
 def missions(browser):
@@ -1001,6 +1084,7 @@ def welcome(browser):
         else:
             g.pg.wait_for_function("document.querySelector('#feed').innerText.includes('Loud and clear')", timeout=1500 if still else 6000)
         assert 'Loud and clear' in g.text('#feed'), 'Spool answers'
+        won_by_now(g, 'welcome')
         g.wait(900)
         g.shot('11-hello')
         g.pg.wait_for_selector('.medals', timeout=9000)
@@ -1453,6 +1537,8 @@ def boxes(browser):
             assert shape() == before, f'the panel jumped, {g.name}'
             assert fits(), f'the button is off the screen, {g.name}'
             broken = [*g.state()['off'], *g.state()['pulled']]
+            if n == 2:
+                won_by_now(g, 'boxes')  # with the last answer still on show
             assert broken == [{'modem': 'cmodem', 'router': 'crouter', 'cable': 'cargo'}[k]], f'what the curtain shows is what is broken: {broken}'
             go('#next')
             g.wait(100)
@@ -1845,6 +1931,7 @@ def strings(browser):
         g.pg.wait_for_function("document.querySelector('#feed').innerText.includes('go on charge')", timeout=9000)
         g.wait(1000)
         g.shot('26-on-charge')
+        won_by_now(g, 'strings')
         assert g.state()['carry'] == '' and g.state()['wan'] is True
         g.pg.wait_for_selector('.medals', timeout=12000)
         g.wait(200)
@@ -2313,6 +2400,7 @@ def plug(browser):
         assert g.pg.is_hidden('#plug') and height() == tall, f'the panel jumped, {g.name}'
         g.wait(300)
         g.shot('11-mended')
+        won_by_now(g, 'plug')
         go('#ok')
         g.pg.wait_for_selector('.medals', timeout=9000)
         g.wait(200)
@@ -2863,6 +2951,7 @@ def autopilot(browser):
         g.pg.wait_for_function('suspectPacket.state.flying', timeout=20000)
         g.wait(2500)
         g.shot('10-flying')
+        won_by_now(g, 'autopilot')
         assert 'moving' in g.text('#feed') and g.mode() == 'watch'
         until(g, "suspectPacket.mode === 'panel'", 20000)
         g.shot('11-clear-to-dock')
@@ -3630,6 +3719,7 @@ def sorting(browser):
         g.pg.wait_for_selector('.medals', timeout=9000)
         g.wait(200)
         g.shot('11-win')
+        won_by_now(g, 'sorting', 2 if case else 1)
         won = g.text()
         assert 'Rec deck sorted' in won and 'Missed: clean call' in won and 'hub' in won and 'Own up' in won and 'Field mission' in won
         assert 'so that is what a switch does. good to know.' in won and 'unknown' not in won and g.pg.locator('#panel .nq').count() == 1
@@ -3998,6 +4088,7 @@ def numbers(browser):
             reload('Put the list right')
         g.pg.wait_for_selector('.medals', timeout=20000)
         g.wait(200)
+        won_by_now(g, 'numbers', 2 if case else 1)
         g.shot('11-win')
         won = g.text()
         assert g.state()['map'] == a and 'Right address' in won and 'Missed: clean call' in won and 'Own up' in won and 'Field mission' in won
@@ -4165,8 +4256,8 @@ def tickets(browser):
         g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore, sorting, noisy, numbers, tickets)}
-CUT = {'numbers': 6, 'tickets': 6, 'sorting': 5, 'noisy': 4, 'playthrough': 2, 'orders': 5, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2}  # how many parts to play side by side
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, wins, missions, wording, title, explore, sorting, noisy, numbers, tickets)}
+CUT = {'wins': 8, 'numbers': 6, 'tickets': 6, 'sorting': 5, 'noisy': 4, 'playthrough': 2, 'orders': 5, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2}  # how many parts to play side by side
 
 
 def play(job):

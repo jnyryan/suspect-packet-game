@@ -274,7 +274,10 @@
           [523, 659, 880].forEach((f, i) => tone(f, 0.3, i * 0.09, 'triangle', 0.12));
           $('#next').disabled = false;
           $('#next').focus({ preventScroll: true });
-          if (S.calls.at === order.length) taskDone('calls');
+          if (S.calls.at === order.length) {
+            taskDone('calls');
+            bank();
+          }
         } else {
           tried.add(p);
           b.classList.add('tried');

@@ -9,7 +9,7 @@ Browser game teaching networking to a 9-to-10-year-old (Recruit mode) and a 12-y
 ## Commands
 
 - Build: `python3 build.py` writes `dist/index.html`
-- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, sorting, noisy, numbers, tickets, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
+- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, sorting, noisy, numbers, tickets, culprits, doors, network, keyboard, prompts, saves, wins, missions, wording, title, explore). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
 - Storage check: `python3 tests/storage_keys.py` (no Playwright needed). Every localStorage key must start with `suspect-packet-` because the games hub serves all games from one origin. Never call `localStorage.clear()`
 - Format: `npx prettier@3.6.2 --print-width 120 --single-quote --write src/js/*.js src/*.css tests/*.js`
 
@@ -46,7 +46,7 @@ Some ids are older than their names:
 
 ## Adding a mission
 
-Shared code never names a mission. It asks `mission()`, the entry in `MISSIONS` for `S.mission`. To add one, write `src/js/80-mission-NN-name.js`, where NN is its level number (the ship page lists the 15 missions in level order, and the win card offers the next mission in file order), and set `MISSIONS.<id> = { ... }`. Wrap the file in `{ }` so its helpers stay private. Never change an id once it ships: saves use it. `tests/loose-cable.js` is the smallest example.
+Shared code never names a mission. It asks `mission()`, the entry in `MISSIONS` for `S.mission`. To add one, write `src/js/80-mission-NN-name.js`, where NN is its level number (the ship page lists the 15 missions in level order, and the win card offers the next mission in file order), and set `MISSIONS.<id> = { ... }`. Wrap the file in `{ }` so its helpers stay private. Never change an id once it ships: saves use it. `tests/loose-cable.js` is the smallest example. Add it to `MENDS` in `tests/run.py`, so that the wins check plays it.
 
 Every mission needs:
 
@@ -97,7 +97,7 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 | `hints()` | What "Ask Pip" says, in order. Needs clues. `helpful()` decides how many a player gets: two for Recruits, one from mission 12, none in mission 15 and none for Operators |
 | `debrief` | See below |
 
-Call `finish('tv')` with whatever was repaired to win. It saves the best time, play count and XP for that mission, and the win card offers the next mission in file order. `card().last` is the last line on the card. It comes from Null if the mission is `hacked` or the card has `by: 'null'` (Null only watching, with no alert), and from “unknown” if not.
+Call `finish('tv')` with whatever was repaired to win. It calls `bank()`, which saves the best time, play count and XP for that mission at once, before the win card, in case the page is loaded again. If there is something to watch or read between the last thing the player does and `finish()`, call `bank()` yourself as soon as nothing is left to do. It counts once, however often it is called (`S.won`). The win card offers the next mission in file order. `card().last` is the last line on the card. It comes from Null if the mission is `hacked` or the card has `by: 'null'` (Null only watching, with no alert), and from “unknown” if not.
 
 ### A debrief
 

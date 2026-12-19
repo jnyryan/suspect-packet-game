@@ -188,6 +188,7 @@
               swap(was, d);
               if (right()) {
                 cured();
+                bank();
                 S.off = {}; // nothing is left unplugged
                 canClose = true;
                 shut();

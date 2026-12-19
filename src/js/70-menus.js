@@ -54,7 +54,7 @@ function title() {
 /* Back to base, from a mission or from Explore: the ship page, on the mission just played, or on the next one if it was just won */
 function home() {
   const id = S?.mission,
-    won = S?.phase === 'won';
+    won = !!S?.won;
   base();
   if (me() === guest) return startPage();
   fleet.pick = MISSIONS[id]?.free

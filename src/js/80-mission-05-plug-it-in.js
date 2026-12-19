@@ -419,7 +419,10 @@
       else tone(140, 0.22, 0, 'sine', 0.2, 90);
       if (!log.isConnected) return;
       const here = document.activeElement === plugs;
-      if (fixed()) sprung(); // whoever is still tapping meant the button that was there
+      if (fixed()) {
+        bank();
+        sprung(); // whoever is still tapping meant the button that was there
+      }
       paint();
       if (fixed() || (here && S.tasks.test)) ok.focus({ preventScroll: true });
     }
