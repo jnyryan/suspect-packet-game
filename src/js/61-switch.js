@@ -3,7 +3,7 @@
 const parcel = (n) => (taught('packet') ? 'packet' : 'message') + (n === 1 ? '' : 's');
 function swInfo(body, done) {
   show(
-    `${head('Switch')}${body}<p class="tip">Every cable on the ship plugs in here. The switch checks who each ${parcel(1)} is for, then sends it down one cable only. The router decides what goes in and out of the ship, and the switch divides it up inside.${pro() ? (taught('mac') ? ' A real switch goes by the MAC address, not the IP address. You met those in mission 10.' : taught('address') ? ' (A real switch goes by another number each device has, not the IP address. That comes in a later mission.)' : ' (A real switch goes by a name each device is given in the factory. That comes in a later mission.)') : ''}</p><div class="row">${btn('hub', 'What if it was a hub?')}</div>${OK()}`,
+    `${head('Switch')}${body}<p class="tip">Every cable on the ship plugs in here. The switch checks who each ${parcel(1)} is for, then sends it down one cable only. The router decides what goes in and out of the ship, and the switch divides it up inside.${pro() ? (taught('mac') ? ' A real switch goes by the MAC address, the name a device is given in the factory, and not the IP address.' : taught('address') ? ' (A real switch goes by another number each device has, not the IP address. That comes in a later mission.)' : ' (A real switch goes by a name each device is given in the factory. That comes in a later mission.)') : ''}</p><div class="row">${btn('hub', 'What if it was a hub?')}</div>${OK()}`,
   );
   gearPic('plates', 0.8, 34);
   $('#ok').onclick = shut;

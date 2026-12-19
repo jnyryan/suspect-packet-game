@@ -2,7 +2,7 @@
 
 The plan for Null Signal: 15 missions on three ships. It says what each mission teaches, in what order, and how it plays.
 
-**This is mostly a plan, not a description of the game.** Steps 2 to 5 are built, and step 6 has begun: the game uses these numbers, missions 1 and 2 are on the shuttle, 3 to 6 on the cargo ship, 7, 8 and 11 on the Star Cruiser, and the menus are the new ones. The table in [What changes](#what-changes-old-number-and-new) says which parts are built. Missions 1 to 8 are written out here in enough detail to build from. The rest have about half a page each.
+**This is mostly a plan, not a description of the game.** Steps 2 to 5 are built, and step 6 has begun: the game uses these numbers, missions 1 and 2 are on the shuttle, 3 to 6 on the cargo ship, 7 to 11 on the Star Cruiser, and the menus are the new ones. The table in [What changes](#what-changes-old-number-and-new) says which parts are built. Missions 1 to 10 are written out here in enough detail to build from. The rest have about half a page each.
 
 | To find out | Read |
 | --- | --- |
@@ -70,8 +70,8 @@ Every mission except Stolen Address changes its number, its ship, or both. **The
 | | 6 | Autopilot Offline | `autopilot` | Cargo ship | Built |
 | 5 | 7 | The Sorting Room | `sorting` | Star Cruiser | Built |
 | 6 | 8 | Noisy Neighbours | `noisy` | Star Cruiser | Built |
-| 7 | 9 | House Numbers | Chosen when it is built | Star Cruiser | Not built |
-| 8 | 10 | Take a Ticket | Chosen when it is built | Star Cruiser | Not built |
+| 7 | 9 | House Numbers | `numbers` | Star Cruiser | Built |
+| 8 | 10 | Take a Ticket | `tickets` | Star Cruiser | Built |
 | 9 | 11 | Stolen Address | `stolen` | Star Cruiser | Built, numbered 11 |
 | 10 | 12 | The Way Out | Chosen when it is built | Star Cruiser | Not built |
 | 11 | 13 | Stowaway | Chosen when it is built | Star Cruiser | Not built |
@@ -97,7 +97,7 @@ Each step is built on its own branch, gets its own pull request, and leaves a ga
 | 3 | **The cargo ship.** The ship itself, and missions 3 to 5 moved to it | Missions 1 to 5 play in order, on two ships. **Built** |
 | 4 | **Autopilot Offline.** Mission 6 | Patch can fly the killbots to the Star Cruiser. **Built** |
 | 5 | **The new menus.** Start page, New game, ship page, up to four saves | A child can start, stop and come back, and no old save is lost. **Built** |
-| 6 | **The Star Cruiser missions.** 7 to 10, then 12 to 15 | All 15 missions play. **7 and 8 are built** |
+| 6 | **The Star Cruiser missions.** 7 to 10, then 12 to 15 | All 15 missions play. **7 to 11 are built** |
 
 What each step has to watch for:
 
@@ -128,7 +128,7 @@ What each step has to watch for:
 **Step 6, the Star Cruiser missions**
 
 - Several sessions. Build them in number order, because each one adds tools that the next one uses.
-- When 9 and 10 are built, give Stolen Address a “Remind me” list. It has none today.
+- Stolen Address got its “Remind me” list when 9 and 10 were built.
 
 ## Rules for every mission
 
@@ -477,15 +477,7 @@ Vega answers on the Star Cruiser, so a child hears this from Spool first. Spool'
 
 ### What Stolen Address still has to fix
 
-Stolen Address stays as it is, apart from its number and these lines. None of them is urgent.
-
-| In Stolen Address | Who sees it | Fix |
-| --- | --- | --- |
-| `earth: no route` when the modem is unplugged | Both | Say “earth: no reply.” The rest of the line already explains it |
-| `(DUP: 2)` in the scan | Both | Add one line under the scan: “DUP is short for duplicate. That address answered twice.” |
-| The router's second address, 203.0.113.7 | Both | Mission 9's router panel should say “The router has two numbers, one for each side.” |
-| MAC addresses come “in a later level” (`61-switch.js`) | Operator | “You met those in mission 10”, once 10 is built |
-| “Server bay”, a room name on the floor | Both | Leave it. It is a name, and mission 9 explains servers |
+Nothing is left. These were mended when missions 9 and 10 were built: `ping earth` with no modem says “no reply”, a line under the scan says what DUP is short for, the router's panel says it has two numbers, one for each side, and the switch's panel says what a MAC address is. “Server bay” stays: it is the name of a room, and mission 9 explains servers.
 
 ---
 
@@ -1048,6 +1040,12 @@ Ledger's Recruit line says “settings”, so it only shows after the word has b
 - Null only watches in both: no alert, and the last line of the win card is signed Null.
 - The ship's own switch panel and hub say “message” until mission 9 and leave out addresses, and the MAC note waits for mission 10.
 
+**Step 6b, missions 9 and 10** (built)
+
+- Every result comes from `S.c.addr` (who really has which number). `S.labels` is only what the list claims, and the star map follows the number: nothing says by hand where it lands.
+- The packets on the floor carry the real numbers, so somebody who watches them can see a packet for .20 go to the games console.
+- The text never says a mission's number, because one may be added before these. Nor does it say how Null got aboard, or what Null is.
+
 ---
 
 # The Star Cruiser missions
@@ -1111,16 +1109,18 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 
 **New:** IP addresses, packets, the terminal and `ping`. **Place:** the rec deck and the barracks. **Crew:** Ledger.
 
-- **Symptom.** Juno sends the star map to the wall screen. It turns up on the games console, in the middle of a boss fight.
+- **Symptom.** Juno sends the star map to the wall screen. The mission opens with it on its way: three packets with .20 on the front, from Vega's server to the games console.
 - **Suspects.** The wall screen, the games console, the switch, the label list on the terminal.
 - **Culprit.** The label list, a setting. Null swapped two lines, so the wall screen's label says .20 and the console's says .12, and it is really the other way round.
-- **The clues that prove it (2).** “The label list says .20 is the wall screen.” “With the games console unplugged, .20 stopped answering.” One shows what the list claims, the other shows what is true.
+- **The clues that prove it (2).** “The label list says .20 is the wall screen.” “With the games console unplugged, .20 stopped answering.” One shows what the list claims, the other shows what is true. “With the wall screen unplugged, .20 still answered” does just as well, and so does the same test on the other one of the two. A number only counts as gone quiet once it has answered, but the two pings can come in either order.
 - **False leads.** The console looks like a thief. The switch looks like a bad sorter, but it sent the packets exactly where the address said.
-- **Main puzzle.** Unplug one device, `ping` an address, see whether it still answers, plug it back in. It is the swap test from mission 5 with a new tool. Then put the two lines back.
+- **Main puzzle.** Unplug one device, `ping` an address, see whether it still answers, plug it back in. Only one device can be unplugged at a time. It is the swap test from mission 5 with a new tool. Then, once Juno has heard the proof, swap the two lines back and watch the map arrive.
+- **The label list** opens by itself the first time the terminal is used, and has a button there after that. Each device's panel shows its label too, copied from the list.
+- **Null.** The red alert and Null's messages only start once a test has shown that the list is wrong.
 - **Tool.** The terminal, with `help` and `ping` only. Recruits have buttons. Numbers appear on the packets from here on, and `ping earth` shows that further away means slower.
 - **Teaches in passing.** A long message is cut into packets, each with the address on the front. The router has two numbers, one for each side. Vega runs on a server and answers at .3.
 - **Own up.** Device panels show only the label here, because settings are locked for the night. Really you could read the address off the device. Also, silence does not always mean nobody is there: some devices are set to ignore `ping`.
-- **On replay.** Which two devices are swapped, and their numbers.
+- **On replay.** Which two of the four devices are swapped, which of them the map is for, and their numbers.
 - **Field mission.** With a parent, find the IP address of a phone or laptop in its Wi-Fi settings. Does it start with 192.168 or 10?
 
 ## Mission 10: Take a Ticket
@@ -1132,20 +1132,20 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 - **Culprit.** The ticket time setting. Null changed it from one day to forever. Visitors from film night took tickets and went home, and none ever came back to the desk. The router has ten to give in this mission, .10 to .19, and all ten are out. (The killbots, Pip and the ship's own machines have numbers kept aside for them.)
 - **The clues that prove it (2).** “Lease log: ten tickets, ten taken, kept forever.” “`arp-scan`: six of those ten do not answer.”
 - **False leads.** The tablet has full bars, so it is not the Wi-Fi. The field laptop does not answer the scan either, but it is on its desk, asleep, and still needs its ticket. One visitor's phone does answer: it is down the back of the rec deck sofa.
-- **Main puzzle.** Put the lease log beside the scan and free a ticket that nobody needs. Five of them are safe. Free the sleeping laptop's and Ledger stops you: “Wake it up and two devices have one number. That is a whole other case.” Then set the ticket time back to one day.
+- **The tablet** stands on a crate in the cargo bay, close to the access point, because that is where a device really has four bars.
+- **Gathering.** The log shows who has each ticket. After a scan it also shows who answered. The clue “six of those ten do not answer” needs both, in either order. The red alert and Null's messages start then.
+- **Main puzzle.** This is the fix, once Juno has heard the proof. Put the lease log beside the scan and free a ticket that nobody needs. Five of them are safe. Free the sleeping laptop's and Ledger stops you: “Wake it up and two devices have one number. That is a whole other case.” Then set the ticket time back to one day. The choices are one minute, one day and forever, and one minute is refused because everybody would be back at the desk all the time.
 - **Tool.** The lease log and `arp-scan`. The second column of the scan is the MAC address, the name a device is given in the factory. `arp-scan` works by asking the whole ship “who has this number?”
 - **Sets up mission 11.** Ledger: “Some devices never take a ticket. Somebody types the number in by hand, and my log knows nothing about it. They had better not pick one from my range.”
 - **Own up.** The ticket desk is called DHCP. Ten tickets is far fewer than most routers have, so at home this is rare. It happens more in busy cafés and schools. Tickets normally come back by themselves when their time runs out. A real device with no ticket often makes up an address starting 169.254. If you ever see one, this is why.
-- **On replay.** Who has left, who is asleep, and the numbers.
+- **On replay.** Which visitor's device was left behind, who is asleep (the field laptop, the games console or the wall screen, and that one is a suspect), and the numbers.
 - **Field mission.** With a parent, find the list of connected devices on your own router. Is there anything on it that left weeks ago?
-
-Stolen Address has nearly the same field mission. Once mission 10 is built, change mission 11's to: “Look at the Wi-Fi settings on a phone or laptop. Is its address automatic, or set by hand?”
 
 ## Mission 11: Stolen Address
 
 **State:** built. Only its number changes, from 9 to 11. **Id:** `stolen`. **Teaches:** two devices cannot share a number. **Place:** the whole ship. **Null:** steals an address, then cuts the lights.
 
-[null-signal.md](null-signal.md#the-mission-stolen-address) says how it plays. The small things to mend in its text are [listed above](#what-stolen-address-still-has-to-fix).
+[null-signal.md](null-signal.md#the-mission-stolen-address) says how it plays. It has a “Remind me” list with the words from missions 9 and 10, and its field mission is: “Look at the Wi-Fi settings on a phone or laptop. Is its address automatic, or set by hand?”
 
 ## Mission 12: The Way Out
 
@@ -1229,8 +1229,7 @@ Stolen Address has nearly the same field mission. Once mission 10 is built, chan
 
 **Things several missions need that the game does not do yet:**
 
-- A different set of terminal commands for each mission: `help` and `ping` in 9, `arp-scan` from 10, `flag` in 11 only.
-- “Remind me” on Stolen Address. It needs one line each for the words from missions 9 and 10.
+- Nothing is left on this list. The terminal has `help` and `ping` from 9, `arp-scan` from 10, and `flag` in 11 only.
 
 **Choices made while writing this plan.** Each is easy to undo if it turns out to be wrong.
 

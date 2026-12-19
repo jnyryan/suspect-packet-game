@@ -47,7 +47,17 @@ function healthy() {
   return { addr: Object.fromEntries(IDS.map((d, i) => [d, pool[i]])), street: pool.slice().sort((a, b) => a - b) };
 }
 const linked = (d) => !S?.off?.[d], // S.off holds whatever is unplugged or switched off
-  answers = (n) => IDS.filter((d) => S.c.addr[d] === n && linked(d)),
+  awake = (d) => linked(d) && S?.nap !== d, // S.nap is a device that is asleep: plugged in, but it answers nobody
+  /* S.c.more: other devices that have an address, such as a visitor's phone, as { id: { name, n, mac, gone } } */
+  more = () => Object.entries(S.c.more || {}),
+  nameOf = (d) => S.c.more?.[d]?.name || DEV[d].name,
+  macOf = (d) => S.c.more?.[d]?.mac || MAC[d],
+  answers = (n) => [
+    ...IDS.filter((d) => S.c.addr[d] === n && awake(d)),
+    ...more()
+      .filter(([, m]) => m.n === n && !m.gone)
+      .map(([id]) => id),
+  ],
   others = () => IDS.filter((d) => d !== S.c.culprit && d !== S.c.victim),
   The = (d) => 'the ' + DEV[d].name,
   dupe = () => S.c.addr[S.c.victim],

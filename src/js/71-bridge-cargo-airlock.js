@@ -46,6 +46,26 @@ const ASK = [
     'packet',
   ],
   [
+    'What does ping do?',
+    () => 'It calls an address and waits for a reply. A reply means something is there. The ms says how long it took.',
+    'scanner',
+  ],
+  [
+    'What is a server?',
+    () => 'A computer whose job is answering others. I run on one. Try ping .3 and I will answer.',
+    'server',
+  ],
+  [
+    'What is a lease?',
+    () => 'An address you borrow for a while, like a ticket. When the time is up, it goes back for somebody else.',
+    'book',
+  ],
+  [
+    'What is a MAC address?',
+    () => 'The name a device is given in the factory. Its IP address can change. That name stays the same.',
+    'mac',
+  ],
+  [
     'LAN or WAN?',
     () =>
       'LAN means Local Area Network. That is the small one, on board. WAN means Wide Area Network. That is the big one, outside.',

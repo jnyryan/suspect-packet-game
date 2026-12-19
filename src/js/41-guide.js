@@ -153,10 +153,19 @@ function envelope(g, x, y, s, hue) {
   P(g, 'M-12 -8L0 3L12 -8', null, 2.5);
   g.restore();
 }
+/* a packet, with the address it is for on the front */
+function packet(g, x, y, s, n, hue) {
+  g.save();
+  g.translate(x, y);
+  g.scale(s, s);
+  P(g, 'M-15 0l6 -9h18l6 9l-6 9h-18z', hue, 3);
+  T(g, n, 0, 1, 13, '#1a1405');
+  g.restore();
+}
 /* One message along `path` (points, as in CABLE) with the camera behind it, then landed(). A tap or a key skips to the end.
    With reduced motion the whole route is shown at once, standing still. Options: `speed`, `size`, `stuck` if it does not arrive,
    `lift`, how far over the last point to show that it did, `radio`, how many legs at the start go through the air, and `tail`,
-   how many at the end */
+   how many at the end. `n` is the address on the front: then it goes as three packets, one behind the other, and not as an envelope */
 const MAIL_SPEED = 680,
   MAIL_WAIT = 0.9,
   TUNE = [392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093];
@@ -261,7 +270,9 @@ function mailDraw(L) {
         C(g, x, y, 44, '#ffce7a44', 0);
         g.globalCompositeOperation = 'source-over';
       }
-      envelope(g, x, y, s, '#fff6e0');
+      if (!m.n) return envelope(g, x, y, s, '#fff6e0');
+      for (let i = still ? 0 : 2; i >= 0; i--)
+        if (!i || m.d > i * 62) packet(g, ...(i ? along(m.path, m.d - i * 62) : [x, y]), s, m.n, '#fff6e0');
     },
   });
 }
