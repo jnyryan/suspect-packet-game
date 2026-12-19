@@ -144,18 +144,40 @@ function waves(g) {
   g.globalAlpha = 1;
 }
 
-/* A message from the tablet to a device on board, or to 'earth': by radio to the access point, then by cable. This is the way it
-   goes, as far as it gets, and whether it arrives. `radio` is for follow(): how many legs of it have no cable */
+/* A message from the tablet to a device on board, to 'earth', or to the 'shuttle', from dish to dish: by radio to the access point,
+   then by cable. This is the way it goes, as far as it gets, and whether it arrives. `radio` is for follow(): how many legs of it have no cable, and `tail` how many at
+   the far end. An answer comes back the same way, so its path is rev() of this one */
 function radioTrip(to) {
   if (here.radioTrip) return here.radioTrip(to);
   const box = (c) => [c[0], 170], // in at one socket of the box in the server bay, and out of another
     way = [inHand(), aerial(), ...rev(run('ap')), box(run('ap')[0])];
   if (!signal(S.x, S.y)) return { path: [way[0], [way[0][0], way[0][1] - 1]], radio: 1, ok: false }; // nothing can hear it
-  if (to !== 'earth') {
+  if (to !== 'earth' && to !== 'shuttle') {
     const ok = linked(to);
     return { path: ok ? [...way, box(run(wire(to))[0]), ...run(wire(to))] : way, radio: 1, ok };
   }
   const up = [...way, box(UP[UP.length - 1]), ...rev(UP)], // as far as the router
     ok = S.wan !== false;
+  if (to === 'shuttle')
+    return { path: ok ? [...up, ...rev([SKY[1], ...WAN, ...MR]), PARKED] : up, radio: 1, tail: ok ? 1 : 0, ok };
   return { path: ok ? [...up, ...rev([...SKY, ...WAN, ...MR])] : up, radio: 1, ok };
+}
+/* A message from the shuttle to a device on the big ship, through the router, which is the door. With `ok` false it stops there */
+function fromShuttle(to, ok) {
+  const door = [PARKED, SKY[1], ...WAN, ...MR],
+    way = run(wire(to)),
+    air = wireless(to);
+  if (!ok) return { path: door, radio: 1, tail: 0 };
+  return {
+    path: [
+      ...door,
+      ...UP,
+      [UP[3][0], 170],
+      [way[0][0], 170],
+      ...way,
+      ...(air ? [[STUFF[to].x, STUFF[to].y - 60]] : []),
+    ],
+    radio: 1,
+    tail: air ? 1 : 0,
+  };
 }

@@ -72,8 +72,9 @@ function cargoTrip(from, to) {
 /* the radio in the router. It is small, and the ship is small, so it fades fast: four bars in the cockpit, one at the far end of
    the bay, none in the airlock */
 const CARGO_RADIO = { x: CX + 1240, y: 440, fade: 0.09, aerial: [CX + 1240, 330], on: () => cargoLinks().router };
-/* every Wi-Fi that can be heard on board. Ours comes from the router. Null's is loud, from somewhere just outside the nose: four bars
-   at the autopilot and beside Beacon, and none at the far end of the bay. Killbot 3's karaoke machine is quiet */
+/* every Wi-Fi that can be heard on board. Ours comes from the router. Null has no radio, so it uses the ship's own docking radio, the
+   small one outside on the nose (holdShell() draws it). That is loud: four bars at the autopilot and beside Beacon, and none at the far end
+   of the bay. Nobody finds that out before Autopilot Offline. Killbot 3's karaoke machine is quiet */
 const CARGO_NETS = {
   ship: { name: 'Cargo Ship', lock: 1 },
   other: { name: 'not_null', from: { x: CX + 1700, y: 840, walls: 1, power: 140 } },
@@ -253,6 +254,15 @@ function holdShell(g) {
   cargoCrate(g, 560, 420, 92, 84, '#7d8f4e');
   cargoCrate(g, 664, 436, 74, 68, '#f5a92f');
   cargoCrate(g, 750, 420, 92, 84, '#4f7f8c');
+  // the docking radio, under the nose: a box on a bracket, with a stubby aerial. CARGO_NETS.other is what it sends
+  P(g, 'M1602 772L1640 790', null, 13);
+  P(g, 'M1602 772L1640 790', null, 6, STEEL);
+  P(g, 'M1652 786L1676 762', null, 9);
+  P(g, 'M1652 786L1676 762', null, 4, '#dfe9dd');
+  C(g, 1678, 760, 6, '#f5a92f', 3.5);
+  R(g, 1626, 780, 46, 30, 6, '#4f7f8c', 4.5);
+  C(g, 1638, 795, 4, '#5dff92', 2);
+  P(g, 'M1648 790H1664M1648 799H1664', null, 3, '#0007');
   // the dish on the roof, over the modem
   R(g, 1366, 300, 40, 16, 4, '#4c5952');
   P(g, 'M1386 300V234', null, 10);

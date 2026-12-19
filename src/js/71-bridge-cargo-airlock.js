@@ -1,5 +1,5 @@
 /* ---------- bridge, cargo bay, airlock ---------- */
-/* what you can ask Vega: question, answer, and the word it needs if a level has to teach that first */
+/* what you can ask Vega: question, answer, the word it needs if a level has to teach that first, and what goes under Tell me more */
 const ASK = [
   ['Status report', () => mission().about?.('core')?.status || 'All systems healthy.'],
   ['What is hardware?', () => 'The parts you can touch. I am not hardware. The box I live in is.', 'hardware'],
@@ -71,7 +71,22 @@ const ASK = [
       'LAN means Local Area Network. That is the small one, on board. WAN means Wide Area Network. That is the big one, outside.',
     'wan',
   ],
-  ['Who is Null?', () => 'Unknown. Null types in lower case and thinks turning the lights off is clever.', 'null'],
+  [
+    'What is a firewall?',
+    () => 'A guard on the door between two networks. It lets in answers to us, and keeps strangers out.',
+    'firewall',
+    () =>
+      'It can tell an answer from a stranger, because it remembers who we wrote to. Ours is inside the router, as it is in most homes.',
+  ],
+  [
+    'Who is Null?',
+    () =>
+      taught('virus')
+        ? 'Null is a virus: a program that copies itself from one computer to another. Who made it? Unknown.'
+        : 'Unknown. It types in lower case, and it likes changing settings.',
+    'null',
+    () => taught('virus') && 'It crosses networks by itself, so its proper name is a <b>worm</b>.',
+  ],
   ['Can I keep a killbot?', () => 'No. You asked yesterday as well.', 'yesterday'],
   ['Should I press the airlock button?', () => 'I advise against it. I have calculated that you will do it anyway.'],
 ];
@@ -87,7 +102,7 @@ function vega(i) {
     msg('core', line);
   }
   show(
-    `${head('Vega, the ship AI')}<p class="tip">“${esc(line)}”</p><div class="row">${asks.map((a, k) => `<button data-q="${k}">${a[0]}</button>`).join('')}</div>${OK()}`,
+    `${head('Vega, the ship AI')}<p class="tip">“${esc(line)}”</p>${more(i !== undefined && asks[i][3]?.())}<div class="row">${asks.map((a, k) => `<button data-q="${k}">${a[0]}</button>`).join('')}</div>${OK()}`,
   );
   gearPic('core', 0.72, 60);
   $('#ok').onclick = shut;

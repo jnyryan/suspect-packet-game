@@ -225,7 +225,7 @@
         ],
       ].filter(Boolean),
       found =
-        'That is not our Wi-Fi! Every part works. Somebody changed a <b>setting</b>. A setting is something you choose on a screen. You cannot see it by looking at the cable.',
+        'That is not our Wi-Fi! Every part works. A <b>setting</b> has been changed. A setting is something you choose on a screen. You cannot see it by looking at the cable.',
       start = ap
         ? 'This is what the autopilot is set to. Does anything look wrong?'
         : 'This is what the helm is set to. Does anything look wrong?';
@@ -592,7 +592,10 @@
         (d === 'aset'
           ? `Null told the autopilot to listen to a Wi-Fi called ${netName(S.c.net)}. Our orders went down the cable, and it was not listening.`
           : `Null told the helm to send its orders by Wi-Fi, to ${netName(S.c.net)}. They went the wrong way, and the autopilot never heard a thing.`) +
+        (S.c.net === 'other' ? ' It comes from our own docking radio!' : '') +
         (S.clues.includes('crumb') ? ' Crumb is in the clear.' : ''),
+      more: () =>
+        S.c.net === 'other' && 'That Wi-Fi comes from the docking radio on our own nose. Null is in that too.',
       fix,
     },
     card: () => {
@@ -600,7 +603,7 @@
         n = bars(signal(...SPOT[wrong()], CARGO_NETS[S.c.net].from));
       return {
         badge: 'Back on course',
-        learned: `Every part worked, but a <b>setting</b> was wrong. The ${ap ? 'autopilot was listening to' : 'helm was sending to'} somebody else’s Wi-Fi. ${n >= 3 ? 'A strong signal does not mean it is the right one.' : 'The bars do not say whose Wi-Fi it is.'}`,
+        learned: `Every part worked, but a <b>setting</b> was wrong. The ${ap ? 'autopilot was listening to' : 'helm was sending to'} the wrong Wi-Fi. ${n >= 3 ? 'A strong signal does not mean it is the right one.' : 'The bars do not say whose Wi-Fi it is.'}`,
         own: 'Really, most machines with a cable and Wi-Fi use the cable without being told.',
         more: [
           'When every part passes, look at the <b>settings</b>. A swap test would never find one that is wrong. And the bars only tell you how strong a network is, not whose it is.',

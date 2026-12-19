@@ -9,6 +9,7 @@ function led(g, x, y, w, h, col, tilt = 0) {
 }
 const DARK = '#1d2623',
   STEEL = '#8b9a92';
+/* Patch, the player: a robot who repairs networks */
 function operator(g, o) {
   const t = o.t || 0,
     c = o.color,
@@ -44,7 +45,10 @@ function operator(g, o) {
   C(g, 19, -62, 9, c, 3.5);
   if (!o.carry) C(g, 29 + s * 0.4, -38, 5.5, DARK, 3);
   const k = o.gear || 0;
-  if (k === 2) P(g, 'M-25 -66Q-31 -112 2 -116Q30 -110 24 -66Z', c, 4);
+  if (k === 2) {
+    P(g, 'M-25 -66Q-31 -112 2 -116Q30 -110 24 -66Z', c, 4); // a metal dome: a seam over the top, and a bolt on each side
+    P(g, 'M1 -115V-106', null, 3);
+  }
   R(g, -19, -106, 41, 42, 15, k === 2 ? DARK : '#4c5952', 4);
   if (k === 0) P(g, 'M-10 -105Q-4 -122 14 -105z', c, 3.5);
   if (k === 1) {
@@ -56,6 +60,7 @@ function operator(g, o) {
   led(g, 9, -86, 26, 7, '#6fe3ff');
   P(g, 'M-14 -74H8', null, 3, c);
   C(g, -13, -85, 5, c, 3);
+  if (k === 2) for (const x of [-12, 14]) C(g, x, -109, 2.8, STEEL, 2);
   if (o.carry) {
     g.save();
     g.translate(7, -32);

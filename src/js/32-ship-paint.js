@@ -542,6 +542,21 @@ const crate = (g, x, y, w, h, c) => {
 };
 const DECOR = [
   {
+    // the power computer, beside the breaker. It turns the power on and off, so a program can. The breaker is worked by hand
+    y: 561,
+    d(g) {
+      const on = !out();
+      g.translate(232, 561);
+      P(g, 'M-34 -38H-52', null, 9);
+      P(g, 'M-34 -38H-52', null, 4, '#f5a92f');
+      R(g, -32, -78, 64, 62, 6, '#37433e');
+      R(g, -24, -70, 48, 32, 3, on ? '#123a44' : '#1d1417', 3);
+      P(g, 'M3 -67L-8 -52H0L-3 -41L9 -57H1Z', on ? '#ffd257' : '#5b3a3a', 2);
+      for (const x of [-18, -6, 6]) R(g, x - 4, -31, 8, 6, 1.5, '#8b9a92', 0);
+      led(g, 20, -28, 9, 7, on ? '#5dff92' : '#ff5a3c');
+    },
+  },
+  {
     y: 366,
     d(g) {
       g.translate(230, 366);

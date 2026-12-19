@@ -144,13 +144,17 @@ function guide() {
   while (d < 2000 && bare(x + a * (d + 8), y + b * (d + 8), 46)) d += 8;
   put(x + a * d, y + b * d, way, 1);
 }
-/* a message before anybody has said "packet" */
-function envelope(g, x, y, s, hue) {
+/* a message before anybody has said "packet". `mark` is written on the front, as a ? on one that nobody asked for */
+function envelope(g, x, y, s, hue, mark) {
   g.save();
   g.translate(x, y);
   g.scale(s, s);
   R(g, -14, -10, 28, 20, 3, hue, 3);
   P(g, 'M-12 -8L0 3L12 -8', null, 2.5);
+  if (mark) {
+    C(g, 0, 1, 8, '#1a1f1d', 0);
+    T(g, mark, 0, 2, 13, '#fff');
+  }
   g.restore();
 }
 /* a packet, with the address it is for on the front */
@@ -165,7 +169,8 @@ function packet(g, x, y, s, n, hue) {
 /* One message along `path` (points, as in CABLE) with the camera behind it, then landed(). A tap or a key skips to the end.
    With reduced motion the whole route is shown at once, standing still. Options: `speed`, `size`, `stuck` if it does not arrive,
    `lift`, how far over the last point to show that it did, `radio`, how many legs at the start go through the air, and `tail`,
-   how many at the end. `n` is the address on the front: then it goes as three packets, one behind the other, and not as an envelope */
+   how many at the end. `hue` and `mark` are the envelope's colour and what is written on it. `n` is the address
+   on the front: then it goes as three packets, one behind the other, and not as an envelope */
 const MAIL_SPEED = 680,
   MAIL_WAIT = 0.9,
   TUNE = [392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093];
@@ -270,7 +275,7 @@ function mailDraw(L) {
         C(g, x, y, 44, '#ffce7a44', 0);
         g.globalCompositeOperation = 'source-over';
       }
-      if (!m.n) return envelope(g, x, y, s, '#fff6e0');
+      if (!m.n) return envelope(g, x, y, s, m.hue || '#fff6e0', m.mark);
       for (let i = still ? 0 : 2; i >= 0; i--)
         if (!i || m.d > i * 62) packet(g, ...(i ? along(m.path, m.d - i * 62) : [x, y]), s, m.n, '#fff6e0');
     },
@@ -283,7 +288,7 @@ function mailMark() {
   const [x, y] = m.path[m.path.length - 1],
     q = still ? 0 : Math.min(1, (t - m.done) / 0.35) - 1,
     pop = 1 + 2.7 * q ** 3 + 1.7 * q ** 2;
-  if (m.stuck) envelope(g, x, y - 8, m.size, '#fff6e0');
+  if (m.stuck) envelope(g, x, y - 8, m.size, m.hue || '#fff6e0', m.mark);
   g.save();
   g.translate(x + (m.stuck ? 16 : 0), y - (m.stuck ? 26 : m.lift));
   g.scale(pop, pop);

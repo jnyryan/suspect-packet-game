@@ -51,7 +51,7 @@
   }
   MISSIONS[STOLEN] = {
     name: 'Stolen Address',
-    level: 11,
+    level: 12,
     line: 'Two devices keep dropping out.',
     words: ['IP conflict'],
     remind: ['address', 'packet', 'switch', 'ping', 'arp', 'lease', 'hand', 'mac'],
@@ -91,11 +91,12 @@
     },
     crew: () => ({
       juno: 'Null got into one of our devices and changed a setting. Find which one. Then meet me at the ops table with two pieces of intel.',
-      spool: 'Every cable is solid and every link light is on. So it is not the hardware. Somebody changed something.',
+      spool:
+        'Every cable is solid and every link light is on. So it is not the hardware. So something has been changed.',
       ledger: 'A ledger is a book of records, and mine is never wrong. One device, one address. Check the lease log.',
       latch: S.again
         ? `${cap(The(others()[0]))} joined the network last night. New arrival, same night as the attack. I would lock it up now.`
-        : 'I trust nobody. Neither should you. Somebody set an address by hand on this ship.',
+        : 'I trust nobody. Neither should you. One address on this ship did not come from the router.',
       beacon:
         'Get on the terminal in the barracks and type arp-scan. Every device has to answer. If two answer to one address, you have found your problem.',
       crumb: 'I defuse bombs for a living and everyone still thinks I broke the router. I bumped it ONCE.',
@@ -162,7 +163,7 @@
         return 'Those two don’t connect. Try another pair.';
       },
       solved: () =>
-        `Null typed .${dupe()} into ${The(S.c.culprit)} by hand. That address already belonged to ${The(S.c.victim)}, so packets went to either one and both kept dropping out.`,
+        `Null gave ${The(S.c.culprit)} the address .${dupe()}. The router did not, so it was never in the lease log. That address already belonged to ${The(S.c.victim)}, so packets went to either one and both kept dropping out.`,
       fix,
     },
     card: () => ({

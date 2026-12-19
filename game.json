@@ -1,7 +1,7 @@
 {
   "id": "suspect-packet",
   "name": "Suspect Packet",
-  "tagline": "A hacker is inside the ship's network. Find out what Null changed.",
+  "tagline": "A virus is loose in the ship's network. Find out what Null changed.",
   "description": "A detective game about computer networks. Mend a shuttle and a broken-down cargo ship, then explore the Star Cruiser: read the clues, test the devices and prove which one Null tampered with, then fix it and lock them out.",
   "ages": "9+",
   "minAge": 9,

@@ -13,7 +13,10 @@ function scene(star, mood) {
   icon($('#scene'), (g, w, h) => {
     const s = h / 178,
       // on a smaller ship, only those the mission has put aboard
-      ks = here.crew ? here.crew.filter((k) => !mission().places || mission().places[k]) : Object.keys(CREW),
+      [x0, , x1] = area(),
+      ks = here.crew
+        ? here.crew.filter((k) => !mission().places || mission().places[k])
+        : Object.keys(CREW).filter((k) => STUFF[k].x > x0 && STUFF[k].x < x1), // and on the big ship, not one who is away on the shuttle
       shown = w < 480 ? ks.slice(0, 4) : ks,
       gap = w / (shown.length + 1 + (star ? 1.5 : 0));
     const q = g.createLinearGradient(0, 0, 0, h);

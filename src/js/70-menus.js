@@ -325,7 +325,7 @@ function shipPage() {
   if ($('#play')) $('#play').onclick = () => begin(sel.id);
   keysFor(fleet.words ? '#wshut' : sel.built ? '#play' : `[data-pick="${sel.id}"]`);
 }
-/* the player, the helmet and the colour */
+/* the player: their head and their colour */
 function heroPic(g, w, h, p) {
   const q = g.createLinearGradient(0, 0, 0, h);
   q.addColorStop(0, '#16201d');
@@ -340,11 +340,11 @@ function heroPic(g, w, h, p) {
   g.translate(-52, -96);
   drone(g, { t: 0.02, color: COLORS[p.color][1], dir: 1 });
 }
-/* ---- the name, the helmet and the colour, from the ship page ---- */
+/* ---- the name, the head and the colour, from the ship page ---- */
 function lookPage() {
   const p = me();
   page(
-    `<div id="set" class="sheet"><h2>Name and look</h2><div class="who2"><canvas id="hero" aria-hidden="true"></canvas><div><label for="nm">Name</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(p.name)}"><div class="lbl">Helmet</div><div class="row">${GEARS.map((s, i) => `<button data-t="${i}" aria-pressed="${i === p.gear}">${s}</button>`).join('')}</div><div class="lbl">Suit colour</div><div class="row">${COLORS.map((c, i) => `<button class="sw" data-c="${i}" aria-label="${c[0]} suit" aria-pressed="${i === p.color}" style="background:${c[1]}"></button>`).join('')}</div></div></div><div class="row">${btn('done', 'Done', 1)}</div></div>`,
+    `<div id="set" class="sheet"><h2>Name and look</h2><div class="who2"><canvas id="hero" aria-hidden="true"></canvas><div><label for="nm">Name</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(p.name)}"><div class="lbl">Head</div><div class="row">${GEARS.map((s, i) => `<button data-t="${i}" aria-pressed="${i === p.gear}">${s}</button>`).join('')}</div><div class="lbl">Colour</div><div class="row">${COLORS.map((c, i) => `<button class="sw" data-c="${i}" aria-label="${c[0]}" aria-pressed="${i === p.color}" style="background:${c[1]}"></button>`).join('')}</div></div></div><div class="row">${btn('done', 'Done', 1)}</div></div>`,
   );
   icon($('#hero'), (g, w, h) => heroPic(g, w, h, p));
   tapped = sprang = -Infinity;

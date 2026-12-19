@@ -224,6 +224,7 @@ const GEAR = {
         0,
       );
     P(g, on ? 'M-16 -20Q-8 -32 0 -20T16 -20' : 'M-10 -26L10 -12M10 -26L-10 -12', null, 4, on ? '#5cc8f2' : '#ff5a3c');
+    if (o.face) face(g, 0, -30, t, o.face);
   },
   breaker(g, t, o) {
     R(g, -26, -74, 52, 60, 5, '#b8912f');

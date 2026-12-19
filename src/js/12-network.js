@@ -62,5 +62,5 @@ const linked = (d) => !S?.off?.[d], // S.off holds whatever is unplugged or swit
   The = (d) => 'the ' + DEV[d].name,
   dupe = () => S.c.addr[S.c.victim],
   hacked = () => !!(S.c.culprit && mission().hacked), // Null is about: red alert, and Null's remarks
-  byHand = (d) => !!S.c.victim && d === S.c.culprit; // it took the victim's address, which was typed in, so the router never logged it
+  byHand = (d) => !!S.c.victim && d === S.c.culprit; // it took the victim's address, which the router did not give it, so the router never logged it
 let S = null;
