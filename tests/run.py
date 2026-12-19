@@ -3321,7 +3321,7 @@ def culprits(browser):
         g.pg.wait_for_selector('.medals', timeout=9000)
         g.shot('win')
         assert 'Both found' in g.text() and 'unknown' in g.text() and 'two of them.' in g.text() and 'next time' not in g.text()
-        assert g.text('#ok') == 'Next case' and not g.state()['off']
+        assert g.text('#ok') == ('Next mission' if level == 17 else 'Next case') and not g.state()['off'], g.text('#ok')  # after the last level, whatever is still to do
         g.done()
 
 
@@ -3567,9 +3567,7 @@ def title(browser):
     assert g.text('.pick h2') == 'The Way Out' and g.pg.evaluate('document.activeElement.dataset.pick') == 'wayout'
     for _ in range(4):
         kb.press('ArrowRight')
-    assert g.text('.pick h2') == 'Lights Out' and g.pg.evaluate('document.activeElement.dataset.pick') == 'n17'
-    kb.press('Enter')
-    assert g.mode() == 'title', 'a mission that is not built cannot be started'
+    assert g.text('.pick h2') == 'Lights Out' and g.pg.evaluate('document.activeElement.dataset.pick') == 'lights'
     for _ in range(11):
         kb.press('ArrowLeft')
     assert g.text('.pick h2') == 'Autopilot Offline'
@@ -5660,6 +5658,35 @@ def lights(browser):
         words(g, 17, 'Lights on')
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
         g.done()
+    if (size, mode) != ('laptop', 'first'):
+        return
+    # with all the others cleared too, there is no next mission: the win card, the ship page and Continue say so
+    g = Game(browser, 'lights-all', 1280, 760, start=False)
+    done = ['welcome', 'orders', 'boxes', 'strings', 'plug', 'autopilot', 'sorting', 'noisy', 'stolen', 'numbers', 'tickets', 'firewall',
+            'wayout', 'stowaway', 'fullbars', 'sweep']
+    g.load(f"localStorage.setItem('{KEY}', JSON.stringify({{slot: 0, sound: false, slots: [{{name: 'Patch', xp: 900, done: "
+           f"Object.fromEntries({json.dumps(done)}.map((k) => [k, {{plays: 1, best: 99}}]))}}]}}))")
+    g.press('#cont')
+    assert g.text('.pick h2') == 'Lights Out' and '16 of 17' in g.text('.fbar')
+    g.press('#play')
+    g.wait(450)
+    g.press('#ok')
+    g.wait(450)
+    g.pg.evaluate("""(() => { const s = suspectPacket.state; s.cured = [...s.c.culprit]; s.off = {}; })()""")
+    g.use('laptop')
+    g.press('#fetch')
+    g.pg.wait_for_selector('.medals', timeout=30000)
+    g.wait(300)
+    g.shot('win')
+    assert 'all 17 missions done' in g.text().lower() and g.text('#home') == 'Back to base' and g.text('#ok') == 'Play again'
+    assert 'Next mission' not in g.text()
+    g.press('#home')
+    assert '17 of 17' in g.text('.fbar') and not g.pg.locator('.node.next').count() and g.text('#play') == 'Play again'
+    g.shot('fleet')
+    g.press('#leave')
+    assert 'All 17 done' in g.text('#cont')
+    g.shot('start')
+    g.done()
 
 
 def detail(browser):
