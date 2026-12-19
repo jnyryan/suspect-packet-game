@@ -1,12 +1,18 @@
 # Suspect Packet: level plan
 
-The plan for Null Signal: 15 missions on three ships. It says what each mission teaches, in what order, and how it plays.
+The plan for Null Signal: 17 missions on three ships. It says what each mission teaches, in what order, and how it plays.
 
-**This is mostly a plan, not a description of the game.** Steps 2 to 5 are built, and step 6 has begun: the game uses these numbers, missions 1 and 2 are on the shuttle, 3 to 6 on the cargo ship, 7 to 11 on the Star Cruiser, and the menus are the new ones. The table in [What changes](#what-changes-old-number-and-new) says which parts are built. Missions 1 to 10 are written out here in enough detail to build from. The rest have about half a page each.
+**This is a plan, not a description of the game.** Eleven missions are built: 1 and 2 on the shuttle, 3 to 6 on the cargo ship, and five on the Star Cruiser. So are the new menus. Two things here are newer than the game: [what Null is](#null), and two more missions, which move the later numbers up.
+
+**The numbers here are the new ones. The game still counts to 15.** Missions 1 to 8 have the same number in both. After that, use the table in [What changes](#what-changes-old-number-and-new). Step 7 puts the new numbers into the game.
+
+Missions 1 to 11 and 16 are written out in enough detail to build from. The rest have about half a page each.
 
 | To find out | Read |
 | --- | --- |
-| What order to build things in | [The six steps](#the-six-steps) |
+| What order to build things in | [The nine steps](#the-nine-steps) |
+| What Null is, and what it can and cannot do | [Null](#null) |
+| Which lines in the game the new story changes | [Lines that must change](#lines-in-the-game-that-must-change) |
 | What every mission has to obey | [Rules for every mission](#rules-for-every-mission) |
 | Where the crew are | [Who is where](#who-is-where) |
 | What the three ships look like and have on board | [The three ships](#the-three-ships) |
@@ -25,13 +31,19 @@ The player moves through three ships, and each one is bigger than the last. The 
 
 ## The story
 
-The player is **Patch**, who fixes networks. The name is filled in for them, and they can change it.
+The player is **Patch**, a tech mech who repairs networks. The name is filled in for them, and they can change it. Nobody has decided yet whether Patch is a robot or a person in a suit, so the game never says. Write “Patch”, “you” or “they”.
 
-Patch is on the shuttle, waiting for the next job. The job is the cargo ship, which has broken down with five killbots on board. Patch docks with it, checks its network, mends it, and finds that somebody called Null has changed a setting on its autopilot. With that put right, the cargo ship flies to the Star Cruiser and delivers the killbots. Patch stays on the Star Cruiser, where the network is big and Null is not finished.
+1. **The shuttle.** Patch is waiting for the next job. It is the cargo ship, which has broken down with five killbots on board.
+2. **The cargo ship.** Patch docks with it, checks its network and mends it. The autopilot still will not fly, because something called **Null** has changed one of its settings. With that put right, the ship flies to the Star Cruiser and delivers the killbots.
+3. **What nobody knows yet.** Null is a virus. While the shuttle was docked with the cargo ship, their networks were joined, and Null copied itself across.
+4. **The Star Cruiser.** Patch stays on board, with the shuttle docked outside. Null is quiet, and only listens. Then it comes across from the shuttle, because the Star Cruiser's firewall is set to let everything in. Patch shuts that door, but Null is already inside.
+5. **The last part.** Null changes one setting after another. Patch finds each one, then cleans the shuttle, and at last clears Null off the Star Cruiser.
+
+Nobody ever finds out who made Null. See [Who made Null?](#who-made-null)
 
 The Star Cruiser is a patrol ship. It is never called a battleship, and it has no guns.
 
-## The 15 missions
+## The 17 missions
 
 | # | Mission | What a child learns | What has gone wrong | What it turns out to be |
 | --- | --- | --- | --- | --- |
@@ -46,47 +58,55 @@ The Star Cruiser is a patrol ship. It is never called a battleship, and it has n
 | | **Star Cruiser** | | | |
 | 7 | The Sorting Room | Why a big network needs a switch. Ask what the broken things share | The rec deck goes quiet all at once | A small switch with no power |
 | 8 | Noisy Neighbours | Other things can drown out Wi-Fi | The killbots freeze when somebody makes popcorn | The microwave |
-| 9 | House Numbers | Every device has a number, and you can call it | The star map goes to the wrong screen | Two swapped lines in the label list |
-| 10 | Take a Ticket | Numbers are handed out like tickets, and can run out | A visitor's tablet cannot get a number | Tickets set to last forever |
-| 11 | Stolen Address | Two devices cannot share a number | Two devices keep dropping out | A device set by hand to a number already in use |
-| 12 | The Way Out | Messages for outside need to know which door to use | One laptop reaches the ship but not Earth | That laptop's "way out" setting |
-| 13 | Stowaway | Strong passwords, and a separate Wi-Fi for visitors | The Wi-Fi is slow and has one radio too many | A weak Wi-Fi password |
-| 14 | Full Bars, No Internet | Somebody runs the line outside. Test one step at a time | The Wi-Fi looks perfect but nothing loads | The line outside is down |
-| 15 | Lights Out | Nothing new. Everything at once | It is dark and the laptop is dead | Two faults, one hiding the other |
+| 9 | Nobody Asked | A firewall guards the door between two networks. It cannot remove what is already inside | One message goes out and two come back | The firewall is set to let everything in |
+| 10 | House Numbers | Every device has a number, and you can call it | The star map goes to the wrong screen | Two swapped lines in the label list |
+| 11 | Take a Ticket | Numbers are handed out like tickets, and can run out | A visitor's tablet cannot get a number | Tickets set to last forever |
+| 12 | Stolen Address | Two devices cannot share a number | Two devices keep dropping out | A device set by hand to a number already in use |
+| 13 | The Way Out | Messages for outside need to know which door to use | One laptop reaches the ship but not Earth | That laptop's "way out" setting |
+| 14 | Stowaway | Strong passwords, and a separate Wi-Fi for visitors | The Wi-Fi is slow and has one radio too many | A weak Wi-Fi password |
+| 15 | Full Bars, No Internet | Somebody runs the line outside. Test one step at a time | The Wi-Fi looks perfect but nothing loads | The line outside is down |
+| 16 | Clean Sweep | How to get rid of a virus: cut it off, scan, update, join again | The shuttle keeps sending messages that nobody wrote | Two of its computers have Null on them |
+| 17 | Lights Out | Nothing new. Everything at once | It is dark and the laptop is dead | Two faults, one hiding the other |
 
 The office and galaxy levels in `original-spec.md` (its levels 9 to 24) come after these. This plan does not change them.
 
 ## What changes: old number and new
 
-Every mission except Stolen Address changes its number, its ship, or both. **The id never changes.** Saves use it, so a child who has cleared a mission keeps it when the mission moves to another ship.
+The plan has been numbered three times. **First** is the old 13-level plan. **Game** is the number the game uses today. **New** is the number in this plan, and the one the game will use after step 7.
 
-| Old | New | Mission | Id | Ship | State |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 1 | First Hello (was Welcome Aboard) | `welcome` | Shuttle (was Star Cruiser) | Built on the shuttle |
-| | 2 | Come In, Earth | `orders` | Shuttle | Built |
-| 2 | 3 | Two Boxes | `boxes` | Cargo ship (was shuttle) | Built on the cargo ship |
-| 3 | 4 | No Strings | `strings` | Cargo ship (was Star Cruiser) | Built on the cargo ship |
-| 4 | 5 | Plug It In | `plug` | Cargo ship (was Star Cruiser) | Built on the cargo ship |
-| | 6 | Autopilot Offline | `autopilot` | Cargo ship | Built |
-| 5 | 7 | The Sorting Room | `sorting` | Star Cruiser | Built |
-| 6 | 8 | Noisy Neighbours | `noisy` | Star Cruiser | Built |
-| 7 | 9 | House Numbers | `numbers` | Star Cruiser | Built |
-| 8 | 10 | Take a Ticket | `tickets` | Star Cruiser | Built |
-| 9 | 11 | Stolen Address | `stolen` | Star Cruiser | Built, numbered 11 |
-| 10 | 12 | The Way Out | Chosen when it is built | Star Cruiser | Not built |
-| 11 | 13 | Stowaway | Chosen when it is built | Star Cruiser | Not built |
-| 12 | 14 | Full Bars, No Internet | Chosen when it is built | Star Cruiser | Not built |
-| 13 | 15 | Lights Out | Chosen when it is built | Star Cruiser | Not built |
+**The id never changes.** Saves use it, so a child who has cleared a mission keeps it when its number or its ship changes.
+
+| First | Game | New | Mission | Id | Ship | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | 1 | First Hello (was Welcome Aboard) | `welcome` | Shuttle | Built |
+| | 2 | 2 | Come In, Earth | `orders` | Shuttle | Built |
+| 2 | 3 | 3 | Two Boxes | `boxes` | Cargo ship | Built |
+| 3 | 4 | 4 | No Strings | `strings` | Cargo ship | Built |
+| 4 | 5 | 5 | Plug It In | `plug` | Cargo ship | Built |
+| | 6 | 6 | Autopilot Offline | `autopilot` | Cargo ship | Built |
+| 5 | 7 | 7 | The Sorting Room | `sorting` | Star Cruiser | Built |
+| 6 | 8 | 8 | Noisy Neighbours | `noisy` | Star Cruiser | Built |
+| | | **9** | Nobody Asked | `firewall` | Star Cruiser | Not built. New |
+| 7 | 9 | **10** | House Numbers | `numbers` | Star Cruiser | Built, numbered 9 |
+| 8 | 10 | **11** | Take a Ticket | `tickets` | Star Cruiser | Built, numbered 10 |
+| 9 | 11 | **12** | Stolen Address | `stolen` | Star Cruiser | Built, numbered 11 |
+| 10 | 12 | **13** | The Way Out | Chosen when it is built | Star Cruiser | Not built |
+| 11 | 13 | **14** | Stowaway | Chosen when it is built | Star Cruiser | Not built |
+| 12 | 14 | **15** | Full Bars, No Internet | Chosen when it is built | Star Cruiser | Not built |
+| | | **16** | Clean Sweep | `sweep` | Star Cruiser, played on board the shuttle | Not built. New |
+| 13 | 15 | **17** | Lights Out | Chosen when it is built | Star Cruiser | Not built |
 
 Three things that are easy to mix up:
 
 - **Two Boxes (`boxes`) is now mission 3, not mission 2.** It keeps its id and its tests, and moves to the cargo ship.
 - **Come In, Earth (`orders`) is a new mission with a new id.** Never give it the id `boxes`. It was called Next Mission in the first draft of this plan, which clashed with the “Next mission” button on the win card.
-- **“Level” in the code means the number here.** A mission's `level` field is what decides which words it may use.
+- **“Level” in the code means the mission's number.** A mission's `level` field is what decides which words it may use. Until step 7, that is the number in the “Game” column.
 
 The full scripts of the game as it was before any of this was built are in [the plan as it was](https://github.com/jnyryan/suspect-packet-game/blob/6708261/docs/levels.md).
 
-## The six steps
+<a id="the-six-steps"></a>
+
+## The nine steps
 
 Each step is built on its own branch, gets its own pull request, and leaves a game that can be played from start to finish.
 
@@ -97,7 +117,10 @@ Each step is built on its own branch, gets its own pull request, and leaves a ga
 | 3 | **The cargo ship.** The ship itself, and missions 3 to 5 moved to it | Missions 1 to 5 play in order, on two ships. **Built** |
 | 4 | **Autopilot Offline.** Mission 6 | Patch can fly the killbots to the Star Cruiser. **Built** |
 | 5 | **The new menus.** Start page, New game, ship page, up to four saves | A child can start, stop and come back, and no old save is lost. **Built** |
-| 6 | **The Star Cruiser missions.** 7 to 10, then 12 to 15 | All 15 missions play. **7 to 11 are built** |
+| 6 | **The first Star Cruiser missions.** The Sorting Room, Noisy Neighbours, House Numbers and Take a Ticket | They play, along with Stolen Address. **Built** |
+| 7 | **The new story, and mission 9.** The new numbers everywhere, every line in [the list](#lines-in-the-game-that-must-change), then Nobody Asked | The game counts to 17, no line says anything the new story makes untrue, and mission 9 plays |
+| 8 | **The harder cases.** Missions 13 to 15 | Missions 1 to 15 play in order |
+| 9 | **The last two.** Mission 16, Clean Sweep, then 17, Lights Out | All 17 missions play |
 
 What each step has to watch for:
 
@@ -125,10 +148,29 @@ What each step has to watch for:
 
 - Old saves are the risk. See [Keeping old saves](#keeping-old-saves).
 
-**Step 6, the Star Cruiser missions**
+**Step 6, the first Star Cruiser missions** (built)
 
-- Several sessions. Build them in number order, because each one adds tools that the next one uses.
-- Stolen Address got its “Remind me” list when 9 and 10 were built.
+- Stolen Address got its “Remind me” list when House Numbers and Take a Ticket were built.
+
+**Step 7, the new story and mission 9**
+
+- Do it in this order, each in a commit of its own: the numbers, then the lines, then the mission. Everything should still pass after each.
+- **The numbers** change in one go, as in step 2. Half old and half new would let a word appear too early.
+  - `13-missions.js`: `LEVELS` becomes 17 and the Star Cruiser in `GROUPS` becomes 7 to 17. Every entry in `PLAN` moves, and the two new missions get one. In `TAUGHT`, what is 9 becomes 10 and what is 10 becomes 11. `helpful()` gives one hint from 13 and none at 17.
+  - The `level` of `numbers`, `tickets` and `stolen`, and the names of their files.
+  - `tests/run.py`: the word lists, which go by number, the checks that count “of 15”, and the pretend missions at 12 and 15.
+  - `CLAUDE.md` and `README.md`.
+- No text that a player sees has a mission's number in it. Keep it that way.
+- Old saves need nothing done to them: they go by id. Somebody who had cleared the first eight missions will find Nobody Asked next.
+
+**Step 8, the harder cases**
+
+- Build them in number order, because each one adds tools that the next one uses.
+
+**Step 9, the last two**
+
+- Clean Sweep is played on the shuttle but is listed with the Star Cruiser missions. A mission can already do that: `level` picks its circle and `place` picks where it happens.
+- Lights Out has to work for a child who never played Clean Sweep.
 
 ## Rules for every mission
 
@@ -147,14 +189,15 @@ What each step has to watch for:
 | Missions | To-do list | Suspects | Clues needed | False leads | Hints (Recruit) | Getting it wrong |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 to 4 | One step at a time, with an arrow to the next place | None | None | None | Not needed, the steps tell you | Told why, try again, costs nothing |
-| 5 to 8 | Every task, and which room it is in | 3 | 1 | 1 | 2 | Costs a badge, not progress |
-| 9 to 11 | Every task, no rooms | 4 or 5 | 2 | 2 or 3 | 2 | Same |
-| 12 to 14 | What to find out, not how | 5 or 6 | 2 | 2 or 3 | 1 | Same |
-| 15 | One line | All of them | 2 for each fault | 2 | None | Same |
+| 5 to 9 | Every task, and which room it is in | 3 | 1 | 1 | 2 | Costs a badge, not progress |
+| 10 to 12 | Every task, no rooms | 4 or 5 | 2 | 2 or 3 | 2 | Same |
+| 13 to 15 | What to find out, not how | 5 or 6 | 2 | 2 or 3 | 1 | Same |
+| 16 | What to do, not the order | 4 | 2 for each computer | 2 | 1 | Costs nothing. Null comes back, and you try again |
+| 17 | One line | All of them | 2 for each fault | 2 | None | Same as 13 to 15 |
 
-Operators get no hints from mission 5 on, type their own commands from mission 9 on, and have one more false lead.
+Operators get no hints from mission 5 on, type their own commands from mission 10 on, and have one more false lead.
 
-**In the code:** `helpful()` gives one hint from mission 12 and none at 15.
+**In the code:** `helpful()` goes by the game's own numbers, so today it gives one hint from 12 and none at 15. Step 7 makes those 13 and 17.
 
 ### What the ship may say, and when
 
@@ -169,10 +212,12 @@ The ships are covered in words: labels, floor text, numbers on packets, Vega's q
 | What the autopilot is set to | Mission 6 | Its screen is dark, and Pip says it is for another day. If it is the broken device in mission 5, its panel shows only power and link light |
 | `plates` (switch) label | Mission 7 | No label |
 | `ap` (access point) label | Mission 8 | No label |
-| `scanner` (terminal) label, numbers on packets | Mission 9 | Messages are drawn as plain envelopes |
-| Rows that show an IP address (`server`, `ap`, `bots`) | Mission 9 | Row left out |
-| `book` (lease log) label | Mission 10 | No label |
-| Rows that show a MAC address | Mission 10 | Row left out |
+| The row “Door to the outside” on the router, and the word “firewall” | Mission 9 | Row left out |
+| Vega calling Null a virus | The end of mission 9 | Vega says “Unknown.” |
+| `scanner` (terminal) label, numbers on packets | Mission 10 | Messages are drawn as plain envelopes |
+| Rows that show an IP address (`server`, `ap`, `bots`) | Mission 10 | Row left out |
+| `book` (lease log) label | Mission 11 | No label |
+| Rows that show a MAC address | Mission 11 | Row left out |
 | Vega's “What is...?” questions | One for each word taught up to this mission | Question left out |
 
 If a player tries something that has no label yet, Pip says: “That is a job for another day.”
@@ -183,13 +228,13 @@ If a player tries something that has no label yet, Pip says: “That is a job fo
 
 ## Who is where
 
-The crew are robots. None of them is ever the culprit.
+The crew are robots. None of them is ever the culprit, and neither is Patch. Null came across by itself. Nobody carried it and nobody let it in.
 
-| | Job | Shuttle (1, 2) | Cargo ship (3 to 6) | Star Cruiser (7 to 15) |
+| | Job | Shuttle (1, 2) | Cargo ship (3 to 6) | Star Cruiser (7 to 17) |
 | --- | --- | --- | --- | --- |
 | **Patch** | The player | Yes | Yes | Yes |
 | **Pip** | Patch's drone. Saves clues and gives hints | Flies beside Patch | Same | Same |
-| **Spool** | Cables and repairs | On the right, below the cargo computer | Came over with Patch. In the cockpit, near the two boxes | Server bay |
+| **Spool** | Cables and repairs | On the right, below the cargo computer | Came over with Patch. In the cockpit, near the two boxes | Server bay. On board the shuttle in 9 (only a voice) and 16 |
 | **Beacon** | Radio. In charge of the cargo ship | Only a voice: the call for help in mission 2 | In the cockpit, by the captain's chair. Hears the evidence in 5 and 6 | By the beds in the barracks |
 | **Crumb** | Bomb disposal. Looks guilty, never is | No | Cargo bay, beside the crates | Ops deck |
 | **Ledger** | Keeps the records | No | Cargo bay, counting crates | Vega's server bay |
@@ -285,6 +330,7 @@ The big ship that is in the game today. Its rooms, cables and devices stay as th
 | --- | --- |
 | Its network | Modem, router and switch side by side in the server bay. Each device has its own cable to the switch. A separate access point in the cargo bay does the Wi-Fi |
 | What changes | Its name on the screen, and nothing before mission 7 happens here any more |
+| What runs the power | Not built yet: a small **power computer** beside the breaker on the ops deck. It turns the lights and the power on and off, so Null can too. The breaker itself is worked by hand, so Null cannot hold it. See [the lights](#the-lights) |
 | What it says on arrival | The welcome lines the crew had in Welcome Aboard fit mission 7, when Patch first comes on board. They are under [Mission 7](#mission-7-the-sorting-room) |
 
 ## The menus
@@ -333,14 +379,14 @@ The journey is the menu. It is the same page for a new game and for one in progr
 
 | Part | What is there |
 | --- | --- |
-| Top bar | Back, the name, “3 of 15 done”, **My words**, and the Recruit or Operator button |
+| Top bar | Back, the name, “3 of 17 done”, **My words**, and the Recruit or Operator button |
 | Middle | The three ships in a line from Earth, each bigger than the last, joined by a dashed path. Under each are its name and one small square for each mission: filled if done, outlined in orange if it is next |
 | Below | The missions of the chosen ship, as numbered circles. A done one has a tick |
 | Bottom | The name of the chosen mission, one short line about it, **Explore** (this ship) and a big **Play** |
 
 - It opens on the ship with the next mission, with that mission picked.
 - **Nothing is locked.** Any ship and any mission can be picked. “Next” is the first built mission, in number order, that this save has not cleared. If all are cleared, it is the last one, and Play says “Play again”.
-- A mission that is not built has a dashed circle and says “Coming soon”, with no Play button. The count is out of 15 all the same.
+- A mission that is not built has a dashed circle and says “Coming soon”, with no Play button. The count is out of 17 all the same. (The game says 15 until step 7.)
 - **My words** lists the words from every mission this save has cleared. With none yet: “None yet. Play a mission to find some.”
 - Use shape as well as colour for done, next and coming soon.
 - Touch, keyboard and phone must all work. On a phone the three ships still fit in a row, and the numbered circles wrap.
@@ -361,15 +407,17 @@ The journey is the menu. It is the same page for a new game and for one in progr
 | 6 | The ship will not fly itself. Why? |
 | 7 | So many cables, so few sockets. |
 | 8 | The killbots keep freezing. Why? |
-| 9 | Every device has a number. |
-| 10 | Numbers can run out. |
-| 11 | Two devices keep dropping out. |
-| 12 | Which door leads outside? |
-| 13 | Somebody extra is on board. |
-| 14 | Everything looks fine, but nothing loads. |
-| 15 | Everything at once. |
+| 9 | Something came in. Who asked for it? |
+| 10 | Every device has a number. |
+| 11 | Numbers can run out. |
+| 12 | Two devices keep dropping out. |
+| 13 | Which door leads outside? |
+| 14 | One radio too many. |
+| 15 | Everything looks fine, but nothing loads. |
+| 16 | The shuttle needs a good clean. |
+| 17 | Everything at once. |
 
-The line for 14 was “Full bars, but nothing loads.”, but bars are taught in mission 4, so it uses plain words instead.
+The line for 14 was “Somebody extra is on board.”, but it is a device now and not a somebody. The line for 15 was “Full bars, but nothing loads.”, but bars are taught in mission 4, so it uses plain words instead.
 
 ### Keeping old saves
 
@@ -387,37 +435,95 @@ Children have saves from the game as it is today. None may be lost.
 
 ## Null
 
-Null is a hacker, so Null can change settings. Null cannot snap a cable, pull out a plug, spill a drink or run a microwave. Keeping to that makes the story teach something true: the first faults are ordinary ones, and the hacker arrives with the first mission about a setting.
+Null is a **virus**: a program that copies itself from one computer to another. It spreads across a network by itself, and the proper word for a virus that does that is a **worm**. Operators are told so. Everybody else says “virus”, and so does this plan.
 
-That is now mission 6, not old level 7. Null is named and the mask is seen for the first time there.
+### What a virus can and cannot do
+
+A virus cannot touch anything. It can change settings, and it can control whatever a computer controls.
+
+| Null can | Null cannot |
+| --- | --- |
+| Change a setting: what the autopilot listens to, how long a ticket lasts | Pull out a plug, or snap a cable |
+| Swap two lines in a list, or give a device a wrong address | Move the access point |
+| Copy itself to another computer, if it can reach it over a network | Cross a gap with no network in it |
+| Use the radio of a machine it has got into, and send out a Wi-Fi of its own | Have a radio of its own |
+| Turn off the lights, because a computer runs them | Stop somebody turning them on by hand |
+| Send messages | Run a microwave that is not on the network |
+
+That gives the players a rule that is nearly always right. Juno says it at the end of mission 9:
+
+> “If something is **broken**, it is probably bad luck. If something has been **changed**, it might be Null.”
+
+It also teaches that most faults are not attacks, so you check the cable first. Full Bars, No Internet (15) is there to prove it.
+
+### How Null gets about
+
+| Step | From | To | How | Told in |
+| --- | --- | --- | --- | --- |
+| 1 | Nobody knows | The cargo ship | Nobody knows | Never |
+| 2 | The cargo ship | The shuttle | Their networks were joined while they were docked, and the shuttle's firewall lets everything in | 16 |
+| 3 | The shuttle | The Star Cruiser | From dish to dish. The Star Cruiser's firewall lets everything in too | 9 |
+| 4 | The shuttle | The old docking camera on the Star Cruiser's hull | By radio. The camera then guesses the Wi-Fi password | 14 |
+
+- **The message did not let it in.** Patch writes to the shuttle in mission 9, an answer comes back, and Null comes in with it. Null could have come at any time, because the door was open. Say so, or it sounds like Patch's fault.
+- **Why it waits.** In 7 and 8 Null is on the shuttle and only listens. It can send a message on board, because nothing stops it. That is a clue, and mission 9 is the answer to it.
+- **Why the shuttle is not cleaned until 16.** The scan cannot find Null until somebody has taught it what Null looks like. Earth is working on that, and it takes a while.
+- **The cargo ship** is cleaned as well. Spool says so in mission 16, so nobody has to worry about it.
+
+### What Null does in each mission
 
 | Mission | What Null does | What the player sees |
 | --- | --- | --- |
 | 1 to 3 | Nothing | Nothing |
-| 4 | Leaves a trap nobody mentions | A network called `not_null` in the Wi-Fi list |
+| 4 | It is in the docking radio on the cargo ship's nose, and uses it to send out a Wi-Fi | A network called `not_null` in the Wi-Fi list. Nobody explains it |
 | 5 | Watches | After the win, one message from “unknown”: “nice cable.” |
 | 6 | **First named.** Sets the autopilot to listen to `not_null` | “going somewhere?” Then, once the player has found it: “hi. i’m null. i changed one setting. took me four seconds.” |
-| 7 | Watches | After the win: “so that is what a switch does. good to know.” |
-| 8 | Watches | After the win: “mmm. popcorn.” |
-| 9 | Swaps two lines in a list | “two numbers, swapped. you would not believe how easy that was.” |
-| 10 | Sets tickets to last forever | “forever is a nice long time :)” |
-| 11 | Steals an address, then cuts the lights | As built |
-| 12 | Changes one setting on one laptop | “i didn’t break it. i just moved the door.” |
-| 13 | Is found on the Wi-Fi and shut out | “fine. popcorn1 was a terrible password anyway.” |
-| 14 | Nothing. Juno is sure it was Null | “wasn’t me. mine is down too. this is awful.” |
-| 15 | Cuts the lights and changes a setting. The other fault is plain bad luck | “one of these is mine. guess which.” After the win: “ok. that was good. who taught you?” |
+| 7 | Listens, from the shuttle | After the win: “so that is what a switch does. good to know.” |
+| 8 | Listens, from the shuttle | After the win: “mmm. popcorn.” |
+| 9 | Comes in from outside, behind an answer. **Crew find out what it is** | “the door was open. so i said hello.” Then, when the door is shut: “nice door. i am already inside.” |
+| 10 | Swaps two lines in a list | “two numbers, swapped. you would not believe how easy that was.” |
+| 11 | Sets tickets to last forever | “forever is a nice long time :)” |
+| 12 | Gives a device an address that is taken, then turns off the power | As built |
+| 13 | Changes one setting on one laptop | “i didn’t break it. i just moved the door.” |
+| 14 | Is found on the Wi-Fi, in an old camera, and shut out | “fine. popcorn1 was a terrible password anyway.” |
+| 15 | Nothing. Juno is sure it was Null | “wasn’t me. mine is down too. this is awful.” |
+| 16 | Is cleaned off the shuttle | “it is only a little list. i am not on it :)” After the win: “i never liked that shuttle. too tidy.” |
+| 17 | Turns the lights off and changes a setting. The other fault is plain bad luck | “one of these is mine. guess which.” After the win: “ok. that was good. who taught you?” |
 
-- **After mission 6 the messages are signed Null.** In the old plan the ones in 7 and 8 came from “unknown”, because Null had not been named yet. They still come after the win, and there is no red alert, because Null did nothing.
-- Two threads run underneath for anyone who notices. In mission 8 the crew make the Wi-Fi password easy for film night, and in mission 13 that turns out to be how Null got in. Visitors from the same film night used up the tickets in mission 10.
+- **In 7 and 8** there is no red alert, because Null did nothing. The last line of the win card is signed Null.
+- Two threads run underneath for anyone who notices. In mission 8 the crew make the Wi-Fi password easy for film night, and in mission 14 that turns out to be Null's second way in. Visitors from the same film night used up the tickets in mission 11.
 - Null writes in lower case, is cheeky, and is never nasty to the player. The start page says “Null Signal”, so the name is no secret. Inside the missions, the name and the mask first appear in mission 6, apart from the network name in mission 4.
+- Null is “it”. Nothing about it is frightening: nobody loses anything they cannot get back, and cleaning it off is tidying up, not a fight.
 
-### Who is Null?
+### The lights
 
-Decided: nobody ever finds out. Null is never explained or unmasked, in any mission, and no line should hint at an answer. Nobody asks how Null got on to the cargo ship, and nobody says. The finale keeps Null's last line as written: “ok. that was good. who taught you?” When a player asks Vega who Null is, the answer starts with “Unknown.”, and it stays that way.
+Null turns off the power in Stolen Address (12) and the lights in Lights Out (17). A virus can only do that if a computer runs them, so one does: the **power computer**, a small box beside the breaker on the ops deck.
+
+| Mission | What Null tells it | What puts it right |
+| --- | --- | --- |
+| 12 | “Turn the power off” | The breaker, as today. It is worked by hand, and a virus has no hands |
+| 17 | “Keep the lights off” | The breaker is on and there is power. Only the lights are out, and the power computer keeps them out until it has been updated |
+
+This also makes Lights Out simpler to build. The network stays on because it has power, so nothing needs batteries.
+
+<a id="who-is-null"></a>
+
+### Who made Null?
+
+Decided: nobody ever finds out. The game says what Null is. It never says who made it, or why, and no line hints at an answer. The finale keeps Null's last line as written: “ok. that was good. who taught you?”
+
+When a player asks Vega “Who is Null?”, the answer depends on the mission:
+
+| Mission | Vega says |
+| --- | --- |
+| 6 to 8, and 9 until the end | “Unknown. It types in lower case, and it likes changing settings.” |
+| From the end of 9 | “Null is a virus: a program that copies itself from one computer to another. Who made it? Unknown.” Operators also hear: “It crosses networks by itself, so its proper name is a worm.” |
+
+Nobody asks how Null got on to the cargo ship, and nobody says.
 
 ## Every networking word, and where it is taught
 
-“O” means only Operators see the word. A word in brackets is a plain word used before the real one. “Old” is where the game teaches it today.
+“O” means only Operators see the word. A word in brackets is a plain word used before the real one. “Old” is the number in the first plan, with 13 levels.
 
 | Word or command | In plain words | Mission | Old |
 | --- | --- | --- | --- |
@@ -443,29 +549,34 @@ Decided: nobody ever finds out. Null is never explained or unmasked, in any miss
 | interference (noise) | Other things making a racket on the same radio | 8 | 6 |
 | access point | A box whose only job is to join Wi-Fi to the cables | 8 | 3 |
 | 2.4 GHz and 5 GHz | Two sets of radio channels Wi-Fi can use | 8, O | 6 |
-| IP address (house number) | The number that tells the network where to find a device | 9 | 7 |
-| packet | A small piece of a message, with the address on the front | 9 | 7 |
-| terminal, `help` | A screen where you type commands | 9 | 7 |
-| `ping` | Calls an address to see if anything answers | 9 | 7 |
-| reply, timed out | It answered. Nobody answered in time | 9 | 7 |
-| ms | Thousandths of a second | 9 | 7 |
-| `ping earth` | Calls outside. Much slower, because it is much further | 9 | 7 |
-| server | A computer whose job is answering others. Vega runs on one | 9 | 7 |
-| DHCP (ticket desk) | The part of the router that hands out addresses | 10, O | 8 |
-| lease, lease log (ticket) | An address you borrow for a while, and the list of who has which | 10 | 8 |
-| range | The run of numbers the router hands out from | 10 | 8 |
-| set by hand, manual entry | Somebody typed the address in, so the log does not know about it | 10 | 8 |
-| `arp-scan` | Makes every device that is awake say its number | 10 | 8 |
-| MAC address | The name a device is given in the factory | 10 | 8 |
-| 169.254 | The number a device makes up when nobody gives it one | 10, O | 8 |
-| IP address conflict | Two devices with one address | 11 | 9 |
-| `flag`, DUP | `flag` is made up for the game. DUP is short for duplicate | 11 | 9 |
-| default gateway | The address of the way out | 12 | 10 |
-| strong password | Long and hard to guess. Three random words | 13 | 11 |
-| guest Wi-Fi | A separate Wi-Fi for visitors. Internet only | 13 | 11 |
-| internet provider (ISP) | The company that runs the line outside | 14 | 12 |
-| hop | One step of a message's journey | 14 | 12 |
-| `traceroute` | Lists the hops, and shows where they stop | 14, O | 12 |
+| firewall | A guard on the door between two networks. It lets in answers to you, and stops strangers | 9 | |
+| virus | A program that copies itself from one computer to another | 9 | |
+| worm | A virus that crosses a network by itself | 9, O | |
+| IP address (house number) | The number that tells the network where to find a device | 10 | 7 |
+| packet | A small piece of a message, with the address on the front | 10 | 7 |
+| terminal, `help` | A screen where you type commands | 10 | 7 |
+| `ping` | Calls an address to see if anything answers | 10 | 7 |
+| reply, timed out | It answered. Nobody answered in time | 10 | 7 |
+| ms | Thousandths of a second | 10 | 7 |
+| `ping earth` | Calls outside. Much slower, because it is much further | 10 | 7 |
+| server | A computer whose job is answering others. Vega runs on one | 10 | 7 |
+| DHCP (ticket desk) | The part of the router that hands out addresses | 11, O | 8 |
+| lease, lease log (ticket) | An address you borrow for a while, and the list of who has which | 11 | 8 |
+| range | The run of numbers the router hands out from | 11 | 8 |
+| set by hand, manual entry | The address was set on the device itself, so the log does not know about it | 11 | 8 |
+| `arp-scan` | Makes every device that is awake say its number | 11 | 8 |
+| MAC address | The name a device is given in the factory | 11 | 8 |
+| 169.254 | The number a device makes up when nobody gives it one | 11, O | 8 |
+| IP address conflict | Two devices with one address | 12 | 9 |
+| `flag`, DUP | `flag` is made up for the game. DUP is short for duplicate | 12 | 9 |
+| default gateway | The address of the way out | 13 | 10 |
+| strong password | Long and hard to guess. Three random words | 14 | 11 |
+| guest Wi-Fi | A separate Wi-Fi for visitors. Internet only | 14 | 11 |
+| internet provider (ISP) | The company that runs the line outside | 15 | 12 |
+| hop | One step of a message's journey | 15 | 12 |
+| `traceroute` | Lists the hops, and shows where they stop | 15, O | 12 |
+| scan (for viruses) | Looks through a computer for the viruses on its list. Not the same as `arp-scan` | 16 | |
+| update | A newer version of a program, with its weak spots mended | 16 | |
 
 **LAN and WAN, word for word.** These are Vega's lines, from mission 2 on, and Spool's own words on the shuttle say the same thing:
 
@@ -473,11 +584,45 @@ Decided: nobody ever finds out. Null is never explained or unmasked, in any miss
 
 Vega answers on the Star Cruiser, so a child hears this from Spool first. Spool's “LAN or WAN?” button on the shuttle, and Vega's answer, both say exactly this.
 
-**Words that trip people up.** “Reply” waits for mission 9, so until then say “answer”. Say “device” or “part” where you might say “hardware” before 5. “Setting” waits for 6. The name of the mission “Plug It In” is fine, and so is “packet” in the name of the game.
+**Words that trip people up.** “Reply” waits for mission 10, so until then say “answer”, above all in mission 9. “Scan” on its own waits for 16: the command in mission 11 is always “`arp-scan`”. Pretend names for Null such as “hacker” or “somebody” are wrong now: say “Null”, “it”, or “has been changed”. Say “device” or “part” where you might say “hardware” before 5. “Setting” waits for 6. The name of the mission “Plug It In” is fine, and so is “packet” in the name of the game.
 
 ### What Stolen Address still has to fix
 
-Nothing is left. These were mended when missions 9 and 10 were built: `ping earth` with no modem says “no reply”, a line under the scan says what DUP is short for, the router's panel says it has two numbers, one for each side, and the switch's panel says what a MAC address is. “Server bay” stays: it is the name of a room, and mission 9 explains servers.
+Nothing is left. These were mended when House Numbers and Take a Ticket were built: `ping earth` with no modem says “no reply”, a line under the scan says what DUP is short for, the router's panel says it has two numbers, one for each side, and the switch's panel says what a MAC address is. “Server bay” stays: it is the name of a room, and House Numbers explains servers. The new story changes a few more lines, listed next.
+
+## Lines in the game that must change
+
+The game was built when Null was going to stay a mystery. These are the lines that the new story makes wrong. Step 7 changes them. File names are the ones in the game today, all in `src/js/` unless it says otherwise.
+
+| File | Today | Change it to | Why |
+| --- | --- | --- | --- |
+| `71-bridge-cargo-airlock.js`, `ASK` | Who is Null? “Unknown. Null types in lower case and thinks turning the lights off is clever.” | The two answers under [Who made Null?](#who-made-null) | Null is a virus, and the game says so from the end of mission 9 |
+| `72-modem-hub.js`, `modem()` | Juno: “Unplugging keeps Null out, but it does not undo what Null already changed. We still need to find it.” | “Unplugging will not help. Null is already on board. We still need to find what it changed.” | From mission 9 Null is inside, so the modem does not keep it out |
+| `36-cargo-ship.js`, `CARGO_NETS` | The comment says `not_null` comes “from somewhere just outside the nose”. Nothing is drawn there | It comes from the **docking radio**, a small aerial on the outside of the nose. Draw it, at the place the signal already comes from. Keep the place, the power and the wall, so the bars do not change | A virus has no radio. It has to use one |
+| `80-mission-06-autopilot-offline.js`, the setting found | “Somebody changed a **setting**.” (Recruit) | “A **setting** has been changed.” | It was not a somebody |
+| Same file, `solved` | “Null told the autopilot to listen to a Wi-Fi called not_null.” and the three others like it | Keep them. When the network is `not_null`, add one sentence. Recruit: “It comes from our own docking radio!” Operator: “That Wi-Fi comes from the docking radio on our own nose. Null is in that too.” | This is where the player learns where `not_null` comes from |
+| Same file, the win card | “The autopilot was listening to somebody else’s Wi-Fi.” (and the helm's) | “...to the wrong Wi-Fi.” | The docking radio is the cargo ship's own |
+| `80-mission-07-sorting-room.js`, the reveal | “This is the shuttle’s gateway.” “Inside the shuttle’s gateway: ...” and the picture's description | “This is a gateway, just like the shuttle’s.” “Inside a gateway like the shuttle’s: ...” | The shuttle needs its gateway: Null is listening through it |
+| `80-mission-11-stolen-address.js`, `solved` | “Null typed .20 into the games console by hand.” | “Null gave the games console the address .20. The router did not, so it was never in the lease log.” (The number and the devices still come from the case) | A virus has no hands |
+| Same file, Spool | “Somebody changed something.” | “So something has been changed.” | As above |
+| Same file, Latch (Recruit) | “Somebody set an address by hand on this ship.” | “One address on this ship did not come from the router.” | As above |
+| `52-panels.js`, `WORDS.hand` | “Somebody typed the address in, so the lease log does not know about it.” | “The address was set on the device itself, so the lease log does not know about it.” | True whoever set it. The words “set by hand” stay, because that is what real settings pages say |
+| `52-panels.js`, the lease log's tip | “A device whose address was typed in by hand never shows up in this log.” | “was set by hand” | As above |
+| `52-panels.js`, `use()` and `blackout()`, the power cut | “Power is out. Get to the breaker...” and “No power. Nothing here works in the dark.” | Keep both. When the breaker is used, add Spool in the chat. Recruit: “A computer runs the power, and Null told it to turn off. The breaker works by hand. Null has no hands!” Operator: “Null told the power computer to turn off. The breaker is worked by hand, so it wins.” Draw the power computer beside the breaker | Says how a virus can turn the power off |
+| `13-missions.js`, `PLAN` | Stowaway: “Somebody extra is on board.” | “One radio too many.” | It is a device |
+| `page.html`, the search description | “name the device the hacker Null hijacked” | “name the device the virus Null hijacked” | |
+| `game.json` (repo root) | “A hacker is inside the ship's network. Find out what Null changed.” | “A virus is loose in the ship's network. Find out what Null changed.” | Shown on the page that lists the games |
+| `README.md` | Says only that Null changes settings | Say that Null is a virus | It must not claim that before the game does |
+
+**Looked at, and fine as they are:**
+
+- **No Strings:** “No lock, and nobody knows whose it is.” Still true at that point. Nobody has found the docking radio yet.
+- **Autopilot Offline:** every line Null says, “Null’s choice. Not ours.”, and the replay with killbot 3's karaoke machine.
+- **House Numbers and Take a Ticket:** “Null swapped two lines” and “Null changed the ticket time”. A virus can do both. Ledger's “somebody types a number in by hand” is about people, and is true.
+- **Stolen Address:** “Which device did Null hijack?”, “Null got into one of our devices and changed a setting.”, and all of Null's own lines.
+- **Plug It In, Sorting Room, Noisy Neighbours:** no line blames Null. Broken things are bad luck.
+
+**The checks in `tests/run.py`** that look for lines in this table have to change with them: `autopilot`, `settings` and `hurry` (mission 6), `sorting` (the reveal) and `playthrough` (Stolen Address and the power cut). The word lists need “firewall” and “virus” at 9.
 
 ---
 
@@ -776,7 +921,7 @@ The killbots have no cables, because robots that roll about cannot have one. The
 
 **Step 1. The tablet.** Seen from all sides, it has no square socket. Operator: “It talks by radio, and the two aerials on the router listen.”
 
-**Step 2. Join the Wi-Fi.** Beside Beacon the list shows Cargo Ship (locked, 4 bars), `not_null` (no lock, 4 bars: Null's radio is loud, and mission 6 needs it to be) and K3 karaoke (locked, 2 bars). Picking a wrong one says why not. The name Cargo Ship is also printed on the front of the router, and Beacon points it out.
+**Step 2. Join the Wi-Fi.** Beside Beacon the list shows Cargo Ship (locked, 4 bars), `not_null` (no lock, 4 bars: it is loud, and mission 6 needs it to be. It comes from the docking radio on the nose, which Null has got into. Nobody knows that yet, and nobody says) and K3 karaoke (locked, 2 bars). Picking a wrong one says why not. The name Cargo Ship is also printed on the front of the router, and Beacon points it out.
 
 | | Recruit | Operator |
 | --- | --- | --- |
@@ -850,6 +995,7 @@ Beacon: “Now plug it back in before Earth notices. Quick!” Plugging it in wi
 - A tap on the killbots during the walk takes the player all the way to K-1, then the signal check opens.
 - K-1 is drawn on its own, and `S.k1` says how far along the row it is.
 - The three networks are in `CARGO_NETS`, which mission 6 uses too. `not_null` comes from just outside the nose with a power of 140 and one wall, so it has four bars all over the cockpit and none at the far end of the bay.
+- Still to do, in step 7: draw the docking radio there. See [the list](#lines-in-the-game-that-must-change).
 
 ## Mission 5: Plug It In
 
@@ -906,7 +1052,7 @@ Null's first real move, and the first mission where swapping parts cannot help. 
 
 **Story.** The cargo ship is ready to fly to the Star Cruiser. Patch presses Go at the helm, and nothing happens.
 
-**How the autopilot works.** It can take its orders from one place at a time, and a setting says which: the cable from the router, or a Wi-Fi network. It should be the cable. Null has set it to a Wi-Fi called `not_null`. So orders arrive at its socket, and it is not listening there. Its link light is still on, because a link light only says that the cable is alive.
+**How the autopilot works.** It can take its orders from one place at a time, and a setting says which: the cable from the router, or a Wi-Fi network. It should be the cable. Null has set it to a Wi-Fi called `not_null`. That comes from the cargo ship's own **docking radio**, a small aerial on the outside of the nose that helps ships find each other. It has a computer in it, and Null is in there too. So orders arrive at its socket, and it is not listening there. Its link light is still on, because a link light only says that the cable is alive.
 
 **Setting the scene**
 
@@ -1023,6 +1169,8 @@ Ledger's Recruit line says “settings”, so it only shows after the word has b
 - Flying: the engines, the stars and the Star Cruiser in the window.
 - The debrief with Beacon, from mission 5.
 
+**Still to change, in step 7.** The docking radio has to be drawn, and the player has to hear about it once the case is solved. [The list](#lines-in-the-game-that-must-change) has the lines. The rest of the mission stays as it is: Null is named and met here, and nobody finds out that it is a virus until mission 9.
+
 **As built**
 
 - `order(to)` in the mission is the one function. From the helm's setting, the autopilot's setting and `cargoLinks()` it gives the way an order goes, whether it arrives and whether it is heard. Go, the helm's test, the screens and the flight all ask it.
@@ -1038,9 +1186,9 @@ Ledger's Recruit line says “settings”, so it only shows after the word has b
 
 - A mission can move a thing on the big ship by giving its id again in `things()`, and lay cables of its own with `cables()` and `via()`. Everything goes back where it was for the next mission.
 - Null only watches in both: no alert, and the last line of the win card is signed Null.
-- The ship's own switch panel and hub say “message” until mission 9 and leave out addresses, and the MAC note waits for mission 10.
+- The ship's own switch panel and hub say “message” until House Numbers and leave out addresses, and the MAC note waits for Take a Ticket.
 
-**Step 6b, missions 9 and 10** (built)
+**Step 6b, House Numbers and Take a Ticket** (built)
 
 - Every result comes from `S.c.addr` (who really has which number). `S.labels` is only what the list claims, and the star map follows the number: nothing says by hand where it lands.
 - The packets on the floor carry the real numbers, so somebody who watches them can see a packet for .20 go to the games console.
@@ -1050,7 +1198,7 @@ Ledger's Recruit line says “settings”, so it only shows after the word has b
 
 # The Star Cruiser missions
 
-Each of these has a debrief at the ops table with Juno, as Stolen Address does. Missions 7 and 8 need one clue, and 9 to 14 need two. “On replay” is what changes. The first play is always the version described.
+Each of these has a debrief at the ops table with Juno, as Stolen Address does. Missions 7 to 9 need one clue, and 10 to 15 need two. Clean Sweep (16) happens on board the shuttle, and Spool does the debrief. “On replay” is what changes. The first play is always the version described.
 
 **Where to find what today's game already has:** the sorting puzzle and the hub are in `61-switch.js` and `72-modem-hub.js`, the terminal is in `60-terminal.js`, and a debrief with two culprits is in `tests/two-faults.js`.
 
@@ -1083,7 +1231,7 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 - **The reveal.** After the fix and before the win card, Spool opens up the gateway from the shuttle: a modem, a router and the radio for the Wi-Fi, all in one case. And behind the sockets marked LAN is a small switch. “You have had one of these all along.”
   - Recruit: “See the sockets marked LAN? Behind them is a little **switch**.”
   - Operator: “The row of LAN sockets is a small **switch**, built in. That is how two computers on the shuttle could swap messages. The Star Cruiser needs a bigger one, so it has a box of its own.”
-- **Own up.** Our switch sorts by name. A real one uses a name each device is given in the factory, which comes in mission 10. You can also add a switch at home, when the box runs out of sockets.
+- **Own up.** Our switch sorts by name. A real one uses a name each device is given in the factory, which comes in mission 11. You can also add a switch at home, when the box runs out of sockets.
 - **To build.** As drawn, every device runs to one switch, so no fault could silence a single room. For this mission only, Spool has put a small second switch on the rec deck for games night. Each device still has its own cable into it, so the rule about shared lines holds. The one cable between the two switches is how real networks do it. The reveal needs a drawing of a home box, open and from the back.
 - **On replay.** Whether the fault is its power or the cable between the switches, and whether Latch blames the console or the wall screen. The small switch stays on the rec deck: no other room has three devices to share one.
 - **Field mission.** With a parent, look at the sockets on the back of your internet box. How many are there for your own devices? How many are in use? Look, but do not unplug.
@@ -1100,12 +1248,151 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 - **False lead.** Flat batteries, says Beacon, but the killbots show 90%. The bars are the interesting part: they stay high while messages fail. The signal is strong, but the noise is louder.
 - **Main puzzle.** Placing the access point, as the fix once Juno has heard the proof. First Patch tests the Wi-Fi from the tablet with the microwave on and off. Four spots, each with a live view of where the signal and the noise reach: the mess shelf (beside the microwave), behind the fridge (metal in the way), the rec deck (too far from the killbots), the cargo bay wall. The noise shade comes from the same figures as the messages lost, drawn as stripes so it is not only a second colour. Where the stripes pack together, the noise drowns the signal. The cargo bay wall wins, which is where the ship has it on every other mission.
 - **Tool.** The signal meter from mission 4, with a line for noise under the bars: Quiet, Some or Loud.
-- **A planted clue.** Beacon mentions that the Wi-Fi password was changed to something easy for the visitors. Nobody comments. See mission 13.
+- **A planted clue.** Beacon mentions that the Wi-Fi password was changed to something easy for the visitors. Nobody comments. See mission 14.
 - **Own up.** Microwave ovens and a lot of Wi-Fi share the same radio frequencies, around 2.4 GHz. The leak is tiny and safe for people, but loud to a radio. Most Wi-Fi can also use 5 GHz, well away from the microwave, and at home that is often the easiest fix.
 - **On replay.** The noisy thing is the microwave or an old cordless baby monitor, which Crumb uses to listen to killbot 5 snoring. It stays in the mess, so the best spot is always the cargo bay wall.
 - **Field mission.** With a parent, look at where your internet box lives. Is it in the open, or behind a TV or inside a cupboard? Is the microwave close by?
 
-## Mission 9: House Numbers
+## Mission 9: Nobody Asked
+
+**State:** not built. **Id:** `firewall`. **Teaches:** a firewall guards the door between two networks, and it does not remove what is already inside. **New words:** firewall, virus. Operators also get worm. **Length:** about 6 minutes. **Place:** the ops deck and the server bay. **Crew:** Juno and Latch. Spool is on board the shuttle, and is only a voice. **What is faulty:** the firewall in the router is set to let everything in. Null did not change it. It came like that.
+
+**Story.** Patch sends Spool a message on the shuttle. Spool's answer comes back. So does something else, and nobody asked for it.
+
+**How it works.** The shuttle has a network of its own, so for the Star Cruiser it is *outside*, like Earth. A message to it goes out through the router and the modem to the dish, and across to the dish on the shuttle. Everything that comes in takes the same way back, through the router. The guard on that door is the **firewall**. It remembers who we have written to, so it can tell an answer from a stranger. It has one setting, which says what may come in.
+
+**Setting the scene**
+
+- Patch starts on the ops deck beside Juno, with the tablet in hand and joined to the Wi-Fi. The tablet does the sending, so nobody has to walk back to a desk.
+- Latch is in the server bay, by the modem. Spool's usual place there is empty.
+- No mask and no pink anywhere until the setting has been found.
+- The router's panel has a new row, “Door to the outside”.
+
+**Opening panel** (Juno's picture), with “Remind me”: LAN, WAN, router, modem, setting
+
+| | Recruit | Operator |
+| --- | --- | --- |
+| Heading | Where is Spool? | Has anybody seen Spool? |
+| Juno | “I’m Juno. Spool is out on the shuttle, and I need my torch back. Send a message and ask!” | “I’m Commander Juno. Spool has gone out to the shuttle with my torch. Ask for it back, would you? Use the tablet.” |
+| Button | Let’s ask | Let’s ask |
+
+**To-do list**
+
+| Step | Both modes |
+| --- | --- |
+| 1 | Send Spool a message |
+| 2 | Find out how the other message got in (Recruit: “Try the wall screen, the modem and the router”) |
+| 3 | Tell Juno, at the ops table |
+| 4 | Put it right |
+| 5 | Send Spool another message |
+
+**Step 1. One goes out, two come back.** The player watches the message leave: by radio to the access point, by cable to the switch and the router, out through the modem and from dish to dish. Then Spool's answer comes back the same way and lands on the tablet: “It was in the biscuit tin. Do not ask.” Right behind it comes a second envelope, grey, with a question mark on it. It comes in by the same door and goes to the wall screen, which now says: “hello, big ship”.
+
+Juno: “Who sent *that*?” In the chat it is signed “???”, as Null's first message is in mission 6.
+
+**Step 2. Find out.** Three things to look at, in any order. Each saves a clue.
+
+| Look at | What it shows | Clue |
+| --- | --- | --- |
+| **The wall screen** | “Messages sent today: none. Messages received: one.” So it did not ask for anything | “Wall screen: got a message, and had not sent one.” |
+| **The modem** | All its lights are on. “It turns what comes down the line into messages. It does not choose which ones.” | “Modem: working. It passes on everything, both ways.” |
+| **The router** | A list of what came in through the door, and the setting. See below | “Firewall: set to let everything in, asked for or not.” **Proof** |
+
+There is also a test on the tablet: **Wait and watch.** Send nothing for a moment. Another grey envelope comes in anyway. “We sent nothing, and something still came in.” It shows that Patch's message did not cause it. On its own it proves nothing about which part let it in.
+
+**The router's door**
+
+| Row | Recruit | Operator |
+| --- | --- | --- |
+| What came in | Spool’s answer: **we asked**. A message for the wall screen: **nobody asked** | The same, and the oldest line on the list: last night, for the games console, nobody asked |
+| Let in | **Everything** | **Everything, asked for or not** |
+
+When they tap the setting:
+
+| Recruit | Operator |
+| --- | --- |
+| This is a **firewall**. It guards the door between our network and outside. It should only let in answers to us. It is letting in everybody! | This is the **firewall**: a guard on the door between two networks. It can tell an answer from a stranger, because it remembers who we wrote to. Nobody told it to check. |
+
+The red alert starts, with the mask: “the door was open. so i said hello.”
+
+**Step 3. Prove it.** One clue to Juno.
+
+| | First time |
+| --- | --- |
+| Juno asks | “What let it in?” |
+| Suspects | The wall screen, the modem, the firewall's setting. Operators also have the switch |
+| False lead | Latch: “It came in through the modem. I was standing right here. I say we arrest the modem.” It did come that way. So does everything else |
+| Operator's extra | Ledger: “The switch handed it to the wall screen. I saw the light blink.” It did its job: the message had the wall screen's name on it |
+| A weak clue | Wait and watch: “So nobody asked for it. Then who opened the door?” |
+| Wrong call: the wall screen | “It has not sent a thing all day. How could it ask?” |
+| Wrong call: the modem | “Everything comes through the modem. Spool’s answer did too. It is not the modem’s job to choose.” |
+| Wrong call: the switch | “By the time it got to the switch, it was already inside.” |
+| Solved (Recruit) | “The firewall was set to let everything in. Spool’s answer came in, and so did something we never asked for.” |
+| Solved (Operator) | “One setting. The firewall let in anything that knocked. Spool’s answer was asked for. The other one was not.” |
+
+**Step 4. Put it right.** The setting again, as a list to choose from. Any choice can be tried, and the sample envelopes show what it does.
+
+| Let in | Spool's answer | The stranger | What happens |
+| --- | --- | --- | --- |
+| Everything | ✓ | ✓ | “That is how it is now.” |
+| Nothing | ✕ | ✕ | “Very safe. Now Spool cannot answer us either.” Not accepted |
+| **Answers to us, and nothing else** | ✓ | ✕ | Right |
+| Anything from the shuttle (Operator only) | ✓ | ✓ | “The stranger came from the shuttle as well.” Not accepted |
+
+**Step 5. Try it.** Patch sends Spool one more message: “Bring biscuits.” The answer comes in. The grey envelope gets as far as the router, and stops there with a cross. Latch: “Not today.”
+
+**The twist.** Then the wall screen lights up again: “nice door. i am already inside.” The router's list is open beside it, and nothing new is on it. This message did not come from outside.
+
+Vega has been reading the first one, and has worked out what it is:
+
+| | Recruit | Operator |
+| --- | --- | --- |
+| Vega | “Null is a **virus**. That is a program that copies itself from one computer to another. It was on the shuttle, and now it is here too.” | “I know what Null is. It is a **virus**: a program that copies itself from one computer to another. This kind crosses a network by itself, so its proper name is a **worm**. One copy is on the shuttle, and one is on board.” |
+| Pip | “But we shut the door!” | “But we shut the door.” |
+| Vega | “The firewall stops the next one. It cannot take out one that is already in.” | “A firewall checks what comes through the door. It does not search the rooms. Yours will stop the next one.” |
+| Juno | “If something is broken, it is probably bad luck. If something has been changed, it might be Null. Keep your eyes open.” | Same |
+
+Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. The door was open before you wrote a word. You are the one who shut it.”
+
+**Crew lines**
+
+| Who | Recruit | Operator |
+| --- | --- | --- |
+| Juno | “I asked one question. Why did I get two answers?” | “One message out, two back. I can count. Find out how the second one got in.” |
+| Latch | The false lead | The false lead |
+| Ledger | “Messages out: one. Messages in: two. That does not add up.” | The extra false lead |
+| Beacon | “From in here, the shuttle is outside. It has its own little network.” | “The shuttle is parked one metre away, and it is still outside. It has a LAN of its own, so to us it is WAN.” |
+| Crumb | “I did not write it. I would have used capital letters.” | Same |
+| Vega | “I read every message. That one was very rude. It did not say please.” | “I have the message here. Give me a while with it.” |
+| Spool, by message | “It was in the biscuit tin. Do not ask.” | Same |
+
+**Win card**
+
+| | Recruit | Operator |
+| --- | --- | --- |
+| Badge | Doorkeeper | Doorkeeper |
+| What you learned | A **firewall** guards the door between your network and outside. It lets in answers to you, and keeps strangers out. Null is a **virus**, and it got in before the door was shut. | A **firewall** checks what passes between two networks. The usual setting is: let our own messages out, let the answers back in, and stop everything else. It cannot remove what got in before. |
+| Own up | Your box at home almost certainly does this already, without being asked. | Most home boxes come set the right way. Real firewalls do not look at who is writing but at numbers on the front, and some owners let a few strangers in on purpose, to run a game for friends. A real worm also needs a weak spot in the computer it lands on. And no firewall stops a thing that somebody carries in by hand or downloads themselves. |
+| Field mission | With a parent, look for the word “firewall” in the settings of a computer or your internet box. Is it on? Look, but do not change it. | Same |
+| Last line, from Null | “good door. shame about the timing.” | Same |
+
+**Hints (Recruit).** One of the two messages was an answer. Did anybody ask for the other? Then: everything from outside comes in through the router. What is its door set to let in?
+
+**On replay.** The stranger's message goes to the wall screen, the games console or the fridge, and that one is a suspect. The wrong setting is “Everything” or “Anything from the shuttle”, which Recruits can then see as well. Patch asks Spool for something else. Vega's last scene is shorter: “It is Null again.” Every line of text must still be true.
+
+**To build**
+
+- `TAUGHT.firewall` and `TAUGHT.virus` at 9, two entries in `WORDS`, and the row “Door to the outside” in the router's panel from this mission on. From 10 on it says “Answers to us, and nothing else”. Vega gets “What is a firewall?” and the second answer to “Who is Null?”. That one waits for the twist, because `taught()` is true for the whole mission.
+- One function that says whether something from outside gets in, from the setting and from what we have sent: `lets(from, asked)`. The envelopes, the router's list, the sample envelopes and the ending all ask it. Nothing is written down by hand.
+- `radioTrip('shuttle')` for the big ship: the way to Earth as far as the dish, then across to the shuttle. The shuttle needs a small dish on its outside. Inside, it already has one on the roof.
+- A grey envelope with a question mark, for `follow()`, and one that stops at the router. `stuck` does that already.
+- `hacked` is a getter, as in Autopilot Offline: true from when the setting is found.
+- The tablet's panel: a few messages to send, “Wait and watch”, and what came back.
+- Say “answer” and never “reply”, which waits for mission 10. Leave out addresses, packets and “log” too.
+
+<a id="mission-9-house-numbers"></a>
+
+## Mission 10: House Numbers
 
 **New:** IP addresses, packets, the terminal and `ping`. **Place:** the rec deck and the barracks. **Crew:** Ledger.
 
@@ -1123,7 +1410,9 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 - **On replay.** Which two of the four devices are swapped, which of them the map is for, and their numbers.
 - **Field mission.** With a parent, find the IP address of a phone or laptop in its Wi-Fi settings. Does it start with 192.168 or 10?
 
-## Mission 10: Take a Ticket
+<a id="mission-10-take-a-ticket"></a>
+
+## Mission 11: Take a Ticket
 
 **New:** how addresses are handed out (the lease log, DHCP), `arp-scan`, MAC addresses. **Place:** the server bay and the barracks. **Crew:** Ledger and Latch.
 
@@ -1136,18 +1425,18 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 - **Gathering.** The log shows who has each ticket. After a scan it also shows who answered. The clue “six of those ten do not answer” needs both, in either order. The red alert and Null's messages start then.
 - **Main puzzle.** This is the fix, once Juno has heard the proof. Put the lease log beside the scan and free a ticket that nobody needs. Five of them are safe. Free the sleeping laptop's and Ledger stops you: “Wake it up and two devices have one number. That is a whole other case.” Then set the ticket time back to one day. The choices are one minute, one day and forever, and one minute is refused because everybody would be back at the desk all the time.
 - **Tool.** The lease log and `arp-scan`. The second column of the scan is the MAC address, the name a device is given in the factory. `arp-scan` works by asking the whole ship “who has this number?”
-- **Sets up mission 11.** Ledger: “Some devices never take a ticket. Somebody types the number in by hand, and my log knows nothing about it. They had better not pick one from my range.”
+- **Sets up mission 12.** Ledger: “Some devices never take a ticket. Somebody types the number in by hand, and my log knows nothing about it. They had better not pick one from my range.”
 - **Own up.** The ticket desk is called DHCP. Ten tickets is far fewer than most routers have, so at home this is rare. It happens more in busy cafés and schools. Tickets normally come back by themselves when their time runs out. A real device with no ticket often makes up an address starting 169.254. If you ever see one, this is why.
 - **On replay.** Which visitor's device was left behind, who is asleep (the field laptop, the games console or the wall screen, and that one is a suspect), and the numbers.
 - **Field mission.** With a parent, find the list of connected devices on your own router. Is there anything on it that left weeks ago?
 
-## Mission 11: Stolen Address
+## Mission 12: Stolen Address
 
-**State:** built. Only its number changes, from 9 to 11. **Id:** `stolen`. **Teaches:** two devices cannot share a number. **Place:** the whole ship. **Null:** steals an address, then cuts the lights.
+**State:** built. Its number changes from 11 to 12 in step 7, and so do [a few lines](#lines-in-the-game-that-must-change). **Id:** `stolen`. **Teaches:** two devices cannot share a number. **Place:** the whole ship. **Null:** steals an address, then tells the power computer to turn everything off.
 
-[null-signal.md](null-signal.md#the-mission-stolen-address) says how it plays. It has a “Remind me” list with the words from missions 9 and 10, and its field mission is: “Look at the Wi-Fi settings on a phone or laptop. Is its address automatic, or set by hand?”
+[null-signal.md](null-signal.md#the-mission-stolen-address) says how it plays. It has a “Remind me” list with the words from missions 10 and 11, and its field mission is: “Look at the Wi-Fi settings on a phone or laptop. Is its address automatic, or set by hand?”
 
-## Mission 12: The Way Out
+## Mission 13: The Way Out
 
 **New:** the default gateway, the setting that says where the gateway is. **Place:** the barracks and the server bay. **Crew:** Ledger and Crumb.
 
@@ -1163,24 +1452,27 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 - **On replay.** Which device is wrong, and where its gateway points: at another device, or at a number nobody has.
 - **Field mission.** With a parent, find the word “Router” or “Gateway” in a phone's Wi-Fi settings. What number is it?
 
-## Mission 13: Stowaway
+## Mission 14: Stowaway
 
 **New:** strong passwords and guest Wi-Fi. **Place:** the whole ship, ending at the airlock. **Crew:** Latch.
 
+- **Null in this mission.** Null is on board already, since mission 9. This is its second way in, for when somebody throws it out. Say that only if the player asks Vega.
 - **Symptom.** The Wi-Fi is slow tonight, and the access point says it has one radio more than it should.
 - **Suspects.** An unknown device, the Wi-Fi password, the inspector's tablet, the smart fridge, killbot 3, the access point.
-- **Culprit.** The Wi-Fi password, a setting. It has been “popcorn1” since film night. The unknown device is how Null used it, but the open door is the fault.
+- **Culprit.** The Wi-Fi password, a setting. It has been “popcorn1” since film night. The unknown device is how Null used it, but the easy password is the fault.
+- **The unknown device** is the ship's own: an old **docking camera** on the outside of the hull, by the back airlock. It has a small computer and a radio, nobody has used it for years, and it is on nobody's list. Null got into it by radio, from the shuttle. Then it guessed the password and joined the Wi-Fi as “definitely-a-toaster”. Nobody stuck it there, and nobody is to blame.
+- **Why the firewall did not stop it.** It guards the line to the outside. Wi-Fi is another way in, with a lock of its own, and the lock is the password. Latch: “I have been guarding the front door. There was a window.”
 - **The clues that prove it (2).** “Lease log: a ticket for definitely-a-toaster, which is not on the crew list.” “Access point log: 40 wrong passwords, then the right one.”
 - **False leads.** Killbot 3 really is streaming karaoke, but it is on the list. The inspector's tablet is new, and allowed. The fridge downloads a lot of pictures of cheese.
-- **Main puzzle.** Three short parts. Match the scan against the crew list. Walk the ship with the signal meter to find where the stranger is loudest: just outside the airlock, stuck to the hull. Then lock up: choose the strongest password, and sort devices into Ship Wi-Fi and Guest Wi-Fi.
-- **Shutting Null out.** Changing the password drops everyone, so the killbots and Pip have to join again. Players defend and fix. They never touch Null's device.
+- **Main puzzle.** Three short parts. Match the scan against the crew list. Walk the ship with the signal meter to find where the stranger is loudest: just outside the back airlock, on the hull. Look through the airlock window, and there is a camera nobody remembers. Then lock up: choose the strongest password, and sort devices into Ship Wi-Fi and Guest Wi-Fi.
+- **Shutting Null out.** Changing the password drops everyone, so the killbots and Pip have to join again. Players defend and fix. The camera is left outside with no way in. Spool will bring it in and clean it, and needs no help from the player.
 - **Tool.** Signal meter, `arp-scan`, the lease log (which is where a device's name shows up) and the access point's log.
 - **Nobody is blamed.** Juno: “We made it easy because visitors needed it. Next time we make the right thing easy.” That is what guest Wi-Fi is for: it reaches the internet and nothing on the ship.
-- **Own up.** A real attacker does not stand at the door guessing. They can record one device joining, then try millions of guesses on their own computer, and the access point never knows. That is why a long password beats a clever one. Device names and MAC addresses can be faked as well.
-- **On replay.** The stranger's name and hiding place, and the weak password.
+- **Own up.** Some real viruses do guess Wi-Fi passwords, from a list of easy ones, and that is how they reach the next network. There is a quicker way too: record one device joining, then try millions of guesses on another computer, and the access point never knows. That is why a long password beats a clever one. Device names and MAC addresses can be faked as well.
+- **On replay.** The name it joined with, which of the ship's old machines it is (the docking camera, a hull lamp or a weather sensor, each outside and each with a small computer in it), and the weak password.
 - **Field mission.** With a parent, check your home Wi-Fi password. Is it long? Could you use three random words? Does your box have a guest Wi-Fi?
 
-## Mission 14: Full Bars, No Internet
+## Mission 15: Full Bars, No Internet
 
 **New:** the internet provider, and testing one hop at a time. **Place:** tablet in hand, from the cargo bay to the server bay. **Crew:** Beacon.
 
@@ -1188,7 +1480,7 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 - **Suspects.** The tablet, the access point, the router, the modem, the line outside.
 - **Culprit.** The line outside, at the relay to Earth. The relay company calls it “a small meteor situation”.
 - **The clues that prove it (2).** “The router answers a `ping`. Earth does not.” “Modem: power on, ship side on, line light off.”
-- **False leads.** Full bars, which only describe the radio to the access point. The modem, because in Two Boxes it was the modem: but this time its power light is on, and turning it off and on changes nothing. And Null, who is blamed and is innocent.
+- **False leads.** Full bars, which only describe the radio to the access point. The modem, because in Two Boxes it was the modem: but this time its power light is on, and turning it off and on changes nothing. And Null, which is blamed and did nothing.
 - **Main puzzle.** Put the journey in order (tablet, access point, router, modem, the line, Earth), then test it one hop at a time, near end first. The first hop that fails is where to look.
 - **Tool.** `ping`, one hop at a time. Operators also get `traceroute`, which does the same in one go.
 - **The fix.** You cannot mend this yourself, and working that out is the win. The player picks which three facts to send the provider, who then knows where to look. While they wait, everything on board still works, so the film plays from Vega's server.
@@ -1196,21 +1488,166 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 - **On replay.** The fault is at any hop, so full bars never give the answer away.
 - **Field mission.** With a parent, find out who your internet provider is. Look at the lights on your box. Which one is for the line outside?
 
-## Mission 15: Lights Out
+## Mission 16: Clean Sweep
+
+**State:** not built. **Id:** `sweep`. **Teaches:** how to get rid of a virus: cut it off, scan, update, join again. **New words:** update, scan. **Length:** about 8 minutes. **Place:** on board the shuttle, the one from missions 1 and 2. **Crew:** Spool and Pip. **What is wrong:** two of the shuttle's three computers have Null on them.
+
+**Story.** The firewall on the Star Cruiser keeps turning the same visitor away. All day long, something on the shuttle has been knocking. Earth has sent what is needed to find it, and Patch goes back to the little ship where it all started.
+
+**How it works.** Null is on a computer or it is not (`sick`). Each computer also has the update or it does not (`updated`). Three rules, and everything on the screen comes from them:
+
+1. A computer with Null on it sends messages that nobody wrote. They go as far as the cables let them.
+2. A clean computer catches Null again if it is joined to one that has it. An updated computer cannot catch it.
+3. A scan only finds what is on its list. The old list does not have Null on it. The new one does.
+
+**Setting the scene**
+
+- Patch starts just inside the door, beside Spool, carrying the laptop. The laptop's table and its cable are as they were left at the end of mission 1.
+- The pilot computer, the cargo computer and the laptop are all plugged into the gateway, in LAN 1, 4 and 2. The outside line is in the WAN socket, and the beam is on.
+- Small grey envelopes with a question mark go from two of the computers to the gateway and out to the dish, though nobody is typing.
+- Spool has a **memory stick** with the new scan and the update on it. It came by hand, because nothing on this shuttle can be trusted to fetch it.
+
+**Opening panel** (Spool's picture), with “Remind me”: virus, firewall, LAN, WAN
+
+| | Recruit | Operator |
+| --- | --- | --- |
+| Heading | Time to tidy up | One small ship, one bad guest |
+| Spool | “I’m Spool. There is a virus on our shuttle, and it calls itself Null. Let’s get it off!” | “I’m Spool. Null is a virus, and it has been living on our shuttle. It knocks on the big ship’s firewall all day long. Let’s clear it out, and make sure it cannot come back.” |
+| Button | Let’s clean | Let’s clean |
+
+**To-do list**
+
+| Step | Recruit | Operator |
+| --- | --- | --- |
+| 1 | Run the scan that is already here | Try the scan on the pilot computer |
+| 2 | Cut the shuttle off from everybody else | Cut the shuttle off |
+| 3 | Find out which computers have Null | Find every computer that has Null |
+| 4 | Clean them, and make sure they stay clean | Clean them, for good |
+| 5 | Join up again, and say hello | Join up again and prove it works |
+
+**Step 1. The old scan.** A button on the pilot computer. A bar fills, and it says: **“Nothing found.”** At the same moment, another envelope that nobody wrote leaves the computer. Under the result, in small letters: “This list was last updated before your first mission.”
+
+| | Recruit | Operator |
+| --- | --- | --- |
+| Spool | “It only looks for what is on its list. Null is not on it!” | “A **scan** looks for things it has on a list. ‘Nothing found’ means nothing it *knows*.” |
+| Null | “it is only a little list. i am not on it :)” | Same |
+
+**Step 2. Cut it off.** At the gateway, pull out one cable. It is the plug panel from mission 2, the other way round.
+
+| Pulled | What happens |
+| --- | --- |
+| **The outside line (WAN)** | Right. The beam goes out. The envelopes get as far as the gateway and stop. “Now it cannot bother anybody else.” |
+| A LAN cable | “That cuts off one computer. The others can still get out.” The plug can go back or stay out |
+
+Spool (Operator): “First rule with a virus: stop it spreading. Then you can take your time.”
+
+**Step 3. Find it.** All three computers look fine. There are two ways to tell, and a computer is only proved when both agree.
+
+| Test | How | Clue |
+| --- | --- | --- |
+| **On its own** | Leave only one computer plugged in, and watch the gateway. Does anything arrive that nobody wrote? | “On its own, the pilot computer sent messages that nobody wrote.” |
+| **The new scan** | Put the memory stick in, and run it | “New scan: Null is on the pilot computer.” |
+
+Pip keeps a table, and every cell is filled in by what really happened:
+
+| | Sends by itself? | New scan |
+| --- | --- | --- |
+| Pilot computer | ? | ? |
+| Cargo computer | ? | ? |
+| Laptop | ? | ? |
+
+Then tell Spool, who does the debrief here, at the folding table. It takes two clues for each one. There are two to find, so it happens twice.
+
+| | First time |
+| --- | --- |
+| Spool asks | “Which computer has it?” |
+| Suspects | The pilot computer, the cargo computer, the laptop, the gateway |
+| Has Null | The pilot computer and the cargo computer |
+| False lead | The gateway's lights blink all the time. Spool: “I do not like how that box is blinking.” It blinks because it is passing on what the computers send |
+| Operator's extra | The laptop is slow. Spool: “That laptop takes ages to wake up. Suspicious.” It is old, and that is all |
+| A weak clue | The old scan: “That one says nobody has it. It would.” |
+| Wrong call: the laptop | “On its own, it did not make a sound. And the new scan found nothing.” |
+| Wrong call: the gateway | “With every computer unplugged, it went quiet. It only passes things on.” |
+| Solved | “It is on there, all right. Let’s get it off.” |
+
+**Step 4. Clean it.** Each computer has two buttons: **Remove Null** and **Update**. Either can come first. What matters is doing both, and what is plugged in meanwhile.
+
+| What the player does | What happens |
+| --- | --- |
+| Removes Null and updates | Clean, with a tick. It stays that way, whatever it is plugged into |
+| Removes Null, with no update, while joined to one that has it | It is back in four seconds. Null: “miss me?” Spool: “It came straight back down the cable. Take the cable out, or do the update.” |
+| Removes Null, with no update, on its own | Clean for now. Spool: “Good. But the way in is still open. Update it.” |
+| Updates, and does not remove Null | Spool: “That stops it getting in. It does not get it out.” |
+| Leaves the laptop without the update | The last step asks: “The laptop is clean. Could it catch Null tomorrow?” |
+
+| | Recruit | Operator |
+| --- | --- | --- |
+| What an update is | An **update** is a newer version of a program. It mends the weak spots that a virus gets in by. | An **update** is a newer version of a program, with its known weak spots mended. Null got in through one of those. |
+
+All three need the update, and so does the scan on the pilot computer. When they all have it, run the scan once more. “Nothing found.” This time the list is new.
+
+Spool (Operator): “That is the best we can say. Nothing that it *knows*.”
+
+**Step 5. Join up again.** Two things, at the gateway:
+
+1. **The firewall.** The shuttle's gateway has one too, set to “Everything”. The player sets it to “Answers to us, and nothing else”. Spool: “So that is how Null got on board here. We were docked with the cargo ship, the two networks were joined, and our door was open. Nobody did anything wrong. Nobody had looked.”
+2. **The cable.** Plug the outside line back in. The beam comes on. Nothing leaves by itself.
+
+Then send a hello to Juno from the laptop. The message goes out, the answer comes back, and nothing comes in behind it. Juno: “Hello, {name}. Loud and clear.” They are the words Spool said in the very first mission.
+
+**Crew lines**
+
+| When | Recruit | Operator |
+| --- | --- | --- |
+| Spool, step 2 | “Which cable goes outside? You know this one.” | “One cable joins us to everybody else. You have met it before.” |
+| Spool, step 3 | “Try them one at a time. Just like a swap test.” | “One at a time. You cannot tell who is talking when they all talk at once.” |
+| Spool, “What about the cargo ship?” | “I cleaned that one yesterday. The docking radio took me all day.” | “Done yesterday. Autopilot, docking radio, everything with a computer in it. Beacon made the tea.” |
+| Spool, “Did we bring it here?” | “It came here by itself. We are the ones sending it away.” | “It copied itself. That is all it does. Whoever had docked with that ship would have got it.” |
+| Pip | “I have written it all down. Quiet, quiet, not quiet.” | Same |
+| Door | “Not yet. Nobody leaves with a virus on board.” | “Not yet. Finish the job.” |
+
+**Win card**
+
+| | Recruit | Operator |
+| --- | --- | --- |
+| Badge | Spotless | Spotless |
+| What you learned | To get rid of a **virus**: cut the computer off, **scan** it, **update** it, then join it up again. A scan only finds what is on its list, so the list has to be new. | Cut it off so it cannot spread, remove it, mend the way it got in with an **update**, and only then join it up again. Clean one without an update, beside one that has it, and it is back. A **scan** can only find what it knows, so “nothing found” is good news and not a promise. |
+| Own up | Really, the newest list usually comes by itself, if you let a computer update. | A real virus can hide from a scan, or turn it off. So experts often wipe the whole computer and put everything back from a copy that was saved earlier. Here a scan and an update are two buttons. Really they are lots of small jobs, and a home box needs updates too. |
+| Field mission | With a parent, see if a phone, tablet or computer has an update waiting. Let them decide when to do it. | Same |
+| Last line, from Null | “i never liked that shuttle. too tidy.” | Same |
+
+**Hint (Recruit).** Only one: if it keeps coming back, where is it coming from? Look at what is still plugged in.
+
+**On replay.** Which computers have Null: any one or two of the three, so the laptop can have it and is then proved like the others. At least one is always clean, and the gateway never has it. The false leads must still be false. The old scan finds nothing every time.
+
+**To build**
+
+- It needs the shuttle as a place with all three computers in use, which is there already: `S.ports`, `boxLinks()`, `boxTrip()` and `socketPanel()`. The plug panel has to be able to pull a cable as well as put one in.
+- `S.sick` and `S.updated`, a list of computers each, and **one function** for the three rules. It runs whenever a cable, a scan or an update changes something, and says who has Null now, who is sending, and how far it gets. The envelopes, the lights, the scans, Pip's table and the ending all ask it.
+- Grey envelopes with a question mark, from mission 9.
+- `judge` is Spool, and `S.c.culprit` is a list. `cured()` says if there is another to find.
+- In the debrief's `weak()`, the old scan is never proof.
+- `hacked` is true from the start, since everybody knows by now. The red alert stops when the last computer is clean.
+- `TAUGHT.update` and `TAUGHT.scan` at 16, and both in `WORDS`. The `arp-scan` command in mission 11 is a different thing, so in this mission call it “the scan” and never “arp-scan”.
+- It must work for a child who has played nothing else, so the opening says what Null is.
+
+## Mission 17: Lights Out
 
 **New:** nothing. **Place:** the whole ship, in the dark. **Crew:** everyone, and no help.
 
-- **Symptom.** Null cuts the lights, and the breaker will not hold. The network gear runs on batteries. The field laptop cannot reach anything, and Juno needs it to call Earth.
+- **Symptom.** Every light on board goes out. The breaker is on and there is power, so the network is still running. Null is in the power computer, and tells it to keep the lights off. Earth has an update that will throw Null out, and Juno needs the field laptop to fetch it. The laptop cannot reach anything.
+- **Where it picks up the story.** The shuttle is clean and the scan has been all round the Star Cruiser. It missed one computer, because scans can. If a player has not done mission 16, this still makes sense: “Null is in the computer that runs the lights.”
 - **The look.** The player has a torch, and the link lights glow in the dark. The one that is not glowing is the first clue.
-- **Suspects.** Everything: the four devices, their cables, the switch, the access point, the modem, the line, and every setting from missions 9 to 13.
+- **The power computer is not a suspect.** Everybody knows Null is in it. The question is why the laptop is dead.
+- **Suspects.** Everything: the four devices, their cables, the switch, the access point, the modem, the line, and every setting from missions 9 to 14.
 - **Two culprits.** The laptop's cable has snapped, which is bad luck. Its gateway is also wrong, which is Null. The second cannot be seen until the first is fixed.
 - **The clues that prove it.** Two for each. Cable: the link light is off, and it comes on with only the cable changed. Gateway: the ship answers and Earth does not, and the settings do not match the terminal's.
 - **False leads.** After the cable is fixed the laptop still cannot reach Earth, which makes it look as though the cable was wrong. It was right. Null claims both faults.
 - **Main puzzle.** Choosing the tool. Nothing says which test to use.
 - **Help.** One to-do line: “The laptop is dead. Find out why. All of why.” No hints in either mode. Vega is saving power and will only say so. Recruits keep their command buttons, because typing is not the test.
-- **To build.** Lights off while the network stays on. Today `out()` turns off both.
-- **Own up.** Nothing to add. Real networks often have two faults at once, so always test again after a fix.
-- **The ending.** The lights come back room by room. Juno, who has said “That is my chair” since Patch came aboard: “Go on, then. Sit in it.”
+- **To build.** Lights off while the network stays on. Today `out()` turns off both. The power computer is there already, from step 7. Nothing needs batteries.
+- **Own up.** Real networks often have two faults at once, so always test again after a fix. And a real ship would not let a computer keep the lights off: there would be a way to do it by hand.
+- **The ending.** The laptop reaches Earth, and the update comes down the line and goes to the power computer. The player watches it go. The lights come back room by room. Null's last line is on the power computer's screen, and then the screen says “Up to date”. Juno, who has said “That is my chair” since Patch came aboard: “Go on, then. Sit in it.”
 - **On replay.** One fault you can touch (cable, switch power, access point in the wrong place) and one setting (labels, tickets, a shared address, gateway). Leave out pairs where one makes the other impossible to prove.
 - **Field mission.** Next time something at home stops working, do not guess. Find the nearest thing that still works, and test one step at a time from there.
 
@@ -1229,7 +1666,7 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 
 **Things several missions need that the game does not do yet:**
 
-- Nothing is left on this list. The terminal has `help` and `ping` from 9, `arp-scan` from 10, and `flag` in 11 only.
+- Nothing is left on this list. In this plan's numbers, the terminal has `help` and `ping` from 10, `arp-scan` from 11, and `flag` in 12 only.
 
 **Choices made while writing this plan.** Each is easy to undo if it turns out to be wrong.
 
@@ -1245,11 +1682,30 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 | 5, 6 | Beacon hears the evidence | It is Beacon's ship, and Juno is on another one |
 | 6 | The autopilot has a cable and a radio, and a setting that picks one | The agreed drawing has it on a cable, and the agreed story has it on the wrong Wi-Fi. This makes both true |
 | 6 | Cable and Cargo Ship are both right answers | Both really would work |
+| All | Null is a virus, and the game says so at the end of 9 | Mission 6 already has its new idea, the setting. And a firewall is easier to explain when you know what it keeps out |
+| 9 | The firewall comes before addresses | Asked for or not asked for is enough to explain it. Who sent it and which number it has can wait |
+| 9 | Messages to the shuttle go from dish to dish, not along a cable | The shuttle really is outside, like Earth, and everything comes in by the same door |
+| 9 | Nobody changed the firewall. It came that way | If Null had opened the door, how did it get in to do that? |
+| 9, 16 | Patch's message did not let Null in, and the game says so | Nobody is to blame |
+| 12, 17 | A computer runs the power, and the breaker is worked by hand | A virus can then turn the lights off, and cannot stop a hand |
+| 14 | The stranger is the ship's own old camera | Somebody would have had to stick a gadget to the hull |
+| 16 | It happens on the shuttle, though it is a Star Cruiser mission | The whole room fits on the screen, and it goes back to where the player began |
+| 16 | The old scan finds nothing | It shows that “nothing found” is not a promise, which is the truest thing about scans |
 | 7 | The reveal opens the shuttle's box to find the switch inside | LAN is known by now, so it can be used to explain the switch |
 
 ## Facts checked
 
 Looked up for this plan: LAN sockets that behave as a switch, and WAN sockets marked “Internet” ([Engadget](https://engadget.com/2240983/wan-vs-lan-port-difference-between-explained/), [LazyAdmin](https://lazyadmin.nl/home-network/wan-port-on-router-explained/)); machines that use the cable first when they also have Wi-Fi ([Microsoft](https://learn.microsoft.com/en-us/archive/blogs/clint_huffman/windows-prefers-wired-connections)).
+
+Looked up for the new story:
+
+- A firewall checks traffic, and may not help once a bad program is on the computer ([CISA](https://www.cisa.gov/news-events/news/understanding-firewalls-home-and-small-office-use)).
+- A home router turns away what nobody asked for and lets in what belongs to something you started ([RFC 6092](https://www.rfc-editor.org/rfc/rfc6092.html), which is advice for the makers of home routers). Address sharing in most home routers has the same effect.
+- A worm spreads by itself, and a virus in the strict sense needs a program to ride on ([Cisco](https://sec.cloudapps.cisco.com/security/center/resources/virus_differences)). So Null is a worm, and “virus” is the everyday word. Operators are told.
+- Cut the machine off first ([NCSC](https://www.ncsc.gov.uk/section/respond-recover/malware)), and make sure it is clean before you join it up again ([UK Department for Education](https://cyber-security-hub.education.gov.uk/eradication-ransomware)). Wiping the machine is often safer than cleaning it ([Swiss National Cyber Security Centre](https://www.bacs.admin.ch/en/device-infected)).
+- A scan that works from a list cannot find what is not on it yet ([Rutgers University notes](https://people.cs.rutgers.edu/~pxk/classes/419/notes/malware-6-defenses.html)).
+- An update can close the way in. Computers that had the March 2017 update were protected from the WannaCry worm two months later ([Microsoft](https://www.microsoft.com/en-us/msrc/blog/2017/05/customer-guidance-for-wannacrypt-attacks)).
+- A computer with Wi-Fi can send out a network of its own ([Microsoft](https://support.microsoft.com/en-us/windows/use-your-windows-pc-as-a-mobile-hotspot-c89b0fad-72d5-41e8-f7ea-406ad9036b85)), and one real virus spread by guessing the passwords of Wi-Fi networks nearby ([Trend Micro](https://www.trendmicro.com/vinfo/us/security/news/cybercrime-and-digital-threats/emotet-now-spreads-via-wi-fi)).
 
 Looked up for the plan before it: microwave ovens and 2.4 GHz Wi-Fi ([University of Texas paper](https://users.ece.utexas.edu/~bevans/papers/2011/microwave/WiFiInterferenceICC2011Paper.pdf)); cables that fail partly ([Intel](https://www.intel.com/content/www/us/en/support/articles/000058908/ethernet-products.html)); 169.254 addresses ([Cisco](https://www.cisco.com/c/en/us/support/docs/troubleshooting/222255-troubleshoot-apipa-address-failure-in-th.pdf)); `DUP` in `arp-scan` ([manual page](https://manpages.debian.org/unstable/arp-scan/arp-scan.1.en.html)); three random words ([NCSC](https://www.ncsc.gov.uk/blog-post/three-random-words-or-thinkrandom-0)); the iPad canvas limit ([PQINA](https://pqina.nl/blog/canvas-area-exceeds-the-maximum-limit/); newer versions may allow more). The rest is standard networking, checked from knowledge and not looked up.
 
