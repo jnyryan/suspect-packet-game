@@ -1,6 +1,6 @@
 # Suspect Packet
 
-Browser game teaching networking to a 9-to-10-year-old (Recruit mode) and a 12-year-old (Operator mode). Read `docs/levels.md` for the plan, `docs/null-signal.md` for the design and `docs/original-spec.md` for where it started.
+Browser game teaching networking to children from about 9 to 12. There is one version of every mission: short words, with the detail under **Tell me more**. Read `docs/levels.md` for the plan, `docs/null-signal.md` for the design and `docs/original-spec.md` for where it started.
 
 ## The plan is ahead of the code
 
@@ -9,7 +9,7 @@ Browser game teaching networking to a 9-to-10-year-old (Recruit mode) and a 12-y
 ## Commands
 
 - Build: `python3 build.py` writes `dist/index.html`
-- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, sorting, noisy, numbers, tickets, culprits, doors, network, keyboard, prompts, saves, wins, missions, wording, title, explore). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
+- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, sorting, noisy, numbers, tickets, culprits, doors, network, keyboard, prompts, saves, wins, missions, wording, title, explore, detail). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
 - Storage check: `python3 tests/storage_keys.py` (no Playwright needed). Every localStorage key must start with `suspect-packet-` because the games hub serves all games from one origin. Never call `localStorage.clear()`
 - Format: `npx prettier@3.6.2 --print-width 120 --single-quote --write src/js/*.js src/*.css tests/*.js`
 
@@ -22,6 +22,7 @@ Edit `src/`, never `dist/`. Leave `classic/` alone unless asked.
 - `S` is the whole game state and must stay plain JSON. `S.mission` says which mission it is. `S.c` is the case: addresses, plus a culprit (or a list of them) and a victim if there is one. `S.off` lists what is unplugged.
 - Every clue is worked out from `S.c`, so the terminal, lease log, switch and crew can never disagree. Do not hard-code a culprit in text.
 - `STUFF` (30-ship-layout.js) lists everything you can interact with. `GEAR` draws devices, `CREW` draws the squad. `use(id)` in 52-panels.js and `extra(id)` in 71 decide what happens.
+- There are no difficulty modes. A mission that has been cleared before sets `S.again` (`fresh()` does it), and **only then** do the extra suspects and false leads turn up. Ask `S.again` for anything harder, and write it down in the plan as “when it is played again”. What a first play needs must never ask it.
 - `mode` is one of title, play, panel, watch, float. `watch` means the player is looking on: nothing can be pressed.
 - A mission happens in a place: the ship, or one of its own in `PLACES` (30-ship-layout.js): the shuttle (35-shuttle-box.js) or the cargo ship (36-cargo-ship.js). `arrive()` swaps the floor that can be walked on and the extra things in `STUFF`, so a place's things need ids the big ship does not use. A place with a `view` fits on the screen whole, so the camera stays still and speech bubbles go under people's feet. A place can also bring its own `rooms` and `walls` and `radio` (for the Wi-Fi), `crew` (who can be on board: a mission's `places` says who is, so put aboard only those with a part in it), `bounds` (the box round it, for the camera), `least` (how far out the camera may go), and `use(id)` and `action(id)` for its own things, which a mission's own come before. `onShip()` is true on the big ship.
 - `TAUGHT` (13-missions.js) says which mission first teaches each thing. `taught('router')` is false before that level: no label, the button says “Inspect”, and Pip says it is for another day. Wrap any new text that uses a networking word in it, or use `fact()` for a row in a panel. A mission with no `level` shows everything.
@@ -60,7 +61,7 @@ Every mission needs:
 | `state()` | What differs from `fresh()` in 13-missions.js: start `x`, `y`, `dir` (-1 faces left), `carry`, `tasks`, `off`, `c`, or anything of its own |
 | `open()` | Shows the opening panel. `CONTROLS` is the how-to-move list |
 | `todo()` | The to-do list, as `[done, text]` pairs |
-| `card()` | The win card: `badge` (the name of the badge it gives), `learned` and, if wanted, `home` (something to try at home), `own` (what was simplified, for Operators) and `ownEasy` (the same for Recruits) |
+| `card()` | The win card: `badge` (the name of the badge it gives), `learned` and, if wanted, `home` (something to try at home), `own` (one short line that says what the game simplified, always on the card) and `more` (a list of paragraphs for Tell me more) |
 
 The mission's place on the ship page comes from `level` (1 to 15, `LEVELS`). A mission with no `level` goes last, as a circle marked +, on the ship its `place` says, and is never the next mission.
 
@@ -69,7 +70,7 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 | | |
 | --- | --- |
 | `use(id)` | Player used something. Return true if you handled it, or the ship's usual panel opens |
-| `about(id)` | `{ status, tip }` (and `rows` for the router) for the usual panels: devices, router, terminal (`scanner`), Vega (`core`) |
+| `about(id)` | `{ status, tip }` (and `rows` for the router, and `detail` for Tell me more) for the usual panels: devices, router, terminal (`scanner`), Vega (`core`) |
 | `crew()` | What each squad member says, by id. `core` is Vega's greeting |
 | `asks` | More questions for Vega, as `[question, () => answer]` |
 | `places` | Where squad members stand on this level, as `{ juno: [x, y] }`. Crumb stays put if placed, and wanders if not |
@@ -94,14 +95,14 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 | `step(dt)` | Runs every frame while the player can walk |
 | `taskDone(k)` | Runs after `taskDone('k')` ticks off `S.tasks.k` |
 | `clue(id)` | The text of a clue. Without it there are no clues. `learn(id)` saves one, if it has a text |
-| `hints()` | What "Ask Pip" says, in order. Needs clues. `helpful()` decides how many a player gets: two for Recruits, one from mission 12, none in mission 15 and none for Operators |
+| `hints()` | What "Ask Pip" says, in order. Needs clues. `helpful()` decides how many a player gets: two, one from mission 12 and none in mission 15. It is the same for everybody |
 | `debrief` | See below |
 
 Call `finish('tv')` with whatever was repaired to win. It calls `bank()`, which saves the best time, play count and XP for that mission at once, before the win card, in case the page is loaded again. If there is something to watch or read between the last thing the player does and `finish()`, call `bank()` yourself as soon as nothing is left to do. It counts once, however often it is called (`S.won`). `credit()` puts it in the save, and `start()` calls that too, in case the page loaded again has a save without the win. The win card offers the next mission in file order. `card().last` is the last line on the card. It comes from Null if the mission is `hacked` or the card has `by: 'null'` (Null only watching, with no alert), and from “unknown” if not.
 
 ### A debrief
 
-`ask`, `need()` (what is still to do), `problem()`, and then, for the suspect `d`: `alibi(d)` (a wrong call), `weak(clues, d)` (why they are not proof, or empty), `solved(d)` and `fix(d)`.
+`ask`, `need()` (what is still to do), `problem()`, and then, for the suspect `d`: `alibi(d)` (a wrong call), `weak(clues, d)` (why they are not proof, or empty), `solved(d)` and `fix(d)`. `more(d)`, if there is one, is the Tell me more under `solved(d)`.
 
 - `clues` is how many it takes: 1, or 2 if left out.
 - `suspects` is a list, or a function that gives one. A suspect is an id that `GEAR` can draw with a face (`o.face`). If it is not in `STUFF`, put what to call it in `names`.
@@ -115,15 +116,16 @@ Call `finish('tv')` with whatever was repaired to win. It calls `bank()`, which 
 70-menus.js draws them, each with `page()`, which fills the screen (`#panel.menu`) and keeps `mode` at `title`. A page's picture is a `canvas.scene`, drawn every frame by the function `page()` is given: `hangar()` and `fleetSky()` in 69-menu-art.js. The pictures of the ships (`HULLS`) are the paintings of the ships themselves, made small by `farAway()`: `cabinShell()`, `holdShell()` and `paintShell()` paint a ship with nothing in it, for the place and for the picture, so change a ship there and its picture follows. `title()` opens the start page, and `home()` (Back to base) the ship page.
 
 - **Start page** (`startPage()`, `#start`): the name of the game and what it is about, the squad in the hangar, with a window that is always big enough to go round the words (`lettering()`), and `#new` (New game), `#cont` (Continue, only if there is a save) and `#explore` (`tourPage()`: `[data-tour]` for each ship). With more than one save Continue opens `whoPage()`: `[data-slot]` for each.
-- **New game** (`newPage()`): `#nm` (Patch, or Patch 2 and so on), `[data-m]` for Recruit or Operator, and `#begin`. It always adds a save (`addSave()`), and never more than `MOST`, four. With four it opens `whoPage(true)` instead, with `[data-del]` on each, and `dropPage()` asks again (`#keep`, `#bin`). Back is `#leave` on every page.
-- **Ship page** (`shipPage()`, `#fleet`): `#leave`, `#who` (`lookPage()`: `#nm`, `data-t`, `data-c`, `#done`), the count, `#words` (My words), `#mode` (swaps Recruit and Operator). The ships are `[data-ship]`, the missions of the chosen one `[data-pick]` circles, with `data-mission` on the built ones, and then the name, the line, `#tour` (Explore this ship) and `#play`. `fleet.pick` is the mission picked. It opens on the next mission, or on the one just played if it was not won. The arrow keys go from mission to mission and from ship to ship; Enter or Space on the chosen, built mission starts it.
+- **New game** (`newPage()`): `#nm` (Patch, or Patch 2 and so on) and `#begin`. A name is all it asks for. It always adds a save (`addSave()`), and never more than `MOST`, four. With four it opens `whoPage(true)` instead, with `[data-del]` on each, and `dropPage()` asks again (`#keep`, `#bin`). Back is `#leave` on every page.
+- **Ship page** (`shipPage()`, `#fleet`): `#leave`, `#who` (`lookPage()`: `#nm`, `data-t`, `data-c`, `#done`), the count, `#words` (My words). The ships are `[data-ship]`, the missions of the chosen one `[data-pick]` circles, with `data-mission` on the built ones, and then the name, the line, `#tour` (Explore this ship) and `#play`. `fleet.pick` is the mission picked. It opens on the next mission, or on the one just played if it was not won. The arrow keys go from mission to mission and from ship to ship; Enter or Space on the chosen, built mission starts it.
 - **Levels that are not built** are in `PLAN` (13-missions.js): `name`, `line`, `words`. They show as Coming soon, with a dashed circle and no Play. When you build one, put its `line` and `words` on the mission and delete its entry from `PLAN`. (If you forget, the built mission still wins.) `GROUPS` names the three ships, which missions are on each, and its place.
 - **Cleared** means `record(player, id).plays > 0`. **Next** (`nextUp()`) is the first built level, in level order, that is not cleared, or the last built one if all are. Nothing is locked. A word is learned if any cleared mission has it.
 - **Word-gating exception:** My words, the mission names and the ship names may use words before a level teaches them. So may one line, under the name on the start page: “Fix the ships. Learn how the internet works.” The `title` check knows it word for word. All other menu text keeps plain words, and none may say what is wrong: the `title` check looks for both.
-- **Saves** (10-saves.js): `save.slots` holds one to four players, and `me()` is the one playing, or `guest` (Patch, Recruit, never kept) when there is none, for Explore. `keep()` also writes a spare copy (`SPARE_KEY`). An older copy of the page, left open in another tab, writes its two players over the save: on the next load `mend()` puts back the saves it did not know about. An old save's players that nobody used (`unused()`) are left out.
+- **Saves** (10-saves.js): `save.slots` holds one to four players, and `me()` is the one playing, or `guest` (Patch, never kept) when there is none, for Explore. `keep()` also writes a spare copy (`SPARE_KEY`). An older copy of the page, left open in another tab, writes its two players over the save: on the next load `mend()` puts back the saves it did not know about. An old save's players that nobody used (`unused()`) are left out. A save from before may say `mode: 'recruit'` or `'operator'`: `tidy()` drops it, and everything else stays. Never take XP away: some of it was earned under older rules.
 
 ### Pieces the levels share
 
+- **Tell me more:** `more(...paragraphs)` in 52-panels.js returns the button and the text under it, or nothing if there is nothing to say. Put it in a panel's HTML after the short words. At most one to a panel, no word the mission has not taught, and nothing a player needs to finish or to solve it. It needs no wiring: a tap, a click, Enter and Space all work, a screen reader is told if it is open, and Read aloud leaves it out while it is shut. `talk(id, line, note, detail)` has a place for it too. The word checks read it open or shut, and fail on a second one in the same panel.
 - **Carrying:** set `S.carry = 'laptop'` and the player holds it. Whatever is carried is missing from its usual place. To add a thing, draw it in `CARRY` (22-devices.js), and make its `GEAR` drawing cope with `o.gone`.
 - **One message to watch:** `follow(path, landed)` sends a bright envelope along `path`, a list of points like a `CABLE`, with the camera behind it, then runs `landed()`. Join cables with `rev()`. Any tap or key skips it. With reduced motion it shows the whole ship, with the route standing still, for one second. The game stays in `watch` afterwards, so `landed()` must end it: call `finish()`, or `settle()` and then open a panel or set `mode = 'play'`. Options go last: `speed`, `size`, `radio` for how many legs at the start go through the air, `tail` for how many at the end, and `stuck` for a message that might not arrive, which ends in a tick or a cross.
 - **Packets to watch:** `follow(path, landed, { n: 20 })` sends three packets with 20 on the front, not an envelope.
@@ -165,8 +167,9 @@ Call `finish('tv')` with whatever was repaired to win. It calls `bank()`, which 
 
 ## Content rules
 
-- Teach things that are true. If the game simplifies something, say so in Operator mode.
-- Plain words first, then the real term. Recruit text stays short.
+- Teach things that are true. If the game simplifies something, say so on the win card: `own` for the main thing in one short line, and `more` for the rest.
+- Plain words first, then the real term. Text on the screen stays short, one or two sentences at a time, and it has to be enough to finish on. Longer detail goes under Tell me more.
+- One game for everybody. Nothing on the screen asks how good the player is, or says Recruit or Operator.
 - A bit of edge, never nasty. Null is cheeky, in lower case. Nobody gets hurt, and players defend and fix, never attack.
 - The culprit is always a device or setting, never a crew member.
 - Use shape or text as well as colour, and respect `prefers-reduced-motion`.

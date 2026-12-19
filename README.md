@@ -10,7 +10,7 @@ A parent wanted to teach their two children, aged 10 and 12, how networks work, 
 
 There are two versions:
 
-- **Null Signal** (`src/`): the one being developed. It starts in a hangar with the squad, and up to four players each keep a game. The ship page shows the three ships from Earth, with every mission as a numbered circle (the unbuilt ones as Coming soon) and one short line about it. Three ships at night, something called Null that keeps changing settings, and a real terminal. Eleven missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings, Plug It In and Autopilot Offline on a broken-down cargo ship, and The Sorting Room, Noisy Neighbours, House Numbers, Take a Ticket and Stolen Address on the Star Cruiser.
+- **Null Signal** (`src/`): the one being developed. It starts in a hangar with the squad, and up to four players each keep a game. The ship page shows the three ships from Earth, with every mission as a numbered circle (the unbuilt ones as Coming soon) and one short line about it. Three ships at night, something called Null that keeps changing settings, and a real terminal. There is one version of every mission, in short words, with the detail behind a **Tell me more** button. Extra suspects and false leads come when a cleared mission is played again. Eleven missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings, Plug It In and Autopilot Offline on a broken-down cargo ship, and The Sorting Room, Noisy Neighbours, House Numbers, Take a Ticket and Stolen Address on the Star Cruiser.
   **What comes next:** the plan has 17 missions on three ships that grow: the shuttle, a cargo ship and the Star Cruiser. It is written down in `docs/levels.md`. The shuttle and the cargo ship are done, and the Star Cruiser has five of its eleven missions. The plan also says what Null really is, and adds two missions about it. None of that is in the game yet, and the game still counts to 15.
 - **Classic** (`classic/index.html`): the first, brighter version, with one level. Kept as it was.
 
@@ -32,7 +32,7 @@ then open `http://<this computer's address>:8000` on the tablet.
     pip install playwright && playwright install chromium
     python3 build.py && python3 tests/run.py
 
-This plays every level from start to finish, on screens from phone to laptop, by touch and by keyboard. It walks through every door and tries the modem, the airlock and the prompts. It also checks that the first levels never use a word too early, that old saves still load, and that another mission can be added. Several checks run side by side, half as many as the computer has cores, so it takes about 14 minutes on a 10-core Mac. On a slow or busy computer, `JOBS=1 python3 tests/run.py` plays them one at a time. Screenshots land in `tests/shots/`.
+This plays every level from start to finish, on screens from phone to laptop, by touch and by keyboard. It walks through every door and tries the modem, the airlock and the prompts. It also checks that the first levels never use a word too early, that Tell me more never does either, that old saves still load, and that another mission can be added. Several checks run side by side, half as many as the computer has cores, so it takes about 14 minutes on a 10-core Mac. On a slow or busy computer, `JOBS=1 python3 tests/run.py` plays them one at a time. Screenshots land in `tests/shots/`.
 
 To run just one check, name it. For example, `python3 tests/run.py doors`.
 
@@ -47,17 +47,18 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 | `faults` | Plug It In again, with each of three parts broken on each of three devices |
 | `autopilot`, `hurry` | All of Autopilot Offline with wrong turns, then the impatient way, with reloads at every step and during the flight |
 | `settings` | Autopilot Offline again: the wrong setting on the autopilot or the helm, set to either wrong Wi-Fi |
-| `sorting` | All of The Sorting Room in both modes, at five sizes, with wrong turns, and both faults and both false leads on replay |
-| `noisy` | All of Noisy Neighbours in both modes, with wrong turns, the wrong spots, and both noisy things on replay |
-| `numbers` | All of House Numbers in both modes, at five sizes, with each way of proving it, wrong turns, replays and reloads |
-| `tickets` | All of Take a Ticket in both modes, at five sizes, with every ticket that must not be freed, each device asleep, and reloads |
+| `sorting` | All of The Sorting Room, the first time and again, at five sizes, with wrong turns, and both faults and both false leads on replay |
+| `noisy` | All of Noisy Neighbours, the first time and again, with wrong turns, the wrong spots, and both noisy things on replay |
+| `numbers` | All of House Numbers, the first time and again, with commands tapped and typed, at five sizes, with each way of proving it, wrong turns, replays and reloads |
+| `tickets` | All of Take a Ticket, the first time and again, with commands tapped and typed, at five sizes, with every ticket that must not be freed, each device asleep, and reloads |
 | `culprits` | The shared parts of a mystery, with two things broken at once |
 | `doors` | Every doorway, from all across it |
 | `network` | The modem, the hub and the airlock |
 | `keyboard`, `prompts` | Playing without a mouse, and the labels that say what you can do |
 | `wins` | That a win is kept once, and only once, whenever the page is loaded again, in every mission |
-| `saves`, `missions` | Old saves, one to four saves, Delete, an older page in another tab, and adding a mission |
-| `title` | The start page and the ship page: every mission, Continue, My words, the mode, the name and look, the keyboard |
+| `saves`, `missions` | Old saves, with either of the old modes in them, one to four saves, Delete, an older page in another tab, and adding a mission |
+| `title` | The start page and the ship page: every mission, Continue, My words, the name and look, the keyboard |
+| `detail` | Tell me more: by touch, mouse and keyboard, at every size, for a screen reader and for Read aloud |
 | `explore` | Walking round each of the three ships with no mission, with and without a save |
 | `wording` | That the ship's own panels use no word too early in the missions still to come |
 
