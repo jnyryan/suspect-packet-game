@@ -112,7 +112,7 @@ Call `finish('tv')` with whatever was repaired to win. It calls `bank()`, which 
 
 ### The menus
 
-70-menus.js draws them, each with `page()`, which fills the screen (`#panel.menu`) and keeps `mode` at `title`. A page's picture is a `canvas.scene`, drawn every frame by the function `page()` is given: `hangar()` and `fleetSky()` in 69-menu-art.js. `title()` opens the start page, and `home()` (Back to base) the ship page.
+70-menus.js draws them, each with `page()`, which fills the screen (`#panel.menu`) and keeps `mode` at `title`. A page's picture is a `canvas.scene`, drawn every frame by the function `page()` is given: `hangar()` and `fleetSky()` in 69-menu-art.js. The pictures of the ships (`HULLS`) are the paintings of the ships themselves, made small by `farAway()`: `cabinShell()`, `holdShell()` and `paintShell()` paint a ship with nothing in it, for the place and for the picture, so change a ship there and its picture follows. `title()` opens the start page, and `home()` (Back to base) the ship page.
 
 - **Start page** (`startPage()`, `#start`): the name of the game and what it is about, the squad in the hangar, with a window that is always big enough to go round the words (`lettering()`), and `#new` (New game), `#cont` (Continue, only if there is a save) and `#explore` (`tourPage()`: `[data-tour]` for each ship). With more than one save Continue opens `whoPage()`: `[data-slot]` for each.
 - **New game** (`newPage()`): `#nm` (Patch, or Patch 2 and so on), `[data-m]` for Recruit or Operator, and `#begin`. It always adds a save (`addSave()`), and never more than `MOST`, four. With four it opens `whoPage(true)` instead, with `[data-del]` on each, and `dropPage()` asks again (`#keep`, `#bin`). Back is `#leave` on every page.
