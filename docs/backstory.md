@@ -16,6 +16,7 @@ Where this differs from [levels.md](levels.md), this is the newer decision. The 
 - **“Come In, Earth” becomes “No New Jobs”**, because the shuttle is on Earth.
 - **The shuttle gets a third mission, Unplugged: changing from broadband to satellite.** It cannot fly with a cable plugged into it. Patch walks out into the bay, unplugs it, and changes the shuttle over to its dish. The depot goes quiet when the cable comes out and answers again by satellite.
 - **The three ships.** The shuttle is the depot's repair van. The cargo ship makes deliveries, and on this trip it is taking five killbots to the Star Cruiser. The Star Cruiser is a patrol ship that helps ships in trouble, a bit like a lifeboat. It has no guns.
+- **The killbots are the true heroes of the Star Cruiser.** They do its heavy lifting and its rescue work, and are very polite about it, whatever their name sounds like.
 - **Null** is the villain: an unknown hacker who sabotages things, hacks them and releases viruses. So a mystery can be in the network, or it can be something physical. In this game the physical ones are bad luck.
 - **Null is always far away.** The network is the only way in, which is why Null needs viruses, and why firewalls and passwords matter. The player only ever meets Null through messages. The game never needs to say that Null is not on board.
 - **Who Null is stays a mystery**, in this game and in every later one. No line hints at an answer.
@@ -31,10 +32,8 @@ Where this differs from [levels.md](levels.md), this is the newer decision. The 
 
 **What crosses from ship to ship in this story is Null's virus**, and not Null.
 
-**After that** Null is still out there and still unknown.
+**After that** a new call for help comes in. Patch has hardly sat down in Juno's chair when the Fix List pings, and Patch is off in the shuttle again with Spool. Null is still out there and still unknown. That is where the next game starts.
 
 ## Still open
 
 - **Whether Null can break physical things from far away**, by getting a virus into a machine that moves, such as a cleaning robot. That could be the twist in a later game.
-- **What the killbots are for.** One idea: they do the Star Cruiser's heavy lifting, with a scary name and very good manners.
-- **What happens after mission 17.**
