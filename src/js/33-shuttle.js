@@ -140,7 +140,9 @@ const globe = (g, x, y, r) => {
   );
   g.restore();
 };
-/* the shuttle with nothing in it: its hull, wings, engines, cabin, door and dish. Also its picture in the menus */
+/* the shuttle with nothing in it: its hull, wings, engines, cabin, door and dish. shuttleRoof() has the same outline, with the roof on */
+const CABIN_HULL =
+  'M2690 872H3120C3188 876 3238 960 3238 1040C3238 1120 3188 1204 3120 1208H2690Q2648 1208 2648 1166V914Q2648 872 2690 872Z';
 function cabinShell(g) {
   for (const s of [-1, 1]) {
     g.save();
@@ -153,12 +155,7 @@ function cabinShell(g) {
   for (const y of [884, 1130]) R(g, 2622, y, 46, 66, 8, '#f08a2c', 5); // engines
   R(g, 2610, 1018, 60, 138, 4, '#1d2623', 5); // the way to the airlock, behind the door
   P(g, 'M2624 1024V1150M2638 1024V1150M2652 1024V1150', null, 4, '#39443f');
-  P(
-    g,
-    'M2690 872H3120C3188 876 3238 960 3238 1040C3238 1120 3188 1204 3120 1208H2690Q2648 1208 2648 1166V914Q2648 872 2690 872Z',
-    '#c9d3c4',
-    6,
-  );
+  P(g, CABIN_HULL, '#c9d3c4', 6);
   P(
     g,
     'M2664 1190H3110C3170 1180 3216 1120 3226 1066C3232 1130 3186 1204 3120 1208H2690Q2668 1208 2656 1192Z',

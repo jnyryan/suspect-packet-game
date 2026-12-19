@@ -169,12 +169,11 @@ GEAR.chelm.fit = [210, 86]; // how tall it is, and how far down its feet are fro
 /* the engines on the sides. Weak cargo engines, but with a neon green plasma flare, which only grows once S.flying is set */
 let thrust = 0.38, // how big the flares are: a faint glow, or full neon green once S.flying is set
   cruise = 0; // how far the Star Cruiser has come into view, from 0 to 1
-function sideEngine(g, x, y, s) {
+function sideEngine(g, x, y, s, big = thrust) {
   g.save();
   g.translate(x, y);
   g.scale(1.05, 1.05);
-  const big = thrust,
-    f = still ? 0 : Math.sin(t * 11 + s) * 7 + Math.sin(t * 23 + s * 2) * 4,
+  const f = still ? 0 : Math.sin(t * 11 + s) * 7 + Math.sin(t * 23 + s * 2) * 4,
     L = (128 + f) * big;
   const q = g.createRadialGradient(-112, 0, 4, -112, 0, 118 * big);
   q.addColorStop(0, `rgba(57,255,20,${0.47 * big})`);
@@ -237,11 +236,12 @@ function cargoCrate(g, x, y, w, h, c) {
   R(g, x + 5, y + 5, w - 10, 9, 2, '#ffffff33', 0);
   P(g, `M${x + 10} ${y + 26}H${x + w - 10}M${x + 10} ${y + h - 14}H${x + w - 10}`, null, 3.5, '#0004');
 }
-/* the cargo ship with only its crates in it: its hull, rooms, window, doorways and dish. Also its picture in the menus */
+/* the cargo ship with only its crates in it: its hull, rooms, window, doorways and dish. cargoRoof() has the same outline, with the roof on */
+const HOLD_HULL = 'M372 392H520V312H1580Q1682 400 1690 560Q1682 720 1580 808H520V728H372Z'; // after CX
 function holdShell(g) {
   g.save();
   g.translate(CX, 0);
-  P(g, 'M372 392H520V312H1580Q1682 400 1690 560Q1682 720 1580 808H520V728H372Z', '#b5672c', 7); // the hull
+  P(g, HOLD_HULL, '#b5672c', 7);
   P(g, 'M520 790H1590L1580 808H520Z', '#0003', 0);
   g.translate(-CX, 0);
   for (const q of CARGO_ROOMS) paintRoom(g, q);
@@ -270,12 +270,7 @@ function holdShell(g) {
   P(g, 'M1346 196Q1368 252 1430 234Q1400 194 1346 196Z', STEEL, 5);
   g.restore();
 }
-/* the cargo ship from far away, where it is on the map */
-function cargoShip(g) {
-  for (const s of [-1, 1]) cargoEngine(g, s);
-  farAway(g, 'cargo', [CX + 360, 180, 1340, 640], holdShell);
-}
-const cargoEngine = (g, s) => sideEngine(g, CX + 740, s < 0 ? 246 : 874, s);
+const cargoEngine = (g, s, big) => sideEngine(g, CX + 740, s < 0 ? 246 : 874, s, big);
 let holdArt = null; // the parts of the cargo ship that never change, painted once
 const HOLD = [CX, 30, CX + 1760, 1000];
 function paintHold() {
@@ -411,9 +406,9 @@ function comingCloser(g) {
   g.scale(-s, s);
   g.translate(-1090, -620);
   starCruiser(g);
-  g.translate(800, 650);
+  g.translate(766, 626);
   g.scale(-1, 1); // its name the right way round
-  T(g, 'STAR CRUISER', 0, 0, 130, '#ffffffbb');
+  T(g, 'STAR CRUISER', 0, 0, 120, '#ffffffdd');
   g.restore();
 }
 /* every cable, over the things on the wall and under the player. A cable pulled out of the router hangs down from its device */

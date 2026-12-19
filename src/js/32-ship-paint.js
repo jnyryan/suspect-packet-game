@@ -376,24 +376,27 @@ function innerDoors(g, dt) {
     for (const k of [y - 6, y + h + 6]) C(g, x, k, 3.4, ajar[i] > 0.5 ? '#8ff0a0' : '#e5482f', 2);
   });
 }
-/* The ship with nothing in it: its outline, engines, rooms, doors and glass. Painted once for the ship you walk round, and once, small,
-   for the pictures of it, so that the two are always the same ship */
-function paintShell(g) {
-  // the hull outline: the tail, the hull, the corridor and nose, the two flanges and the passageways to them. Rim first, then the fill
+/* the hull outline: the tail, the hull, the corridor, the nose and the two flanges, filled one by one. It gives back the shape of each.
+   cruiserRoof() uses it too, so the picture in the menus is always the same shape */
+function hullLine(g, fill, lw, edge = '#5b6962') {
   const TAIL = 'M60 210L-6 262V978L60 1030Z',
     NOSE = 'M1640 250L2160 420L2214 446Q2290 620 2214 794L2160 820L1640 990Z',
     flange = (q) => 'M' + q.poly.map(([x, y]) => `${x} ${y}`).join('L') + 'Z',
     pods = ROOMS.filter((q) => q.poly && !q.lean && !['Airlock', 'Shuttle dock'].includes(q.n)),
-    outline = (fill, lw) => {
-      P(g, TAIL, fill, lw, '#5b6962');
-      R(g, 30, 30, 1520, 1180, 40, fill, lw, '#5b6962');
-      R(g, 1530, 466, 130, 308, 0, fill, lw, '#5b6962');
-      P(g, NOSE, fill, lw, '#5b6962');
-      for (const q of pods) P(g, flange(q), fill, lw, '#5b6962');
-      for (const [x, a, b] of PASS) R(g, x, a, 80, b - a, 0, fill, lw, '#5b6962');
-    };
-  outline('#5b6962', 26);
-  outline('#2a3430', 0);
+    all = [
+      TAIL,
+      'M70 30h1440a40 40 0 0 1 40 40v1100a40 40 0 0 1 -40 40h-1440a40 40 0 0 1 -40 -40v-1100a40 40 0 0 1 40 -40z',
+      'M1530 466H1660V774H1530Z',
+      NOSE,
+      ...pods.map(flange),
+    ];
+  for (const d of all) P(g, d, fill, lw, edge);
+  return all;
+}
+/* The ship with nothing in it: its outline, engines, rooms, doors and glass, for the ship you walk round */
+function paintShell(g) {
+  hullLine(g, '#5b6962', 26); // rim first, then the fill
+  hullLine(g, '#2a3430', 0);
   for (const y of DRIVES) paintDrive(g, y);
   for (const [x, y] of DOORS) R(g, x - 12, y - 6, 144, 96, 0, '#1d2623', 5);
   for (const [x, a, b] of PASS) R(g, x - 12, a, 104, b - a, 0, '#1d2623', 5);
@@ -435,7 +438,7 @@ function paintShell(g) {
   }
   paintGlass(g);
 }
-/* A ship seen from far away, for the menus and for the flight at the end of mission 6: the same painting as the ship you walk round, kept
+/* A ship seen from far away, for the menus and for the flight at the end of mission 6: a painting of its roof (37-ship-roofs.js), kept
    small, and done again when it is wanted at another size. `box` is [x, y, width, height] on the map, and paint(g) does the painting */
 const FAR = {};
 function farAway(g, id, box, paint) {
@@ -458,7 +461,7 @@ function farAway(g, id, box, paint) {
 /* the Star Cruiser from far away, where it is on the map */
 function starCruiser(g) {
   farAway(g, 'ship', [-100, -270, 2380, 1790], (f) => {
-    paintShell(f);
+    cruiserRoof(f);
     comms(f);
   });
   ions(g);

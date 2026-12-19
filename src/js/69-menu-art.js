@@ -31,12 +31,12 @@ function bigEarth(g, x, y, r) {
 const fewStars = (g, w, h, n) => {
   for (let i = 0; i < n; i++) star(g, (i * 397.3) % w, (i * 211.7) % h, ((i * 7) % 10) / 10, ((i * 13) % 100) / 100);
 };
-/* each ship, drawn to fit a box: [where its middle is, and how big it is] on the map. They are the paintings of the ships you walk round,
-   without the things in them, so a picture always matches its ship */
+/* each ship, drawn to fit a box: [where its middle is, and how big it is] on the map. 37-ship-roofs.js draws them, with their roofs on, in
+   the outlines of the ships you walk round */
 const HULLS = [
-  { mid: [2922, 1040], size: [660, 480], k: 0.62, f: (g) => farAway(g, 'shuttle', [2600, 800, 650, 480], cabinShell) },
-  { mid: [CX + 1030, 560], size: [1340, 760], k: 0.84, f: cargoShip },
-  { mid: [945, 620], size: [2680, 1800], k: 0.97, f: starCruiser },
+  { mid: [2890, 1040], size: [720, 540], k: 0.64, f: shuttleRoof },
+  { mid: [CX + 1030, 560], size: [1340, 760], k: 0.84, f: cargoRoof },
+  { mid: [945, 620], size: [2680, 1800], k: 0.97, f: (g) => (starCruiser(g), cruiserStar(g)) },
 ]; // k makes each smaller than its box, so that each ship looks bigger than the last
 function hullIn(g, i, x, y, w, h, fill) {
   const k = HULLS[i],
