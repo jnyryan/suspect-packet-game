@@ -7,14 +7,17 @@ Where this differs from [levels.md](levels.md), this is the newer decision. The 
 ## Decided
 
 - **Patch** is the hero. He is a robot, a **Tech Mech**, and he solves technical and mechanical problems.
-- **Patch has had jobs before.** In mission 1 he is only new to this shuttle, and Spool welcomes him to it.
-- **Spool is an old friend of Patch's**, from before mission 1.
+- **Patch used to work in the depot workshop**, mending whatever was sent in. So he has had jobs before, and in mission 1 he is only new to this shuttle.
+- **Spool is an old friend of Patch's**, from before mission 1, and welcomes him to the shuttle.
+- **The rest of the squad are new faces.** Patch meets Beacon, Crumb, Ledger, Juno, Latch and Vega for the first time as he goes, just as the player does.
 - **Jobs come from a repair depot.** It sends Tech Mechs wherever something is broken. People and robots who need help send it their problems, and the depot puts them on **the Fix List** for the Tech Mechs to pick up. Each one is a **call for help**. Grown-ups call this a helpdesk, and each job a ticket. Keep “ticket” off the main screen, because mission 11 uses it for handing out addresses.
 - **The space dock and the depot are on Earth.** The shuttle missions will be redone with the shuttle still parked there, and that is where Patch gets his orders.
 - **In the dock the shuttle's line outside is a broadband cable**, plugged into the outside of the shuttle, like the one that comes into a home.
 - **“Come In, Earth” becomes “No New Jobs”**, because the shuttle is on Earth.
 - **The shuttle gets a third mission, Unplugged: changing from broadband to satellite.** It cannot fly with a cable plugged into it. Patch walks out into the bay, unplugs it, and changes the shuttle over to its dish. The depot goes quiet when the cable comes out and answers again by satellite.
-- **Null** is the villain: an unknown hacker who sabotages things, hacks them and releases viruses. So a mystery can be in the network, or it can be something physical.
+- **The three ships.** The shuttle is the depot's repair van. The cargo ship makes deliveries, and on this trip it is taking five killbots to the Star Cruiser. The Star Cruiser is a patrol ship that helps ships in trouble, a bit like a lifeboat. It has no guns.
+- **Null** is the villain: an unknown hacker who sabotages things, hacks them and releases viruses. So a mystery can be in the network, or it can be something physical. In this game the physical ones are bad luck.
+- **Null is always far away.** The network is the only way in, which is why Null needs viruses, and why firewalls and passwords matter. The player only ever meets Null through messages. The game never needs to say that Null is not on board.
 - **Who Null is stays a mystery**, in this game and in every later one. No line hints at an answer.
 - **There are more games to come**, each a new battle of wits between Patch and Null. This story should leave room for them.
 
@@ -26,11 +29,12 @@ Where this differs from [levels.md](levels.md), this is the newer decision. The 
 
 **The Star Cruiser (missions 7 to 17).** In 7 and 8 the faults are ordinary ones, while Null listens. In 9 the firewall is letting everything in, so the virus crosses from the shuttle. From 10 to 14 it changes settings, and Patch puts each one right. In 15 the line outside fails, and for once it is not Null. In 16 Patch cleans the virus off the shuttle. In 17, in the dark, one fault is Null's and one is bad luck.
 
-**Null never comes aboard.** Only Null's virus travels, and nobody ever sees Null.
+**What crosses from ship to ship in this story is Null's virus**, and not Null.
 
 **After that** Null is still out there and still unknown.
 
 ## Still open
 
-- **How Null does physical things.** One way: Null is never seen on board, and works through machines it has taken over.
-- **Where Patch came from**, what the rest of the squad are to him, what the three ships are for, and what happens after mission 17.
+- **Whether Null can break physical things from far away**, by getting a virus into a machine that moves, such as a cleaning robot. That could be the twist in a later game.
+- **What the killbots are for.** One idea: they do the Star Cruiser's heavy lifting, with a scary name and very good manners.
+- **What happens after mission 17.**
