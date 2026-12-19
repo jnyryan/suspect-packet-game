@@ -66,6 +66,14 @@ const ASK = [
     'mac',
   ],
   [
+    'What is a default gateway?',
+    () =>
+      'The number of the way out. A device sends anything for outside to that number first. Ours is .1, the router.',
+    'gate',
+    () =>
+      'A device never needs it to reach somebody on board. The router has two numbers because it is the door between two networks.',
+  ],
+  [
     'LAN or WAN?',
     () =>
       'LAN means Local Area Network. That is the small one, on board. WAN means Wide Area Network. That is the big one, outside.',

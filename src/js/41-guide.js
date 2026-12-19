@@ -163,7 +163,7 @@ function packet(g, x, y, s, n, hue) {
   g.translate(x, y);
   g.scale(s, s);
   P(g, 'M-15 0l6 -9h18l6 9l-6 9h-18z', hue, 3);
-  T(g, n, 0, 1, 13, '#1a1405');
+  T(g, n, 0, 1, String(n).length > 3 ? 9 : 13, '#1a1405');
   g.restore();
 }
 /* One message along `path` (points, as in CABLE) with the camera behind it, then landed(). A tap or a key skips to the end.

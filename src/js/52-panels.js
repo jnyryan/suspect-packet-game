@@ -138,6 +138,7 @@ const WORDS = {
   hand: ['Set by hand', 'The address was set on the device itself, so the lease log does not know about it.'],
   arp: ['arp-scan', 'A command. Every device that is awake says its number.'],
   mac: ['MAC address', 'The name a device is given in the factory.'],
+  gate: ['Default gateway', 'The number of the way out. Anything for outside goes there first.'],
 };
 /* OK() for an opening panel, with that button beside it */
 const START = (s) =>
@@ -242,7 +243,7 @@ function use(id) {
   if (s.kind === 'dev') {
     learn('d:' + id);
     show(
-      `${head(cap(s.name))}<dl class="facts">${fact('Status', linked(id) ? status || 'Stable all day' : 'Not connected')}${fact('Joined by', wireless(id) ? 'Wi-Fi' : 'Cable', 'wifi')}${fact('IP address', linked(id) ? ipH(c.addr[id]) : 'None', 'address', 'num')}${linked(id) ? fact('Set by', byHand(id) ? 'Someone, by hand' : 'The router, automatically', 'setby') : ''}</dl>${tip || taught('address') ? `<p class="tip">${tip || 'An IP address is how the network finds a device. On this ship they all start 192.168.1, so the last number is the one that matters.'}</p>` : ''}${SAVED('d:' + id)}${more(detail, taught('address') && 'No two devices on one network should have the same IP address.', taught('mac') && `Its MAC address, the name it was given in the factory, is <span class="num">${MAC[id]}</span>.`)}${OK()}`,
+      `${head(cap(s.name))}<dl class="facts">${fact('Status', linked(id) ? status || 'Stable all day' : 'Not connected')}${fact('Joined by', wireless(id) ? 'Wi-Fi' : 'Cable', 'wifi')}${fact('IP address', linked(id) ? ipH(c.addr[id]) : 'None', 'address', 'num')}${linked(id) ? fact('Default gateway', ipH(1), 'gate', 'num') + fact('Set by', byHand(id) ? 'Someone, by hand' : 'The router, automatically', 'setby') : ''}</dl>${tip || taught('address') ? `<p class="tip">${tip || 'An IP address is how the network finds a device. On this ship they all start 192.168.1, so the last number is the one that matters.'}</p>` : ''}${SAVED('d:' + id)}${more(detail, taught('address') && 'No two devices on one network should have the same IP address.', taught('mac') && `Its MAC address, the name it was given in the factory, is <span class="num">${MAC[id]}</span>.`)}${OK()}`,
     );
     devIcon($('#pic'), id);
     $('#ok').onclick = shut;

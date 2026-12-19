@@ -1804,3 +1804,46 @@ button.bad {
     margin-top: 0;
   }
 }
+
+/* The Way Out: the settings of two devices side by side, a line for each, and every line is a button */
+.versus {
+  display: grid;
+  gap: 6px;
+}
+.versus .vh,
+.versus button {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  padding: 6px 16px;
+}
+.versus button {
+  min-height: 48px;
+  background: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  font-size: 18px;
+}
+@media (max-height: 480px) {
+  .versus button {
+    min-height: 40px;
+    padding-block: 2px;
+  }
+}
+.versus .vh {
+  padding-block: 0;
+  color: var(--quiet);
+}
+.versus span {
+  color: var(--quiet);
+}
+.versus .seen {
+  border-color: var(--amber);
+  border-style: dashed;
+}
+.versus .odd {
+  background: #57251c;
+  border-color: var(--red);
+}

@@ -11,11 +11,6 @@ const LEVELS = 17,
     ['Star Cruiser', 7, 17, 'ship'],
   ];
 const PLAN = {
-  13: {
-    name: 'The Way Out',
-    line: 'Which door leads outside?',
-    words: ['default gateway'],
-  },
   14: {
     name: 'Stowaway',
     line: 'One radio too many.',
@@ -65,6 +60,7 @@ const TAUGHT = {
   mac: 11,
   arp: 11, // the arp-scan command
   setby: 11,
+  gate: 13, // the default gateway, the setting that says where the way out is
   yesterday: 2, // not a word: mission 1 is the player's first day
 };
 /* A mission can keep back a word of its own until the player has found out about it: notYet() lists those */
