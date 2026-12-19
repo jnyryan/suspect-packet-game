@@ -4,12 +4,12 @@ Browser game teaching networking to a 9-to-10-year-old (Recruit mode) and a 12-y
 
 ## The plan is ahead of the code
 
-`docs/levels.md` plans 15 missions on three ships, and new menus. The code uses its numbers: a level number here or in `src/` is the mission's number in the plan. Built so far: the shuttle with one box and missions 1 and 2 on it, the cargo ship with missions 3 to 6 on it, and missions 7, 8 and 11 on the big ship, the Star Cruiser. Nothing before mission 7 happens on the Star Cruiser, and mission 7 is Patch's first time aboard. The menus are the new ones: a start page, New game, and a ship page, with up to four saves. Mission ids and the localStorage key never change. Each step of the plan that gets built must bring this file up to date, and the last one removes this section.
+`docs/levels.md` plans 15 missions on three ships, and new menus. The code uses its numbers: a level number here or in `src/` is the mission's number in the plan. Built so far: the shuttle with one box and missions 1 and 2 on it, the cargo ship with missions 3 to 6 on it, and missions 7 to 11 on the big ship, the Star Cruiser. Nothing before mission 7 happens on the Star Cruiser, and mission 7 is Patch's first time aboard. The menus are the new ones: a start page, New game, and a ship page, with up to four saves. Mission ids and the localStorage key never change. Each step of the plan that gets built must bring this file up to date, and the last one removes this section.
 
 ## Commands
 
 - Build: `python3 build.py` writes `dist/index.html`
-- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, sorting, noisy, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
+- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, sorting, noisy, numbers, tickets, culprits, doors, network, keyboard, prompts, saves, missions, wording, title, explore). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
 - Storage check: `python3 tests/storage_keys.py` (no Playwright needed). Every localStorage key must start with `suspect-packet-` because the games hub serves all games from one origin. Never call `localStorage.clear()`
 - Format: `npx prettier@3.6.2 --print-width 120 --single-quote --write src/js/*.js src/*.css tests/*.js`
 
@@ -37,6 +37,8 @@ Some ids are older than their names:
 | `ap` / `bots` | Wi-Fi access point / Killbots |
 | `crouter` / `cmodem` / `chelm` / `cchair` | The cargo ship's router, modem, helm and captain's chair |
 | `kbots` / `seal` / `autopilot` | The cargo ship's killbots, the switches by its sealed airlock, and its autopilot |
+| `labels` / `ticket` | The label list in House Numbers, and the ticket time setting in Take a Ticket. Both are suspects, not things on the ship |
+| `itab` / `sofa` | The inspector's tablet, and what is down the back of the rec deck sofa, in Take a Ticket |
 | `mini` / `trunk` | The small switch on the rec deck in The Sorting Room, and the cable from it to the main switch |
 | `micro` / `batt` | Whatever makes the noise in Noisy Neighbours (a microwave or a baby monitor), and the killbots' batteries as a suspect |
 | `box` / `desk` | The gateway on the shuttle (its one box), and the table for the laptop |
@@ -67,7 +69,7 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 | | |
 | --- | --- |
 | `use(id)` | Player used something. Return true if you handled it, or the ship's usual panel opens |
-| `about(id)` | `{ status, tip }` for the usual panels: devices, router, terminal (`scanner`), Vega (`core`) |
+| `about(id)` | `{ status, tip }` (and `rows` for the router) for the usual panels: devices, router, terminal (`scanner`), Vega (`core`) |
 | `crew()` | What each squad member says, by id. `core` is Vega's greeting |
 | `asks` | More questions for Vega, as `[question, () => answer]` |
 | `places` | Where squad members stand on this level, as `{ juno: [x, y] }`. Crumb stays put if placed, and wanders if not |
@@ -86,6 +88,9 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 | `noise()`, `loss()` | How loud the noise is where the player stands, from 0 to 100, which puts Noise under the signal meter, and the share of radio messages lost (each is a red puff) |
 | `grounded()` | True keeps Pip low, by the player's feet, as when the Wi-Fi is too bad for flying |
 | `mark(id)` | Whether a red ! points at something. Without it, everything not yet looked at gets one |
+| `cmds` | The terminal's commands, if not the ones taught so far (`help` and `ping` from 9, `arp-scan` from 10). `flag` is only in Stolen Address |
+| `desk` | Buttons of its own in the terminal, as `[id, words, what it does]` |
+| `pinged(n, who)`, `scanned()` | Run after each `ping` of an address and each `arp-scan`. Either can return a line to print, as `[class, text]` |
 | `step(dt)` | Runs every frame while the player can walk |
 | `taskDone(k)` | Runs after `taskDone('k')` ticks off `S.tasks.k` |
 | `clue(id)` | The text of a clue. Without it there are no clues. `learn(id)` saves one, if it has a text |
@@ -121,6 +126,8 @@ Call `finish('tv')` with whatever was repaired to win. It saves the best time, p
 
 - **Carrying:** set `S.carry = 'laptop'` and the player holds it. Whatever is carried is missing from its usual place. To add a thing, draw it in `CARRY` (22-devices.js), and make its `GEAR` drawing cope with `o.gone`.
 - **One message to watch:** `follow(path, landed)` sends a bright envelope along `path`, a list of points like a `CABLE`, with the camera behind it, then runs `landed()`. Join cables with `rev()`. Any tap or key skips it. With reduced motion it shows the whole ship, with the route standing still, for one second. The game stays in `watch` afterwards, so `landed()` must end it: call `finish()`, or `settle()` and then open a panel or set `mode = 'play'`. Options go last: `speed`, `size`, `radio` for how many legs at the start go through the air, `tail` for how many at the end, and `stuck` for a message that might not arrive, which ends in a tick or a cross.
+- **Packets to watch:** `follow(path, landed, { n: 20 })` sends three packets with 20 on the front, not an envelope.
+- **Asleep, and extra devices:** `S.nap` is a device that is plugged in but answers nobody: `awake(d)` says so, where `linked(d)` is only about the plug. `S.c.more` holds other devices with an address, as `{ id: { name, n, mac, gone } }`. The scan, `ping` and `answers(n)` know about both. Never call a field of `S` `time`: that is the clock.
 - **A line in the chat:** `msg(who, text)`. With a fourth argument it is signed “???”, for somebody nobody knows yet: Null's first message in Autopilot Offline. Juno can speak on the radio from another ship with `msg('juno', ...)`, but not with `say()`, which moves the camera to where she stands.
 - **Speech bubble:** `say('juno', 'Hello.', 'Loud and clear.')` draws one line per sentence over them and puts it in the chat. It stays until `settle()` or the end of the mission, or for 6 seconds if the player can walk about.
 - **A guess before a test:** `guess(title, question, answers, picked)`. Nobody is told they are wrong. The panel can be shut without answering, so ask again before the test.

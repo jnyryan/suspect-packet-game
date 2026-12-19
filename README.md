@@ -10,8 +10,8 @@ A parent wanted to teach their two children, aged 10 and 12, how networks work, 
 
 There are two versions:
 
-- **Null Signal** (`src/`): the one being developed. It starts in a hangar with the squad, and up to four players each keep a game. The ship page shows the three ships from Earth, with every mission as a numbered circle (the unbuilt ones as Coming soon) and one short line about it. Three ships at night, a hacker called Null, a real terminal. Nine of its 15 missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings, Plug It In and Autopilot Offline on a broken-down cargo ship, and The Sorting Room, Noisy Neighbours and Stolen Address on the Star Cruiser.
-  **What comes next:** the plan spreads the game over three ships that grow, the shuttle, a cargo ship and the Star Cruiser. It is written down in `docs/levels.md`, The shuttle and the cargo ship are built, and the Star Cruiser has three of its missions so far.
+- **Null Signal** (`src/`): the one being developed. It starts in a hangar with the squad, and up to four players each keep a game. The ship page shows the three ships from Earth, with every mission as a numbered circle (the unbuilt ones as Coming soon) and one short line about it. Three ships at night, a hacker called Null, a real terminal. Eleven of its 15 missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings, Plug It In and Autopilot Offline on a broken-down cargo ship, and The Sorting Room, Noisy Neighbours, House Numbers, Take a Ticket and Stolen Address on the Star Cruiser.
+  **What comes next:** the plan spreads the game over three ships that grow, the shuttle, a cargo ship and the Star Cruiser. It is written down in `docs/levels.md`, The shuttle and the cargo ship are built, and the Star Cruiser has five of its missions so far.
 - **Classic** (`classic/index.html`): the first, brighter version, with one level. Kept as it was.
 
 ## Play it
@@ -49,6 +49,8 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 | `settings` | Autopilot Offline again: the wrong setting on the autopilot or the helm, set to either wrong Wi-Fi |
 | `sorting` | All of The Sorting Room in both modes, at five sizes, with wrong turns, and both faults and both false leads on replay |
 | `noisy` | All of Noisy Neighbours in both modes, with wrong turns, the wrong spots, and both noisy things on replay |
+| `numbers` | All of House Numbers in both modes, at five sizes, with each way of proving it, wrong turns, replays and reloads |
+| `tickets` | All of Take a Ticket in both modes, at five sizes, with every ticket that must not be freed, each device asleep, and reloads |
 | `culprits` | The shared parts of a mystery, with two things broken at once |
 | `doors` | Every doorway, from all across it |
 | `network` | The modem, the hub and the airlock |
