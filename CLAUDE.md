@@ -11,7 +11,7 @@ Null is a **virus**. The player finds that out at the end of mission 9, so nothi
 ## Commands
 
 - Build: `python3 build.py` writes `dist/index.html`
-- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, lights, culprits, doors, network, keyboard, prompts, saves, wins, missions, wording, title, explore, detail). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
+- Test: `python3 tests/run.py` (all) or `python3 tests/run.py doors` (one of playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, blackout, culprits, doors, network, keyboard, prompts, saves, wins, missions, wording, title, explore, detail). Build first. Half as many run at once as the computer has cores; `JOBS=1` runs them one at a time. A long check loops over `share(...)` and has a number in `CUT`, so that its cases can be played side by side. `boxes:2/5` plays one part of it
 - Storage check: `python3 tests/storage_keys.py` (no Playwright needed). Every localStorage key must start with `suspect-packet-` because the games hub serves all games from one origin. Never call `localStorage.clear()`
 - Format: `npx prettier@3.6.2 --print-width 120 --single-quote --write src/js/*.js src/*.css tests/*.js`
 

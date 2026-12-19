@@ -56,7 +56,7 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 | `stowaway` | All of Stowaway, the first time and again, with each of the three old machines, the meter all over the ship, bad passwords, the wrong Wi-Fi, and reloads |
 | `fullbars` | All of Full Bars, No Internet, with the fault at each of the five places it can be, every test from the tablet and the terminal, and reloads |
 | `sweep` | All of Clean Sweep, the first time and again, with cleaning in the wrong order, every wrong call and reloads |
-| `lights` | All of Lights Out, with each fault and each setting, every wrong call and repair, reloads, and what happens once all 17 are done |
+| `blackout` | All of Lights Out, with each fault and each setting, every wrong call and repair, reloads, and what happens once all 17 are done |
 | `culprits` | The shared parts of a mystery, with two things broken at once |
 | `doors` | Every doorway, from all across it |
 | `network` | The modem, the hub and the airlock |
