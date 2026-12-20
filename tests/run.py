@@ -247,7 +247,7 @@ def playthrough(browser):
         g.press(f'[data-f="{spare}"]')
         g.pg.wait_for_selector('.medals', timeout=9000)
         g.shot('win')
-        assert g.state()['phase'] == 'won' and 'Own up' in g.text() and 'DHCP' in g.more()
+        assert g.state()['phase'] == 'won' and 'Own up' in g.text() and 'Brain bonus: ' in g.text() and 'DHCP' in g.more()
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
         g.done()
 
@@ -5882,14 +5882,18 @@ def detail(browser):
                 g.use(thing)
                 g.wait(450)
                 assert b.count() == 1 and b.get_attribute('aria-expanded') == 'false' and text.is_hidden(), (thing, 'it starts shut')
-                assert b.get_attribute('aria-controls') == 'more' and g.text('[data-more]') == 'Tell me more'
+                assert b.get_attribute('aria-controls') == 'more' and g.text('[data-more]').startswith('Brain bonus')
                 before = g.state()
                 still_ = lambda s: {k: v for k, v in s.items() if k in ('tasks', 'clues', 'wrong', 'hints', 'off', 'phase', 'c')}
                 hidden = g.more()
                 g.press('[data-read]')
                 assert hidden and hidden not in g.pg.evaluate('said.at(-1)'), 'what is shut is not read out'
+                new = 'fresh' in b.get_attribute('class').split()
                 g.press('[data-more]')
                 assert b.get_attribute('aria-expanded') == 'true' and text.is_visible() and g.mode() == 'panel', thing
+                if new:  # the first time a bonus is opened it is found: a +1 floats up, and it is counted once
+                    assert g.pg.locator('.floatup').count() == 1 and 'found' in b.get_attribute('class').split() and 'NEW' not in g.text('[data-more]'), thing
+                    assert len(g.pg.evaluate('suspectPacket.found') or []) >= 1, thing
                 box = b.bounding_box()
                 assert box['height'] >= 40 and box['x'] >= 0 and box['x'] + box['width'] <= w, (thing, box)
                 assert not g.pg.evaluate('(p => p.scrollWidth > p.clientWidth + 1)(document.querySelector("#panel"))'), (thing, 'the panel scrolls sideways')

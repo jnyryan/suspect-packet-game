@@ -39,6 +39,7 @@ function tidy(s) {
   s.gear = GEARS[s.gear] ? s.gear : 0;
   delete s.mode; // the game had two modes once, and players saved one
   s.xp = +s.xp || 0;
+  if (s.found) s.found = Array.isArray(s.found) ? s.found.filter((k) => typeof k === 'string') : []; // the brain bonuses found
   return s;
 }
 /* An older save always had two players, used or not. One nobody used is not a save: it still has the name it came with, and
@@ -70,6 +71,7 @@ function mend(old, spare) {
       continue;
     }
     q.xp = Math.max(q.xp, s.xp);
+    if (s.found) q.found = [...new Set([...(q.found || []), ...s.found])];
     for (const [id, r] of Object.entries(s.done)) {
       const a = q.done[id];
       const best = [a?.best, r.best].filter((b) => b > 0);

@@ -22,7 +22,7 @@ function show(html, o = {}) {
   if (canClose) $('#x').onclick = shut;
   const r = panel.querySelector('[data-read]');
   if (r) r.onclick = read;
-  if ($('#more')) moreButton(r);
+  if ($('#more')) moreButton();
   const w = panel.querySelector('[data-remind]');
   if (w)
     w.onclick = () => {
@@ -78,34 +78,72 @@ function read() {
     speechSynthesis.speak(u);
   } catch (e) {}
 }
-/* Tell me more: a button that opens the detail under it, for whoever wants it. Never needed to finish a mission, never more than one to a
+/* Tell me more (shown as the Brain bonus bar): a button that opens the detail under it, for whoever wants it. Never needed to finish a mission, never more than one to a
    panel, and no word in it that has not been taught yet. Each argument is a paragraph, or nothing. With none of them there is no button */
 const more = (...all) => {
   const said = all.filter(Boolean).map((s) => `<p>${s}</p>`);
   return said.length ? `<div id="more" hidden>${said.join('')}</div>` : '';
 };
-/* show() puts the button itself in the panel's last row, before Read aloud, so that it takes no height of its own */
-function moreButton(before) {
+/* The brain bonus: Tell me more, as a bar with a brain on it and the first few words of what is under it. A child who opens one
+   for the first time finds it: a +1 floats up, the brain turns hollow with a tick, and it is counted on the win card. What has been
+   found is `found` in the player's save, as 'mission:hash of the text', so it is counted once however often it is opened */
+const BRAIN = () =>
+  '<svg class="brain" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="lobe" d="M16 6.2C14.6 3.8 11 3.4 9.2 5.6 6.8 5.4 4.8 7.6 5.6 10 3.8 11 3.4 13.4 4.6 15 3.8 17 4.8 19.4 6.8 20 7 22.6 9.6 24 11.8 23.2 12.8 25.2 14.8 26 16 25.2Z"/><path class="lobe" d="M16 6.2C17.4 3.8 21 3.4 22.8 5.6 25.2 5.4 27.2 7.6 26.4 10 28.2 11 28.6 13.4 27.4 15 28.2 17 27.2 19.4 25.2 20 25 22.6 22.4 24 20.2 23.2 19.2 25.2 17.2 26 16 25.2Z"/><path class="fold" d="M16 7v18M9.5 11.2c2 .2 3.4 1.4 3.6 3.4M22.5 11.2c-2 .2-3.4 1.4-3.6 3.4M8.8 18c2.2.2 3.6-.6 4.6-2M23.2 18c-2.2.2-3.6-.6-4.6-2"/><path class="tick" d="M20 22.5l3 3 6-7.5"/></svg>';
+const bonusKey = (text) => {
+    let h = 5381;
+    for (const c of text) h = ((h << 5) + h + c.charCodeAt(0)) | 0;
+    return (S ? S.mission : 'menu') + ':' + (h >>> 0).toString(36);
+  },
+  foundHere = (mission) => (me().found || []).filter((k) => k.startsWith(mission + ':')).length,
+  brainRow = () => {
+    const n = foundHere(S.mission);
+    return `<p class="brainscore" id="brainrow"><span class="ic">${BRAIN()}</span><b>Brain bonus: ${n ? n + ' found' : 'none found yet'}</b></p>`;
+  };
+function floatUp(from) {
+  const r = from.getBoundingClientRect(),
+    f = document.createElement('div');
+  f.className = 'floatup';
+  f.setAttribute('role', 'status');
+  f.innerHTML = `<span class="ic">${BRAIN()}</span>+1 Brain bonus!`;
+  f.style.left = Math.max(8, r.left) + 'px';
+  f.style.top = r.top - 6 + 'px';
+  document.body.append(f);
+  setTimeout(() => f.remove(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 2400 : 1700);
+}
+/* show() puts the bar in just above the text it opens, which is just above the panel's last row */
+function moreButton() {
   const text = $('#more'),
-    rows = panel.querySelectorAll('.row'),
-    b = document.createElement('button');
-  let row = rows[rows.length - 1];
-  if (!row) {
-    row = document.createElement('div');
-    row.className = 'row';
-    panel.append(row);
-  }
+    key = bonusKey(text.textContent),
+    first = text.querySelector('p').textContent.split(/(?<=[.!?])\s/)[0],
+    teaser = first.length > 62 ? first.slice(0, 60).replace(/\s\S*$/, '') + '…' : first,
+    b = document.createElement('button'),
+    seen = () => (me().found || []).includes(key);
   b.type = 'button';
   b.dataset.more = '';
-  b.textContent = 'Tell me more';
+  const paint = () => {
+    b.classList.toggle('found', seen());
+    b.classList.toggle('fresh', !seen());
+    b.innerHTML = `<span class="disc">${BRAIN()}</span><span class="t"><b>Brain bonus${seen() ? '' : ' <span class="tag">NEW</span>'}</b><small>${teaser}</small></span><span class="chev"></span>`;
+  };
+  paint();
   b.setAttribute('aria-expanded', false);
   b.setAttribute('aria-controls', 'more');
   b.onclick = () => {
     b.setAttribute('aria-expanded', !(text.hidden = !text.hidden));
     sfx.key();
-    if (!text.hidden) for (const e of [row, text]) e.scrollIntoView({ block: 'nearest' }); // the text last: it matters more
+    if (text.hidden) return;
+    if (!seen()) {
+      const p = me();
+      (p.found ||= []).push(key);
+      keep();
+      floatUp(b.querySelector('.disc'));
+      paint();
+      const row = $('#brainrow');
+      if (row) row.outerHTML = brainRow();
+    }
+    for (const e of [b, text]) e.scrollIntoView({ block: 'nearest' }); // the text last: it matters more
   };
-  row.insertBefore(b, before && before.parentNode === row ? before : null);
+  text.before(b);
 }
 const btn = (id, s, go) => `<button id="${id}"${go ? ' class="go"' : ''}>${s}</button>`;
 /* The words a mission relies on, one line each, behind a button on its opening panel. mission().remind says which */
