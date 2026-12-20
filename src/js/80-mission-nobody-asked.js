@@ -405,7 +405,6 @@
 
   MISSIONS.firewall = {
     name: 'Nobody Asked',
-    level: 9,
     line: 'Something came in. Who asked for it?',
     words: ['firewall', 'virus'],
     remind: ['lan', 'wan', 'router', 'modem', 'setting'],

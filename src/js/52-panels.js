@@ -159,7 +159,7 @@ function talk(id, line, note, detail) {
   botIcon($('#pic'), id);
   $('#ok').onclick = shut;
 }
-/* one row of a .facts list, left out if this level has not taught the word yet */
+/* one row of a .facts list, left out if the word has not been taught yet */
 const fact = (name, value, word, cls) =>
   !word || taught(word) ? `<dt>${name}</dt><dd${cls ? ` class="${cls}"` : ''}>${value}</dd>` : '';
 const gearPic = (k, s, dy) =>

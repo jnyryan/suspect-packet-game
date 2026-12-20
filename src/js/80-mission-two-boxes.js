@@ -337,7 +337,6 @@
 
   MISSIONS.boxes = {
     name: 'Two Boxes',
-    level: 3,
     line: 'One box is now two. What does each do?',
     words: ['modem', 'router', 'ISP router'],
     place: 'cargo',

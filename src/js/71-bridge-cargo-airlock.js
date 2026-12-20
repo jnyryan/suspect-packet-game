@@ -1,5 +1,5 @@
 /* ---------- bridge, cargo bay, airlock ---------- */
-/* what you can ask Vega: question, answer, the word it needs if a level has to teach that first, and what goes under Tell me more */
+/* what you can ask Vega: question, answer, the word it needs if a mission has to teach that first, and what goes under Tell me more */
 const ASK = [
   ['Status report', () => mission().about?.('core')?.status || 'All systems healthy.'],
   ['What is hardware?', () => 'The parts you can touch. I am not hardware. The box I live in is.', 'hardware'],

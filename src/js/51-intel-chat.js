@@ -16,7 +16,7 @@ function flash() {
   void chat.offsetWidth;
   chat.classList.add('new');
 }
-/* the answer to anything this level has not taught yet */
+/* the answer to anything that has not been taught yet */
 function later() {
   const line = 'That is a job for another day.';
   if (S.chat[S.chat.length - 1]?.text === line) flash();
@@ -68,7 +68,7 @@ function paintChat() {
     (unread ? `${unread} new, ` : '') +
     (mission().clue ? `${k} ${k === 1 ? 'clue' : 'clues'}, ` : '') +
     (chat.classList.contains('shut') ? 'show' : 'hide');
-  $('#ask').hidden = !k || S.fixed || S.won || S.hints >= helpful(mission());
+  $('#ask').hidden = !k || S.fixed || S.won || S.hints >= helpful();
   feed.scrollTop = feed.scrollHeight;
   chatH = chat.offsetHeight;
 }

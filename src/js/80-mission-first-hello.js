@@ -479,7 +479,6 @@
 
   MISSIONS.welcome = {
     name: 'First Hello',
-    level: 1,
     line: 'Plug in a cable. Say hello.',
     words: ['network', 'message', 'cable', 'LAN', 'gateway'],
     place: 'shuttle',
@@ -492,7 +491,7 @@
       carry: 'laptop',
       plugs: { power: 0, net: 0 },
       ports: { pilot: 'lan1', cargo: 'lan4', line: 'wan' },
-      door: 'shut', // over the WAN end of the box: that is for mission 2
+      door: 'shut', // over the WAN end of the box: that is for Come In, Earth
       tags: { lan: 0, wan: 0 },
       charge: 9,
       tasks: { desk: false, cables: false, hello: false },

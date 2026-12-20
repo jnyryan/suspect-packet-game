@@ -188,7 +188,6 @@
 
   MISSIONS.orders = {
     name: 'Come In, Earth',
-    level: 2,
     line: 'What is inside, and what is outside?',
     words: ['WAN', 'internet'],
     place: 'shuttle',

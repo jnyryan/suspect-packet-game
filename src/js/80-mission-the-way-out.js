@@ -224,7 +224,6 @@
 
   MISSIONS.wayout = {
     name: 'The Way Out',
-    level: 13,
     line: 'Which door leads outside?',
     words: ['default gateway'],
     remind: ['address', 'packet', 'ping', 'router', 'setting', 'lease'],

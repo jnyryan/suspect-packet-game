@@ -10,7 +10,7 @@ A parent wanted to teach their two children, aged 10 and 12, how networks work, 
 
 There are two versions:
 
-- **Null Signal** (`src/`): the one being developed. It starts in a hangar with the squad, and up to four players each keep a game. The ship page shows the three ships from Earth, with every mission as a numbered circle and one short line about it. Three ships at night, a virus called Null that keeps changing settings, and a real terminal. There is one version of every mission, in short words, with the detail behind a **Tell me more** button. Extra suspects and false leads come when a cleared mission is played again. All 17 missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings, Plug It In and Autopilot Offline on a broken-down cargo ship, and The Sorting Room, Noisy Neighbours, Nobody Asked, House Numbers, Take a Ticket, Stolen Address, The Way Out, Stowaway, Full Bars, No Internet and Lights Out on the Star Cruiser, with Clean Sweep played back on board the shuttle.
+- **Null Signal** (`src/`): the one being developed. It starts in a hangar with the squad, and up to four players each keep a game. The ship page shows the three ships from Earth, with every mission as a numbered circle, counted from 1 on each ship, and one short line about it. Three ships at night, a virus called Null that keeps changing settings, and a real terminal. There is one version of every mission, in short words, with the detail behind a **Tell me more** button. Extra suspects and false leads come when a cleared mission is played again. All 17 missions are built: First Hello and Come In, Earth on a small shuttle with one box, Two Boxes, No Strings, Plug It In and Autopilot Offline on a broken-down cargo ship, and The Sorting Room, Noisy Neighbours, Nobody Asked, House Numbers, Take a Ticket, Stolen Address, The Way Out, Stowaway, Full Bars, No Internet and Lights Out on the Star Cruiser, with Clean Sweep played back on board the shuttle.
   **What comes next:** the plan has 17 missions on three ships that grow: the shuttle, a cargo ship and the Star Cruiser. It is written down in `docs/levels.md`. All of it is built.
 - **Classic** (`classic/index.html`): the first, brighter version, with one level. Kept as it was.
 
@@ -63,6 +63,8 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 | `keyboard`, `prompts` | Playing without a mouse, and the labels that say what you can do |
 | `wins` | That a win is kept once, and only once, whenever the page is loaded again, in every mission |
 | `saves`, `missions` | Old saves, with either of the old modes in them, one to four saves, Delete, an older page in another tab, and adding a mission |
+| `adding` | That a new mission can go in the middle without moving any other: its id, its words, its hints or its place in the order |
+| `waits` | That Clean Sweep, which is on the shuttle but played near the end, says when to come back to it |
 | `title` | The start page and the ship page: every mission, Continue, My words, the name and look, the keyboard |
 | `detail` | Tell me more: by touch, mouse and keyboard, at every size, for a screen reader and for Read aloud |
 | `explore` | Walking round each of the three ships with no mission, with and without a save |

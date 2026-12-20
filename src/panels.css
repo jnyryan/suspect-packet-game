@@ -1427,7 +1427,7 @@ button.bad {
   justify-content: center;
   gap: 4px;
 }
-/* done: filled. Next: a thick orange outline. Coming soon: dashed */
+/* done: filled. Next: a thick orange outline. Coming soon, and one for later: dashed */
 .sq i {
   width: 16px;
   height: 16px;
@@ -1443,7 +1443,8 @@ button.bad {
   border-color: var(--amber);
   background: #f5a92f55;
 }
-.sq i.soon {
+.sq i.soon,
+.sq i.later {
   border-style: dashed;
   border-width: 2px;
 }
@@ -1457,7 +1458,7 @@ button.bad {
 .nodes {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px; /* the Star Cruiser's eleven fit in one row on an upright tablet */
+  gap: 10px; /* the Star Cruiser's ten fit in one row on an upright tablet */
 }
 .node {
   position: relative;
@@ -1498,6 +1499,19 @@ button.bad {
   border-style: dashed;
   color: var(--quiet);
   background: none;
+}
+/* one to come back to: it stands apart from the ones before it, past a dotted line */
+.node.later {
+  margin-left: 44px;
+  color: var(--quiet);
+}
+.node.later::before {
+  content: '';
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  width: 32px;
+  border-top: 4px dotted var(--quiet);
 }
 .node[aria-pressed='true'] {
   background: var(--amber);

@@ -1,7 +1,7 @@
 /* ---------- Explore: walk round one of the three ships, with no mission, nothing wrong and nothing to win. `free` keeps it off the
    mission list and out of the progress. The start page and the ship page start it with tour(place) ---------- */
 {
-  const SHIPS = {
+  const TOURS = {
       shuttle: {
         name: 'the shuttle',
         at: { x: 2790, y: 1150, dir: 1 },
@@ -20,7 +20,7 @@
       },
       ship: { name: 'the Star Cruiser', at: {}, host: 'juno' },
     },
-    where = () => SHIPS[S?.where] || SHIPS.ship,
+    where = () => TOURS[S?.where] || TOURS.ship,
     /* what there is to try: the place's own things and who is on board, or everything on the big ship but Juno's table */
     sights = () =>
       S.where === 'ship' || !S.where
@@ -38,7 +38,7 @@
     get places() {
       return where().places;
     },
-    state: () => ({ where: touring, ...SHIPS[touring].at }),
+    state: () => ({ where: touring, ...TOURS[touring].at }),
     mark: () => false,
     /* the shuttle's things and the cargo ship's autopilot belong to the missions that are about them. Here they just say what they are */
     use(id) {

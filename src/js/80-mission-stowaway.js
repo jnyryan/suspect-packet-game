@@ -369,7 +369,6 @@
 
   MISSIONS.stowaway = {
     name: 'Stowaway',
-    level: 14,
     line: 'One radio too many.',
     words: ['strong password', 'guest Wi-Fi'],
     remind: ['ap', 'signal', 'lease', 'mac', 'firewall'],

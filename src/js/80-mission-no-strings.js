@@ -590,7 +590,6 @@
 
   MISSIONS.strings = {
     name: 'No Strings',
-    level: 4,
     line: 'Talk to killbots by radio.',
     words: ['Wi-Fi', 'signal'],
     place: 'cargo',

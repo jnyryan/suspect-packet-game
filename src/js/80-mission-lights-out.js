@@ -636,7 +636,6 @@
 
   MISSIONS.lights = {
     name: 'Lights Out',
-    level: 17,
     line: 'Everything at once.',
     words: [],
     remind: ['light', 'swap', 'ping', 'arp', 'lease', 'gate', 'firewall'],
