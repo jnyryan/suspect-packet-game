@@ -4,11 +4,11 @@ const BOX = { x: 2925, y: 1000 },
   PORT_Y = 954, // every socket on the box is this high
   PORTS = { lan1: 2865, lan2: 2887, lan3: 2909, lan4: 2931, wan: 2975 }, // and this far along
   LANS = ['lan1', 'lan2', 'lan3', 'lan4'],
-  DESK = { x: 2898, y: 1112 },
+  DESK = { x: 2898, y: 1158 }, // the tech workstation, against the front wall
   LEAD_HUE = { pilot: '#e08fb0', cargo: '#d8a13a', laptop: '#8fb35a', line: '#5cc8f2' };
 /* S.ports says which socket each cable is in: pilot, cargo, laptop and line (the line from outside). One that is missing is loose.
    Everything drawn, and where every message stops, is worked out from it */
-const ports = () => S?.ports || { pilot: 'lan1', cargo: 'lan4', line: 'wan' };
+const ports = () => S?.ports || { pilot: 'lan4', cargo: 'lan1', line: 'wan' }; // the pilot's helm is on the right, so its cable never crosses the cargo computer's
 function boxLinks() {
   const p = ports(),
     at = {}, // what is in each socket
@@ -19,29 +19,30 @@ function boxLinks() {
       !!p[k] && (k === 'line' ? p[k] === 'wan' : p[k] !== 'wan') && (k !== 'laptop' || !S?.plugs || !!S.plugs.net);
   return { at, lit };
 }
-/* In the first two shuttle missions the shuttle is parked in the space dock, on Earth, and the line from outside is a broadband cable from
-   a wall box in the dock into the shuttle's roof. Anywhere else the line comes by the dish */
-const docked = () => !!S && !!mission().dock;
-const WALLBOX = [2950, 782]; // where the broadband cable leaves the dock's wall
+/* In the first two shuttle missions, and in Explore, the shuttle is parked in a hangar at the repair depot, on Earth, and the line from outside is a broadband cable from
+   a post on the hangar floor into the shuttle's roof. Anywhere else the line comes by the dish */
+const docked = () => !!S && (!!mission().dock || (!!mission().free && S.where === 'shuttle')); // in First Hello, No New Jobs, and Explore
+const WALLBOX = [3017, 792]; // the post on the hangar floor where the broadband cable starts
 /* the line from outside, as far as the foot of its drop into the cabin */
-const drop = () => (docked() ? [WALLBOX, [WALLBOX[0], 858], [DISH[0], 884]] : [DISH]);
+const drop = () => (docked() ? [WALLBOX, [DISH[0], 858], [DISH[0], 884]] : [DISH]);
 /* what each socket is called. The one over the way out is shut away in First Hello */
 const socketName = (k) =>
   k !== 'wan' ? 'Socket ' + k.slice(3) : S.door === 'shut' ? 'Closed socket' : 'Outside socket';
 /* a cable from its device to its socket, as a line of points */
 function lead(k, port = ports()[k]) {
   const x = PORTS[port];
-  if (k === 'pilot')
+  if (k === 'cargo')
     return [
       [2789, 975],
       [2789, 1024],
       [x, 1024],
       [x, PORT_Y],
     ];
-  if (k === 'cargo')
+  if (k === 'pilot')
     return [
-      [3067, 975],
-      [3067, 1024],
+      [3066, 1078],
+      [3024, 1078],
+      [3024, 1024],
       [x, 1024],
       [x, PORT_Y],
     ];
@@ -60,22 +61,22 @@ const looseLine = () => [...drop(), [DISH[0], 990], [3012, 1024], [3002, 1040]];
 /* S.homes says which socket each cable belongs in, in a mission where every one of them can be pulled out and put back. A cable that
    is out then lies on the floor by its own computer. cablePanel() is the close-up for that */
 const LOOSE = {
-  pilot: [
+  cargo: [
     [2789, 975],
     [2789, 1024],
     [2812, 1034],
     [2824, 1046],
   ],
-  cargo: [
-    [3067, 975],
-    [3067, 1024],
-    [3050, 1034],
-    [3040, 1046],
+  pilot: [
+    [3066, 1078],
+    [3046, 1078],
+    [3030, 1090],
+    [3020, 1100],
   ],
   laptop: [
     [DESK.x + 4, DESK.y - 52],
-    [2882, 1036],
-    [2866, 1042],
+    [DESK.x - 16, DESK.y - 40],
+    [DESK.x - 32, DESK.y - 34],
   ],
 };
 /* a message from one of pilot, cargo, laptop or earth to another: the way it goes, as far as it gets, and whether it arrives */
@@ -123,11 +124,17 @@ Object.assign(GEAR, {
     wanDoor(g);
     if (o.face) face(g, 0, -62, t, o.face);
   },
-  /* a little folding table, and the laptop on it unless the player is holding it */
+  /* the tech workstation: a desk with drawers and a lamp, and the laptop on it unless the player is holding it */
   desk(g, t) {
-    P(g, 'M-44 -42L40 0M44 -42L-40 0', null, 6);
-    P(g, 'M-44 -42L40 0M44 -42L-40 0', null, 2.5, '#8b9a92');
-    R(g, -58, -50, 116, 10, 4, '#a4b0a8', 4);
+    R(g, -54, -44, 30, 44, 3, '#4c5952', 4);
+    for (const y of [-36, -20]) R(g, -48, y, 18, 10, 2, '#3c4742', 2.5);
+    P(g, 'M46 -42V0', null, 6);
+    P(g, 'M46 -42V0', null, 2.5, '#8b9a92');
+    R(g, -62, -52, 124, 10, 4, '#a4b0a8', 4);
+    P(g, 'M-58 -52V-74L-46 -86', null, 4);
+    P(g, 'M-58 -52V-74L-46 -86', null, 2, '#8b9a92');
+    P(g, 'M-52 -92L-36 -78L-32 -92Z', '#f5a92f', 3);
+    R(g, 46, -64, 12, 12, 3, '#e08fb0', 3);
     if (S?.carry === 'laptop') return;
     const on = boxLinks().lit.laptop;
     if (S?.plugs && !S.plugs.power) {
@@ -179,76 +186,126 @@ function leads(g) {
   if (p.line) line(lead('line'), LEAD_HUE.line);
   else loose(looseLine(), 'line');
 }
-/* ---------- the bay: in First Hello and No New Jobs the door is open and there is a workshop to wander round. None of it is needed to
-   finish a mission. It is for looking at, and for Spool to say something about. Nothing here may use a word that is taught later:
-   the boxes on the shelf are not named, because Two Boxes does that ---------- */
+/* ---------- the hangar: in First Hello, No New Jobs and Explore the shuttle is parked in a big hangar at the repair depot, with its door
+   open. There is a workshop corner at the left, four racks along the back wall, and the big hangar door on the right. None of it is
+   needed to finish a mission: it is for looking at, and for Spool to say something about. Nothing here may use a word that is taught
+   later, except in the panel for the boxes rack, which names the boxes on purpose (the word checks skip it, by its first words) ---------- */
+const RACKS = {
+  rack1: {
+    title: 'Boxes rack',
+    lead: 'Spare gateways, spare modems, spare routers, a spare hub and a spare switch. Everything breaks one day, so we keep spares.',
+    items: [
+      ['Gateways', 'Four of them. We always need one more.'],
+      ['Modems', 'Spare. Slightly grumpy.'],
+      ['Routers', 'Spare. Lots of aerials.'],
+      ['Hub', 'Very old. Spool is fond of it.'],
+      ['Switch', 'Lots of sockets. Lots.'],
+    ],
+    more: 'You will meet each of those another day. For now, just know that a good fixer keeps spares.',
+  },
+  rack2: {
+    title: 'Cables rack',
+    lead: 'Cables of every length and colour. Tidy ones are easier to follow when something goes wrong.',
+    items: [
+      ['Ethernet cables', 'The ones that carry messages. Green, pink, orange.'],
+      ['Power leads', 'Fat and black, with a yellow stripe.'],
+      ['The long one', 'Much too long. Nobody remembers why we ordered it.'],
+      ['A knot', 'Nobody is brave enough to undo it.'],
+    ],
+  },
+  rack3: {
+    title: 'Power rack',
+    lead: 'Spare batteries, charging. Your laptop has one too, and it only lasts so long. That is why plugging in matters.',
+    items: [
+      ['Batteries', 'Fat ones, thin ones, and one that is warm.'],
+      ['Chargers', 'A green light means full. Red means wait.'],
+      ['Spare lamp', 'For when the lights go out. Which has happened.'],
+    ],
+  },
+  rack4: {
+    title: 'Odd things rack',
+    lead: 'The things that do not go anywhere else. A shelf like this lives in every workshop.',
+    more: 'Nobody remembers where the ark came from. I do not want a theory about the ark.',
+    items: [
+      ['Spare duck', 'The workbench duck has a backup.'],
+      ['Ark of the Covenant', 'DO NOT OPEN. Small, golden and very heavy. Nobody has opened it.'],
+      ['A trophy', 'It says “World’s Okayest Fixer”.'],
+      ['A toy robot', 'Does a little dance when you wind it up.'],
+      ['An old tablet', 'From before anybody here was built.'],
+    ],
+  },
+};
 const BAY = {
   things: () => ({
-    hatch: { name: 'dock door', x: 2130, y: 1110, hw: 14, kind: 'spot', flat: 1 }, // in place of the door on the shuttle
-    spares: { name: 'spares shelf', x: 2250, y: 1056, hw: 74, kind: 'spot', flat: 1 },
-    workbench: { name: 'workbench', x: 2410, y: 1056, hw: 62, kind: 'spot', flat: 1 },
-    reels: { name: 'cable reels', x: 2230, y: 1150, hw: 40, kind: 'spot' },
-    lost: { name: 'lost and found', x: 2380, y: 1150, hw: 36, kind: 'spot' },
-    charger: { name: 'battery rack', x: 2540, y: 1120, hw: 28, kind: 'spot' },
+    // everything stands along the back wall, so the floor round the shuttle is clear
+    reels: { name: 'cable reels', x: 2200, y: 664, hw: 40, kind: 'spot', flat: 1 },
+    workbench: { name: 'workbench', x: 2305, y: 660, hw: 62, kind: 'spot', flat: 1 },
+    pegboard: { name: 'tool board', x: 2425, y: 660, hw: 50, kind: 'spot', flat: 1 },
+    bin: { name: 'parts bin', x: 2515, y: 660, hw: 34, kind: 'spot', flat: 1 },
+    kettle: { name: 'kettle', x: 2585, y: 664, hw: 24, kind: 'spot', flat: 1 },
+    rack1: { name: 'boxes rack', x: 2730, y: 650, hw: 110, kind: 'spot', flat: 1 },
+    rack2: { name: 'cables rack', x: 2970, y: 650, hw: 110, kind: 'spot', flat: 1 },
+    rack3: { name: 'power rack', x: 3210, y: 650, hw: 110, kind: 'spot', flat: 1 },
+    rack4: { name: 'odd things rack', x: 3450, y: 650, hw: 110, kind: 'spot', flat: 1 },
+    charger: { name: 'battery rack', x: 3605, y: 664, hw: 28, kind: 'spot', flat: 1 },
+    lost: { name: 'lost and found', x: 3684, y: 664, hw: 36, kind: 'spot', flat: 1 },
+    // behind the shuttle, by its engines: the refuelling rig, which nobody can walk through
+    fuel: { name: 'refuelling rig', x: 2316, y: 1056, hw: 140, kind: 'spot', solid: true },
+    hatch: { name: 'hangar door', x: 3712, y: 1060, hw: 24, kind: 'spot', flat: 1 }, // in place of the shuttle's own door
   }),
   said: {
-    spares: [
-      'Spare gateways, spare modems, spare routers, a spare hub and a spare switch, and cables of every length. Everything breaks one day, so we keep spares.',
-      'You will meet each of those another day. For now, just know that a good fixer keeps spares, so that a part that works can go in.',
-    ],
     workbench: [
       'My workbench. The duck listens while I think. When I am stuck I explain the problem to the duck.',
       'Real fixers do this. Saying a problem out loud makes you look at each step.',
     ],
+    pegboard: [
+      'Screwdrivers, a tiny hammer, and a spirit level that is never level.',
+      'Every tool has its outline, so you can see at once which one is missing.',
+    ],
+    bin: ['Parts bin. Screws, one bolt, and a button. Nobody knows what the button is for.'],
+    kettle: ['My kettle. Tea helps. Fixing things is thirsty work.'],
     reels: [
-      'Cable on reels. Long ones, short ones, and one that is much too long. Nobody remembers why we ordered it.',
+      'Cable on reels. Long ones, short ones, and one that is much too long.',
       'A tidy cable is easier to follow when something goes wrong.',
     ],
     lost: [
-      'Lost and found. One sock, a tablet with a cracked screen, a small golden chest with a label that says DO NOT OPEN, and a sign that says “Whose is this?”',
-      'Nobody has ever claimed any of it. I have a theory about the sock. I do not want a theory about the chest.',
+      'Lost and found. A water bottle with stickers, a tablet with a cracked screen, and a sign that says ‘Whose is this?’',
+      'Nobody has ever claimed any of it. The bottle has been here so long it has stickers from three different planets.',
     ],
     charger: [
-      'Spare batteries, charging. Your laptop has one too, and it only lasts so long. That is why plugging in matters.',
+      'A battery on charge. Your laptop has one too, and it only lasts so long. That is why plugging in matters.',
     ],
-    hatch: ['That is the big door out to the dock. We are not going out today.'],
+    fuel: [
+      'The refuelling rig. It fills the shuttle’s tanks before a long trip. The hose is on, but the tanks are already full.',
+      'Do not touch the red valve. Nobody remembers what it does, and everybody is too scared to find out.',
+    ],
+    hatch: ['That is the big hangar door. We are not going out today.'],
   },
-  act: (id) => ({ hatch: 'Look at the door' })[id] || (BAY.said[id] && 'Have a look'),
+  act: (id) => ({ hatch: 'Look at the door' })[id] || ((BAY.said[id] || RACKS[id]) && 'Have a look'),
   use(id) {
+    if (RACKS[id]) {
+      const r = RACKS[id];
+      show(
+        `${head(r.title)}<p class="tip">“${r.lead}”</p><dl class="facts">${r.items.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>${more(r.more)}${OK()}`,
+      );
+      gearPic(id, 0.42, 52);
+      $('#ok').onclick = shut;
+      return true;
+    }
     const [line, extra] = BAY.said[id] || [];
     if (!line) return false;
     if (id === 'hatch') return (talk('spool', line), true);
     show(`${head(cap(STUFF[id].name))}<p class="tip">“${line}”</p>${more(extra)}${OK()}`);
-    gearPic(id, id === 'spares' ? 0.62 : id === 'workbench' ? 0.7 : 0.9, id === 'spares' ? 62 : 50);
+    gearPic(
+      id,
+      { workbench: 0.7, pegboard: 0.7, bin: 1, kettle: 1.1, fuel: 0.32 }[id] || 0.9,
+      { workbench: 50, pegboard: 60, bin: 40, kettle: 40, fuel: 66 }[id] || 50,
+    );
     $('#ok').onclick = shut;
     return true;
   },
 };
 Object.assign(GEAR, {
-  spares(g) {
-    R(g, -74, -118, 148, 118, 4, '#2b3531', 5);
-    for (const y of [-40, -80]) P(g, `M-74 ${y}H74`, null, 5, '#8b9a92');
-    for (const [x, hue] of [
-      [-50, '#f5a92f'],
-      [-14, '#5cc8f2'],
-      [22, '#e08fb0'],
-      [54, '#8fb35a'],
-    ]) {
-      C(g, x, -22, 15, null, 5, hue);
-      C(g, x, -22, 6, null, 3, hue);
-    }
-    for (const x of [-52, 2]) {
-      R(g, x - 22, -68, 48, 26, 5, '#e6ece2', 4);
-      P(g, `M${x - 14} -68V-80M${x + 14} -68V-80`, null, 4);
-      for (let i = 0; i < 4; i++) R(g, x - 14 + i * 9, -52, 5, 5, 1, '#17211d', 0);
-    }
-    R(g, 34, -66, 34, 22, 4, '#59665f', 4);
-    for (let i = 0; i < 3; i++) R(g, 40 + i * 9, -58, 5, 5, 1, ['#8ff0a0', '#ffd257', '#ff9c86'][i], 0);
-    R(g, -62, -106, 40, 24, 4, '#59665f', 4);
-    R(g, -14, -108, 26, 28, 4, '#a4b0a8', 4);
-    R(g, 20, -104, 46, 22, 4, '#59665f', 4);
-    for (let i = 0; i < 5; i++) R(g, 26 + i * 8, -96, 4, 4, 1, i % 2 ? '#ffd257' : '#8ff0a0', 0);
-  },
   workbench(g) {
     R(g, -58, -92, 116, 40, 3, '#3c4742', 4);
     P(g, 'M-44 -84V-62M-30 -84L-30 -66M-14 -84V-60M2 -84V-70', null, 4, '#a4b0a8');
@@ -280,17 +337,12 @@ Object.assign(GEAR, {
   lost(g) {
     R(g, -34, -34, 68, 34, 4, '#9b7a52', 4);
     P(g, 'M-34 -22H34', null, 3, '#0004');
-    P(g, 'M-14 -34C-18 -48 -4 -52 -4 -42', null, 7);
-    P(g, 'M-14 -34C-18 -48 -4 -52 -4 -42', null, 3, '#e08fb0');
-    R(g, 6, -50, 22, 18, 3, '#2b3531', 3);
-    R(g, 9, -47, 16, 12, 2, '#123a44', 0);
-    P(g, 'M12 -44L22 -38', null, 2, '#6fe3ff');
-    // a small golden chest with a winged figure at each end of the lid, on top of everything else
-    R(g, -30, -62, 34, 20, 3, '#e0b040', 4);
-    R(g, -30, -62, 34, 5, 2, '#f5d36b', 3);
-    P(g, 'M-30 -62L-38 -70L-30 -68M4 -62L12 -70L4 -68', '#f5d36b', 3);
-    R(g, -20, -72, 14, 10, 2, '#e0b040', 3);
-    P(g, 'M-24 -52H-2', null, 2, '#7a5a14');
+    R(g, -28, -64, 16, 30, 6, '#5cc8f2', 3.5);
+    R(g, -25, -70, 10, 7, 2, '#2b3531', 3);
+    R(g, -28, -52, 16, 6, 0, '#f5a92f', 0);
+    R(g, 12, -48, 20, 16, 3, '#2b3531', 3);
+    R(g, 15, -45, 14, 10, 2, '#123a44', 0);
+    P(g, 'M17 -42L26 -37', null, 2, '#6fe3ff');
   },
   charger(g, t) {
     R(g, -26, -92, 52, 92, 5, '#4c5952', 5);
@@ -298,6 +350,159 @@ Object.assign(GEAR, {
       R(g, -18, -82 + i * 28, 36, 20, 3, '#17211d', 3);
       R(g, -14, -78 + i * 28, 20 + i * 4, 12, 2, '#8ff0a0', 0);
       lamp(g, 12, -72 + i * 28, i < 2 || (!still && Math.sin(t * 3) > 0), t, 0.7);
+    }
+  },
+});
+/* the refuelling rig behind the shuttle: three tanks joined by pipes, a pump with blinking lights and a red valve, and a hose to the
+   shuttle's upper engine */
+GEAR.fuel = (g, t) => {
+  P(g, 'M-130 -8H150', null, 12);
+  P(g, 'M-130 -8H150', null, 6, '#d8962c');
+  for (const [x, w, h, c] of [
+    [-95, 64, 170, '#c9d3c4'],
+    [-20, 74, 204, '#e6ece2'],
+    [52, 54, 140, '#c9d3c4'],
+  ]) {
+    R(g, x - w / 2, -h - 14, w, h, w / 2.4, c, 5);
+    R(g, x - w / 2, -h * 0.58 - 14, w, 14, 0, '#f5a92f', 3);
+    C(g, x, -h * 0.3 - 14, 11, '#17211d', 3);
+    P(g, `M${x} ${-h * 0.3 - 14}l6 -6`, null, 2.5, '#ff5a3c');
+    P(g, `M${x} -14V-4`, null, 8);
+  }
+  T(g, 'FUEL', -20, -100, 16, '#2b3531');
+  const pipe = 'M-95 -180V-234H-20V-218M-20 -234H52V-154';
+  P(g, pipe, null, 14);
+  P(g, pipe, null, 7, '#8b9a92');
+  R(g, 92, -112, 64, 98, 6, '#4c5952', 5); // the pump
+  R(g, 100, -104, 48, 22, 3, '#17211d', 3);
+  for (let i = 0; i < 3; i++) lamp(g, 108 + i * 16, -93, still || (Math.floor(t * 2) + i) % 3 === 0, t, 0.6);
+  C(g, 124, -46, 14, null, 4, '#ff5a3c'); // the red valve
+  P(g, 'M110 -46H138M124 -60V-32', null, 3, '#ff5a3c');
+  const hose = 'M156 -62C214 -40 236 -150 288 -138';
+  P(g, hose, null, 14);
+  P(g, hose, null, 7, '#2b3531');
+  R(g, 282, -150, 18, 20, 3, '#8b9a92', 3);
+};
+/* a rack against the wall: four shelves, and what is on them. A few words about each shelf are in RACKS */
+const rackFrame = (g) => {
+  R(g, -108, -230, 216, 230, 5, '#2b3531', 5);
+  for (const y of [-58, -116, -174]) P(g, `M-108 ${y}H108`, null, 5, '#8b9a92');
+};
+const leds = (g, x, y, n) => {
+  for (let i = 0; i < n; i++) R(g, x + i * 8, y, 4, 4, 1, i % 2 ? '#ffd257' : '#8ff0a0', 0);
+};
+Object.assign(GEAR, {
+  rack1(g) {
+    rackFrame(g);
+    for (const x of [-84, -30, 24, 70]) {
+      R(g, x - 20, -42, 42, 38, 4, '#59665f', 4);
+      leds(g, x - 14, -30, 4);
+    }
+    for (const x of [-60, 20]) {
+      R(g, x - 30, -102, 66, 38, 5, '#e6ece2', 4);
+      P(g, `M${x - 20} -102V-114M${x + 20} -102V-114`, null, 4);
+      leds(g, x - 18, -84, 5);
+    }
+    R(g, -92, -158, 50, 30, 4, '#a4b0a8', 4);
+    R(g, -30, -156, 38, 28, 4, '#59665f', 4);
+    leds(g, -26, -140, 4);
+    for (const x of [26, 64]) {
+      P(g, `M${x} -128V-148`, null, 3, '#a4b0a8');
+      P(g, `M${x + 6} -128V-148`, null, 3, '#a4b0a8');
+    }
+    R(g, 18, -156, 80, 24, 4, '#59665f', 4);
+    R(g, -96, -214, 90, 24, 4, '#e6ece2', 4);
+    for (let i = 0; i < 8; i++) R(g, -90 + i * 10, -206, 6, 8, 1, '#17211d', 0);
+    R(g, 0, -216, 84, 26, 4, '#59665f', 4);
+    for (let i = 0; i < 4; i++) R(g, 8 + i * 18, -206, 12, 10, 2, '#17211d', 0);
+  },
+  rack2(g) {
+    rackFrame(g);
+    const hue = ['#e08fb0', '#8fb35a', '#f5a92f', '#5cc8f2'];
+    for (const [row, base] of [
+      [0, -4],
+      [1, -62],
+      [2, -120],
+    ]) {
+      for (let i = 0; i < 4; i++) {
+        C(g, -78 + i * 52, base - 24, 22, null, 6, hue[(i + row) % 4]);
+        C(g, -78 + i * 52, base - 24, 9, '#17211d', 0);
+      }
+    }
+    R(g, -86, -214, 86, 22, 8, '#17211d', 3);
+    P(g, 'M-76 -203H-10', null, 6, '#f5a92f');
+    P(g, 'M10 -190C30 -230 70 -230 86 -200C96 -184 60 -186 40 -196', null, 6);
+    P(g, 'M10 -190C30 -230 70 -230 86 -200C96 -184 60 -186 40 -196', null, 3, '#8fb35a');
+  },
+  rack3(g, t) {
+    rackFrame(g);
+    for (const [i, x] of [-84, -52, -20, 12].entries()) {
+      R(g, x - 12, -46, 24, 42, 4, '#17211d', 4);
+      R(g, x - 8, -42, 16, 10 + i * 6, 2, '#8ff0a0', 0);
+    }
+    for (const x of [-60, 20]) {
+      R(g, x - 30, -104, 60, 40, 4, '#59665f', 4);
+      lamp(g, x - 14, -84, true, t || 0, 0.8);
+      lamp(g, x + 14, -84, x < 0, t || 0, 0.8);
+    }
+    C(g, -50, -150, 18, '#ffd257', 4);
+    R(g, -56, -132, 12, 16, 2, '#8b9a92', 3);
+    R(g, 10, -162, 70, 40, 4, '#17211d', 4);
+    R(g, 14, -158, 36, 32, 2, '#8ff0a0', 0);
+    for (let i = 0; i < 3; i++) R(g, -90 + i * 20, -214, 14, 32, 3, '#59665f', 3);
+  },
+  rack4(g) {
+    rackFrame(g);
+    C(g, -70, -26, 14, '#ffd257', 3.5);
+    C(g, -60, -40, 9, '#ffd257', 3.5);
+    P(g, 'M-53 -41l8 2-8 2z', '#f08a2c', 2);
+    R(g, 22, -10, 46, 6, 2, '#a4b0a8', 3); // the trophy
+    P(g, 'M26 -44H64C64 -22 56 -14 45 -10C34 -14 26 -22 26 -44Z', '#e0b040', 4);
+    // the Ark of the Covenant: small and golden, a winged figure at each end of the lid, and its DO NOT OPEN label
+    R(g, -40, -84, 64, 26, 3, '#e0b040', 4);
+    R(g, -40, -84, 64, 7, 2, '#f5d36b', 3);
+    P(g, 'M-40 -84L-52 -96L-40 -92M24 -84L36 -96L24 -92', '#f5d36b', 3);
+    R(g, -24, -96, 32, 12, 2, '#e0b040', 3);
+    R(g, -22, -74, 28, 10, 1, '#f4f1e6', 2);
+    P(g, 'M-18 -69H2', null, 2, '#c0392b');
+    R(g, -88, -148, 28, 30, 4, '#8b9a92', 4); // the toy robot
+    C(g, -74, -136, 4, '#6fe3ff', 0);
+    R(g, 8, -154, 70, 36, 4, '#2b3531', 4); // the old tablet
+    R(g, 14, -148, 58, 24, 2, '#123a44', 0);
+    P(g, 'M22 -140L42 -130', null, 2, '#6fe3ff');
+    R(g, -92, -210, 190, 20, 3, '#59665f', 4);
+  },
+  pegboard(g) {
+    R(g, -52, -132, 104, 84, 3, '#3c4742', 4);
+    for (let y = -120; y < -56; y += 14) P(g, `M-44 ${y}H44`, null, 1.5, '#ffffff14');
+    P(g, 'M-38 -118V-84', null, 5, '#a4b0a8');
+    R(g, -44, -84, 12, 12, 2, '#f5a92f', 3);
+    P(g, 'M-14 -118V-80M-8 -118V-80', null, 4, '#a4b0a8');
+    R(g, 8, -116, 34, 10, 2, '#a4b0a8', 3);
+    R(g, 20, -106, 10, 24, 2, '#8b6f4a', 3);
+    P(g, 'M-40 -66H44', null, 3, '#f5a92f');
+  },
+  bin(g) {
+    R(g, -30, -50, 60, 50, 4, '#59665f', 4);
+    R(g, -24, -42, 48, 38, 3, '#2b3531', 3);
+    for (const [x, y] of [
+      [-12, -22],
+      [2, -14],
+      [10, -28],
+      [-4, -32],
+      [16, -14],
+    ])
+      C(g, x, y, 3.5, '#a4b0a8', 0);
+    C(g, 6, -22, 6, '#e0b040', 2.5);
+  },
+  kettle(g, t) {
+    R(g, -26, -34, 52, 6, 2, '#8b9a92', 3);
+    P(g, 'M-20 -28V0M20 -28V0', null, 5);
+    P(g, 'M-18 -36H18L14 -64H-14Z', '#a4b0a8', 4);
+    P(g, 'M18 -56C32 -56 32 -42 18 -42', null, 4);
+    P(g, 'M-14 -60L-30 -66', null, 4);
+    if (!still) {
+      P(g, `M-30 -72q-6 -${6 + Math.sin(t * 3) * 3} 0 -12`, null, 3, '#ffffff66');
     }
   },
 });
@@ -382,31 +587,92 @@ function areaHelp() {
   }
 }
 
-const BAY_FLOOR = [2110, 1066, 2612, 1170]; // what can be walked on outside the shuttle's door, once it is open
-/* the space dock round the parked shuttle: a metal wall and deck, and the wall box where the broadband cable starts */
-function spaceDock(g) {
-  R(g, 1400, 0, 3200, 2200, 0, '#2a312d', 0);
-  for (let x = 1450; x < 4600; x += 150) P(g, `M${x} 0V1240`, null, 6, '#1d2320');
-  P(g, 'M1400 700H4600', null, 14, '#3f4b45');
-  R(g, 1400, 1240, 3200, 960, 0, '#4a524c', 0);
-  hazard(g, 1400, 1240, 3200, 18);
-  for (const x of [2760, 3120]) R(g, x - 40, 1206, 80, 40, 6, '#59665f', 5); // the blocks it stands on
-  T(g, 'SPACE DOCK', 2760, 786, 26, '#b9c6b6');
-  // the bay outside the door: a workshop with a wall at the back, and the big dock door at the far end
-  R(g, 2110, 940, 500, 126, 0, '#3f4b45', 0);
-  R(g, 2110, 1066, 500, 118, 0, '#59665f', 0);
-  P(g, 'M2110 1066H2610', null, 5, '#2b3531');
-  for (let x = 2170; x < 2610; x += 60) P(g, `M${x} 1070V1184`, null, 2, '#ffffff14');
-  hazard(g, 2110, 1170, 500, 14);
-  R(g, 2096, 1006, 20, 176, 4, '#8b9a92', 5);
-  hazard(g, 2100, 1020, 12, 148);
-  T(g, 'BAY', 2360, 968, 20, '#b9c6b6');
+const HANGAR = [2150, 360, 3750, 1400]; // its walls
+// what can be walked on outside the shuttle: the workshop at the left, the aisle along the racks, the right and the front
+const HANGAR_FLOOR = [
+  [2160, 674, 2600, 1384],
+  [2160, 674, 3740, 800],
+  [3250, 674, 3740, 1384],
+  [2160, 1290, 3740, 1384],
+];
+function depotHall(g) {
+  const [x0, y0, x1, y1] = HANGAR;
+  R(g, 1000, -200, 4400, 2400, 0, '#0d1311', 0); // outside the walls
+  // the back wall, with its strip lights
+  R(g, x0, y0, x1 - x0, 300, 0, '#3f4b45', 0);
+  for (let x = x0; x < x1; x += 140) P(g, `M${x} ${y0}V660`, null, 6, '#2b3531');
+  P(g, `M${x0} 430H${x1}`, null, 4, '#ffffff14');
+  for (let x = x0 + 40; x < x1; x += 280) R(g, x, y0 + 14, 120, 10, 4, '#dff1fa66', 0);
+  // the floor
+  R(g, x0, 660, x1 - x0, y1 - 660, 0, '#59665f', 0);
+  for (let x = x0; x < x1; x += 150) P(g, `M${x} 660V${y1}`, null, 2, '#ffffff12');
+  for (let y = 660; y < y1; y += 150) P(g, `M${x0} ${y}H${x1}`, null, 2, '#ffffff12');
+  P(g, `M${x0} 660H${x1}`, null, 7, '#2b3531');
+  // little blue lights set in the floor round the parking place, which light up one after another
+  const spots = [];
+  for (let x = 2570; x <= 3370; x += 80) spots.push([x, 806]);
+  for (let y = 886; y <= 1206; y += 80) spots.push([3370, y]);
+  for (let x = 3370; x >= 2570; x -= 80) spots.push([x, 1286]);
+  for (let y = 1206; y >= 886; y -= 80) spots.push([2570, y]);
+  spots.forEach(([x, y], i) => {
+    const on = still ? 1 : 0.35 + 0.65 * Math.max(0, Math.cos((i / spots.length - t * 0.25) * Math.PI * 2)) ** 6;
+    C(g, x, y, 13, `rgba(92,200,242,${0.18 * on})`, 0);
+    R(
+      g,
+      x - 6,
+      y - 4,
+      12,
+      8,
+      3,
+      `rgba(${Math.round(60 + 80 * on)},${Math.round(120 + 100 * on)},${Math.round(150 + 100 * on)},1)`,
+      2,
+      '#1d2623',
+    );
+  });
+  R(g, 3262, 1216, 92, 44, 8, '#5cc8f21a', 3, '#5cc8f2aa'); // the bay's number, inside its lights
+  T(g, 'BAY 4', 3308, 1239, 22, '#bfe9fa');
+  T(g, 'REPAIR DEPOT', 2350, 1320, 30, '#ffffff44'); // painted on the floor
+  hazard(g, x0, y1 - 18, x1 - x0, 18);
+  R(g, x0 - 30, y0, 30, y1 - y0 + 4, 0, '#2b3531', 0);
+  // the big hangar door, shut: a tall roller door in the right-hand wall
+  R(g, x1, y0, 40, y1 - y0 + 4, 0, '#2b3531', 0);
+  R(g, x1 - 18, 740, 34, 600, 3, '#8b9a92', 5);
+  for (let y = 760; y < 1330; y += 22) P(g, `M${x1 - 14} ${y}H${x1 + 12}`, null, 2, '#59665f');
+  hazard(g, x1 - 26, 740, 8, 600);
+}
+/* the shuttle's airlock, when it is parked: a short room outside the hull with a door at each end. Each door slides open as Patch
+   comes near it and shuts once he is past, so going out the inner one opens first and the outer one after, and coming in the other
+   way round. Like every door in the game, they never stop anybody */
+const lockOpen = { 2606: 0, 2700: 0 };
+function airlock(g) {
+  for (const x in lockOpen) {
+    const near = S && Math.abs(S.x - x) < 78 && S.y > 1000 && S.y < 1180;
+    lockOpen[x] = still ? +near : lockOpen[x] + (+near - lockOpen[x]) * 0.14;
+  }
+  R(g, 2594, 1014, 86, 146, 8, '#4c5952', 5); // its walls, outside the hull
+  R(g, 2604, 1032, 70, 110, 0, '#59665f', 0); // its floor
+  for (let y = 1044; y < 1140; y += 14) P(g, `M2608 ${y}H2670`, null, 2, '#ffffff12');
+  R(g, 2686, 1030, 50, 112, 0, CABIN.f, 0); // the cabin's own door is now the inner door
+  const door = (x) => {
+    const h = 55 * (1 - lockOpen[x]);
+    if (h > 1) {
+      R(g, x - 7, 1032, 14, h, 2, '#8b9a92', 3);
+      R(g, x - 7, 1142 - h, 14, h, 2, '#8b9a92', 3);
+      P(g, `M${x} ${1032 + h - 6}V${1032 + h}M${x} ${1142 - h}V${1142 - h + 6}`, null, 3, '#f5a92f');
+    }
+    R(g, x - 10, 1022, 20, 10, 3, '#2b3531', 3);
+    R(g, x - 10, 1142, 20, 10, 3, '#2b3531', 3);
+  };
+  door(2606);
+  door(2700);
+  C(g, 2640, 1024, 5, lockOpen[2606] > 0.5 || lockOpen[2700] > 0.5 ? '#8ff0a0' : '#ff9c86', 2); // a light over it: green when a door is open
 }
 function wallBox(g) {
   const [x, y] = WALLBOX;
-  R(g, x - 20, y - 24, 40, 34, 5, '#e6ece2', 4);
-  C(g, x, y - 7, 6, LEAD_HUE.line, 3);
-  T(g, 'To the depot', x + 92, y - 6, 18, '#dff1fa');
+  R(g, x - 16, y - 60, 32, 60, 5, '#e6ece2', 4);
+  C(g, x, y - 38, 7, LEAD_HUE.line, 3);
+  lamp(g, x, y - 18, boxLinks().lit.line, t, 0.8);
+  T(g, 'To the depot', x + 92, y - 40, 18, '#dff1fa');
 }
 /* a small world with an arrow: the socket for the way outside, told apart by shape */
 function outMark(g, x, y, r) {
@@ -422,12 +688,15 @@ function outMark(g, x, y, r) {
 Object.assign(PLACES, {
   shuttle: {
     crew: ['spool'],
-    floor: () => [[2712, 1022, 3134, 1166], ...(docked() ? [BAY_FLOOR, [2600, 1034, 2716, 1140]] : [])], // and the bay, when the door is open
-    blocks: [[DESK.x - 60, DESK.y - 34, DESK.x + 60, DESK.y + 4]],
-    bounds: () => (docked() ? [2090, 742, 3250, 1216] : [2628, 742, 3250, 1216]), // the camera stays inside this
+    floor: () => [[2712, 1022, 3134, 1166], ...(docked() ? [...HANGAR_FLOOR, [2600, 1034, 2716, 1140]] : [])], // and the hangar, when docked
+    blocks: [
+      [DESK.x - 64, DESK.y - 34, DESK.x + 64, DESK.y + 12],
+      [3042, 1070, 3134, 1106], // the helm
+    ],
+    bounds: () => (docked() ? [2150, 360, 3790, 1400] : [2628, 742, 3250, 1216]), // the camera stays inside this
     under: true, // speech bubbles go under people’s feet
     things: {
-      pilot: { name: 'pilot computer', x: 2764, y: 1000, hw: 46, kind: 'spot' },
+      cargo: { name: 'cargo computer', x: 2764, y: 1000, hw: 46, kind: 'spot' },
       box: {
         name: 'gateway',
         x: BOX.x,
@@ -437,8 +706,8 @@ Object.assign(PLACES, {
         // what is inside, once Two Boxes has named the two halves
         sub: () => (mission().free || record(me(), 'boxes').plays ? 'modem + router' : ''),
       },
-      cargo: { name: 'cargo computer', x: 3092, y: 1000, hw: 46, kind: 'spot' },
-      desk: { name: 'table', x: DESK.x, y: DESK.y, hw: 58, kind: 'spot', ay: 38 },
+      pilot: { name: 'pilot computer', x: 3088, y: 1096, hw: 48, kind: 'spot' }, // built into the helm, in the nose
+      desk: { name: 'tech workstation', x: DESK.x, y: DESK.y, hw: 62, kind: 'spot', ay: -62 },
       hatch: { name: 'door', x: 2692, y: 1072, hw: 16, kind: 'spot', flat: 1 },
     },
     lit: () => boxLinks().lit, // for the two computers in 33-shuttle.js
@@ -446,11 +715,10 @@ Object.assign(PLACES, {
     hue: LEAD_HUE,
     paint: paintCabin,
     behind(g) {
-      if (docked()) spaceDock(g);
+      if (docked()) depotHall(g);
       g.drawImage(cabin, ...cabin.box);
       if (docked()) {
-        R(g, 2606, 1030, 112, 114, 0, CABIN.f, 0); // the door is open: the way out is floor
-        P(g, 'M2606 1028H2718M2606 1146H2718', null, 5);
+        airlock(g);
         return wallBox(g);
       }
       const [x, y] = EARTH;

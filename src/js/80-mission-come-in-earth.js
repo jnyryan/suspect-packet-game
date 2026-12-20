@@ -1,4 +1,4 @@
-/* ---------- mission: No New Jobs (id `orders`). The shuttle is in the space dock, and the Fix List from the repair depot is empty. A message
+/* ---------- mission: No New Jobs (id `orders`). The shuttle is in the hangar at the depot, and the Fix List from the repair depot is empty. A message
    on board arrives and one to the depot does not, so the box shows the trouble is outside. The broadband cable has worked loose ---------- */
 {
   const stage = () => Object.keys(S.tasks).find((k) => !S.tasks[k]),
@@ -188,13 +188,13 @@
     dock: true,
     things: BAY.things,
     night: 0.1,
-    places: { spool: [3086, 1112] },
+    places: { spool: [3006, 1160] },
     state: () => ({
       x: 2972, // by the laptop's table
       y: 1150,
       dir: -1,
       plugs: { power: 1, net: 1 },
-      ports: { pilot: 'lan1', cargo: 'lan4', laptop: 'lan2' }, // and the line from outside is on the floor
+      ports: { pilot: 'lan4', cargo: 'lan1', laptop: 'lan2' }, // and the line from outside is on the floor
       door: 'open',
       rows: {},
       inbox: 0,

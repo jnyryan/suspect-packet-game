@@ -269,18 +269,18 @@ Agreed as design 7, and built. It is the room the old shuttle had, with one box 
 
 | What | Where (game units) |
 | --- | --- |
-| Pilot computer | (2764, 1000), on the back wall at the left |
+| Cargo computer | (2764, 1000), on the back wall at the left |
 | **The gateway** (`box`) | (2925, 1000), on the back wall in the middle |
-| Cargo computer | (3092, 1000), on the back wall at the right |
-| A small folding table for Patch's laptop (`desk`) | (2898, 1112), on the floor below the gateway. Nobody can walk through it |
+| The helm, a console with the pilot computer built into it (`pilot`) | (3088, 1096), standing in the nose, facing the cockpit window. Nobody can walk through it |
+| The tech workstation, a desk with drawers and a lamp for Patch's laptop (`desk`) | (2898, 1158), against the front wall, below the gateway. Nobody can walk through it |
 | Door to the airlock | At the left, shut |
 | Cockpit window | At the right |
 | Dish on the roof, and Earth outside | Top right |
 
 - **The gateway** is a white box, with two aerials, like one at home. It has four sockets for things on board and, past a line, one for outside, marked with a small world and an arrow. Each socket has its own link light. Inside are a modem, a router and the Wi-Fi, but nobody says so until Two Boxes (and No Strings for the Wi-Fi). In the first two missions it is called “the box”.
-- **Which socket is whose.** LAN 1 is the pilot computer, LAN 4 is the cargo computer, and LAN 2 and 3 are free. The laptop's table is straight below the two free ones, so its cable can go into either and not cross another. The design picture has the two computers in LAN 2 and 3. Move them to 1 and 4.
-- **The line outside** goes from that socket up through the roof. In the space dock, in the first two missions, it is a broadband cable to a wall box. Anywhere else it goes to the dish, and a dashed beam runs from the dish to Earth while the line is in.
-- **Everything is drawn from what is plugged in.** Pull a cable and its light goes out at both ends. The beam goes out when the line is loose. In First Hello and No New Jobs the door is open, on **the bay**: a workshop, with a spares shelf (gateways, a modem, a router, a hub, a switch and cables of every length, which is the one place those words are named before they are taught, so that they are in the child's world), a workbench with a rubber duck, cable reels, a battery rack, and a lost and found crate with a sock, a cracked tablet and a small golden chest marked DO NOT OPEN. None of it is needed to finish a mission, and each answers with a line from Spool.
+- **Which socket is whose.** LAN 1 is the cargo computer, LAN 4 is the pilot computer at the helm, and LAN 2 and 3 are free. The tech workstation is straight below the two free ones, so the laptop's cable can go into either and not cross another.
+- **The line outside** goes from that socket up through the roof. In the hangar, in the first two missions, it is a broadband cable to a post on the hangar floor, marked “To the depot”. Anywhere else it goes to the dish, and a dashed beam runs from the dish to Earth while the line is in.
+- **Everything is drawn from what is plugged in.** Pull a cable and its light goes out at both ends. The beam goes out when the line is loose. In First Hello, No New Jobs and Explore the shuttle is parked in **the hangar** at the repair depot, on Earth. The hangar is big, and the camera follows Patch round it. The shuttle stands at the bottom middle, in a parking place marked by small blue lights set in the floor, which light up one after another, with BAY 4 in a blue box inside them. REPAIR DEPOT is painted on the floor to the left. Behind the shuttle, by its engines, stands a big refuelling rig: three tanks joined by pipes, a pump with blinking lights and a red valve nobody dares touch, and a hose to the shuttle. Nobody can walk through it, and Patch can walk all the way round it. He leaves the shuttle by its airlock: a short room outside the hull with a door at each end. Each door slides open as he comes near it and shuts once he is past, so on the way out the inner door opens first and then the outer one. Everything else stands along the back wall: cable reels, a workbench with a rubber duck, a tool board, a parts bin, Spool's kettle, four racks, a battery rack, and a lost and found crate with a water bottle covered in stickers, a cracked tablet and a sign that says ‘Whose is this?’. The racks hold boxes (gateways, modems, routers, a hub and a switch, which is the one place those words are named before they are taught, so that they are in the child's world), cables, power, and odd things, among them the Ark of the Covenant, labelled DO NOT OPEN. Each rack is one thing to look at, with a short list of what is on it. On the right the big hangar door is shut. None of it is needed to finish a mission, and each answers with a line from Spool.
 - **The same zoom as every ship.** On a laptop or a tablet the whole room fits on the screen, so the camera does not move.
 
 ### The cargo ship
@@ -665,7 +665,7 @@ It is one drawing, used on the ship, in the chat, in the debrief and in the menu
 
 ## First Hello
 
-**State:** built. It was Welcome Aboard. **Id:** `welcome`. **Teaches:** network, Ethernet cable, link light. Also how to move, use things and read the Intel chat. **Length:** about 3 minutes. **Ship:** shuttle, parked in the space dock. **Nothing is faulty.**
+**State:** built. It was Welcome Aboard. **Id:** `welcome`. **Teaches:** network, Ethernet cable, link light. Also how to move, use things and read the Intel chat. **Length:** about 3 minutes. **Ship:** shuttle, parked in the hangar at the depot. **Nothing is faulty.**
 
 Patch carries a laptop on to the shuttle, plugs it into the gateway, and sends Spool a hello on the pilot computer.
 
@@ -674,16 +674,16 @@ Welcome Aboard used to be on the big ship, with Juno at the helm and Vega to ask
 **Setting the scene**
 
 - Patch starts just inside the door at the left, facing right, carrying the laptop. Nothing is in reach.
-- Spool is on the right, on the clear floor below the cargo computer, out of reach from the start. Pip is with Patch. The table below the gateway is empty, and its label is “Your table”.
+- Spool is on the right, between the tech workstation and the helm, out of reach from the start. Pip is with Patch. The tech workstation below the gateway is empty, and its label is “Tech workstation”.
 - The pilot computer and the cargo computer are plugged in and lit. The WAN end of the gateway is behind its small metal door. Poke it: “That is a job for another day.”
-- Outside, the broadband cable runs from the dock into the shuttle, and nobody mentions it.
+- Outside, the broadband cable runs from a post on the hangar floor into the shuttle, and nobody mentions it.
 
 **Opening panel** (Spool's picture)
 
 | | What it says |
 | --- | --- |
 | Heading | Welcome aboard, {name} |
-| Spool | “It’s me, Spool, your old friend! I look after the cables here. Put your laptop on the table, plug it in, and send me a hello!” |
+| Spool | “It’s me, Spool, your old friend! I look after the cables here. Put your laptop on the tech workstation, plug it in, and send me a hello!” |
 | Below | How to move, how to inspect |
 | Button | Let’s go |
 
@@ -693,11 +693,11 @@ When it closes, Pip says in the chat: “I’m Pip, your drone. Anything people 
 
 | Step | What it says |
 | --- | --- |
-| 1 | Put your laptop on the table |
+| 1 | Put your laptop on the tech workstation |
 | 2 | Plug in two cables |
 | 3 | Send Spool a hello |
 
-**Step 1. The table.** Walk to it and press “Put it down”. If nobody moves for 8 seconds, Pip says: “Tap the floor where you want to go. Arrow keys work too.”
+**Step 1. The tech workstation.** Walk to it and press “Put it down”. If nobody moves for 8 seconds, Pip says: “Tap the floor where you want to go. Arrow keys work too.”
 
 **Step 2. Try it, then plug it in.**
 
@@ -731,7 +731,7 @@ The link light is dark until both ends are in. With one end in, nobody is at the
 | Spool, “What is a network?” | “Devices joined together so they can send each other messages. We have a small one in here.” | |
 | Spool, with cables in hand | “See a little light next to a plug? If it is on, that cable is alive.” | First rule of fixing anything: look for that light. If it is off, start with the cable. |
 | Cargo computer | “This one keeps the list of what we carry. Today that is you and a laptop.” | |
-| Dock door, at the far end of the bay | “That is the big door out to the dock. We are not going out today.” | |
+| The big hangar door | “That is the big hangar door. We are not going out today.” | |
 
 **Win card**
 
@@ -747,7 +747,7 @@ The link light is dark until both ends are in. With one end in, nobody is at the
 
 ## No New Jobs
 
-**State:** built. It was Come In, Earth. **Id:** `orders`. **Teaches:** broadband, internet, and that what is on board can work when the way out does not. **Length:** about 4 minutes. **Ship:** shuttle, parked in the space dock. **What is faulty:** the broadband cable has worked loose from the gateway. Nobody did it.
+**State:** built. It was Come In, Earth. **Id:** `orders`. **Teaches:** broadband, internet, and that what is on board can work when the way out does not. **Length:** about 4 minutes. **Ship:** shuttle, parked in the hangar at the depot. **What is faulty:** the broadband cable has worked loose from the gateway. Nobody did it.
 
 Patch's jobs come from the repair depot, on the Fix List. Today the list is empty. A message on board still arrives, and one to the depot does not, so the trouble is on the way out. Patch plugs the cable back in, and the Fix List loads, with Beacon's call for help at the top.
 
@@ -756,7 +756,7 @@ Patch's jobs come from the repair depot, on the Fix List. Today the list is empt
 - Patch starts by the laptop table. The laptop is on it, plugged into socket 2, and lit.
 - Spool is on the right, below the cargo computer.
 - The small metal door on the gateway hangs open. The blue cable's plug lies on the floor below it, and its light is out. The three lights on board are on.
-- Outside, the broadband cable runs from a wall box in the dock into the top of the shuttle.
+- Outside, the broadband cable runs from a post on the hangar floor, marked “To the depot”, into the top of the shuttle.
 
 **Opening panel** (Spool's picture)
 
@@ -839,9 +839,9 @@ Pressing the button wins the mission.
 
 - `S.ports` and `boxLinks()` decide which lights are on and `boxTrip()` how far a message gets. The wrong socket is real state too: the plug is drawn where the player put it.
 - The plug panel is `socketPanel()`, shared with First Hello.
-- `dock: true` on the mission draws the space dock and the broadband cable in place of the dish's beam.
+- `dock: true` on the mission draws the hangar and the broadband cable in place of the dish's beam.
 - A cable on board is never the loose one: the mission would teach the opposite of its name.
-- The bay is open to wander in, with its props from `BAY` in `35-shuttle-box.js`. Still to come, with the third shuttle mission (Unplugged): its use in the story, and the shuttle taking off.
+- The hangar is open to wander in, with its props from `BAY` and `RACKS` in `35-shuttle-box.js`. Still to come, with the third shuttle mission (Unplugged): the shuttle taking off through the big door.
 
 ---
 
@@ -1639,7 +1639,7 @@ Pip keeps a table, and every cell is filled in by what really happened:
 | Cargo computer | ? | ? |
 | Laptop | ? | ? |
 
-Then tell Spool, who does the debrief here, at the folding table. It takes two clues for each one. There are two to find, so it happens twice: prove one and clean it, then prove the next. So the second one still has the virus on it while the first is being cleaned, and what is plugged in matters.
+Then tell Spool, who does the debrief here, at the tech workstation. It takes two clues for each one. There are two to find, so it happens twice: prove one and clean it, then prove the next. So the second one still has the virus on it while the first is being cleaned, and what is plugged in matters.
 
 | | First time |
 | --- | --- |

@@ -96,21 +96,43 @@ function computer(g, t, id, side, art, o = {}) {
   socket(g, side * 25, -25, on || here.plugged(id) ? hue : null);
   lamp(g, side * 12, -25, on, t);
 }
+/* the helm: a console standing in the nose, facing the cockpit window, with the pilot computer's screen built into it, a throttle and
+   a stick. Its socket is on the side facing the gateway */
+function helm(g, t, o = {}) {
+  const on = here.lit().pilot,
+    sx = 30,
+    sy = -92;
+  R(g, -22, -36, 44, 36, 5, '#4c5952'); // its stand
+  R(g, -16, -30, 32, 22, 3, '#3c4742', 3);
+  P(g, 'M-48 -36H38L48 -62H-40Z', '#8b9a92', 4); // the desk, sloping up to the window
+  for (let i = 0; i < 4; i++) R(g, -22 + i * 11, -54, 7, 7, 1, ['#f5a92f', '#8ff0a0', '#e08fb0', '#ffd257'][i], 2);
+  P(g, 'M-36 -48V-70', null, 4);
+  R(g, -42, -78, 12, 9, 3, '#ff5a3c', 3); // the throttle
+  P(g, 'M4 -50L0 -70', null, 4);
+  C(g, -1, -73, 6, '#2b3531', 3); // the stick
+  R(g, sx - 26, sy - 30, 52, 60, 6, '#2b3531'); // the pilot computer's screen, set into the desk
+  R(g, sx - 20, sy - 24, 40, 46, 3, on ? '#123a44' : '#1d2623', 0);
+  g.save();
+  g.translate(sx, sy);
+  if (o.face) face(g, 0, 0, t, o.face);
+  else if (on) {
+    g.scale(0.62, 0.62);
+    P(g, 'M-26 11L-10 -3L2 5L22 -11', null, 3.5, '#6fe3ff'); // the way home
+    C(g, 22, -11, 4, '#f5a92f', 0);
+    P(g, 'M-26 -9H-14M-26 -3H-18', null, 2.5, '#6fe3ff88');
+  } else P(g, 'M-8 -8L8 8M8 -8L-8 8', null, 5, '#ff9c86');
+  g.restore();
+  socket(g, -22, -18, on || here.plugged('pilot') ? here.hue.pilot : null);
+  lamp(g, -8, -18, on, t, 0.8);
+}
 Object.assign(GEAR, {
-  pilot(g, t, o) {
-    const way = (g) => {
-      P(g, 'M-24 -68L-8 -82L4 -74L24 -92', null, 3.5, '#6fe3ff'); // the way home
-      C(g, 24, -92, 4, '#f5a92f', 0);
-      P(g, 'M-24 -90H-12M-24 -84H-16', null, 2.5, '#6fe3ff88');
-    };
-    computer(g, t, 'pilot', 1, way, o);
-  },
+  pilot: helm,
   cargo(g, t, o) {
     computer(
       g,
       t,
       'cargo',
-      -1,
+      here === PLACES.shuttle ? 1 : -1, // on the shuttle it stands left of the box, on the cargo ship right of its router
       (g) => {
         if (S?.inbox) envelope(g, 0, -79, 1.35, '#fff6e0');
         else
@@ -190,5 +212,5 @@ function paintCabin() {
   g.scale(k, k);
   g.translate(-x0, -y0);
   cabinShell(g);
-  T(g, 'SHUTTLE', 2910, 1158, 25, '#ffffff66');
+  T(g, 'SHUTTLE', 2772, 1158, 22, '#ffffff66'); // clear of the tech workstation
 }

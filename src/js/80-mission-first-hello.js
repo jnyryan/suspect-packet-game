@@ -482,21 +482,21 @@
     dock: true, // parked on Earth, with the broadband cable in
     things: BAY.things, // and the door is open, on a workshop to wander round
     night: 0.1,
-    places: { spool: [3086, 1112] },
+    places: { spool: [3006, 1160] },
     state: () => ({
       x: 2790, // just inside the door, and out of reach of everything
       y: 1150,
       dir: 1,
       carry: 'laptop',
       plugs: { power: 0, net: 0 },
-      ports: { pilot: 'lan1', cargo: 'lan4', line: 'wan' },
+      ports: { pilot: 'lan4', cargo: 'lan1', line: 'wan' },
       door: 'shut', // over the WAN end of the box: that is for No New Jobs
       charge: 9,
       tasks: { desk: false, cables: false, hello: false },
     }),
     open() {
       show(
-        `${head(`Welcome aboard, ${esc(me().name)}`)}<p class="tip">“It’s me, Spool, your old friend! I look after the cables here. Put your laptop on the table, plug it in, and send me a hello!”</p><ul class="clues">${CONTROLS}</ul>${OK('Let’s go')}`,
+        `${head(`Welcome aboard, ${esc(me().name)}`)}<p class="tip">“It’s me, Spool, your old friend! I look after the cables here. Put your laptop on the tech workstation, plug it in, and send me a hello!”</p><ul class="clues">${CONTROLS}</ul>${OK('Let’s go')}`,
         { play: 1 },
       );
       botIcon($('#pic'), 'spool');
@@ -504,12 +504,12 @@
       $('#ok').onclick = shut;
     },
     todo: () => [
-      [S.tasks.desk, 'Put your laptop on the table'],
+      [S.tasks.desk, 'Put your laptop on the tech workstation'],
       [S.tasks.cables, 'Plug in two cables'],
       [S.tasks.hello, 'Send Spool a hello'],
     ],
     guide: () => 'desk',
-    label: (id) => id === 'desk' && 'Your table',
+    label: (id) => id === 'desk' && 'Tech workstation',
     action: (id) =>
       ({
         desk: S.carry ? 'Put it down' : 'Use your laptop',

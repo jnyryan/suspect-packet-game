@@ -528,14 +528,14 @@
     place: 'shuttle',
     night: 0.1,
     judge: 'spool',
-    places: { spool: [3086, 1112] },
+    places: { spool: [3006, 1160] },
     get hacked() {
       return !!S?.sick?.length;
     },
     state() {
       const again = record(me(), 'sweep').plays > 0,
         sick = again ? mix(COMPUTERS.slice()).slice(0, 1 + rnd(2)) : ['pilot', 'cargo'],
-        homes = { pilot: 'lan1', laptop: 'lan2', cargo: 'lan4', line: 'wan' };
+        homes = { pilot: 'lan4', laptop: 'lan2', cargo: 'lan1', line: 'wan' };
       return {
         x: 2790,
         y: 1150,
@@ -546,7 +546,7 @@
         homes,
         /* The laptop has just been carried back, so its cable is still out: beside the other two it would have caught Null by now.
            When it is played again, Spool has pulled out all three, so what is plugged in gives nothing away */
-        ports: { pilot: again ? null : 'lan1', laptop: null, cargo: again ? null : 'lan4', line: 'wan' },
+        ports: { pilot: again ? null : 'lan4', laptop: null, cargo: again ? null : 'lan1', line: 'wan' },
         own: {},
         scan: {},
         near: {},

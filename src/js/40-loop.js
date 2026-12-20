@@ -327,10 +327,17 @@ const TALL = {
   cargo: 114,
   hatch: 66,
   workbench: 90,
-  spares: 118,
+  pegboard: 134,
+  bin: 52,
+  kettle: 72,
+  fuel: 240,
+  rack1: 232,
+  rack2: 232,
+  rack3: 232,
+  rack4: 232,
   reels: 56,
   charger: 92,
-  lost: 52,
+  lost: 72,
   box: 120,
   desk: 64,
   crouter: 120,
@@ -572,6 +579,7 @@ function draw() {
         y = s.y - TALL[id] - 10,
         off = out();
       if (mode === 'float') break;
+      if (!onShip() && !placed[id] && s.kind !== 'bot') continue; // nor are their names
       if ((wireless(id) || id === 'bots' || s.aired) && !off && taught('wifi'))
         wifiSign(
           g,

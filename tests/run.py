@@ -879,7 +879,7 @@ def to_port(g, how, port):
 
 def inside(g, thing, touch):
     """Go to something in the shuttle with one box the way a child would, and use it: tap it, or walk there with the arrow keys and press E.
-    The laptop's table is in the middle of the floor, so the keys go round it."""
+    The tech workstation is against the front wall and the helm stands in the nose, so the keys go round them."""
     x, y = g.pg.evaluate(f'(s => [s.x, s.y])(suspectPacket.things.{thing})')
     if touch:
         g.wait(120)
@@ -888,7 +888,12 @@ def inside(g, thing, touch):
         return g.wait(450)  # taps are ignored for 400 ms after a panel opens
     s = g.state()
     legs = [('x', 2806)] if s['y'] > 1070 and 2826 < s['x'] < 2970 and thing != 'desk' else []  # out from under the table first
-    legs += [('y', 1152), ('x', x)] if thing == 'desk' else [('y', 1060), ('x', x), ('y', y + 30)]
+    if thing == 'desk':
+        legs += [('y', 1100), ('x', x)]
+    elif thing == 'pilot':
+        legs += [('y', 1118), ('x', x)]  # below the helm, above the workstation
+    else:
+        legs += [('y', 1060), ('x', x), ('y', min(y + 30, 1150))]
     for axis, to in legs:
         at = g.state()[axis]
         if abs(at - to) > 14:
@@ -962,7 +967,7 @@ def cables(browser):
         g.done()
 
 
-WELCOME = ['Your table', 'Put it down', 'Ethernet cable', 'link light', 'part of it now', 'Loud and clear', 'Mission complete']
+WELCOME = ['Tech workstation', 'Put it down', 'Ethernet cable', 'link light', 'part of it now', 'Loud and clear', 'Mission complete']
 
 
 def welcome(browser):
@@ -1127,18 +1132,18 @@ def quiet(browser):
                 assert 'Devices joined together' in g.text()
             g.close()
         g.shot('poked')
-        # the door is open: walk out into the bay, and look at what is on the shelves
+        # the door is open: walk out into the hangar, and look at the workshop and the racks
         for key, to in [('ArrowUp', 'y < 1110'), ('ArrowLeft', 'x < 2580')]:
             g.pg.keyboard.down(key)
             g.pg.wait_for_function(f'suspectPacket.state.{to}', timeout=15000)
             g.pg.keyboard.up(key)
         g.shot('bay')
-        for t in ['spares', 'workbench', 'reels', 'lost', 'charger', 'hatch']:
+        for t in ['hatch', 'fuel', 'rack1', 'rack2', 'rack3', 'rack4', 'charger', 'lost', 'reels', 'workbench', 'pegboard', 'bin', 'kettle']:
             g.use(t)
             assert g.mode() == 'panel', t
             g.wait(450)
             g.close()
-        for key, to in [('ArrowRight', 'x > 2780'), ('ArrowDown', 'y > 1140')]:  # and back, for the laptop
+        for key, to in [('ArrowDown', 'y > 1076'), ('ArrowRight', 'x > 2780'), ('ArrowDown', 'y > 1140')]:  # from the kettle, back in by the airlock, for the laptop
             g.pg.keyboard.down(key)
             g.pg.wait_for_function(f'suspectPacket.state.{to}', timeout=15000)
             g.pg.keyboard.up(key)
@@ -1174,7 +1179,7 @@ def quiet(browser):
         assert g.cleared('welcome')
         g.pick('stolen')
         g.start()
-        assert g.pg.evaluate('suspectPacket.things.spool.x') != 3086, 'the crew go back to their places'
+        assert g.pg.evaluate('suspectPacket.things.spool.x') != 3006, 'the crew go back to their places'
         g.done()
 
 
@@ -1207,7 +1212,7 @@ def orders(browser):
         g.wait(600)
         g.shot('2-quiet')
         s = g.state()
-        assert s['ports'] == {'pilot': 'lan1', 'cargo': 'lan4', 'laptop': 'lan2'} and s['door'] == 'open'
+        assert s['ports'] == {'pilot': 'lan4', 'cargo': 'lan1', 'laptop': 'lan2'} and s['door'] == 'open'
         assert areas(g) == [], 'no ? in the first two missions'
         assert len(g.text('#list').split('\n')) == 1
         assert not any(re.search(r'\b(LAN|WAN)\b', t) for t in g.pg.evaluate('[...seen]')), 'LAN and WAN wait for Two Boxes'

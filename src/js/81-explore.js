@@ -6,7 +6,7 @@
         name: 'the shuttle',
         at: { x: 2790, y: 1150, dir: 1 },
         host: 'spool',
-        places: { spool: [3086, 1112] },
+        places: { spool: [3006, 1160] },
       },
       cargo: {
         name: 'the cargo ship',
@@ -38,18 +38,20 @@
     get places() {
       return where().places;
     },
+    things: () => (S?.where === 'shuttle' ? BAY.things() : {}), // the shuttle is in its hangar here too
     state: () => ({ where: touring, ...TOURS[touring].at }),
     mark: () => false,
     /* the shuttle's things and the cargo ship's autopilot belong to the missions that are about them. Here they just say what they are */
     use(id) {
+      if (S.where === 'shuttle' && BAY.use(id)) return true;
       const lamp = (on) =>
         `<i class="lamp${on ? ' on' : ''}" role="img" aria-label="Link light ${on ? 'on' : 'off'}"></i>`;
       if (S.where === 'shuttle') {
         const said = {
           hatch: 'That door goes outside. We are staying in here.',
-          pilot: 'The pilot computer. It flies us, and messages from far away arrive on it.',
+          pilot: 'The helm, with the pilot computer built in. It flies us, and messages from far away arrive on it.',
           cargo: 'The cargo computer. It knows what we are carrying.',
-          desk: 'Your table. Your laptop goes here when there is a job on.',
+          desk: 'Your tech workstation. Your laptop goes here when there is a job on.',
         }[id];
         if (said) talk('spool', said);
         else if (id === 'box') {
