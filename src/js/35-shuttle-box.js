@@ -16,15 +16,31 @@ function boxLinks() {
   for (const k in p) if (p[k]) at[p[k]] = k;
   for (const k in p)
     lit[k] =
-      !!p[k] && (k === 'line' ? p[k] === 'wan' : p[k] !== 'wan') && (k !== 'laptop' || !S?.plugs || !!S.plugs.net);
+      !!p[k] &&
+      (k === 'line' ? p[k] === 'wan' && !lineDead() : p[k] !== 'wan') &&
+      (k !== 'laptop' || !S?.plugs || !!S.plugs.net);
   return { at, lit };
 }
-/* In the first two shuttle missions, and in Explore, the shuttle is parked in a hangar at the repair depot, on Earth, and the line from outside is a broadband cable from
-   a post on the hangar floor into the shuttle's roof. Anywhere else the line comes by the dish */
-const docked = () => !!S && (!!mission().dock || (!!mission().free && S.where === 'shuttle')); // in First Hello, No New Jobs, and Explore
+/* S.bb is 0 once the broadband cable has been pulled out at the post, and S.line is 'dish' once the gateway has been changed over
+   to the dish on the roof, as in Unplugged. With the cable pulled out and no dish, nothing comes in from outside. The dish needs a clear
+   view of the sky, so in the hangar it works only once the big door is open (S.hangar) */
+const lineDead = () => !!S && (S.line === 'dish' ? docked() && !S.hangar : S.bb === 0);
+const SAT = [3940, 742]; // the satellite, in the sky past the open hangar door
+/* In the three missions on Earth, and in Explore, the shuttle is parked in a hangar at the repair depot, and the line from outside is a
+   broadband cable from a post on the hangar floor into the shuttle's roof, until Unplugged changes it over. Anywhere else the line comes by the dish */
+const docked = () => !!S && (!!mission().dock || (!!mission().free && S.where === 'shuttle')); // in First Hello, No New Jobs, Unplugged and Explore
 const WALLBOX = [3017, 792]; // the post on the hangar floor where the broadband cable starts
 /* the line from outside, as far as the foot of its drop into the cabin */
-const drop = () => (docked() ? [WALLBOX, [DISH[0], 858], [DISH[0], 884]] : [DISH]);
+const drop = () =>
+  !docked() || S?.line === 'dish'
+    ? [DISH]
+    : S?.bb === 0
+      ? [
+          [DISH[0] + 70, 872],
+          [DISH[0] + 30, 866],
+          [DISH[0], 884],
+        ] // pulled out at the post: its end lies on the roof
+      : [WALLBOX, [DISH[0], 858], [DISH[0], 884]];
 /* what each socket is called. The one over the way out is shut away in First Hello */
 const socketName = (k) =>
   k !== 'wan' ? 'Socket ' + k.slice(3) : S.door === 'shut' ? 'Closed socket' : 'Outside socket';
@@ -83,7 +99,14 @@ const LOOSE = {
 function boxTrip(from, to) {
   const { lit } = boxLinks(),
     side = (k) => (k === 'earth' ? 'line' : k),
-    way = (k) => (k !== 'earth' ? lead(k) : docked() ? lead('line') : [EARTH, ...lead('line')]), // from the device to the box
+    way = (k) =>
+      k !== 'earth'
+        ? lead(k)
+        : !docked()
+          ? [EARTH, ...lead('line')]
+          : S?.line === 'dish'
+            ? [SAT, ...lead('line')] // up from the dish to the satellite, and from there down to the depot
+            : lead('line'), // from the device to the box
     a = way(from);
   if (!lit[side(from)]) return { path: [a[0], [a[0][0], a[0][1] - 1]], ok: false }; // it cannot even leave
   if (!lit[side(to)]) return { path: [...a, [BOX.x, PORT_Y - 14]], ok: false }; // the box has nowhere to send it
@@ -107,6 +130,7 @@ function wanDoor(g) {
   }
 }
 Object.assign(GEAR, {
+  bbpost() {}, // drawn with the hangar, by wallBox()
   /* the one box: four LAN sockets, one WAN socket, a link light over each */
   box(g, t, o = {}) {
     const { at, lit } = boxLinks();
@@ -378,7 +402,7 @@ GEAR.fuel = (g, t) => {
   for (let i = 0; i < 3; i++) lamp(g, 108 + i * 16, -93, still || (Math.floor(t * 2) + i) % 3 === 0, t, 0.6);
   C(g, 124, -46, 14, null, 4, '#ff5a3c'); // the red valve
   P(g, 'M110 -46H138M124 -60V-32', null, 3, '#ff5a3c');
-  const hose = 'M156 -62C214 -40 236 -150 288 -138';
+  const hose = S?.leaving ? 'M156 -62C190 -50 200 -20 214 -6' : 'M156 -62C214 -40 236 -150 288 -138'; // taken off the engine for take-off
   P(g, hose, null, 14);
   P(g, hose, null, 7, '#2b3531');
   R(g, 282, -150, 18, 20, 3, '#8b9a92', 3);
@@ -595,6 +619,7 @@ const HANGAR_FLOOR = [
   [3250, 674, 3740, 1384],
   [2160, 1290, 3740, 1384],
 ];
+let hangarUp = 0; // how far the big door is rolled up, from 0 to 1
 function depotHall(g) {
   const [x0, y0, x1, y1] = HANGAR;
   R(g, 1000, -200, 4400, 2400, 0, '#0d1311', 0); // outside the walls
@@ -634,10 +659,30 @@ function depotHall(g) {
   T(g, 'REPAIR DEPOT', 2350, 1320, 30, '#ffffff44'); // painted on the floor
   hazard(g, x0, y1 - 18, x1 - x0, 18);
   R(g, x0 - 30, y0, 30, y1 - y0 + 4, 0, '#2b3531', 0);
-  // the big hangar door, shut: a tall roller door in the right-hand wall
-  R(g, x1, y0, 40, y1 - y0 + 4, 0, '#2b3531', 0);
-  R(g, x1 - 18, 740, 34, 600, 3, '#8b9a92', 5);
-  for (let y = 760; y < 1330; y += 22) P(g, `M${x1 - 14} ${y}H${x1 + 12}`, null, 2, '#59665f');
+  // the big hangar door: a tall roller door in the right-hand wall. It is shut, unless S.hangar says it has been rolled up
+  hangarUp = still ? +!!S?.hangar : hangarUp + (+!!S?.hangar - hangarUp) * 0.04;
+  if (hangarUp > 0.01) {
+    R(g, x1, 740, 320, 600, 0, '#8fcdf0', 0); // the sky outside
+    R(g, x1, 1180, 320, 160, 0, '#6e9a58', 0);
+    C(g, x1 + 250, 800, 30, '#ffe9a8', 0);
+    const [sx, sy] = SAT; // the satellite, high up
+    R(g, sx - 34, sy - 8, 24, 16, 2, '#2f74b5', 3);
+    R(g, sx + 10, sy - 8, 24, 16, 2, '#2f74b5', 3);
+    R(g, sx - 10, sy - 11, 20, 22, 3, '#e6ece2', 3);
+    P(g, `M${sx} ${sy + 11}l-6 9`, null, 2.5);
+    if (S?.line === 'dish' && boxLinks().lit.line) {
+      g.setLineDash([9, 10]);
+      g.lineDashOffset = still ? 0 : -t * 40;
+      P(g, `M${DISH[0] + 8} ${DISH[1] - 8}L${sx - 6} ${sy + 20}`, null, 3.5, '#5cc8f2cc');
+      g.setLineDash([]);
+    }
+  }
+  R(g, x1, y0, 40, 380, 0, '#2b3531', 0);
+  R(g, x1, 1340, 40, y1 - 1336, 0, '#2b3531', 0);
+  if (hangarUp < 0.01) R(g, x1, 740, 40, 600, 0, '#2b3531', 0);
+  const down = 600 * (1 - hangarUp);
+  R(g, x1 - 18, 724, 34, 16 + down, 3, '#8b9a92', 5);
+  for (let y = 760; y < 724 + down; y += 22) P(g, `M${x1 - 14} ${y}H${x1 + 12}`, null, 2, '#59665f');
   hazard(g, x1 - 26, 740, 8, 600);
 }
 /* the shuttle's airlock, when it is parked: a short room outside the hull with a door at each end. Each door slides open as Patch
@@ -670,8 +715,9 @@ function airlock(g) {
 function wallBox(g) {
   const [x, y] = WALLBOX;
   R(g, x - 16, y - 60, 32, 60, 5, '#e6ece2', 4);
-  C(g, x, y - 38, 7, LEAD_HUE.line, 3);
-  lamp(g, x, y - 18, boxLinks().lit.line, t, 0.8);
+  const live = S?.bb !== 0 && S?.line !== 'dish'; // the broadband cable is still in it
+  C(g, x, y - 38, 7, live ? LEAD_HUE.line : '#2b3531', 3);
+  lamp(g, x, y - 18, live && boxLinks().lit.line, t, 0.8);
   T(g, 'To the depot', x + 92, y - 40, 18, '#dff1fa');
 }
 /* a small world with an arrow: the socket for the way outside, told apart by shape */
@@ -693,7 +739,7 @@ Object.assign(PLACES, {
       [DESK.x - 64, DESK.y - 34, DESK.x + 64, DESK.y + 12],
       [3042, 1070, 3134, 1106], // the helm
     ],
-    bounds: () => (docked() ? [2150, 360, 3790, 1400] : [2628, 742, 3250, 1216]), // the camera stays inside this
+    bounds: () => (docked() ? [2150, 360, S?.hangar ? 4060 : 3790, 1400] : [2628, 742, 3250, 1216]), // the camera stays inside this
     under: true, // speech bubbles go under people’s feet
     things: {
       cargo: { name: 'cargo computer', x: 2764, y: 1000, hw: 46, kind: 'spot' },

@@ -5,7 +5,7 @@ const MISSIONS = {}, // filled in by the 80-mission files
    else is worked out from it: the numbers on the ship page, which start again at 1 on each ship, what is played next, which words a mission
    may use and how many hints it gives. To add a mission, put its id in here, and nothing else has to move */
 const SHIPS = [
-  { name: 'Shuttle', place: 'shuttle', missions: ['welcome', 'orders'] },
+  { name: 'Shuttle', place: 'shuttle', missions: ['welcome', 'orders', 'unplugged'] },
   { name: 'Cargo ship', place: 'cargo', missions: ['boxes', 'strings', 'plug', 'autopilot'] },
   {
     name: 'Star Cruiser',
