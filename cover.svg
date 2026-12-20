@@ -57,7 +57,7 @@
     <path d="M-10-105Q-4-122 14-105z" fill="#3f7fd6" stroke-width="3.5"/>
     <path d="M-6-94H21Q26-94 25-85Q24-76 17-76H0Q-9-76-9-85Q-9-94-6-94z" fill="#0d1512" stroke-width="3.5"/>
     <rect x="-4" y="-90" width="26" height="9" rx="4.5" fill="#6fe3ff" stroke="none"/><rect x="-1" y="-88.6" width="20" height="3" rx="1.5" fill="#fff" fill-opacity=".75" stroke="none"/>
-    <path d="M-14-72H8" stroke="#3f7fd6" stroke-width="3"/><circle cx="-13" cy="-85" r="5" fill="#3f7fd6" stroke-width="3"/>
+    <circle cx="-13" cy="-85" r="5" fill="#3f7fd6" stroke-width="3"/>
   </g>
 
   <!-- the suspect packet: an envelope with Null's mask for a seal -->
