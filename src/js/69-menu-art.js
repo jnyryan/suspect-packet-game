@@ -36,7 +36,7 @@ const fewStars = (g, w, h, n) => {
 const HULLS = [
   { mid: [2890, 1040], size: [720, 540], k: 0.64, f: shuttleRoof },
   { mid: [CX + 1030, 560], size: [1340, 760], k: 0.84, f: cargoRoof },
-  { mid: [800, 620], size: [2960, 1800], k: 1, f: (g) => (starCruiser(g), cruiserStar(g)) },
+  { mid: [800, 620], size: [2960, 1800], k: 1, f: (g) => (starCruiser(g), cruiserHole(g)) },
 ]; // k makes each smaller than its box, so that each ship looks bigger than the last
 function hullIn(g, i, x, y, w, h, fill) {
   const k = HULLS[i],
