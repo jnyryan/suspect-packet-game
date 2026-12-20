@@ -64,7 +64,6 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 | `wins` | That a win is kept once, and only once, whenever the page is loaded again, in every mission |
 | `saves`, `missions` | Old saves, with either of the old modes in them, one to four saves, Delete, an older page in another tab, and adding a mission |
 | `adding` | That a new mission can go in the middle without moving any other: its id, its words, its hints or its place in the order |
-| `waits` | That Clean Sweep, which is on the shuttle but played near the end, says when to come back to it |
 | `title` | The start page and the ship page: every mission, Continue, My words, the name and look, the keyboard |
 | `detail` | Tell me more: by touch, mouse and keyboard, at every size, for a screen reader and for Read aloud |
 | `explore` | Walking round each of the three ships with no mission, with and without a save |

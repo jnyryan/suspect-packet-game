@@ -5,7 +5,7 @@ const MISSIONS = {}, // filled in by the 80-mission files
    else is worked out from it: the numbers on the ship page, which start again at 1 on each ship, what is played next, which words a mission
    may use and how many hints it gives. To add a mission, put its id in here, and nothing else has to move */
 const SHIPS = [
-  { name: 'Shuttle', place: 'shuttle', missions: ['welcome', 'orders', 'sweep'] },
+  { name: 'Shuttle', place: 'shuttle', missions: ['welcome', 'orders'] },
   { name: 'Cargo ship', place: 'cargo', missions: ['boxes', 'strings', 'plug', 'autopilot'] },
   {
     name: 'Star Cruiser',
@@ -20,15 +20,13 @@ const SHIPS = [
       'wayout',
       'stowaway',
       'fullbars',
+      'sweep', // on board the shuttle, which is docked with it
       'lights',
     ],
   },
 ];
-/* The missions are played ship by ship, but a few wait until later: each of these is played just before the mission it names */
-const LATER = { sweep: 'lights' };
-/* every mission in the order it is played */
-const STORY = SHIPS.flatMap((s) => s.missions).filter((id) => !LATER[id]);
-for (const id in LATER) STORY.splice(STORY.indexOf(LATER[id]), 0, id);
+/* every mission in the order it is played: ship by ship */
+const STORY = SHIPS.flatMap((s) => s.missions);
 /* A mission in the lists above that is not built yet goes here, by id: its name, its one short line and the words it brings in, from
    docs/levels.md. It shows as Coming soon. No line may name what is wrong. A built mission says its own */
 const PLAN = {}; // every mission is built

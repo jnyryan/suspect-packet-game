@@ -25,9 +25,9 @@ PAGE = Path(os.environ.get('PAGE') or ROOT / 'dist' / 'index.html')  # another b
 SHOTS = ROOT / 'tests' / 'shots'
 KEY = 'suspect-packet-null-v1'
 # what is on each ship, and the order the missions are played in: written out here as well, so that one that moves by accident is noticed
-FLEET = {'shuttle': ['welcome', 'orders', 'sweep'], 'cargo': ['boxes', 'strings', 'plug', 'autopilot'],
-         'ship': ['sorting', 'noisy', 'firewall', 'numbers', 'tickets', 'stolen', 'wayout', 'stowaway', 'fullbars', 'lights']}
-STORY = ['welcome', 'orders', *FLEET['cargo'], *FLEET['ship'][:-1], 'sweep', 'lights']
+FLEET = {'shuttle': ['welcome', 'orders'], 'cargo': ['boxes', 'strings', 'plug', 'autopilot'],
+         'ship': ['sorting', 'noisy', 'firewall', 'numbers', 'tickets', 'stolen', 'wayout', 'stowaway', 'fullbars', 'sweep', 'lights']}
+STORY = [m for ship in FLEET.values() for m in ship]
 ALL = len(STORY)
 SPOT = '/* ---------- input ---------- */'  # in the page, just after the last mission: where a check adds one of its own
 
@@ -38,7 +38,7 @@ def added(html, mission, after, changes=lambda s: s, extra=''):
     js = changes((ROOT / 'tests' / {'loose': 'loose-cable.js', 'faults': 'two-faults.js'}[mission]).read_text())
     assert html.count(SPOT) == 1 and f'MISSIONS.{mission} = ' in js
     if after:
-        lists = html.index('const SHIPS = ['), html.index('const LATER')
+        lists = html.index('const SHIPS = ['), html.index('const STORY')
         mine = html[slice(*lists)]
         assert mine.count(f"'{after}'") == 1, after
         html = html[:lists[0]] + mine.replace(f"'{after}'", f"'{after}', '{mission}'") + html[lists[1]:]
@@ -3484,7 +3484,7 @@ def title(browser):
     later_words = re.compile(r'\b(%s)\b' % '|'.join(w for m, w in WORDS.items() if m != 'welcome'), re.I)
     # The names of missions and ships, and My words, may use any word. Everything else on the menus keeps to plain ones
     plain = """(() => { const c = document.querySelector('#panel').cloneNode(true);
-      c.querySelectorAll('.chips, .nm, .pick h2, #cont small, #start h1 span').forEach((e) => e.remove());
+      c.querySelectorAll('.chips, .ship .nm, .pick h2, #cont small, #start h1 span').forEach((e) => e.remove());
       return c.innerText + [...c.querySelectorAll('[aria-label]:not(.node, .ship, #who)')].map((e) => e.getAttribute('aria-label').split(':').pop()).join(' '); })()"""
     for name, w, h, touch, fresh in share([('laptop', 1280, 760, False, True), ('tablet', 820, 1180, True, False),
                                            ('phone', 390, 780, True, True), ('land', 780, 390, True, False), ('wide', 1180, 820, False, False)]):
@@ -3529,10 +3529,9 @@ def title(browser):
                     g.press(f'[data-pick="{k}"]')
                 assert g.pg.get_attribute(f'[data-pick="{k}"]', 'aria-pressed') == 'true', k
                 built = g.pg.get_attribute(f'[data-pick="{k}"]', 'data-mission') is not None
-                line, far = g.text('.pick p'), k == 'sweep'  # on the shuttle, and played near the end
+                line = g.text('.pick p')
                 number = g.pg.evaluate(f"document.querySelector('[data-pick={k}]').firstChild.textContent")
                 assert number == (str(FLEET[['shuttle', 'cargo', 'ship'][i]].index(k) + 1) if k in STORY else '+'), (k, number)
-                assert ('later' in g.pg.get_attribute(f'[data-pick={k}]', 'class').split()) == far == ('For later' in line and 'Full Bars, No Internet' in line), k
                 assert (g.pg.locator('#play').count() == 1) == built and ('Coming soon' in line) == (not built), k
                 assert len(line) > 12 and g.pg.locator('#tour').count() == 1, k
                 assert not later_words.search(g.pg.evaluate(plain)), (k, later_words.search(g.pg.evaluate(plain)))
@@ -3585,8 +3584,6 @@ def title(browser):
     assert g.pg.evaluate('document.activeElement.id') == 'play' and g.text('.pick h2') == 'Come In, Earth', 'the keyboard starts on Play'
     g.pg.focus('[data-pick="orders"]')
     kb.press('ArrowRight')
-    assert g.text('.pick h2') == 'Clean Sweep' and 'For later' in g.text('.pick p') and g.pg.evaluate('document.activeElement.dataset.pick') == 'sweep'
-    kb.press('ArrowRight')
     assert g.text('.pick h2') == 'Two Boxes' and g.pg.evaluate('document.activeElement.dataset.pick') == 'boxes', 'on to the next ship'
     for _ in range(4):
         kb.press('ArrowRight')
@@ -3594,10 +3591,10 @@ def title(browser):
     for _ in range(6):
         kb.press('ArrowRight')
     assert g.text('.pick h2') == 'The Way Out' and g.pg.evaluate('document.activeElement.dataset.pick') == 'wayout'
-    for _ in range(3):
+    for _ in range(4):
         kb.press('ArrowRight')
     assert g.text('.pick h2') == 'Lights Out' and g.pg.evaluate('document.activeElement.dataset.pick') == 'lights'
-    for _ in range(10):
+    for _ in range(11):
         kb.press('ArrowLeft')
     assert g.text('.pick h2') == 'Autopilot Offline'
     kb.press('ArrowUp')
@@ -5822,7 +5819,7 @@ def adding(browser):
         for thing, first in TAUGHT.items():
             assert (thing in facts[m]['all']) == (STORY.index(m) >= STORY.index(first)), (m, thing)
     g.done()
-    for after in share(['orders', 'strings', 'numbers', 'fullbars', 'lights']):  # on each ship, and at either end of the one that waits
+    for after in share(['orders', 'strings', 'numbers', 'fullbars', 'lights']):  # on each ship, in the middle and at either end
         g, story2, rows2, facts2 = look(after)
         assert [m for m in story2 if m != 'loose'] == STORY and facts2 == facts, (after, 'nothing else moves')
         ship = next(k for k in FLEET.values() if after in k)
@@ -5846,43 +5843,8 @@ def adding(browser):
         g.done()
 
 
-def waits(browser):
-    """Clean Sweep is on the shuttle, and played near the end. Until then its circle stands apart and says when to come back, the shuttle
-    never opens on it, and it can still be played. Then it is next like any other. By touch and by keyboard, at several sizes."""
-    for name, w, h, touch in share([('laptop', 1280, 760, False), ('phone', 390, 780, True), ('upright', 820, 1180, True), ('land', 780, 390, True)]):
-        g = Game(browser, 'waits-' + name, w, h, touch, start=None)
-        kb = g.pg.keyboard
-        look = lambda m: g.pg.get_attribute(f'[data-pick={m}]', 'class').split()[1]
-        for done, sweep, opens in [([], 'later', 'First Hello'), (STORY[:2], 'later', 'Come In, Earth'), (STORY[:-2], 'next', 'Clean Sweep'),
-                                   (['sweep'], 'done', 'First Hello'), (STORY, 'done', 'Clean Sweep')]:
-            g.load(put_save(0, player('Ana', done)))
-            g.press('#cont')
-            assert g.text('.pick h2') == ('Clean Sweep' if sweep == 'next' else 'Lights Out' if done == STORY else {0: 'First Hello', 1: 'First Hello', 2: 'Two Boxes'}[len(done)])
-            if touch:
-                g.press('[data-ship="0"]')
-            else:
-                g.pg.focus('.ship[aria-pressed=true]')
-                while g.pg.get_attribute('[data-ship="0"]', 'aria-pressed') != 'true':
-                    kb.press('ArrowLeft')
-            assert g.text('.pick h2') == opens and look('sweep') == sweep, (done, g.text('.pick h2'), look('sweep'))
-            if touch:
-                g.pick('sweep')
-            else:
-                g.pg.focus('[data-pick=orders]')
-                kb.press('ArrowRight')
-            assert g.text('.pick h2') == 'Clean Sweep' and ('Play it after Full Bars, No Internet' in g.text('.pick p')) == (sweep == 'later')
-            assert ('for later' in g.pg.get_attribute('[data-pick=sweep]', 'aria-label')) == (sweep == 'later')
-            g.shot(f'{sweep}-{len(done)}')
-            assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight'), 'the page fits'
-            gap = g.pg.evaluate("(() => { const [a, b] = ['orders', 'sweep'].map((k) => document.querySelector(`[data-pick=${k}]`).getBoundingClientRect()); return b.left - a.right; })()")
-            assert (gap > 30) == (sweep == 'later') and gap > 0, gap
-        g.press('#play') if touch else kb.press('Enter')
-        assert g.state()['mission'] == 'sweep'
-        g.done()
-
-
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, wins, missions, adding, waits, wording, title, explore, ships, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, blackout, detail)}
-CUT = {'detail': 3, 'wins': 4, 'numbers': 6, 'tickets': 6, 'wayout': 7, 'stowaway': 7, 'fullbars': 8, 'sweep': 7, 'blackout': 7, 'sorting': 5, 'noisy': 4, 'firewall': 8, 'playthrough': 2, 'orders': 5, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2, 'adding': 3, 'waits': 2}  # how many parts to play side by side
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, wins, missions, adding, wording, title, explore, ships, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, blackout, detail)}
+CUT = {'detail': 3, 'wins': 4, 'numbers': 6, 'tickets': 6, 'wayout': 7, 'stowaway': 7, 'fullbars': 8, 'sweep': 7, 'blackout': 7, 'sorting': 5, 'noisy': 4, 'firewall': 8, 'playthrough': 2, 'orders': 5, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2, 'adding': 3}  # how many parts to play side by side
 
 
 def play(job):

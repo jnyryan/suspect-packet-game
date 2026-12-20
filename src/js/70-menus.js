@@ -19,18 +19,9 @@ function planRows() {
 const shipAt = (place) => SHIPS.findIndex((s) => s.place === place);
 const cleared = (p, r) => r.built && record(p, r.id).plays > 0,
   doneOf = (p, rows = planRows()) => rows.filter((r) => r.n && cleared(p, r)).length;
-/* A mission that waits until later (LATER), for a player who has not got that far: the one played before it, or nothing. It can still be
-   played, but it stands apart, says when to come back, and is never the one a ship opens on */
-const waitsFor = (p, r) => {
-  const before = LATER[r.id] && !cleared(p, r) && STORY[STORY.indexOf(r.id) - 1];
-  return before && !record(p, before).plays ? before : null;
-};
 /* The next mission: the first built one, in the order they are played, not cleared yet. If all are, the last one. `g` keeps to one ship */
 function nextUp(p, rows = planRows(), g) {
-  const built =
-    g === undefined
-      ? STORY.map((id) => rows.find((r) => r.id === id)).filter((r) => r.built)
-      : rows.filter((r) => r.built && r.g === g && !waitsFor(p, r));
+  const built = rows.filter((r) => r.built && (g === undefined ? r.n : r.g === g));
   return built.find((r) => !cleared(p, r)) || built[built.length - 1] || rows.find((r) => r.g === g);
 }
 /* back from a mission or from Explore: the ship and the map are reset, and nothing is on the screen */
@@ -208,10 +199,8 @@ function shipPage() {
     sel =
       rows.find((r) => r.id === fleet.pick) || rows.find((r) => r.id === p.mission && !cleared(p, r)) || go || rows[0],
     all = rows.filter((r) => r.n && r.built).every((r) => cleared(p, r)),
-    st = (r) =>
-      cleared(p, r) ? 'done' : !r.built ? 'soon' : r === go && !all ? 'next' : waitsFor(p, r) ? 'later' : 'open',
-    say = { done: ', done', next: ', next', soon: ', coming soon', later: ', for later', open: '' },
-    wait = waitsFor(p, sel),
+    st = (r) => (cleared(p, r) ? 'done' : !r.built ? 'soon' : r === go && !all ? 'next' : 'open'),
+    say = { done: ', done', next: ', next', soon: ', coming soon', open: '' },
     known = [...new Set(rows.filter((r) => cleared(p, r)).flatMap((r) => r.words))];
   fleet.pick = sel.id;
   page(
@@ -230,7 +219,7 @@ function shipPage() {
         )
         .join(
           '',
-        )}</div><div class="pick"><div class="say"><h2>${esc(sel.name)}</h2><p>${wait ? `<b class="soon">For later.</b> Play it after <span class="nm">${esc(rows.find((r) => r.id === wait).name)}</span>.` : `${sel.built ? '' : '<b class="soon">Coming soon.</b> '}${sel.line}`}</p></div><div class="acts"><button id="tour">Explore</button>${sel.built ? `<button id="play"${wait ? '' : ' class="go"'}>${cleared(p, sel) ? 'Play again' : 'Play'}</button>` : ''}</div></div></div>` +
+        )}</div><div class="pick"><div class="say"><h2>${esc(sel.name)}</h2><p>${sel.built ? '' : '<b class="soon">Coming soon.</b> '}${sel.line}</p></div><div class="acts"><button id="tour">Explore</button>${sel.built ? `<button id="play" class="go">${cleared(p, sel) ? 'Play again' : 'Play'}</button>` : ''}</div></div></div>` +
       (fleet.words
         ? `<div class="wbox" role="dialog" aria-modal="true" aria-labelledby="wh"><h2 id="wh">My words</h2>${known.length ? `<ul class="chips">${known.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '<p>None yet. Play a mission to find some.</p>'}${btn('wshut', 'Close', 1)}</div>`
         : '') +

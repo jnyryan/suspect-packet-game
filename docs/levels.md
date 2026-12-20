@@ -2,7 +2,7 @@
 
 The plan for Null Signal: 17 missions on three ships. It says what each mission teaches, in what order, and how it plays.
 
-**The plan is built.** All 17 missions can be played: three on the shuttle, four on the cargo ship and ten on the Star Cruiser. So are the new menus, and [what Null is](#null) is in the game.
+**The plan is built.** All 17 missions can be played: two on the shuttle, four on the cargo ship and eleven on the Star Cruiser. One of the Star Cruiser's, Clean Sweep, is played on board the docked shuttle. So are the new menus, and [what Null is](#null) is in the game.
 
 **Missions go by name here.** Each ship numbers its own missions from 1 on the ship page, so a number alone does not say which mission it is, and a new mission can move the ones after it. Older notes and commits use numbers from 1 to 17: the table in [The numbers they used to have](#what-changes-old-number-and-new) shows which is which.
 
@@ -50,7 +50,6 @@ The Star Cruiser is a patrol ship. It is never called a battleship, and it has n
 | | **Shuttle** | | | |
 | 1 | First Hello | Devices joined by cable can send each other messages. LAN | Nothing. Your laptop needs setting up | |
 | 2 | Come In, Earth | What is inside (LAN) and what is outside (WAN) | No new orders have come in | The outside line is loose |
-| 3 | Clean Sweep | How to get rid of a virus: cut it off, scan, update, join again | The shuttle keeps sending messages that nobody wrote | Two of its computers have Null on them |
 | | **Cargo ship** | | | |
 | 1 | Two Boxes | What the modem does, what the router does | Nothing. The network needs a safety check | |
 | 2 | No Strings | Wi-Fi is radio, and it is not the internet | One killbot is hard to reach | It is too far from the router |
@@ -66,11 +65,12 @@ The Star Cruiser is a patrol ship. It is never called a battleship, and it has n
 | 7 | The Way Out | Messages for outside need to know which door to use | One laptop reaches the ship but not Earth | That laptop's "way out" setting |
 | 8 | Stowaway | Strong passwords, and a separate Wi-Fi for visitors | The Wi-Fi is slow and has one radio too many | A weak Wi-Fi password |
 | 9 | Full Bars, No Internet | Somebody runs the line outside. Test one step at a time | The Wi-Fi looks perfect but nothing loads | The line outside is down |
-| 10 | Lights Out | Nothing new. Everything at once | It is dark and the laptop is dead | Two faults, one hiding the other |
+| 10 | Clean Sweep | How to get rid of a virus: cut it off, scan, update, join again | The shuttle keeps sending messages that nobody wrote | Two of its computers have Null on them |
+| 11 | Lights Out | Nothing new. Everything at once | It is dark and the laptop is dead | Two faults, one hiding the other |
 
-They are listed as the ship page lists them. **They are played in the same order, ship by ship, with one exception:** Clean Sweep is on the shuttle, but it is played near the end, after Full Bars, No Internet and just before Lights Out. Null has to be on the shuttle for a long time before anybody can clean it off.
+They are listed as the ship page lists them, and played in the same order, ship by ship. Clean Sweep happens on board the shuttle, which is docked with the Star Cruiser by then, so it is one of the Star Cruiser's missions.
 
-**In the code:** `SHIPS` in `13-missions.js` is the one place the order is written down: a list of mission ids for each ship. `LATER` says which of them wait, and what they are played just before. The numbers on the circles, what is next, the words a mission may use and the hints it gives are all worked out from those two. To add a mission, put its id in its ship's list. Nothing else moves, and the `adding` check proves it.
+**In the code:** `SHIPS` in `13-missions.js` is the one place the order is written down: a list of mission ids for each ship. The numbers on the circles, what is next, the words a mission may use and the hints it gives are all worked out from it. To add a mission, put its id in its ship's list. Nothing else moves, and the `adding` check proves it.
 
 The office and galaxy levels in `original-spec.md` (its levels 9 to 24) come after these. This plan does not change them.
 
@@ -99,8 +99,8 @@ Until each ship got numbers of its own, the missions had one run of numbers, and
 | 10 | 12 | 13 | 7 | The Way Out | `wayout` | Star Cruiser |
 | 11 | 13 | 14 | 8 | Stowaway | `stowaway` | Star Cruiser |
 | 12 | 14 | 15 | 9 | Full Bars, No Internet | `fullbars` | Star Cruiser |
-| | | 16 | 3 | Clean Sweep | `sweep` | Shuttle |
-| 13 | 15 | 17 | 10 | Lights Out | `lights` | Star Cruiser |
+| | | 16 | 10 | Clean Sweep | `sweep` | Star Cruiser, played on board the shuttle |
+| 13 | 15 | 17 | 11 | Lights Out | `lights` | Star Cruiser |
 
 **Come In, Earth (`orders`) is not the old mission 2.** That was Two Boxes (`boxes`), which kept its id and moved to the cargo ship.
 
@@ -167,7 +167,7 @@ What each step has to watch for:
 
 **Step 9, the last two** (built)
 
-- Clean Sweep was listed with the Star Cruiser missions, though it is played on the shuttle. It is listed on the shuttle now: see [The ship page](#the-ship-page-flight-path).
+- Clean Sweep is played on the shuttle but is listed with the Star Cruiser missions, so that the last missions are all on the last ship. `SHIPS` picks its circle and `place` picks where it happens.
 - Lights Out has to work for a child who never played Clean Sweep.
 
 ## Rules for every mission
@@ -391,19 +391,18 @@ The journey is the menu. It is the same page for a new game and for one in progr
 | Part | What is there |
 | --- | --- |
 | Top bar | Back, the name, “3 of 17 done”, and **My words** |
-| Middle | The three ships in a line from Earth, each bigger than the last, joined by a dashed path. Under each are its name and one small square for each mission: filled if done, outlined in orange if it is next, dashed if it is for later |
+| Middle | The three ships in a line from Earth, each bigger than the last, joined by a dashed path. Under each are its name and one small square for each mission: filled if done, outlined in orange if it is next |
 | Below | The missions of the chosen ship, as circles numbered from 1. A done one has a tick |
 | Bottom | The name of the chosen mission, one short line about it, **Explore** (this ship) and a big **Play** |
 
 - It opens on the ship with the next mission, with that mission picked.
 - **Nothing is locked.** Any ship and any mission can be picked. “Next” is the first built mission, in the order they are played, that this save has not cleared. If all are cleared, it is the last one, and Play says “Play again”.
 - A mission that is not built has a dashed circle and says “Coming soon”, with no Play button. The count is out of 17 all the same.
-- **One for later.** Clean Sweep is the shuttle's mission 3, but it is played near the end. Until Full Bars, No Internet is cleared, its circle stands apart at the end of a dotted line, and under its name it says “**For later.** Play it after Full Bars, No Internet.” The shuttle never opens on it. It can still be played, like any other. Once its turn comes it looks like every other mission, and the ship page opens on it.
 - **My words** lists the words from every mission this save has cleared. With none yet: “None yet. Play a mission to find some.”
 - Use shape as well as colour for done, next and coming soon.
 - Touch, keyboard and phone must all work. On a phone the three ships still fit in a row, and the numbered circles wrap.
 
-**In the code:** a done circle keeps its number and has a tick in its corner. Coming soon is written before the line, and Explore stays. Back to base from a mission opens the ship page on that mission, or on the next one if it was just won. The arrow keys go from one circle to the next, on to the next ship, and up to the ships. `waitsFor()` says whether a mission is for later.
+**In the code:** a done circle keeps its number and has a tick in its corner. Coming soon is written before the line, and Explore stays. Back to base from a mission opens the ship page on that mission, or on the next one if it was just won. The arrow keys go from one circle to the next, on to the next ship, and up to the ships.
 
 **What moves or goes.** The long “What you will learn” text, the “How help works here” text and the shelf of unfound words go. Rank and XP stay on the win card. Best times stay in the save and on the win card.
 
@@ -1781,7 +1780,7 @@ Then send a hello to Juno from the laptop. The message goes out, the answer come
 | Stowaway | The stranger is the ship's own old camera | Somebody would have had to stick a gadget to the hull |
 | Stowaway | The old machine is by the back airlock every time | It is the only window in the hull that the player can stand at. What changes is the machine, its name and the password |
 | Full Bars, No Internet | A fault at the access point or the router is a box that is stuck | Its radio stays on, so the bars stay full, and the first hop that fails really is the broken one |
-| Clean Sweep | It happens on the shuttle, though it is played among the Star Cruiser missions | The room is small enough to see all at once, and it goes back to where the player began |
+| Clean Sweep | It happens on the shuttle, though it is a Star Cruiser mission | The room is small enough to see all at once, and it goes back to where the player began |
 | Clean Sweep | The old scan finds nothing | It shows that “nothing found” is not a promise, which is the truest thing about scans |
 | Clean Sweep | The laptop starts with its cable out | Beside two computers with Null on them it would have caught it already |
 | Lights Out | Only the laptop and what lies between it and Earth are suspects | Nothing wrong with another device could stop it |
