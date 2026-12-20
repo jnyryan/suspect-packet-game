@@ -239,7 +239,8 @@ function turn(a, b) {
   while (d < -Math.PI) d += 2 * Math.PI;
   ang += d * 0.2;
 }
-const area = () => here.bounds || [SHIP.x0, SHIP.y0, SHIP.x1, SHIP.y1]; // the camera never leaves this
+const area = () =>
+  (typeof here.bounds === 'function' ? here.bounds() : here.bounds) || [SHIP.x0, SHIP.y0, SHIP.x1, SHIP.y1]; // the camera never leaves this
 const chatPad = () => (chat.hidden || vw <= 620 || chat.classList.contains('shut') ? 0 : 340); // how much of the right-hand side the chat covers
 const hold = (v, view, min, max, pad = 0, head = 0) => {
   const lo = min + view / 2 - 60 - head,
@@ -325,6 +326,11 @@ const TALL = {
   pilot: 114,
   cargo: 114,
   hatch: 66,
+  workbench: 90,
+  spares: 118,
+  reels: 56,
+  charger: 92,
+  lost: 52,
   box: 120,
   desk: 64,
   crouter: 120,
@@ -469,6 +475,7 @@ function draw() {
   if (S) mission().among?.(L);
   for (const id in STUFF) {
     const s = STUFF[id];
+    if (!onShip() && !placed[id] && s.kind !== 'bot') continue; // the big ship's things are not in the room, even where the camera reaches them
     L.push({
       y: s.y,
       f() {

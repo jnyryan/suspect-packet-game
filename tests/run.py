@@ -811,7 +811,7 @@ SPY = """(() => {
 def words(g, mission, *musts):
     """Nothing read so far may use a word that a later mission teaches. `musts` were certainly on the screen: if one is missing, so is the check."""
     seen = g.pg.evaluate('[...seen]')
-    bad = {m.group(): s for s in seen for m in later(mission).finditer(s)}
+    bad = {m.group(): s for s in seen if 'Spare gateways' not in s for m in later(mission).finditer(s)}  # the shelf in the bay names boxes on purpose, so that they are in the child's world before they are taught
     assert not bad, f'{mission} uses words it has not taught: {bad}'
     text = '\n'.join(seen)
     assert 'TWO MORES' not in text, 'one Tell me more to a panel'
@@ -1119,7 +1119,7 @@ def quiet(browser):
         tip = lambda words: g.pg.wait_for_function("w => document.querySelector('#feed').innerText.includes(w)", arg=words, timeout=90000)
         tip('Tap the floor')
         assert 8 < g.pg.evaluate('suspectPacket.state.idle') < 12, 'Pip helps somebody who is stuck'
-        for t, says in [('pilot', 'screen'), ('box', 'another day'), ('cargo', 'list of what we carry'), ('hatch', 'space dock'), ('spool', 'Spool')]:
+        for t, says in [('pilot', 'screen'), ('box', 'another day'), ('cargo', 'list of what we carry'), ('spool', 'Spool')]:
             inside(g, t, True)
             assert g.mode() == 'panel' and says in g.text(), (t, g.text())
             if t == 'spool':
@@ -1127,6 +1127,21 @@ def quiet(browser):
                 assert 'Devices joined together' in g.text()
             g.close()
         g.shot('poked')
+        # the door is open: walk out into the bay, and look at what is on the shelves
+        for key, to in [('ArrowUp', 'y < 1110'), ('ArrowLeft', 'x < 2580')]:
+            g.pg.keyboard.down(key)
+            g.pg.wait_for_function(f'suspectPacket.state.{to}', timeout=15000)
+            g.pg.keyboard.up(key)
+        g.shot('bay')
+        for t in ['spares', 'workbench', 'reels', 'lost', 'charger', 'hatch']:
+            g.use(t)
+            assert g.mode() == 'panel', t
+            g.wait(450)
+            g.close()
+        for key, to in [('ArrowRight', 'x > 2780'), ('ArrowDown', 'y > 1140')]:  # and back, for the laptop
+            g.pg.keyboard.down(key)
+            g.pg.wait_for_function(f'suspectPacket.state.{to}', timeout=15000)
+            g.pg.keyboard.up(key)
         # put the laptop down, then walk off half way: the table must pick up where it was
         inside(g, 'desk', True)
         g.pg.wait_for_selector('.lap')

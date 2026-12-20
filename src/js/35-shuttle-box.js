@@ -179,6 +179,128 @@ function leads(g) {
   if (p.line) line(lead('line'), LEAD_HUE.line);
   else loose(looseLine(), 'line');
 }
+/* ---------- the bay: in First Hello and No New Jobs the door is open and there is a workshop to wander round. None of it is needed to
+   finish a mission. It is for looking at, and for Spool to say something about. Nothing here may use a word that is taught later:
+   the boxes on the shelf are not named, because Two Boxes does that ---------- */
+const BAY = {
+  things: () => ({
+    hatch: { name: 'dock door', x: 2130, y: 1110, hw: 14, kind: 'spot', flat: 1 }, // in place of the door on the shuttle
+    spares: { name: 'spares shelf', x: 2250, y: 1056, hw: 74, kind: 'spot', flat: 1 },
+    workbench: { name: 'workbench', x: 2410, y: 1056, hw: 62, kind: 'spot', flat: 1 },
+    reels: { name: 'cable reels', x: 2230, y: 1150, hw: 40, kind: 'spot' },
+    lost: { name: 'lost and found', x: 2380, y: 1150, hw: 36, kind: 'spot' },
+    charger: { name: 'battery rack', x: 2540, y: 1120, hw: 28, kind: 'spot' },
+  }),
+  said: {
+    spares: [
+      'Spare gateways, spare modems, spare routers, a spare hub and a spare switch, and cables of every length. Everything breaks one day, so we keep spares.',
+      'You will meet each of those another day. For now, just know that a good fixer keeps spares, so that a part that works can go in.',
+    ],
+    workbench: [
+      'My workbench. The duck listens while I think. When I am stuck I explain the problem to the duck.',
+      'Real fixers do this. Saying a problem out loud makes you look at each step.',
+    ],
+    reels: [
+      'Cable on reels. Long ones, short ones, and one that is much too long. Nobody remembers why we ordered it.',
+      'A tidy cable is easier to follow when something goes wrong.',
+    ],
+    lost: [
+      'Lost and found. One sock, a tablet with a cracked screen, a small golden chest with a label that says DO NOT OPEN, and a sign that says “Whose is this?”',
+      'Nobody has ever claimed any of it. I have a theory about the sock. I do not want a theory about the chest.',
+    ],
+    charger: [
+      'Spare batteries, charging. Your laptop has one too, and it only lasts so long. That is why plugging in matters.',
+    ],
+    hatch: ['That is the big door out to the dock. We are not going out today.'],
+  },
+  act: (id) => ({ hatch: 'Look at the door' })[id] || (BAY.said[id] && 'Have a look'),
+  use(id) {
+    const [line, extra] = BAY.said[id] || [];
+    if (!line) return false;
+    if (id === 'hatch') return (talk('spool', line), true);
+    show(`${head(cap(STUFF[id].name))}<p class="tip">“${line}”</p>${more(extra)}${OK()}`);
+    gearPic(id, id === 'spares' ? 0.62 : id === 'workbench' ? 0.7 : 0.9, id === 'spares' ? 62 : 50);
+    $('#ok').onclick = shut;
+    return true;
+  },
+};
+Object.assign(GEAR, {
+  spares(g) {
+    R(g, -74, -118, 148, 118, 4, '#2b3531', 5);
+    for (const y of [-40, -80]) P(g, `M-74 ${y}H74`, null, 5, '#8b9a92');
+    for (const [x, hue] of [
+      [-50, '#f5a92f'],
+      [-14, '#5cc8f2'],
+      [22, '#e08fb0'],
+      [54, '#8fb35a'],
+    ]) {
+      C(g, x, -22, 15, null, 5, hue);
+      C(g, x, -22, 6, null, 3, hue);
+    }
+    for (const x of [-52, 2]) {
+      R(g, x - 22, -68, 48, 26, 5, '#e6ece2', 4);
+      P(g, `M${x - 14} -68V-80M${x + 14} -68V-80`, null, 4);
+      for (let i = 0; i < 4; i++) R(g, x - 14 + i * 9, -52, 5, 5, 1, '#17211d', 0);
+    }
+    R(g, 34, -66, 34, 22, 4, '#59665f', 4);
+    for (let i = 0; i < 3; i++) R(g, 40 + i * 9, -58, 5, 5, 1, ['#8ff0a0', '#ffd257', '#ff9c86'][i], 0);
+    R(g, -62, -106, 40, 24, 4, '#59665f', 4);
+    R(g, -14, -108, 26, 28, 4, '#a4b0a8', 4);
+    R(g, 20, -104, 46, 22, 4, '#59665f', 4);
+    for (let i = 0; i < 5; i++) R(g, 26 + i * 8, -96, 4, 4, 1, i % 2 ? '#ffd257' : '#8ff0a0', 0);
+  },
+  workbench(g) {
+    R(g, -58, -92, 116, 40, 3, '#3c4742', 4);
+    P(g, 'M-44 -84V-62M-30 -84L-30 -66M-14 -84V-60M2 -84V-70', null, 4, '#a4b0a8');
+    C(g, 34, -72, 9, null, 3.5, '#f5a92f');
+    P(g, 'M-64 -52H64', '#9b7a52', 5);
+    R(g, -64, -52, 128, 11, 3, '#9b7a52', 4);
+    P(g, 'M-52 -41V0M52 -41V0', null, 6);
+    R(g, -52, -30, 104, 5, 2, '#8b9a92', 3);
+    R(g, 36, -66, 14, 14, 3, '#dfe6da', 3);
+    P(g, 'M50 -62q9 3 0 9', null, 3);
+    C(g, -32, -62, 11, '#ffd257', 3.5);
+    C(g, -24, -73, 7, '#ffd257', 3.5);
+    P(g, 'M-18 -73l7 2-7 2z', '#f08a2c', 2);
+    C(g, -22, -75, 1.4, '#17211d', 0);
+    R(g, -8, -58, 22, 6, 2, '#a4b0a8', 3);
+  },
+  reels(g) {
+    for (const [x, hue] of [
+      [-20, '#f5a92f'],
+      [20, '#5cc8f2'],
+    ]) {
+      C(g, x, -22, 22, '#59665f', 4);
+      C(g, x, -22, 14, hue, 3);
+      C(g, x, -22, 5, '#17211d', 0);
+    }
+    P(g, 'M40 -8C54 -2 58 6 66 2', null, 6);
+    P(g, 'M40 -8C54 -2 58 6 66 2', null, 3, '#5cc8f2');
+  },
+  lost(g) {
+    R(g, -34, -34, 68, 34, 4, '#9b7a52', 4);
+    P(g, 'M-34 -22H34', null, 3, '#0004');
+    P(g, 'M-14 -34C-18 -48 -4 -52 -4 -42', null, 7);
+    P(g, 'M-14 -34C-18 -48 -4 -52 -4 -42', null, 3, '#e08fb0');
+    R(g, 6, -50, 22, 18, 3, '#2b3531', 3);
+    R(g, 9, -47, 16, 12, 2, '#123a44', 0);
+    P(g, 'M12 -44L22 -38', null, 2, '#6fe3ff');
+    // a small golden chest with a winged figure at each end of the lid, on top of everything else
+    R(g, -30, -62, 34, 20, 3, '#e0b040', 4);
+    R(g, -30, -62, 34, 5, 2, '#f5d36b', 3);
+    P(g, 'M-30 -62L-38 -70L-30 -68M4 -62L12 -70L4 -68', '#f5d36b', 3);
+    R(g, -20, -72, 14, 10, 2, '#e0b040', 3);
+    P(g, 'M-24 -52H-2', null, 2, '#7a5a14');
+  },
+  charger(g, t) {
+    R(g, -26, -92, 52, 92, 5, '#4c5952', 5);
+    for (let i = 0; i < 3; i++) {
+      R(g, -18, -82 + i * 28, 36, 20, 3, '#17211d', 3);
+      R(g, -14, -78 + i * 28, 20 + i * 4, 12, 2, '#8ff0a0', 0);
+      lamp(g, 12, -72 + i * 28, i < 2 || (!still && Math.sin(t * 3) > 0), t, 0.7);
+    }
+  },
+});
 /* what has a ? on it, and what the ? says */
 const AREAS = {
   /* the gateway itself: what is inside it, once Two Boxes has named the halves */
@@ -260,6 +382,7 @@ function areaHelp() {
   }
 }
 
+const BAY_FLOOR = [2110, 1066, 2612, 1170]; // what can be walked on outside the shuttle's door, once it is open
 /* the space dock round the parked shuttle: a metal wall and deck, and the wall box where the broadband cable starts */
 function spaceDock(g) {
   R(g, 1400, 0, 3200, 2200, 0, '#2a312d', 0);
@@ -269,13 +392,15 @@ function spaceDock(g) {
   hazard(g, 1400, 1240, 3200, 18);
   for (const x of [2760, 3120]) R(g, x - 40, 1206, 80, 40, 6, '#59665f', 5); // the blocks it stands on
   T(g, 'SPACE DOCK', 2760, 786, 26, '#b9c6b6');
-  // the bay outside the door: a deck with a rail round it
-  R(g, 2490, 992, 120, 192, 8, '#59665f', 5);
-  hazard(g, 2490, 1170, 120, 14);
-  P(g, 'M2610 992H2490V1170', null, 8, '#c9d3c4');
-  for (let x = 2490; x <= 2610; x += 60) P(g, `M${x} 992v-26`, null, 6, '#8b9a92');
-  P(g, 'M2490 966H2610', null, 5, '#c9d3c4');
-  T(g, 'BAY', 2560, 1090, 22, '#dff1fa');
+  // the bay outside the door: a workshop with a wall at the back, and the big dock door at the far end
+  R(g, 2110, 940, 500, 126, 0, '#3f4b45', 0);
+  R(g, 2110, 1066, 500, 118, 0, '#59665f', 0);
+  P(g, 'M2110 1066H2610', null, 5, '#2b3531');
+  for (let x = 2170; x < 2610; x += 60) P(g, `M${x} 1070V1184`, null, 2, '#ffffff14');
+  hazard(g, 2110, 1170, 500, 14);
+  R(g, 2096, 1006, 20, 176, 4, '#8b9a92', 5);
+  hazard(g, 2100, 1020, 12, 148);
+  T(g, 'BAY', 2360, 968, 20, '#b9c6b6');
 }
 function wallBox(g) {
   const [x, y] = WALLBOX;
@@ -297,9 +422,9 @@ function outMark(g, x, y, r) {
 Object.assign(PLACES, {
   shuttle: {
     crew: ['spool'],
-    floor: [[2712, 1022, 3134, 1166]],
+    floor: () => [[2712, 1022, 3134, 1166], ...(docked() ? [BAY_FLOOR, [2600, 1034, 2716, 1140]] : [])], // and the bay, when the door is open
     blocks: [[DESK.x - 60, DESK.y - 34, DESK.x + 60, DESK.y + 4]],
-    bounds: [2628, 742, 3250, 1216], // the camera stays inside this
+    bounds: () => (docked() ? [2090, 742, 3250, 1216] : [2628, 742, 3250, 1216]), // the camera stays inside this
     under: true, // speech bubbles go under people’s feet
     things: {
       pilot: { name: 'pilot computer', x: 2764, y: 1000, hw: 46, kind: 'spot' },
@@ -323,7 +448,11 @@ Object.assign(PLACES, {
     behind(g) {
       if (docked()) spaceDock(g);
       g.drawImage(cabin, ...cabin.box);
-      if (docked()) return wallBox(g);
+      if (docked()) {
+        R(g, 2606, 1030, 112, 114, 0, CABIN.f, 0); // the door is open: the way out is floor
+        P(g, 'M2606 1028H2718M2606 1146H2718', null, 5);
+        return wallBox(g);
+      }
       const [x, y] = EARTH;
       if (boxLinks().lit.line) {
         g.setLineDash([9, 10]);

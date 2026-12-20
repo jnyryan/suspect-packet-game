@@ -246,8 +246,9 @@ let here = PLACES.ship,
   onShip = () => here === PLACES.ship, // the big ship itself, with its engines, airlocks and cables
   placed = {}, // what is in STUFF only for now: the place's own things, and the mission's
   blocks = BLOCK;
+let ground = WALK; // the floor of this place. A place may give its floor as a function, if it changes from mission to mission
 const free = (x, y) =>
-  here.floor.some((r) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) &&
+  ground.some((r) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) &&
   !blocks.some((r) => x > r[0] && x < r[2] && y > r[1] && y < r[3]);
 const CELL = 20,
   GX = -400, // the grid starts a little past the ship's tail and roof...
@@ -258,6 +259,7 @@ const open = new Uint8Array(GW * GH);
 function arrive(place = 'ship', things = {}) {
   for (const k in placed) ORIGIN[k] ? (STUFF[k] = ORIGIN[k]) : delete STUFF[k]; // a thing that was moved goes back where it was
   here = PLACES[place];
+  ground = typeof here.floor === 'function' ? here.floor() : here.floor;
   placed = { ...here.things, ...things };
   Object.assign(STUFF, placed);
   const moved = Object.keys(things)

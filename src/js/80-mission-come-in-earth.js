@@ -186,6 +186,7 @@
     words: ['broadband', 'internet'],
     place: 'shuttle',
     dock: true,
+    things: BAY.things,
     night: 0.1,
     places: { spool: [3086, 1112] },
     state: () => ({
@@ -225,11 +226,10 @@
         box: stage() === 'plug' ? 'Plug the cable in' : 'Look at the gateway',
         pilot: 'Look at the screen',
         cargo: 'Look at the screen',
-        hatch: 'Open the door',
-      })[id],
+      })[id] || BAY.act(id),
     use(id) {
+      if (BAY.use(id)) return true;
       if (id === 'spool') spoolPanel();
-      else if (id === 'hatch') talk('spool', 'Not now. The Fix List comes first.');
       else if (id === 'pilot') talk('spool', S.got ? 'The Fix List is on your laptop now.' : 'No new messages.');
       else if (id === 'cargo')
         talk(

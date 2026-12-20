@@ -280,7 +280,7 @@ Agreed as design 7, and built. It is the room the old shuttle had, with one box 
 - **The gateway** is a white box, with two aerials, like one at home. It has four sockets for things on board and, past a line, one for outside, marked with a small world and an arrow. Each socket has its own link light. Inside are a modem, a router and the Wi-Fi, but nobody says so until Two Boxes (and No Strings for the Wi-Fi). In the first two missions it is called “the box”.
 - **Which socket is whose.** LAN 1 is the pilot computer, LAN 4 is the cargo computer, and LAN 2 and 3 are free. The laptop's table is straight below the two free ones, so its cable can go into either and not cross another. The design picture has the two computers in LAN 2 and 3. Move them to 1 and 4.
 - **The line outside** goes from that socket up through the roof. In the space dock, in the first two missions, it is a broadband cable to a wall box. Anywhere else it goes to the dish, and a dashed beam runs from the dish to Earth while the line is in.
-- **Everything is drawn from what is plugged in.** Pull a cable and its light goes out at both ends. The beam goes out when the line is loose. Outside the dock door is a bay with a rail, which nobody can walk into yet.
+- **Everything is drawn from what is plugged in.** Pull a cable and its light goes out at both ends. The beam goes out when the line is loose. In First Hello and No New Jobs the door is open, on **the bay**: a workshop, with a spares shelf (gateways, a modem, a router, a hub, a switch and cables of every length, which is the one place those words are named before they are taught, so that they are in the child's world), a workbench with a rubber duck, cable reels, a battery rack, and a lost and found crate with a sock, a cracked tablet and a small golden chest marked DO NOT OPEN. None of it is needed to finish a mission, and each answers with a line from Spool.
 - **The same zoom as every ship.** On a laptop or a tablet the whole room fits on the screen, so the camera does not move.
 
 ### The cargo ship
@@ -731,7 +731,7 @@ The link light is dark until both ends are in. With one end in, nobody is at the
 | Spool, “What is a network?” | “Devices joined together so they can send each other messages. We have a small one in here.” | |
 | Spool, with cables in hand | “See a little light next to a plug? If it is on, that cable is alive.” | First rule of fixing anything: look for that light. If it is off, start with the cable. |
 | Cargo computer | “This one keeps the list of what we carry. Today that is you and a laptop.” | |
-| Door | “That door goes out to the space dock. Your laptop comes first!” | |
+| Dock door, at the far end of the bay | “That is the big door out to the dock. We are not going out today.” | |
 
 **Win card**
 
@@ -841,7 +841,7 @@ Pressing the button wins the mission.
 - The plug panel is `socketPanel()`, shared with First Hello.
 - `dock: true` on the mission draws the space dock and the broadband cable in place of the dish's beam.
 - A cable on board is never the loose one: the mission would teach the opposite of its name.
-- Still to come, with the third shuttle mission (Unplugged): Patch walking out into the bay, and the shuttle taking off.
+- The bay is open to wander in, with its props from `BAY` in `35-shuttle-box.js`. Still to come, with the third shuttle mission (Unplugged): its use in the story, and the shuttle taking off.
 
 ---
 
