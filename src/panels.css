@@ -90,10 +90,6 @@
   border-radius: 5px;
   padding: 0 6px;
 }
-#clock {
-  font-size: 18px;
-  color: var(--amber);
-}
 .tip {
   background: #2d3a33;
   border-radius: 10px;

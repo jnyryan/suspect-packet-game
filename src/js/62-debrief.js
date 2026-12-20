@@ -215,7 +215,7 @@ const badge = ([won, label, art]) =>
 function win() {
   S.phase = 'won';
   const p = me(),
-    { badges, gain, rec, best, time, was } = S.won,
+    { badges, gain, was } = S.won,
     card = mission().card(),
     r = rank(p.xp),
     nx = RANKS[r + 1],
@@ -227,7 +227,7 @@ function win() {
     last = card.last || (hacked() ? 'you win this one. see you next time.' : '');
   sfx.win();
   show(
-    `<h2>Mission complete, ${esc(p.name)}</h2><div class="medals">${badges.map(badge).join('')}</div><div class="row" style="justify-content:space-between"><b>${RANKS[r][1]}${r > was ? ' (promoted)' : ''}</b><span>+${gain} XP${nx ? `, ${nx[0] - p.xp} to ${nx[1]}` : ''}</span></div><div class="xp"><i style="width:${nx ? Math.round((100 * (p.xp - RANKS[r][0])) / (nx[0] - RANKS[r][0])) : 100}%"></i></div><p>Time ${mmss(time)}${rec ? ', your new best.' : `. Your best is ${mmss(best)}.`}</p><p class="tip">${card.learned}</p>${card.own ? `<p><b>Own up:</b> ${card.own}</p>` : ''}${more(...(card.more || []))}${card.home ? `<p><b>Field mission:</b> ${card.home}</p>` : ''}${last ? (hacked() || card.by === 'null' ? nq(last) : unknown(last)) : ''}${done ? `<p class="tip">That is all ${STORY.length} missions done. The whole fleet is running.</p>` : ''}<div class="row">${done ? btn('home', 'Back to base', 1) + btn('ok', 'Play again') : btn('ok', next ? 'Next mission' : mission().debrief ? 'Next case' : 'Play again', 1) + btn('home', 'Back to base')}${READ()}</div>`,
+    `<h2>Mission complete, ${esc(p.name)}</h2><div class="medals">${badges.map(badge).join('')}</div><div class="row" style="justify-content:space-between"><b>${RANKS[r][1]}${r > was ? ' (promoted)' : ''}</b><span>+${gain} XP${nx ? `, ${nx[0] - p.xp} to ${nx[1]}` : ''}</span></div><div class="xp"><i style="width:${nx ? Math.round((100 * (p.xp - RANKS[r][0])) / (nx[0] - RANKS[r][0])) : 100}%"></i></div><p class="tip">${card.learned}</p>${card.own ? `<p><b>Own up:</b> ${card.own}</p>` : ''}${more(...(card.more || []))}${card.home ? `<p><b>Field mission:</b> ${card.home}</p>` : ''}${last ? (hacked() || card.by === 'null' ? nq(last) : unknown(last)) : ''}${done ? `<p class="tip">That is all ${STORY.length} missions done. The whole fleet is running.</p>` : ''}<div class="row">${done ? btn('home', 'Back to base', 1) + btn('ok', 'Play again') : btn('ok', next ? 'Next mission' : mission().debrief ? 'Next case' : 'Play again', 1) + btn('home', 'Back to base')}${READ()}</div>`,
     { close: false },
   );
   $('#ok').onclick = () => {

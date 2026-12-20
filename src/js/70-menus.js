@@ -390,10 +390,10 @@ function enter() {
 function menu() {
   const tg = (id, s, on) => `<button id="${id}" aria-pressed="${on}">${s}: ${on ? 'on' : 'off'}</button>`;
   show(
-    `<h2>Menu</h2><div class="row">${btn('ok', 'Keep playing', 1)}${btn('re', mission().debrief ? 'New case' : 'Start again')}${btn('home', 'Back to base')}</div><div class="row">${tg('sound', 'Sound', save.sound)}${tg('timer', 'Show timer', save.timer)}${tg('read', 'Read aloud button', save.read)}</div>`,
+    `<h2>Menu</h2><div class="row">${btn('ok', 'Keep playing', 1)}${btn('re', mission().debrief ? 'New case' : 'Start again')}${btn('home', 'Back to base')}</div><div class="row">${tg('sound', 'Sound', save.sound)}${tg('read', 'Read aloud button', save.read)}</div>`,
   );
   $('#ok').onclick = shut;
-  for (const k of ['sound', 'timer', 'read'])
+  for (const k of ['sound', 'read'])
     $('#' + k).onclick = () => {
       save[k] = !save[k];
       keep();

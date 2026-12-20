@@ -23,7 +23,7 @@ const KEY = 'suspect-packet-null-v1', // never changes
   MOST = 4, // saves
   STOLEN = 'stolen', // older saves and games in progress name no mission: this was the only one
   blank = (name, color, gear) => ({ name, color, gear, xp: 0, done: {} });
-let save = { v: 2, slot: 0, sound: true, timer: false, read: false, slots: [] };
+let save = { v: 2, slot: 0, sound: true, read: false, slots: [] };
 /* nobody has a save yet: Explore walks round as Patch, and nothing is kept */
 const guest = blank('Patch', 0, 0);
 /* one player from storage, in today's shape. A player from before missions had ids had one best time, for Stolen Address */

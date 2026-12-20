@@ -18,7 +18,6 @@ function list() {
       .map(([done, text]) => li(done, text))
       .join(''); // a guided mission shows one step at a time
   paintChat();
-  $('#clock').textContent = save.timer ? mmss(S.time) : '';
 }
 function useBtn() {
   const b = $('#use');
