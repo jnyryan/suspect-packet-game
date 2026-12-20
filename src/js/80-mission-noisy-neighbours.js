@@ -292,7 +292,6 @@
 
   MISSIONS.noisy = {
     name: 'Noisy Neighbours',
-    level: 8,
     line: 'The killbots keep freezing. Why?',
     words: ['interference', 'access point'],
     remind: ['wifi', 'signal', 'switch', 'router'],

@@ -602,7 +602,6 @@
 
   MISSIONS.plug = {
     name: 'Plug It In',
-    level: 5,
     line: 'Find the broken part.',
     words: ['swap test', 'hardware'],
     remind: ['network', 'cable', 'light', 'router'],

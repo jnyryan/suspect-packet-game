@@ -28,7 +28,7 @@ The first case on a device is always the games console stealing the wall screen'
 
 ## Not tested yet
 
-- A real tablet, including whether the on-screen keyboard covers the terminal or the Wi-Fi password in No Strings (mission 4). The checks only pretend to have one.
+- A real tablet, including whether the on-screen keyboard covers the terminal or the Wi-Fi password in No Strings. The checks only pretend to have one.
 - Sound effects and read aloud, by ear.
 
 ## The ship
@@ -39,7 +39,7 @@ This is the big ship, the Star Cruiser. The shuttle and the cargo ship are descr
 - **Engineering, at the back:** the breaker, the power computer, an old hub and the engine core, with the backs of the three engines behind a striped line. The **engine core** makes the light the engines use. It has an address like everything else, so the bridge can ask how it is doing. The **hub** joins it and the power computer to one cable from the switch, and copies every message to both. Watch the two cables to see it. It is there to compare with the switch.
 - **The bridge, at the front:** wide at the door and narrow at the window, with the helm facing the glass, the captain's chair and the projector that shows Vega. The hull tapers straight from the main ship to the window, with no neck between.
 - **The top flange:** the server bay. From the back: the AI server, the switch, the router and the modem, with the dish on an arm off the front end, close to the modem.
-- **The bottom flange:** the cargo bay, with the killbots and the Wi-Fi access point (mission 8 is where its name is taught). The shuttle is always docked at the front end. At the back end is the airlock, with nothing outside: open it and the rushing air takes you along, and the game says why.
+- **The bottom flange:** the cargo bay, with the killbots and the Wi-Fi access point (Noisy Neighbours is where its name is taught). The shuttle is always docked at the front end. At the back end is the airlock, with nothing outside: open it and the rushing air takes you along, and the game says why.
 - **One wide corridor** goes straight up and down through the middle, with a light along each side. It is the only way into the flanges. Signs on the floor say where each way leads.
 - **Sliding doors:** every way between two places has a door that slides apart for the player. The big ones are for the bridge, engineering, the server bay and the cargo bay. A lamp is amber while a door is shut and green while it is open.
 - **Three ion drives, at the back:** only for show. The plume is purple because hot nitrogen glows that colour.
@@ -47,7 +47,7 @@ This is the big ship, the Star Cruiser. The shuttle and the cargo ship are descr
 
 ## Ideas, not yet built
 
-The plan is in [levels.md](levels.md): 17 missions on three ships, a small shuttle, a cargo ship and this one, which it calls the **Star Cruiser**. Missions 1 to 15 are built: two on the shuttle, 3 to 6 on the cargo ship, and 7 to 15 on this ship. It also says what Null is: a virus, as the player finds out in mission 9. Noisy Neighbours (mission 8) covers interference, so Radio Silence would build on it. The ideas below are not part of that plan.
+The plan is in [levels.md](levels.md): 17 missions on three ships, a small shuttle, a cargo ship and this one, which it calls the **Star Cruiser**. All of them are built. It also says what Null is: a virus, as the player finds out in Nobody Asked. Noisy Neighbours covers interference, so Radio Silence would build on it. The ideas below are not part of that plan.
 
 - **Clogged link:** a giant game update fills the link to Earth, and the player decides what goes first. Teaches broadband.
 - **Radio Silence:** Null jams the Wi-Fi and the killbots freeze. Choose Bluetooth (short range), Zigbee (each bot passes messages on) or LoRa (very long range, tiny messages) for each job.

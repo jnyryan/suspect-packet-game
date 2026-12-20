@@ -1,36 +1,25 @@
 /* ---------- the menus: the start page, New game, Who is playing, and the ship page. docs/levels.md, “The menus” ----------
    Each is a page of its own that fills the screen. `mode` stays 'title' on all of them, and S is null */
-const fleet = { pick: null, words: false }; // the ship page: the mission picked (an id, or 'n7' for one not built), and My words open
+const fleet = { pick: null, words: false }; // the ship page: the mission picked (its id), and My words open
 let menuArt = null, // draws the picture of the page on show, every frame
   touring = 'ship'; // the place Explore walks round: 'shuttle', 'cargo' or 'ship'
-/* every mission of the plan, built or not, and any built one with no level. `g` is its ship, in GROUPS */
+/* Every mission, built or not, ship by ship. `g` is its ship, in SHIPS, and `n` its number there, from 1. An extra mission, which is in none
+   of the lists, has 0 for a number and goes last */
 function planRows() {
-  const rows = [],
-    ids = Object.keys(MISSIONS).filter((id) => !MISSIONS[id].free),
-    ship = (n, m) =>
-      n ? GROUPS.findIndex(([, a, z]) => n >= a && n <= z) : GROUPS.findIndex((x) => x[3] === (m.place || 'ship')),
-    row = (n, id, m) => ({
-      n,
-      id,
-      built: true,
-      m,
-      name: m.name,
-      line: m.line || '',
-      words: m.words || [],
-      g: ship(n, m),
-    });
-  for (let n = 1; n <= LEVELS; n++) {
-    const here = ids.filter((id) => MISSIONS[id].level === n);
-    if (here.length) here.forEach((id) => rows.push(row(n, id, MISSIONS[id])));
-    else if (PLAN[n]) rows.push({ n, id: 'n' + n, built: false, g: ship(n), line: '', words: [], ...PLAN[n] });
-  }
-  for (const id of ids)
-    if (!(MISSIONS[id].level >= 1 && MISSIONS[id].level <= LEVELS)) rows.push(row(0, id, MISSIONS[id]));
-  return rows;
+  const row = (id, g, n) => {
+      const m = MISSIONS[id] || PLAN[id];
+      return { n, id, g, m, built: !!MISSIONS[id], name: m.name, line: m.line || '', words: m.words || [] };
+    },
+    extra = Object.keys(MISSIONS).filter((id) => !MISSIONS[id].free && !STORY.includes(id));
+  return [
+    ...SHIPS.flatMap((s, g) => s.missions.map((id, i) => row(id, g, i + 1))),
+    ...extra.map((id) => row(id, shipAt(MISSIONS[id].place || 'ship'), 0)),
+  ];
 }
+const shipAt = (place) => SHIPS.findIndex((s) => s.place === place);
 const cleared = (p, r) => r.built && record(p, r.id).plays > 0,
   doneOf = (p, rows = planRows()) => rows.filter((r) => r.n && cleared(p, r)).length;
-/* The next mission: the first built one, in number order, not cleared yet. If all are, the last one. `g` keeps to one ship */
+/* The next mission: the first built one, in the order they are played, not cleared yet. If all are, the last one. `g` keeps to one ship */
 function nextUp(p, rows = planRows(), g) {
   const built = rows.filter((r) => r.built && (g === undefined ? r.n : r.g === g));
   return built.find((r) => !cleared(p, r)) || built[built.length - 1] || rows.find((r) => r.g === g);
@@ -57,15 +46,7 @@ function home() {
     won = !!S?.won;
   base();
   if (me() === guest) return startPage();
-  fleet.pick = MISSIONS[id]?.free
-    ? nextUp(
-        me(),
-        planRows(),
-        GROUPS.findIndex((x) => x[3] === touring),
-      )?.id
-    : won
-      ? null
-      : id;
+  fleet.pick = MISSIONS[id]?.free ? nextUp(me(), planRows(), shipAt(touring))?.id : won ? null : id;
   shipPage();
 }
 /* one page of the menus, filling the screen */
@@ -102,7 +83,7 @@ function startPage() {
     p = me(),
     go = n && nextUp(p);
   page(
-    `<div id="start"><canvas class="scene" aria-hidden="true"></canvas><h1>Suspect Packet<span>Fix the ships. <b>Learn how the internet works.</b></span></h1><div class="acts">${btn('new', 'New game', !n)}${n ? `<button id="cont" class="go">Continue<small>${n > 1 ? 'Who is playing?' : doneOf(p) === LEVELS ? `All ${LEVELS} done` : `${GROUPS[go.g][0]}: ${esc(go.name)}`}</small></button>` : ''}<button id="explore">Explore</button></div></div>`,
+    `<div id="start"><canvas class="scene" aria-hidden="true"></canvas><h1>Suspect Packet<span>Fix the ships. <b>Learn how the internet works.</b></span></h1><div class="acts">${btn('new', 'New game', !n)}${n ? `<button id="cont" class="go">Continue<small>${n > 1 ? 'Who is playing?' : doneOf(p) === STORY.length ? `All ${STORY.length} done` : `${SHIPS[go.g].name}: ${esc(go.name)}`}</small></button>` : ''}<button id="explore">Explore</button></div></div>`,
     (g, w, h) => {
       const name = panel.querySelector('#start h1'),
         top = name?.getBoundingClientRect().bottom || 0,
@@ -133,7 +114,7 @@ function whoPage(full) {
     `<div id="saves" class="sheet"><h2>${full ? 'New game' : 'Who is playing?'}</h2>${full ? '<p>That is four games, which is the most. Delete one to start another.</p>' : ''}<ul class="saves">${save.slots
       .map(
         (s, i) =>
-          `<li><button class="save" data-slot="${i}"><canvas aria-hidden="true"></canvas><b>${esc(s.name)}</b><span>${doneOf(s, rows)} of ${LEVELS} done</span></button>${full ? `<button class="del" data-del="${i}" aria-label="Delete the game of ${esc(s.name)}">Delete</button>` : ''}</li>`,
+          `<li><button class="save" data-slot="${i}"><canvas aria-hidden="true"></canvas><b>${esc(s.name)}</b><span>${doneOf(s, rows)} of ${STORY.length} done</span></button>${full ? `<button class="del" data-del="${i}" aria-label="Delete the game of ${esc(s.name)}">Delete</button>` : ''}</li>`,
       )
       .join('')}</ul><div class="row">${btn('leave', 'Back')}</div></div>`,
   );
@@ -157,7 +138,7 @@ function dropPage(i) {
   const s = save.slots[i],
     n = doneOf(s);
   page(
-    `<div id="dropping" class="sheet"><h2>Delete the game of ${esc(s.name)}?</h2><div class="who3" data-slot="${i}"><canvas aria-hidden="true"></canvas><p>${esc(s.name)} has done ${n} of ${LEVELS} missions.<br><b>This cannot be undone.</b></p></div><div class="row">${btn('keep', 'Keep it', 1)}<button id="bin" class="bad">Delete it</button></div></div>`,
+    `<div id="dropping" class="sheet"><h2>Delete the game of ${esc(s.name)}?</h2><div class="who3" data-slot="${i}"><canvas aria-hidden="true"></canvas><p>${esc(s.name)} has done ${n} of ${STORY.length} missions.<br><b>This cannot be undone.</b></p></div><div class="row">${btn('keep', 'Keep it', 1)}<button id="bin" class="bad">Delete it</button></div></div>`,
   );
   saveFaces();
   $('#keep').onclick = () => whoPage(true);
@@ -189,8 +170,8 @@ function newPage() {
 /* ---- Explore from the start page: pick a ship ---- */
 function tourPage() {
   page(
-    `<div id="tours" class="sheet"><h2>Explore</h2><p>Pick a ship and walk round it. Nothing is broken.</p><div class="tours">${GROUPS.map(
-      ([name, , , k]) => `<button data-tour="${k}"><canvas aria-hidden="true"></canvas><b>${name}</b></button>`,
+    `<div id="tours" class="sheet"><h2>Explore</h2><p>Pick a ship and walk round it. Nothing is broken.</p><div class="tours">${SHIPS.map(
+      ({ name, place }) => `<button data-tour="${place}"><canvas aria-hidden="true"></canvas><b>${name}</b></button>`,
     ).join('')}</div><div class="row">${btn('leave', 'Back')}</div></div>`,
   );
   panel.querySelectorAll('[data-tour] canvas').forEach((cv, i) =>
@@ -223,14 +204,14 @@ function shipPage() {
     known = [...new Set(rows.filter((r) => cleared(p, r)).flatMap((r) => r.words))];
   fleet.pick = sel.id;
   page(
-    `<div id="fleet"><header class="fbar"><button id="leave">Back</button><button id="who" aria-label="${esc(p.name)}: change name or look"><canvas aria-hidden="true"></canvas><b>${esc(p.name)}</b></button><span class="cnt">${doneOf(p, rows)} of ${LEVELS} done</span><span class="gap"></span><button id="words">My words</button></header>` +
-      `<div class="sky"><canvas class="scene" aria-hidden="true"></canvas><div class="ships">${GROUPS.map(
-        ([name], i) => {
+    `<div id="fleet"><header class="fbar"><button id="leave">Back</button><button id="who" aria-label="${esc(p.name)}: change name or look"><canvas aria-hidden="true"></canvas><b>${esc(p.name)}</b></button><span class="cnt">${doneOf(p, rows)} of ${STORY.length} done</span><span class="gap"></span><button id="words">My words</button></header>` +
+      `<div class="sky"><canvas class="scene" aria-hidden="true"></canvas><div class="ships">${SHIPS.map(
+        ({ name }, i) => {
           const list = rows.filter((r) => r.g === i && r.n);
           return `<button class="ship" data-ship="${i}" aria-pressed="${i === sel.g}" aria-label="${name}: ${list.filter((r) => cleared(p, r)).length} of ${list.length} done"><span class="art"></span><span class="nm">${name}</span><span class="sq" aria-hidden="true">${list.map((r) => `<i class="${st(r)}"></i>`).join('')}</span></button>`;
         },
       ).join('')}</div></div>` +
-      `<div class="dock"><div class="nodes" role="group" aria-label="Missions on the ${GROUPS[sel.g][0]}">${rows
+      `<div class="dock"><div class="nodes" role="group" aria-label="Missions on the ${SHIPS[sel.g].name}">${rows
         .filter((r) => r.g === sel.g)
         .map(
           (r) =>
@@ -277,10 +258,7 @@ function shipPage() {
       const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
       if (d) {
         e.preventDefault();
-        choose(
-          ship((i + d + GROUPS.length) % GROUPS.length),
-          `[data-ship="${(i + d + GROUPS.length) % GROUPS.length}"]`,
-        );
+        choose(ship((i + d + SHIPS.length) % SHIPS.length), `[data-ship="${(i + d + SHIPS.length) % SHIPS.length}"]`);
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
         $('.node[aria-pressed=true]').focus();
@@ -321,7 +299,7 @@ function shipPage() {
     };
     panel.onkeydown = (e) => e.key === 'Escape' && $('#wshut').click();
   }
-  $('#tour').onclick = () => tour(GROUPS[sel.g][3]);
+  $('#tour').onclick = () => tour(SHIPS[sel.g].place);
   if ($('#play')) $('#play').onclick = () => begin(sel.id);
   keysFor(fleet.words ? '#wshut' : sel.built ? '#play' : `[data-pick="${sel.id}"]`);
 }

@@ -591,7 +591,7 @@ function paintShell(g) {
   for (const y of DRIVES) chamber(g, y);
   hazard(g, -200, 400, 8, 540); // stay this side of it
 }
-/* A ship seen from far away, for the menus and for the flight at the end of mission 6: a painting of its roof (37-ship-roofs.js), kept
+/* A ship seen from far away, for the menus and for the flight at the end of Autopilot Offline: a painting of its roof (37-ship-roofs.js), kept
    small, and done again when it is wanted at another size. `box` is [x, y, width, height] on the map, and paint(g) does the painting */
 const FAR = {};
 function farAway(g, id, box, paint) {
@@ -691,7 +691,7 @@ function paintShip() {
   R(g, 1896, -196, 36, 16, 2, '#2f5f8c', 3);
   R(g, 1968, -196, 36, 16, 2, '#2f5f8c', 3);
 }
-/* words out in space that mission 1 has not taught yet, so they are not painted in */
+/* words out in space that First Hello has not taught yet, so they are not painted in */
 function signs(g) {
   if (taught('earth')) T(g, 'Relay to Earth', 1950, -146, 17, '#cfe9f5cc');
 }

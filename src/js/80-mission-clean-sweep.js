@@ -520,7 +520,6 @@
 
   MISSIONS.sweep = {
     name: 'Clean Sweep',
-    level: 16,
     line: 'The shuttle needs a good clean.',
     words: ['virus scan', 'update'],
     remind: ['virus', 'firewall', 'lan', 'wan'],

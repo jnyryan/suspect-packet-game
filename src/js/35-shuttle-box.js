@@ -308,7 +308,7 @@ Object.assign(PLACES, {
         y: BOX.y,
         hw: 74,
         kind: 'spot',
-        // what is inside, once mission 3 has named the two halves
+        // what is inside, once Two Boxes has named the two halves
         sub: () => (mission().free || record(me(), 'boxes').plays ? 'modem + router' : ''),
       },
       cargo: { name: 'cargo computer', x: 3092, y: 1000, hw: 46, kind: 'spot' },

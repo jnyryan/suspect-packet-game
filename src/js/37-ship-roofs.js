@@ -1,4 +1,4 @@
-/* ---------- the three ships from outside, with their roofs on, for the menus and for the flight at the end of mission 6 ----------
+/* ---------- the three ships from outside, with their roofs on, for the menus and for the flight at the end of Autopilot Offline ----------
    Each fills the same outline as the ship you walk round (CABIN_HULL, HOLD_HULL and hullLine()), where it is on the map, so a change to the
    shape of a ship changes its picture too. farAway() keeps the paintings. Only the flames are drawn every frame */
 const LIT = '#ffdf8a';

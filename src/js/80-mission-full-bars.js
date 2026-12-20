@@ -378,7 +378,6 @@
 
   MISSIONS.fullbars = {
     name: 'Full Bars, No Internet',
-    level: 15,
     line: 'Everything looks fine, but nothing loads.',
     words: ['internet provider', 'hop'],
     remind: ['signal', 'ap', 'router', 'modem', 'ping'],

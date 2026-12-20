@@ -397,7 +397,6 @@
 
   MISSIONS.sorting = {
     name: 'The Sorting Room',
-    level: 7,
     line: 'So many cables, so few sockets.',
     words: ['switch', 'hub'],
     notYet: () => [!S.tasks.plates && 'hub'], // the hub in engineering waits until the player has been the switch

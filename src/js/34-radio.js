@@ -1,6 +1,6 @@
 /* ---------- radio: how strong the Wi-Fi is, the meter that shows it, the waves in the air, and the tablet ---------- */
 /* steel walls between each room and the cargo bay, which is where the access point is. Move it and this has to change too.
-   Out through its roof and into the room above is two. Any room beyond that has a wall of its own as well. Level 3 can count up to three */
+   Out through its roof and into the room above is two. Any room beyond that has a wall of its own as well. No Strings can count up to three */
 const WALLS = {
     'Cargo bay': 0,
     'Shuttle dock': 1,

@@ -189,7 +189,6 @@
 
   MISSIONS.tickets = {
     name: 'Take a Ticket',
-    level: 11,
     line: 'Numbers can run out.',
     words: ['lease', 'MAC address'],
     remind: ['address', 'ping', 'terminal', 'wifi', 'setting'],

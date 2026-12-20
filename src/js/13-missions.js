@@ -1,60 +1,88 @@
 /* ---------- missions: CLAUDE.md lists what one can define ---------- */
-const MISSIONS = {}, // filled in by the 80-mission files. The win card offers the next one in this order
+const MISSIONS = {}, // filled in by the 80-mission files
   mission = () => MISSIONS[S.mission];
-/* The ship page's plan: the three ships, and, for each mission that is not built yet, its name, its one short line and the words it
-   brings in. Taken from docs/levels.md. A built mission says its own `line` and `words`. When a mission is built, move its entry
-   here into the mission file. Until then it shows as Coming soon. No line may name what is wrong. A ship's last item is its place */
-const LEVELS = 17,
-  GROUPS = [
-    ['Shuttle', 1, 2, 'shuttle'],
-    ['Cargo ship', 3, 6, 'cargo'],
-    ['Star Cruiser', 7, 17, 'ship'],
-  ];
+/* The three ships, from Earth outwards, and the missions on each, in order. This is the only place the order is written down. Everything
+   else is worked out from it: the numbers on the ship page, which start again at 1 on each ship, what is played next, which words a mission
+   may use and how many hints it gives. To add a mission, put its id in here, and nothing else has to move */
+const SHIPS = [
+  { name: 'Shuttle', place: 'shuttle', missions: ['welcome', 'orders'] },
+  { name: 'Cargo ship', place: 'cargo', missions: ['boxes', 'strings', 'plug', 'autopilot'] },
+  {
+    name: 'Star Cruiser',
+    place: 'ship',
+    missions: [
+      'sorting',
+      'noisy',
+      'firewall',
+      'numbers',
+      'tickets',
+      'stolen',
+      'wayout',
+      'stowaway',
+      'fullbars',
+      'sweep', // on board the shuttle, which is docked with it
+      'lights',
+    ],
+  },
+];
+/* every mission in the order it is played: ship by ship */
+const STORY = SHIPS.flatMap((s) => s.missions);
+/* A mission in the lists above that is not built yet goes here, by id: its name, its one short line and the words it brings in, from
+   docs/levels.md. It shows as Coming soon. No line may name what is wrong. A built mission says its own */
 const PLAN = {}; // every mission is built
 /* The mission that teaches each thing, from docs/levels.md. Until then the ship draws it but never names it */
 const TAUGHT = {
-  tv: 3, // plain things on the big ship, but the shuttle's missions are about one laptop
-  console: 3,
-  fridge: 3,
-  router: 4, // on the big ship. Its panel says more than mission 3 does
-  modem: 4,
-  crouter: 3, // the cargo ship's router and modem
-  cmodem: 3,
-  autopilot: 6, // the word itself is fine before that, but the label waits until the autopilot matters
-  ap: 8, // the access point: the cargo ship's Wi-Fi comes from its router
-  table: 5, // where debriefs happen
-  hardware: 5,
-  swap: 5,
-  null: 6,
-  setting: 6, // the word
-  firewall: 9,
-  virus: 9, // what Null is
-  plates: 7,
-  hub: 7,
-  noise: 8, // interference
-  scanner: 10,
-  server: 10,
-  book: 11,
-  earth: 2, // the word, and “Relay to Earth” written in space above the ship
-  wifi: 4,
-  lan: 1, // the word LAN, once a mission has shown it
-  wan: 2,
-  address: 10, // IP addresses, and the numbers on packets
-  packet: 10, // before this they are messages, drawn as envelopes
-  mac: 11,
-  arp: 11, // the arp-scan command
-  setby: 11,
-  provider: 15, // the internet provider, and what a hop is
-  guest: 14, // guest Wi-Fi, and what makes a password strong
-  scan: 16, // a virus scan
-  update: 16,
-  gate: 13, // the default gateway, the setting that says where the way out is
-  yesterday: 2, // not a word: mission 1 is the player's first day
+  tv: 'boxes', // plain things on the big ship, but the shuttle's missions are about one laptop
+  console: 'boxes',
+  fridge: 'boxes',
+  router: 'strings', // on the big ship. Its panel says more than Two Boxes does
+  modem: 'strings',
+  crouter: 'boxes', // the cargo ship's router and modem
+  cmodem: 'boxes',
+  autopilot: 'autopilot', // the word itself is fine before that, but the label waits until the autopilot matters
+  ap: 'noisy', // the access point: the cargo ship's Wi-Fi comes from its router
+  table: 'plug', // where debriefs happen
+  hardware: 'plug',
+  swap: 'plug',
+  null: 'autopilot',
+  setting: 'autopilot', // the word
+  firewall: 'firewall',
+  virus: 'firewall', // what Null is
+  plates: 'sorting',
+  hub: 'sorting',
+  noise: 'noisy', // interference
+  scanner: 'numbers',
+  server: 'numbers',
+  book: 'tickets',
+  earth: 'orders', // the word, and “Relay to Earth” written in space above the ship
+  wifi: 'strings',
+  lan: 'welcome', // the word LAN, once a mission has shown it
+  wan: 'orders',
+  address: 'numbers', // IP addresses, and the numbers on packets
+  packet: 'numbers', // before this they are messages, drawn as envelopes
+  mac: 'tickets',
+  arp: 'tickets', // the arp-scan command
+  setby: 'tickets',
+  provider: 'fullbars', // the internet provider, and what a hop is
+  guest: 'stowaway', // guest Wi-Fi, and what makes a password strong
+  scan: 'sweep', // a virus scan
+  update: 'sweep',
+  gate: 'wayout', // the default gateway, the setting that says where the way out is
+  yesterday: 'orders', // not a word: First Hello is the player's first day
 };
-/* A mission can keep back a word of its own until the player has found out about it: notYet() lists those */
-const taught = (k) => !S || ((mission().level || 99) >= (TAUGHT[k] || 0) && !mission().notYet?.().includes(k));
-/* how help fades, from docs/levels.md: how many of a mission's hints a player may ask for */
-const helpful = (m) => (!m.hints || m.level > 16 ? 0 : m.level > 12 ? 1 : 2);
+/* A mission in none of the lists comes after everything, so it may use every word. A mission can also keep back a word of its own until the
+   player has found out about it: notYet() lists those */
+const taught = (k) => {
+  if (!S) return true;
+  const at = STORY.indexOf(S.mission);
+  return (at < 0 || at >= STORY.indexOf(TAUGHT[k])) && !mission().notYet?.().includes(k);
+};
+/* how help fades, from docs/levels.md: how many of its hints a player may ask for. One from The Way Out on, and none in Lights Out */
+const helpful = () => {
+  const at = STORY.indexOf(S.mission);
+  if (!mission().hints || at >= STORY.indexOf('lights')) return 0;
+  return at >= STORY.indexOf('wayout') ? 1 : 2;
+};
 const fresh = (id) => ({
   mission: id,
   again: record(me(), id).plays > 0, // cleared before: the extra suspects and false leads are for now, and never for the first time
