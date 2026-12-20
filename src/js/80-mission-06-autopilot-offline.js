@@ -412,8 +412,8 @@
         culprit = first ? 'aset' : pick(['aset', 'hset']),
         net = first ? 'other' : pick(['other', 'karaoke']);
       return {
-        x: CX + 1232,
-        y: 700, // in the cockpit, just out of Spool's reach
+        x: CX + 1212,
+        y: 700, // in the cockpit, just out of reach of Spool and the captain's chair
         dir: 1,
         c: { culprit, net },
         set: { autopilot: culprit === 'aset' ? net : 'cable', chelm: culprit === 'hset' ? net : 'cable' },

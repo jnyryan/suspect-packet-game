@@ -298,7 +298,8 @@ Object.assign(PLACES, {
     crew: ['spool'],
     floor: [[2712, 1022, 3134, 1166]],
     blocks: [[DESK.x - 60, DESK.y - 34, DESK.x + 60, DESK.y + 4]],
-    view: [2628, 742, 3250, 1216], // the camera shows all of this at once and stays put
+    bounds: [2628, 742, 3250, 1216], // the camera stays inside this
+    under: true, // speech bubbles go under people’s feet
     things: {
       pilot: { name: 'pilot computer', x: 2764, y: 1000, hw: 46, kind: 'spot' },
       box: {

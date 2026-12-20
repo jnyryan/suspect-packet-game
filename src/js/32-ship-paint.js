@@ -16,13 +16,14 @@ const M = 180,
   MAX_PIXELS = 16e6;
 const MID = { x: (SHIP.x0 + SHIP.x1) / 2, y: (SHIP.y0 + SHIP.y1) / 2 },
   cam = { ...MID };
+/* How big everything is on the screen. It is the same on every ship, so nothing changes size from one mission to the next */
+const shipZoom = () => Math.max(0.6, Math.min(1.5, Math.min(vw / 1260, vh / 770)));
 const fit = () => {
   if (here.view) [sc, cam.x, cam.y] = whole();
-  else sc = Math.max(0.6, Math.min(1.5, Math.min(vw / 1260, vh / 770)));
+  else sc = shipZoom();
 };
-/* a place with a `view` is small enough to show all at once: beside the chat, or between it and the action button if that leaves
-   more room. Gives the scale and where to point the camera */
-let low = 0; // how far down the screen such a place may go, before it meets the chat or the action button
+/* to show a whole box at once, for something to watch: beside the chat, or between it and the action button if that leaves
+   more room. It never comes in closer than usual. Gives the scale and where to point the camera */
 function whole([x0, y0, x1, y1] = here.view, least = here.least || 0.5, top = 52) {
   const talk = !chat.hidden && !chat.classList.contains('shut'),
     phone = vw <= 620,
@@ -34,8 +35,7 @@ function whole([x0, y0, x1, y1] = here.view, least = here.least || 0.5, top = 52
         : [[0, top, vw - (talk ? 340 : 0), vh], ...(talk ? [[0, tall + 16, vw, vh - 104]] : [])],
     size = ([l, t, r, b]) => Math.min((r - l) / (x1 - x0), (b - t) / (y1 - y0)),
     gap = gaps.reduce((a, b) => (size(b) > size(a) ? b : a)),
-    s = Math.max(least, Math.min(1.7, size(gap)));
-  low = gap[3];
+    s = Math.max(least, Math.min(shipZoom(), size(gap)));
   return [
     s,
     (x0 + x1) / 2 - ((gap[0] + gap[2]) / 2 - vw / 2) / s,
