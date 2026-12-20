@@ -1,8 +1,8 @@
 {
   "id": "suspect-packet",
   "name": "Suspect Packet",
-  "tagline": "A virus is loose in the ship's network. Find out what Null changed.",
-  "description": "A detective game about computer networks. Mend a shuttle and a broken-down cargo ship, then explore the Star Cruiser: read the clues, test the devices and prove which one Null tampered with, then fix it and lock Null out.",
+  "tagline": "A hacker called Null keeps sending viruses into ship networks. Find out what its virus changed.",
+  "description": "A detective game about computer networks. Play Patch, a robot Tech Mech from a repair depot. Start on a shuttle in the depot's space dock, then mend a broken-down cargo ship and explore the Star Cruiser. Read the clues, test the devices, prove which one Null's virus changed, then fix it. Null is a hacker who is always far away, and it never gives up.",
   "ages": "9+",
   "minAge": 9,
   "path": "/games/suspect-packet/",
