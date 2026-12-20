@@ -115,7 +115,7 @@ function cargoRoof(g) {
   });
 }
 /* the Star Cruiser: a raised block over each of the four rooms, one over engineering, a spine over the main deck, and rows of lit windows. Its
-   star, or its name, goes in the middle of the spine, at 766, 620 */
+   black hole, or its name, goes in the middle of the spine, at 766, 626 */
 function cruiserRoof(g) {
   hullLine(g, INK, 34);
   for (const y of DRIVES) paintDrive(g, y);
@@ -165,11 +165,50 @@ function cruiserRoof(g) {
   P(g, 'M1700 350L1990 496M1700 890L1990 744', null, 14, '#f5a92f');
   for (const y of [552, 604, 656]) roofWindow(g, 1760, y, 150, 32);
 }
-function cruiserStar(g) {
-  const p = Array.from({ length: 10 }, (_, i) => {
-    const a = (i * Math.PI) / 5 - Math.PI / 2,
-      r = i % 2 ? 40 : 96;
-    return `${(766 + Math.cos(a) * r).toFixed(1)} ${(626 + Math.sin(a) * r).toFixed(1)}`;
+/* The Star Cruiser's badge: a black hole, tilted, with the light from behind it bent over the top and under the bottom. It is painted once and
+   kept, as the glow is slow to draw. R is the radius of the dark middle. A shadow's blur is in screen pixels whatever the scale */
+function cruiserHole(g) {
+  farAway(g, 'hole', [546, 466, 440, 320], (f) => {
+    const R = 44,
+      at = (n) => n * R,
+      // the bent light: out of the flat disc, up (d = -1) or down (d = 1) by h, s to each side, meeting the disc again at w
+      sweep = (h, s, w, d) => {
+        const o = s + (w - s) * 0.3,
+          y = (n) => at(d * n);
+        return `M${at(-w)} 0C${at(-o)} ${y(0.04)} ${at(-s * 1.07)} ${y(h * 0.16)} ${at(-s)} ${y(h * 0.43)}C${at(-s * 0.86)} ${y(h * 0.83)} ${at(-s / 2)} ${y(h)} 0 ${y(h)}C${at(s / 2)} ${y(h)} ${at(s * 0.86)} ${y(h * 0.83)} ${at(s)} ${y(h * 0.43)}C${at(s * 1.07)} ${y(h * 0.16)} ${at(o)} ${y(0.04)} ${at(w)} 0Z`;
+      },
+      // the disc in front, pointed at both ends
+      disc = (w, up, down, y) =>
+        `M${at(-w)} ${at(y)}C${at(-w * 0.45)} ${at(y - up)} ${at(w * 0.45)} ${at(y - up)} ${at(w)} ${at(y)}C${at(w * 0.45)} ${at(y + down)} ${at(-w * 0.45)} ${at(y + down)} ${at(-w)} ${at(y)}Z`,
+      glowing = (colour, blur, paint) => {
+        const m = f.getTransform();
+        f.save();
+        f.shadowColor = colour;
+        f.shadowBlur = at(blur) * Math.hypot(m.a, m.b);
+        paint();
+        f.restore();
+      };
+    f.translate(766, 626);
+    f.rotate(-0.2);
+    const q = f.createRadialGradient(0, 0, at(0.8), 0, 0, at(3));
+    q.addColorStop(0, '#ff9b2f77');
+    q.addColorStop(1, '#ff9b2f00');
+    C(f, 0, 0, at(3), q, 0);
+    glowing('#ffa53c', 0.49, () => {
+      P(f, sweep(1.82, 1.66, 3.5, -1), '#c4521a', 0);
+      P(f, sweep(1.34, 1.3, 2.9, 1), '#c4521a', 0);
+    });
+    P(f, sweep(1.66, 1.53, 3.1, -1), '#e8731f', 0);
+    P(f, sweep(1.22, 1.21, 2.6, 1), '#e8731f', 0);
+    P(f, sweep(1.47, 1.38, 2.7, -1), '#f5a92f', 0);
+    P(f, sweep(1.12, 1.12, 2.3, 1), '#f5a92f', 0);
+    P(f, sweep(1.24, 1.21, 2.2, -1), '#ffd36b', 0);
+    C(f, 0, 0, at(1.1), '#08090a', 0);
+    C(f, 0, 0, at(1.055), null, at(0.05), '#fff1c2'); // the thin bright ring
+    glowing('#ffd98a', 0.38, () => P(f, disc(4.3, 0.1, 0.52, 0.17), '#c4521a', 0));
+    P(f, disc(3.8, 0.06, 0.42, 0.18), '#e8731f', 0);
+    P(f, disc(3.2, 0.02, 0.31, 0.19), '#f5a92f', 0);
+    P(f, disc(2.5, -0.04, 0.23, 0.2), '#ffd36b', 0);
+    P(f, disc(1.7, -0.11, 0.18, 0.21), '#fff1c2', 0);
   });
-  P(g, `M${p.join('L')}Z`, '#f5a92f', 8);
 }
