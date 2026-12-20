@@ -56,8 +56,8 @@ const TAUGHT = {
   book: 'tickets',
   earth: 'orders', // the word, and “Relay to Earth” written in space above the ship
   wifi: 'strings',
-  lan: 'welcome', // the word LAN, once a mission has shown it
-  wan: 'orders',
+  lan: 'boxes', // the words LAN and WAN are on the cargo ship's router
+  wan: 'boxes',
   address: 'numbers', // IP addresses, and the numbers on packets
   packet: 'numbers', // before this they are messages, drawn as envelopes
   mac: 'tickets',

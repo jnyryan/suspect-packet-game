@@ -19,9 +19,15 @@ function boxLinks() {
       !!p[k] && (k === 'line' ? p[k] === 'wan' : p[k] !== 'wan') && (k !== 'laptop' || !S?.plugs || !!S.plugs.net);
   return { at, lit };
 }
-/* what is shown on the box and the floor. 0: nothing, 1: on the box, 2: on the floor too (LAN), or beside Earth (WAN).
-   A mission may hold a word back with S.tags until the player has seen what it names */
-const tagged = (k) => (S?.tags && k in S.tags ? S.tags[k] : taught(k) ? 2 : 0);
+/* In the first two shuttle missions the shuttle is parked in the space dock, on Earth, and the line from outside is a broadband cable from
+   a wall box in the dock into the shuttle's roof. Anywhere else the line comes by the dish */
+const docked = () => !!S && !!mission().dock;
+const WALLBOX = [2950, 782]; // where the broadband cable leaves the dock's wall
+/* the line from outside, as far as the foot of its drop into the cabin */
+const drop = () => (docked() ? [WALLBOX, [WALLBOX[0], 858], [DISH[0], 884]] : [DISH]);
+/* what each socket is called. The one over the way out is shut away in First Hello */
+const socketName = (k) =>
+  k !== 'wan' ? 'Socket ' + k.slice(3) : S.door === 'shut' ? 'Closed socket' : 'Outside socket';
 /* a cable from its device to its socket, as a line of points */
 function lead(k, port = ports()[k]) {
   const x = PORTS[port];
@@ -46,9 +52,11 @@ function lead(k, port = ports()[k]) {
       [x, PORT_Y],
     ];
   // the line from outside comes down from the dish
-  return port === 'wan' ? [DISH, [DISH[0], PORT_Y], [x, PORT_Y]] : [DISH, [DISH[0], 900], [x, 900], [x, PORT_Y]];
+  return port === 'wan'
+    ? [...drop(), [DISH[0], PORT_Y], [x, PORT_Y]]
+    : [...drop(), [DISH[0], 900], [x, 900], [x, PORT_Y]];
 }
-const LOOSE_LINE = [DISH, [DISH[0], 990], [3012, 1024], [3002, 1040]]; // the line from outside, fallen out: its plug on the floor
+const looseLine = () => [...drop(), [DISH[0], 990], [3012, 1024], [3002, 1040]]; // fallen out: its plug on the floor
 /* S.homes says which socket each cable belongs in, in a mission where every one of them can be pulled out and put back. A cable that
    is out then lies on the floor by its own computer. cablePanel() is the close-up for that */
 const LOOSE = {
@@ -74,7 +82,7 @@ const LOOSE = {
 function boxTrip(from, to) {
   const { lit } = boxLinks(),
     side = (k) => (k === 'earth' ? 'line' : k),
-    way = (k) => (k === 'earth' ? [EARTH, ...lead('line')] : lead(k)), // from the device to the box
+    way = (k) => (k !== 'earth' ? lead(k) : docked() ? lead('line') : [EARTH, ...lead('line')]), // from the device to the box
     a = way(from);
   if (!lit[side(from)]) return { path: [a[0], [a[0][0], a[0][1] - 1]], ok: false }; // it cannot even leave
   if (!lit[side(to)]) return { path: [...a, [BOX.x, PORT_Y - 14]], ok: false }; // the box has nowhere to send it
@@ -105,8 +113,7 @@ Object.assign(GEAR, {
     P(g, 'M-56 -84V-118M56 -84V-118', null, 8); // aerials
     R(g, -74, -88, 148, 54, 10, '#e6ece2');
     P(g, 'M-64 -80H20', null, 3, '#fff');
-    if (tagged('lan')) T(g, 'LAN', -27, -71, 13, '#a85d00');
-    if (tagged('wan')) T(g, 'WAN', 50, -71, 13, '#0f5f86');
+    outMark(g, 50, -72, 7);
     P(g, 'M24 -82V-40', null, 2.5, '#0c121066');
     for (const k of [...LANS, 'wan']) {
       const x = PORTS[k] - BOX.x;
@@ -170,24 +177,10 @@ function leads(g) {
     if (p[k] && (k !== 'laptop' || S?.carry !== 'laptop')) line(lead(k), LEAD_HUE[k]);
     else if (S?.homes) loose(LOOSE[k], k);
   if (p.line) line(lead('line'), LEAD_HUE.line);
-  else loose(LOOSE_LINE, 'line');
+  else loose(looseLine(), 'line');
 }
-/* where the two words stand, and what each one is short for */
+/* what has a ? on it, and what the ? says */
 const AREAS = {
-  lan: {
-    x: 3104,
-    y: 1150,
-    long: 'Local Area Network',
-    means: 'The small one, on board.',
-    sides: ['down', 'right', 'up'],
-  },
-  wan: {
-    x: EARTH[0] + 76,
-    y: EARTH[1] + 4,
-    long: 'Wide Area Network',
-    means: 'The big one, outside.',
-    sides: ['up', 'under'],
-  },
   /* the gateway itself: what is inside it, once Two Boxes has named the halves */
   gate: {
     x: BOX.x - 82,
@@ -196,35 +189,26 @@ const AREAS = {
     h: 30,
     title: 'Gateway',
     ask: 'Gateway: what is inside it?',
-    means: () =>
-      mission().free || record(me(), 'boxes').plays
-        ? ['Modem: connects to the WAN.', 'Router: connects to the LAN.']
-        : ['One box that joins the LAN on board to the WAN outside.'],
-    when: () => tagged('lan') > 1 && tagged('wan') > 1,
+    means: ['Modem: connects to the outside.', 'Router: connects everything on board.'],
+    when: () => mission().free || !!record(me(), 'boxes').plays,
     sides: ['right', 'up', 'down'],
   },
 };
-/* A small ? on each word opens it out. The word is painted, so a real button lies over it: a tap on it never reaches the floor,
-   and the keyboard can find it. It shows with the word, never before. Point at it, or press it, to open; anything else closes it */
+/* A small ? beside the gateway opens out what is inside it. A real button lies over it: a tap on it never reaches the floor, and the
+   keyboard can find it. Point at it, or press it, to open; anything else closes it */
 const areaTips = Object.entries(AREAS).map(([k, a]) => {
-  const word = k.toUpperCase(),
-    title = a.title || `${word}: ${a.long}`,
-    b = document.createElement('button'),
+  const b = document.createElement('button'),
     note = document.createElement('div'),
     tip = { k, a, b, note, over: false, held: false };
   b.className = 'area';
   b.hidden = note.hidden = true;
   b.dataset.area = k;
-  b.setAttribute('aria-label', a.ask || `${word}: what is it short for?`);
+  b.setAttribute('aria-label', a.ask);
   b.setAttribute('aria-expanded', 'false');
   b.innerHTML = '<i aria-hidden="true">?</i>';
   note.className = 'areanote';
   note.setAttribute('role', 'status');
-  tip.fill = () =>
-    (note.innerHTML = `<b>${title}</b>${[]
-      .concat(typeof a.means === 'function' ? a.means() : a.means)
-      .map((m) => `<span>${m}</span>`)
-      .join('')}`);
+  tip.fill = () => (note.innerHTML = `<b>${a.title}</b>${a.means.map((m) => `<span>${m}</span>`).join('')}`);
   b.onpointerenter = (e) => e.pointerType === 'mouse' && (tip.over = true);
   b.onpointerleave = () => (tip.over = false);
   b.onclick = () => (tip.held = !tip.held);
@@ -234,12 +218,11 @@ const areaTips = Object.entries(AREAS).map(([k, a]) => {
 const shutTips = (but) => areaTips.forEach((t) => t.b !== but && (t.held = t.over = false));
 addEventListener('pointerdown', (e) => shutTips(e.target.closest?.('.area')), true);
 addEventListener('keydown', (e) => e.key === 'Escape' && shutTips());
-/* called every frame: put each button over its word, or away */
+/* called every frame: put each button where it goes, or away */
 function areaHelp() {
   for (const tip of areaTips) {
     const { k, a, b, note } = tip,
-      on =
-        !!S && (mode === 'play' || mode === 'watch') && here === PLACES.shuttle && (a.when ? a.when() : tagged(k) > 1);
+      on = !!S && (mode === 'play' || mode === 'watch') && here === PLACES.shuttle && a.when();
     if (!on) tip.held = tip.over = false;
     if (b.hidden === on) b.hidden = !on;
     const open = on && (tip.held || tip.over);
@@ -254,7 +237,7 @@ function areaHelp() {
       h = (a.h || 34) * sc;
     Object.assign(b.style, { left: `${x - w / 2}px`, top: `${y - h / 2}px`, width: `${w}px`, height: `${h}px` });
     if (!open) continue;
-    // the first side, in the order for this word, where the note is on the screen and clear of the to-do list and the chat
+    // the first side, in the order given, where the note is on the screen and clear of the to-do list and the chat
     note.style.left = note.style.top = '0px';
     const nw = note.offsetWidth,
       nh = note.offsetHeight,
@@ -277,21 +260,39 @@ function areaHelp() {
   }
 }
 
-/* the network on the floor: a dashed orange line round everything on board, and the word for it */
-function floorTags(g) {
-  const tag = (s, x, y, c) => {
-    g.font = '600 18px "Chakra Petch","Trebuchet MS",sans-serif';
-    const w = g.measureText(s).width + 22;
-    R(g, x - w / 2, y - 17, w, 34, 6, '#111715ee', 2.5, '#566459');
-    T(g, s, x, y + 1, 18, c);
-  };
-  if (tagged('lan') > 1) {
-    g.setLineDash([12, 9]);
-    R(g, 2716, 880, 428, 270, 14, null, 4, '#f5a92f');
-    g.setLineDash([]);
-    tag('LAN', AREAS.lan.x, AREAS.lan.y, '#ffc766');
-  }
-  if (tagged('wan') > 1) tag('WAN', AREAS.wan.x, AREAS.wan.y, '#8fdcff');
+/* the space dock round the parked shuttle: a metal wall and deck, and the wall box where the broadband cable starts */
+function spaceDock(g) {
+  R(g, 1400, 0, 3200, 2200, 0, '#2a312d', 0);
+  for (let x = 1450; x < 4600; x += 150) P(g, `M${x} 0V1240`, null, 6, '#1d2320');
+  P(g, 'M1400 700H4600', null, 14, '#3f4b45');
+  R(g, 1400, 1240, 3200, 960, 0, '#4a524c', 0);
+  hazard(g, 1400, 1240, 3200, 18);
+  for (const x of [2760, 3120]) R(g, x - 40, 1206, 80, 40, 6, '#59665f', 5); // the blocks it stands on
+  T(g, 'SPACE DOCK', 2760, 786, 26, '#b9c6b6');
+  // the bay outside the door: a deck with a rail round it
+  R(g, 2490, 992, 120, 192, 8, '#59665f', 5);
+  hazard(g, 2490, 1170, 120, 14);
+  P(g, 'M2610 992H2490V1170', null, 8, '#c9d3c4');
+  for (let x = 2490; x <= 2610; x += 60) P(g, `M${x} 992v-26`, null, 6, '#8b9a92');
+  P(g, 'M2490 966H2610', null, 5, '#c9d3c4');
+  T(g, 'BAY', 2560, 1090, 22, '#dff1fa');
+}
+function wallBox(g) {
+  const [x, y] = WALLBOX;
+  R(g, x - 20, y - 24, 40, 34, 5, '#e6ece2', 4);
+  C(g, x, y - 7, 6, LEAD_HUE.line, 3);
+  T(g, 'To the depot', x + 92, y - 6, 18, '#dff1fa');
+}
+/* a small world with an arrow: the socket for the way outside, told apart by shape */
+function outMark(g, x, y, r) {
+  C(g, x - r * 0.6, y, r, null, 2, '#0f5f86');
+  P(
+    g,
+    `M${x + r * 0.7} ${y}h${r * 1.4}m${-r * 0.5} ${-r * 0.5}l${r * 0.5} ${r * 0.5}l${-r * 0.5} ${r * 0.5}`,
+    null,
+    2.2,
+    '#0f5f86',
+  );
 }
 Object.assign(PLACES, {
   shuttle: {
@@ -320,7 +321,9 @@ Object.assign(PLACES, {
     hue: LEAD_HUE,
     paint: paintCabin,
     behind(g) {
+      if (docked()) spaceDock(g);
       g.drawImage(cabin, ...cabin.box);
+      if (docked()) return wallBox(g);
       const [x, y] = EARTH;
       if (boxLinks().lit.line) {
         g.setLineDash([9, 10]);
@@ -330,19 +333,16 @@ Object.assign(PLACES, {
       }
       globe(g, x, y, 25);
       if (taught('earth')) T(g, 'Earth', x, y + 42, 19, '#dff1fa');
-      floorTags(g);
     },
     among: (L) => L.push({ y: 1001, f: () => leads(g) }),
   },
 });
 
-/* the box seen close: the white front with the two words over its two ends, and one empty socket */
+/* the box seen close: the white front, with a mark over the socket for the way outside */
 function closeBox(g, w, s, y) {
   R(g, w * 0.03, y - 70 * s, w * 0.94, 118 * s, 18 * s, '#e6ece2', 4);
   P(g, `M${w * 0.07} ${y - 56 * s}H${w * 0.6}`, null, 4, '#fff');
-  if (tagged('lan'))
-    T(g, 'LAN', (portAt('lan1') + portAt('lan4')) * 0.5 * w, y - 44 * s, 20 * Math.min(s, 1.3), '#a85d00');
-  if (tagged('wan')) T(g, 'WAN', portAt('wan') * w, y - 55 * s, 20 * Math.min(s, 1.3), '#0f5f86');
+  outMark(g, portAt('wan') * w, y - 54 * s, 9 * Math.min(s, 1.3));
   P(g, `M${w * 0.7} ${y - 62 * s}V${y + 40 * s}`, null, 3, '#0c121066');
 }
 function closeSocket(g, x, y, s) {
@@ -371,8 +371,7 @@ function socketPanel(o) {
       'wan',
     ]
       .map(
-        (k) =>
-          `<button data-port="${k}" style="left:${portAt(k) * 100 - 8}%"><span>${tagged(k === 'wan' ? 'wan' : 'lan') ? (k === 'wan' ? 'WAN socket' : 'LAN socket ' + k.slice(3)) : 'Socket ' + (k === 'wan' ? 5 : k.slice(3))}</span></button>`,
+        (k) => `<button data-port="${k}" style="left:${portAt(k) * 100 - 8}%"><span>${socketName(k)}</span></button>`,
       )
       .join(
         '',
@@ -391,8 +390,7 @@ function socketPanel(o) {
       b.className = mine ? 'in' : who[k] ? 'used' : '';
       b.setAttribute('aria-pressed', mine);
       b.disabled = done;
-      b.querySelector('span').textContent =
-        `${tagged(k === 'wan' ? 'wan' : 'lan') ? (k === 'wan' ? 'WAN socket' : 'LAN socket ' + k.slice(3)) : 'Socket ' + (k === 'wan' ? 5 : k.slice(3))}${mine ? ', plugged in' : who[k] ? ', in use' : ''}`;
+      b.querySelector('span').textContent = socketName(k) + (mine ? ', plugged in' : who[k] ? ', in use' : '');
     }
     log.innerHTML = `<p>${words}</p>`;
   }

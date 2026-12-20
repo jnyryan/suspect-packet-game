@@ -34,7 +34,7 @@
           : `<dt>Power</dt><dd>${cap(onOff(on.modem))}</dd><dt>Line to Earth</dt><dd>${cap(onOff(on.line))}</dd>`
       }</dl><p class="tip">${
         k === 'router'
-          ? 'This is the <b>router</b>. Everything on board plugs in here, and it passes messages between them. A message for Earth goes out of the WAN socket.'
+          ? 'This is the <b>router</b>. Everything on board plugs into its <b>LAN</b> sockets, and it passes messages between them. A message for Earth goes out of the <b>WAN</b> socket.</p><p class="tip"><b>LAN</b> means <b>Local Area Network</b>: the small one, on board. <b>WAN</b> means <b>Wide Area Network</b>: the big one, outside.'
           : `This is the <b>modem</b>. The line to Earth comes in here. It turns what arrives into messages a cable can carry.<br>At home the line comes in from the street.`
       }</p>${is ? '' : `<p><b>You turned it off.</b> Now send both messages from the helm.</p>`}${more(
         k === 'router'
@@ -338,7 +338,7 @@
   MISSIONS.boxes = {
     name: 'Two Boxes',
     line: 'One box is now two. What does each do?',
-    words: ['modem', 'router', 'ISP router'],
+    words: ['modem', 'router', 'ISP router', 'LAN', 'WAN'],
     place: 'cargo',
     night: 0.1,
     places: {

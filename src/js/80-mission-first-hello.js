@@ -424,20 +424,17 @@
   /* ---- the box: the other end of the Ethernet cable ---- */
   const LIGHT = () =>
       'Click! Two lights came on. That is the <b>link light</b>. The cable works, and something is awake at the other end.',
-    LAN = () =>
-      'See the letters? <b>LAN</b> means <b>Local Area Network</b>. That is the small network, here on board. You are part of it now.';
+    ABOARD = () => 'Your laptop and the two computers are one small network, here on board. You are part of it now.';
   function boxPanel() {
     socketPanel({
       title: 'The gateway',
       cable: 'laptop',
       ask: 'This is the gateway. Every cable on board ends here. Find an empty socket.',
-      most: [`${LIGHT()}</p><p>${LAN()}`],
+      most: [`${LIGHT()}</p><p>${ABOARD()}`],
       refuse: (k) => k === 'wan' && 'That is a job for another day.',
       said() {
-        S.tags.lan = 1;
-        after = () => (S.tags.lan = 2); // the word goes on the floor too, once the panel is shut
         if (allIn()) taskDone('cables');
-        return { text: `${LIGHT()}</p><p>${LAN()}`, end: true };
+        return { text: `${LIGHT()}</p><p>${ABOARD()}`, end: true };
       },
       done: () => (S.plugs.power ? btn('send', 'Send hello', 1) : btn('back', 'Back to your laptop', 1)),
       wire() {
@@ -480,8 +477,9 @@
   MISSIONS.welcome = {
     name: 'First Hello',
     line: 'Plug in a cable. Say hello.',
-    words: ['network', 'message', 'cable', 'LAN', 'gateway'],
+    words: ['network', 'message', 'cable', 'gateway'],
     place: 'shuttle',
+    dock: true, // parked on Earth, with the broadband cable in
     night: 0.1,
     places: { spool: [3086, 1112] },
     state: () => ({
@@ -491,8 +489,7 @@
       carry: 'laptop',
       plugs: { power: 0, net: 0 },
       ports: { pilot: 'lan1', cargo: 'lan4', line: 'wan' },
-      door: 'shut', // over the WAN end of the box: that is for Come In, Earth
-      tags: { lan: 0, wan: 0 },
+      door: 'shut', // over the WAN end of the box: that is for No New Jobs
       charge: 9,
       tasks: { desk: false, cables: false, hello: false },
     }),
@@ -522,7 +519,7 @@
       })[id],
     use(id) {
       if (id === 'spool') spoolPanel();
-      else if (id === 'hatch') talk('spool', 'Sealed. There is nothing out there but space.');
+      else if (id === 'hatch') talk('spool', 'That door goes out to the space dock. Your laptop comes first!');
       else if (id === 'cargo')
         talk('spool', 'This one keeps the list of what we carry. Today that is you and a laptop.');
       else if (id === 'pilot')
@@ -565,12 +562,12 @@
     card: () => ({
       badge: 'First hello',
       learned:
-        'Your laptop joined a <b>network</b>: devices joined together so they can send each other messages. An <b>Ethernet cable</b> carried your hello. The small network on board is the <b>LAN</b>, which means Local Area Network.',
+        'Your laptop joined a <b>network</b>: devices joined together so they can send each other messages. An <b>Ethernet cable</b> carried your hello. The network on board is small: just the things on this shuttle.',
       own: 'The gateway did more than join two cables: it chose which cable to use.',
       more: [
         'Your hello went along your cable, through the gateway, and along Spool’s cable.',
         'The <b>link light</b> proves the cable reaches something that is turned on. It does not prove your hello arrived. Spool’s answer did that.',
-        'Local means nearby, so the <b>LAN</b> is everything joined together on board. At home the sockets may only have numbers, with no “LAN” at all.',
+        'At home the things joined together in one house make a network like this one.',
       ],
       home: 'With a parent, look at the back of your TV or games console. Can you find a square socket like your laptop’s? Is a cable in it? Look, but do not unplug anything.',
     }),

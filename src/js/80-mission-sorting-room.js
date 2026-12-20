@@ -355,7 +355,7 @@
   function reveal() {
     sprung();
     show(
-      `${head('You had one all along')}<p class="tip">“This is a gateway, just like the shuttle’s. It has a modem, a router and the Wi-Fi inside. See the sockets marked LAN? Behind them is a little <b>switch</b>.”</p><canvas id="open" class="scene" style="height:min(220px,28vh)" role="img" aria-label="Inside a gateway like the shuttle’s: a modem, a router, the Wi-Fi radio, and a switch behind the LAN sockets"></canvas>${more('That is how two computers on the shuttle could swap messages. The Star Cruiser needs a bigger switch, so it has a box of its own.')}<div class="row">${btn('ok', 'Got it<kbd>E</kbd>', 1)}${READ()}</div>`,
+      `${head('You had one all along')}<p class="tip">“This is a gateway, just like the shuttle’s. It has a modem, a router and the Wi-Fi inside. See the four sockets for your own things? Behind them is a little <b>switch</b>.”</p><canvas id="open" class="scene" style="height:min(220px,28vh)" role="img" aria-label="Inside a gateway like the shuttle’s: a modem, a router, the Wi-Fi radio, and a switch behind the LAN sockets"></canvas>${more('That is how two computers on the shuttle could swap messages. The Star Cruiser needs a bigger switch, so it has a box of its own.')}<div class="row">${btn('ok', 'Got it<kbd>E</kbd>', 1)}${READ()}</div>`,
       { wide: 1, close: false },
     );
     botIcon($('#pic'), 'spool');

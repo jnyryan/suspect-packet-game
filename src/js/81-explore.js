@@ -55,7 +55,7 @@
         else if (id === 'box') {
           const { lit } = boxLinks();
           show(
-            `${head('The gateway')}<dl class="facts"><dt>LAN</dt><dd>${['pilot', 'cargo', 'laptop'].map((k) => lamp(lit[k])).join('')}</dd><dt>WAN</dt><dd>${lamp(lit.line)}</dd></dl><p class="tip">The gateway joins everything on board, and joins the shuttle to the outside too.</p>${more('It does every job: the LAN sockets are for the shuttle’s own computers, and the one WAN socket is for the line from outside.')}${OK()}`,
+            `${head('The gateway')}<dl class="facts"><dt>On board</dt><dd>${['pilot', 'cargo', 'laptop'].map((k) => lamp(lit[k])).join('')}</dd><dt>Outside</dt><dd>${lamp(lit.line)}</dd></dl><p class="tip">The gateway joins everything on board, and joins the shuttle to the outside too.</p>${more('It does every job: four sockets are for the shuttle’s own computers, and the one by itself is for the line from outside.')}${OK()}`,
           );
           gearPic('box', 0.62, 58);
           $('#ok').onclick = shut;

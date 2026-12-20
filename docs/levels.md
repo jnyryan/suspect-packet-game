@@ -48,8 +48,8 @@ The Star Cruiser is a patrol ship. It is never called a battleship, and it has n
 | On its ship | Mission | What a child learns | What has gone wrong | What it turns out to be |
 | --- | --- | --- | --- | --- |
 | | **Shuttle** | | | |
-| 1 | First Hello | Devices joined by cable can send each other messages. LAN | Nothing. Your laptop needs setting up | |
-| 2 | Come In, Earth | What is inside (LAN) and what is outside (WAN) | No new orders have come in | The outside line is loose |
+| 1 | First Hello | Devices joined by cable can send each other messages | Nothing. Your laptop needs setting up | |
+| 2 | No New Jobs | What is on board and what is outside can fail separately | The Fix List is empty | The broadband cable is loose |
 | | **Cargo ship** | | | |
 | 1 | Two Boxes | What the modem does, what the router does | Nothing. The network needs a safety check | |
 | 2 | No Strings | Wi-Fi is radio, and it is not the internet | One killbot is hard to reach | It is too far from the router |
@@ -85,7 +85,7 @@ Until each ship got numbers of its own, the missions had one run of numbers, and
 | First | Second | Third | Now | Mission | Id | Ship |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 1 | 1 | 1 | First Hello (was Welcome Aboard) | `welcome` | Shuttle |
-| | 2 | 2 | 2 | Come In, Earth | `orders` | Shuttle |
+| | 2 | 2 | 2 | No New Jobs (was Come In, Earth) | `orders` | Shuttle |
 | 2 | 3 | 3 | 1 | Two Boxes | `boxes` | Cargo ship |
 | 3 | 4 | 4 | 2 | No Strings | `strings` | Cargo ship |
 | 4 | 5 | 5 | 3 | Plug It In | `plug` | Cargo ship |
@@ -102,7 +102,7 @@ Until each ship got numbers of its own, the missions had one run of numbers, and
 | | | 16 | 10 | Clean Sweep | `sweep` | Star Cruiser, played on board the shuttle |
 | 13 | 15 | 17 | 11 | Lights Out | `lights` | Star Cruiser |
 
-**Come In, Earth (`orders`) is not the old mission 2.** That was Two Boxes (`boxes`), which kept its id and moved to the cargo ship.
+**No New Jobs (`orders`) is not the old mission 2.** That was Two Boxes (`boxes`), which kept its id and moved to the cargo ship.
 
 The full scripts of the game as it was before any of this was built are in [the plan as it was](https://github.com/jnyryan/suspect-packet-game/blob/6708261/docs/levels.md).
 
@@ -115,7 +115,7 @@ Each step is built on its own branch, gets its own pull request, and leaves a ga
 | Step | What | Done when |
 | --- | --- | --- |
 | 1 | **The plan.** This document and the GitHub issues | You can build step 2 from it without asking what was meant |
-| 2 | **The shuttle.** One combined box, First Hello and Come In, Earth, and the new numbers everywhere | Both missions play, and every old mission still does. **Built** |
+| 2 | **The shuttle.** One combined box, First Hello and No New Jobs (then called Come In, Earth), and the new numbers everywhere | Both missions play, and every old mission still does. **Built** |
 | 3 | **The cargo ship.** The ship itself, with Two Boxes, No Strings and Plug It In moved to it | The first five missions play in order, on two ships. **Built** |
 | 4 | **Autopilot Offline.** The last mission on the cargo ship | Patch can fly the killbots to the Star Cruiser. **Built** |
 | 5 | **The new menus.** Start page, New game, ship page, up to four saves | A child can start, stop and come back, and no old save is lost. **Built** |
@@ -129,7 +129,7 @@ What each step has to watch for:
 **Step 2, the shuttle** (built)
 
 - All the numbers changed in one go, because half old and half new would let a word appear too early. Nothing is numbered by hand any more.
-- `TAUGHT.sides` covered both LAN and WAN. It is split in two now: `lan` from First Hello, `wan` from Come In, Earth.
+- `TAUGHT.sides` covered both LAN and WAN. It was split in two, `lan` and `wan`, and both are now taught from Two Boxes.
 - Two Boxes kept the old shuttle with its two boxes until step 3 moved it, and step 3 removed that room.
 - Change Vega's answer about LAN and WAN. See [The words](#every-networking-word-and-where-it-is-taught).
 - Rename the patches on the win card to badges, in the words on the screen and in the code.
@@ -216,8 +216,7 @@ The ships are covered in words: labels, floor text, numbers on packets, Vega's q
 
 | On the ship | First shown | Before that |
 | --- | --- | --- |
-| “LAN” on the box, and the orange LAN label on the floor | First Hello, once the cable is in | The sockets are there, with an empty label |
-| “WAN” on the box and beside Earth | Come In, Earth, when the player first looks at the box | In First Hello a small metal door covers that end of the gateway. In Come In, Earth it starts with an empty label |
+| “LAN” and “WAN” | Two Boxes, on the cargo ship’s router | The shuttle says “on board” and “outside”, and paints neither word |
 | `router` and `modem` labels, on the cargo ship | Two Boxes | “Box 1” and “Box 2”, until the player has looked at each |
 | Bars, Wi-Fi names | No Strings | Left out. The killbots are just killbots |
 | What the autopilot is set to | Autopilot Offline | Its screen is dark, and Pip says it is for another day. If it is the broken device in Plug It In, its panel shows only power and link light |
@@ -233,9 +232,9 @@ The ships are covered in words: labels, floor text, numbers on packets, Vega's q
 
 If a player tries something that has no label yet, Pip says: “That is a job for another day.”
 
-**Why LAN and WAN are split between two missions.** The box has both words on its case, as many real ones do. Teaching both in First Hello would make five new words in three minutes. So in First Hello the player only meets the LAN end, because that is where their cable goes. The WAN end is behind a small metal door, with the outside line running in behind it. In Come In, Earth the door hangs open because the line has come out, and the word is there to be read.
+**Why the shuttle does not say LAN or WAN.** First Hello and No New Jobs teach that what is on board and what is outside are two things, in plain words. The two short names come on the cargo ship, where the router has both on its case. The shuttle's gateway tells its sockets apart by the space between them and a small world with an arrow over the one for outside.
 
-**In the code:** LAN and WAN are taught in First Hello and Come In, Earth, on the shuttle's gateway, and are on the cargo ship's router from Two Boxes. Once a word is on the floor or beside Earth it has a small **?**: point at it or press it, and it opens out to what it is short for. The gateway has one too, once both words are up: before Two Boxes it says the box joins the LAN on board to the WAN outside, and after it, “Modem: connects to the WAN. Router: connects to the LAN.”
+**In the code:** `lan` and `wan` in `TAUGHT` are Two Boxes. Once that is cleared, the shuttle's gateway has a small **?** beside it: “Modem: connects to the outside. Router: connects everything on board.”
 
 ## Who is where
 
@@ -248,7 +247,7 @@ Everybody here is a robot, and that includes Patch. None of them is ever the cul
 | **Patch** | The player. A Tech Mech: he repairs networks | Yes | Yes | Yes |
 | **Pip** | Patch's drone. Saves clues and gives hints | Flies beside Patch | Same | Same |
 | **Spool** | Cables and repairs | On the right, below the cargo computer | Came over with Patch. In the cockpit, near the two boxes | Server bay. On board the shuttle in Nobody Asked (only a voice) and Clean Sweep |
-| **Beacon** | Radio. In charge of the cargo ship | Only a voice: the call for help in Come In, Earth | In the cockpit, by the captain's chair. Hears the evidence in Plug It In and Autopilot Offline | On the bridge, by the captain's chair |
+| **Beacon** | Radio. In charge of the cargo ship | Only a voice: the call for help in No New Jobs | In the cockpit, by the captain's chair. Hears the evidence in Plug It In and Autopilot Offline | On the bridge, by the captain's chair |
 | **Crumb** | Bomb disposal. Looks guilty, never is | No | Cargo bay, beside the crates | Main deck |
 | **Ledger** | Keeps the records | No | Cargo bay, counting crates | Operations bay, by the lease log |
 | **Juno** | Commander of the Star Cruiser | No | Only a voice: says “clear to dock” at the end of Autopilot Offline | Operations bay, at the ops table. Hears the evidence |
@@ -278,10 +277,10 @@ Agreed as design 7, and built. It is the room the old shuttle had, with one box 
 | Cockpit window | At the right |
 | Dish on the roof, and Earth outside | Top right |
 
-- **The gateway** is a white box, with two aerials, like one at home. It has four sockets under the word LAN and one under the word WAN, with a line between them. Each socket has its own link light. Inside are a modem, a router and the Wi-Fi, but nobody says so until Two Boxes (and No Strings for the Wi-Fi). In the first two missions it is called “the box”.
+- **The gateway** is a white box, with two aerials, like one at home. It has four sockets for things on board and, past a line, one for outside, marked with a small world and an arrow. Each socket has its own link light. Inside are a modem, a router and the Wi-Fi, but nobody says so until Two Boxes (and No Strings for the Wi-Fi). In the first two missions it is called “the box”.
 - **Which socket is whose.** LAN 1 is the pilot computer, LAN 4 is the cargo computer, and LAN 2 and 3 are free. The laptop's table is straight below the two free ones, so its cable can go into either and not cross another. The design picture has the two computers in LAN 2 and 3. Move them to 1 and 4.
-- **The line outside** goes from the WAN socket up through the roof to the dish. A dashed beam runs from the dish to Earth while the line is in.
-- **Everything is drawn from what is plugged in.** Pull a cable and its light goes out at both ends. The beam goes out when the line is loose.
+- **The line outside** goes from that socket up through the roof. In the space dock, in the first two missions, it is a broadband cable to a wall box. Anywhere else it goes to the dish, and a dashed beam runs from the dish to Earth while the line is in.
+- **Everything is drawn from what is plugged in.** Pull a cable and its light goes out at both ends. The beam goes out when the line is loose. Outside the dock door is a bay with a rail, which nobody can walk into yet.
 - **The same zoom as every ship.** On a laptop or a tablet the whole room fits on the screen, so the camera does not move.
 
 ### The cargo ship
@@ -413,7 +412,7 @@ The journey is the menu. It is the same page for a new game and for one in progr
 | Mission | Line |
 | --- | --- |
 | First Hello | Plug in a cable. Say hello. |
-| Come In, Earth | What is inside, and what is outside? |
+| No New Jobs | What is inside, and what is outside? |
 | Two Boxes | One box is now two. What does each do? |
 | No Strings | Talk to killbots by radio. |
 | Plug It In | Find the broken part. |
@@ -440,7 +439,7 @@ Children have saves from the game as it is today. None may be lost.
 - **Today a save file always has exactly two players in `slots`**, whether or not anybody has used them, and anything else is thrown away when it loads. The new code must take one to four, and must still read the old two.
 - **An old player nobody has used is not a save.** One with no XP, nothing cleared and the name it came with (“Operator 1” or “Operator 2”) is left out, so a child who has never played still gets a first visit. Keep any other, with its name, look and XP as they were.
 - **A save from when there were two modes** has `mode` in it, `recruit` or `operator`. It means nothing now. It is left out the next time the save is written, and everything else in it stays, including XP that only an Operator could earn.
-- **Cleared stays cleared.** Progress is kept by id, so it follows a mission to its new ship. Somebody who had finished the first four levels of the old game finds First Hello and the first three on the cargo ship ticked, and Come In, Earth is next.
+- **Cleared stays cleared.** Progress is kept by id, so it follows a mission to its new ship. Somebody who had finished the first four levels of the old game finds First Hello and the first three on the cargo ship ticked, and No New Jobs is next.
 - **The count of words can go down by one or two**, because “internet” and “access point” are taught in different missions now. That is fine. Cleared missions must not go down.
 - **An older copy of the page cannot read the new saves.** If one is left open in another tab, it could write over them. Before step 5 goes live, try it: open the old page, then the new one, then use the old one again.
 
@@ -548,10 +547,11 @@ Nobody asks how the virus got on to the cargo ship, and nobody says.
 | connected | Joined to the network. Stolen Address also says “online” | First Hello | 1 |
 | Ethernet cable | The cable that carries messages. Not the one that brings electricity | First Hello | 1 |
 | link light | The little light that says the cable works and something is awake at the other end | First Hello | 1 |
-| LAN | Local Area Network. The small one, on board | First Hello | 5 |
-| WAN | Wide Area Network. The big one, outside | Come In, Earth | 5 |
+| broadband | The fast line that brings the internet to a home | No New Jobs | |
+| LAN | Local Area Network. The small one, on board | Two Boxes | 5 |
+| WAN | Wide Area Network. The big one, outside | Two Boxes | 5 |
 | gateway | A modem and a router in one box. Named in First Hello, explained in Two Boxes, with its other name, ISP router | First Hello, then Two Boxes | |
-| internet | Everybody's networks, joined together. “Earth” in the game | Come In, Earth | 2 |
+| internet | Everybody's networks, joined together. “Earth” in the game | No New Jobs | 2 |
 | modem | Turns the line from outside into messages a cable can carry | Two Boxes | 2 |
 | router | Joins your own devices together and passes messages in and out | Two Boxes | 2 |
 | Wi-Fi | Messages carried by radio | No Strings | 3 |
@@ -594,11 +594,11 @@ Nobody asks how the virus got on to the cargo ship, and nobody says.
 | scan (for viruses) | Looks through a computer for the viruses on its list. Not the same as `arp-scan` | Clean Sweep | |
 | update | A newer version of a program, with its weak spots mended | Clean Sweep | |
 
-**LAN and WAN, word for word.** These are Vega's lines, from Come In, Earth on, and Spool's own words on the shuttle say the same thing:
+**LAN and WAN, word for word.** These are Vega's lines, from Two Boxes on:
 
 > “LAN means Local Area Network. That is the small one, on board. WAN means Wide Area Network. That is the big one, outside.”
 
-Vega answers on the Star Cruiser, so a child hears this from Spool first. Spool's “LAN or WAN?” button on the shuttle, and Vega's answer, both say exactly this.
+Vega answers on the Star Cruiser with exactly this.
 
 **Words that trip people up.** “Reply” waits for House Numbers, so until then say “answer”, above all in Nobody Asked. “Scan” on its own waits for Clean Sweep: the command in Take a Ticket is always “`arp-scan`”. Null is a “hacker”, a word that waits for Autopilot Offline, but not a “somebody”: say “Null”, “it”, or “has been changed”. Null is not “a virus”: say “Null’s virus”, or “the virus”. Say “device” or “part” where you might say “hardware” before Plug It In. “Setting” waits for Autopilot Offline. The name of the mission “Plug It In” is fine, and so is “packet” in the name of the game.
 
@@ -665,7 +665,7 @@ It is one drawing, used on the ship, in the chat, in the debrief and in the menu
 
 ## First Hello
 
-**State:** built. It was Welcome Aboard. **Id:** `welcome`. **Teaches:** network, Ethernet cable, link light, LAN. Also how to move, use things and read the Intel chat. **Length:** about 3 minutes. **Ship:** shuttle. **Nothing is faulty.**
+**State:** built. It was Welcome Aboard. **Id:** `welcome`. **Teaches:** network, Ethernet cable, link light. Also how to move, use things and read the Intel chat. **Length:** about 3 minutes. **Ship:** shuttle, parked in the space dock. **Nothing is faulty.**
 
 Patch carries a laptop on to the shuttle, plugs it into the gateway, and sends Spool a hello on the pilot computer.
 
@@ -676,7 +676,7 @@ Welcome Aboard used to be on the big ship, with Juno at the helm and Vega to ask
 - Patch starts just inside the door at the left, facing right, carrying the laptop. Nothing is in reach.
 - Spool is on the right, on the clear floor below the cargo computer, out of reach from the start. Pip is with Patch. The table below the gateway is empty, and its label is “Your table”.
 - The pilot computer and the cargo computer are plugged in and lit. The WAN end of the gateway is behind its small metal door. Poke it: “That is a job for another day.”
-- The beam to Earth is there, and nobody mentions it.
+- Outside, the broadband cable runs from the dock into the shuttle, and nobody mentions it.
 
 **Opening panel** (Spool's picture)
 
@@ -703,7 +703,7 @@ When it closes, Pip says in the chat: “I’m Pip, your drone. Anything people 
 
 1. **The laptop's screen.** A message is ready: “To: Spool. Hello!” The battery says 9%. Press “Send hello”, and it says **Not connected**. The next button is “Find the cables”. The battery matters: a laptop with no power would show nothing, and the point is that power and messages are separate things.
 2. **The laptop's sockets.** As today: a power cable with a lightning mark, an Ethernet cable with an envelope, a round socket and a square one.
-3. **The gateway.** New. The other end of the Ethernet cable, and a close-up of the gateway. Two LAN sockets are taken, two are free, and the WAN end is behind its door. Either free socket is right. A taken one: “That one is in use. Find an empty one.”
+3. **The gateway.** New. The other end of the Ethernet cable, and a close-up of the gateway. Two sockets on board are taken, two are free, and the one for outside is behind its door. Either free socket is right. A taken one: “That one is in use. Find an empty one.”
 
 | | What it says |
 | --- | --- |
@@ -712,9 +712,9 @@ When it closes, Pip says in the chat: “I’m Pip, your drone. Anything people 
 | Ethernet goes into the laptop | That is an **Ethernet cable**. It carries messages. Now the other end needs somewhere to go. |
 | Over the gateway | This is the gateway. Every cable on board ends here. Find an empty socket. |
 | The other end goes in | Click! Two lights came on. That is the **link light**. The cable works, and something is awake at the other end. |
-| Then, pointing at the label | See the letters? **LAN** means **Local Area Network**. That is the small network, here on board. You are part of it now. |
+| Then | Your laptop and the two computers are one small network, here on board. You are part of it now. |
 
-The link light is dark until both ends are in. With one end in, nobody is at the other end, and the loose end is drawn hanging from the laptop. Until the label has been read the sockets are called Socket 1 to 4, then LAN socket 1 to 4. The label on the sockets fills in when the second end goes in. When the panel closes, the LAN label appears on the floor, with a dashed orange line round the three devices and the box.
+The link light is dark until both ends are in. With one end in, nobody is at the other end, and the loose end is drawn hanging from the laptop. The sockets are called Socket 1 to 4, and the shut one Closed socket.
 
 **Step 3. Send hello.** The panel closes and one bright envelope goes along the laptop's cable, through the gateway, and along the pilot computer's cable. Any tap skips it.
 
@@ -731,40 +731,40 @@ The link light is dark until both ends are in. With one end in, nobody is at the
 | Spool, “What is a network?” | “Devices joined together so they can send each other messages. We have a small one in here.” | |
 | Spool, with cables in hand | “See a little light next to a plug? If it is on, that cable is alive.” | First rule of fixing anything: look for that light. If it is off, start with the cable. |
 | Cargo computer | “This one keeps the list of what we carry. Today that is you and a laptop.” | |
-| Door | “Sealed. There is nothing out there but space.” | |
+| Door | “That door goes out to the space dock. Your laptop comes first!” | |
 
 **Win card**
 
 | | What it says |
 | --- | --- |
 | Badge | First hello |
-| What you learned | Your laptop joined a **network**: devices joined together so they can send each other messages. An **Ethernet cable** carried your hello. The small network on board is the **LAN**, which means Local Area Network. |
+| What you learned | Your laptop joined a **network**: devices joined together so they can send each other messages. An **Ethernet cable** carried your hello. The network on board is small: just the things on this shuttle. |
 | Own up | The gateway did more than join two cables: it chose which cable to use. |
-| Tell me more | Your hello went along your cable, through the gateway, and along Spool’s cable. The **link light** proves the cable reaches something that is turned on. It does not prove your hello arrived. Spool’s answer did that. Local means nearby, so the **LAN** is everything joined together on board. At home the sockets may only have numbers, with no “LAN” at all. |
+| Tell me more | Your hello went along your cable, through the gateway, and along Spool’s cable. The **link light** proves the cable reaches something that is turned on. It does not prove your hello arrived. Spool’s answer did that. At home the things joined together in one house make a network like this one. |
 | Field mission | With a parent, look at the back of your TV or games console. Can you find a square socket like your laptop’s? Is a cable in it? Look, but do not unplug anything. |
 
 <a id="mission-2-come-in-earth"></a>
 
-## Come In, Earth
+## No New Jobs
 
-**State:** built. **Id:** `orders`. **Teaches:** WAN, internet, and that the inside can work when the outside does not. **Length:** about 4 minutes. **Ship:** shuttle. **What is faulty:** the outside line has worked loose from the WAN socket. Nobody did it.
+**State:** built. It was Come In, Earth. **Id:** `orders`. **Teaches:** broadband, internet, and that what is on board can work when the way out does not. **Length:** about 4 minutes. **Ship:** shuttle, parked in the space dock. **What is faulty:** the broadband cable has worked loose from the gateway. Nobody did it.
 
-Patch is waiting for the next job. Nothing has come in all morning. Messages on board still arrive, and the one to Earth does not, so the trouble is on the WAN side and not the LAN side. Patch plugs the line back in, and what comes down it is the cargo ship's call for help.
+Patch's jobs come from the repair depot, on the Fix List. Today the list is empty. A message on board still arrives, and one to the depot does not, so the trouble is on the way out. Patch plugs the cable back in, and the Fix List loads, with Beacon's call for help at the top.
 
 **Setting the scene**
 
-- Patch starts by the laptop table. The laptop is on it, plugged into LAN 2, and lit.
-- Spool is on the right, below the cargo computer. Nothing is on the pilot computer's screen but “No new messages”.
-- The small metal door on the gateway hangs open. The blue cable's plug lies on the floor below it. The WAN light is out, and so is the beam from the dish to Earth. The three LAN lights are on.
-- The WAN label is blank until the player looks at the gateway.
+- Patch starts by the laptop table. The laptop is on it, plugged into socket 2, and lit.
+- Spool is on the right, below the cargo computer.
+- The small metal door on the gateway hangs open. The blue cable's plug lies on the floor below it, and its light is out. The three lights on board are on.
+- Outside, the broadband cable runs from a wall box in the dock into the top of the shuttle.
 
 **Opening panel** (Spool's picture)
 
-| | What it says |
-| --- | --- |
-| Heading | No news |
-| Spool | “Our next job should be here by now. Nothing has come in at all. Is it us, or is it them?” |
-| Button | Let’s find out |
+| | What it says | Tell me more |
+| --- | --- | --- |
+| Heading | No new jobs | |
+| Spool | “Our jobs come from the repair depot, on the **Fix List**.” “Today it is empty. Nothing has come in at all. Is it us, or is it them?” | Grown-ups call a place like the depot a **helpdesk**, and each job on the list a **ticket**. |
+| Button | Let’s find out | |
 
 **To-do list**
 
@@ -772,59 +772,57 @@ Patch is waiting for the next job. Nothing has come in all morning. Messages on 
 | --- | --- |
 | 1 | Send two messages from your laptop |
 | 2 | Look at the gateway |
-| 3 | Plug the outside line back in |
-| 4 | Read the new message |
+| 3 | Plug the broadband cable back in |
+| 4 | Read the Fix List |
 
-**Step 1. Two messages.** The laptop has two buttons: “Message the cargo computer” and “Message Earth”. Each closes the panel and the envelope travels. It ends with a tick, or with a cross where it stopped.
+**Step 1. Two messages.** The laptop says “Fix List: empty” and has two buttons: “Message the cargo computer” and “Message the depot”. Each closes the panel and the envelope travels. It ends with a tick, or with a cross where it stopped.
 
 | | What it says |
 | --- | --- |
 | Cargo computer | It arrived! Everything on board is fine. |
-| Earth | It stopped at the gateway. It cannot get out. |
+| Depot | It stopped at the gateway. It cannot get out. |
 
-With both sent, two lines stay on the laptop: “Cargo computer ✓ arrives” and “Earth ✕ stops”. Then a guess, with nobody marked wrong: **“Where is the trouble?”** Answers: *On board* / *On the way out*. Spool: “Let’s have a look at the box.”
+With both sent, two lines stay on the laptop. Then a guess, with nobody marked wrong: **“Where is the trouble?”** Answers: *On board* / *On the way out*. Spool: “Let’s have a look at the gateway.”
 
-**Step 2. The gateway.** A close-up, with two halves. As the player opens it, both labels are there to read.
+**Step 2. The gateway.** A close-up.
 
 | | What it says | Tell me more |
 | --- | --- | --- |
-| The LAN half, three lights on | **LAN** means **Local Area Network**. That is the small one, on board. All its lights are on. | |
-| The WAN half, light off | **WAN** means **Wide Area Network**. That is the big one, outside. Its light is off! | One for the whole panel: They can fail separately. The LAN can work perfectly with no way out, so test both. |
+| On board, three lights on | Four sockets are for things on board. All their lights are on. | |
+| Outside, light off | The one by itself is for the **broadband** cable, which brings the internet in from outside. Its light is off! | They can fail separately. Everything on board can work perfectly with no way out, so test both. |
 | Spool, if they guessed “On the way out” | “You called it.” | |
 | Spool, if not | “Surprised? Most people are.” | |
 
-When the panel closes, the WAN label appears beside Earth, in blue.
-
-**Step 3. Plug it in.** The gateway again, with the loose plug. Two sockets are empty: LAN 3 and WAN. The plug fits both, so the shape does not help this time. The player has to read the label.
+**Step 3. Plug it in.** The gateway again, with the loose plug. Two sockets are empty: socket 3 and the outside socket, which has a small world and an arrow over it. The plug fits both, so the shape does not help this time.
 
 | | What it says |
 | --- | --- |
-| Instruction | This is the line from outside. Where does it go? |
-| LAN 3 | It fits, but nothing happens. LAN is for things on board. This line comes from outside. |
-| WAN | Click! The light is on. We can hear Earth again. |
+| Instruction | This is the broadband cable, from outside. Where does it go? |
+| Socket 3 | It fits, but nothing happens. That socket is for things on board. This cable comes from outside. |
+| Outside socket | Click! The light is on. The depot can hear us. |
 
 Then Spool: “It worked itself loose when we parked. Cables do that.” A wrong socket costs nothing and the plug can be moved at once.
 
-**Step 4. The call.** One envelope comes down the beam from Earth, through the dish, into the WAN socket, through the gateway, and along a LAN cable to the laptop. The player watches it cross from the WAN side to the LAN side. Then the laptop shows it:
+**Step 4. The Fix List.** One envelope comes down the broadband cable, through the gateway, and along a cable to the laptop. Then the laptop shows the list:
 
-| | What it says |
-| --- | --- |
-| Message | “This is Beacon, on the cargo ship. We have broken down! We have five killbots on board and we are late. Can anybody help?” |
-| Below | It has been waiting since breakfast. |
-| Spool | “There is our next job. Hold on to something!” |
-| Button | We’re on our way |
+| | What it says | Tell me more |
+| --- | --- | --- |
+| 1 | **Beacon, on the cargo ship:** “We have broken down! We have five killbots on board and we are late. Can anybody help?” | Grown-ups call a place like the depot a **helpdesk**, and each job on the list a **ticket**. |
+| 2 | A greenhouse on the Moon: the sprinklers will not stop. *Another Tech Mech has it.* | |
+| Below | Beacon’s call has been waiting since breakfast. Spool: “That one is ours!” | |
+| Button | We’ll take it | |
 
-Beacon's face is on the panel. Pressing the button wins the mission. The stars outside the window start to stream past. With reduced motion they do not.
+Pressing the button wins the mission.
 
-**On replay** one of three short messages from Earth came in first, and the panel is headed “Two messages for you”. The fault is the same.
+**On replay** one of three short messages from the depot is on the panel too. The fault is the same.
 
 **Crew lines**
 
 | When | What it says |
 | --- | --- |
-| Spool, step 1 | “Send one to the cargo computer and one to Earth. Watch where they go.” |
+| Spool, step 1 | “Send one to the cargo computer and one to the depot. Watch where they go.” |
 | Spool, step 2 | “One of those lights is off. Which one?” |
-| Spool, “LAN or WAN?” (a button once the box has been seen) | “LAN means Local Area Network. That is the small one, on board. WAN means Wide Area Network. That is the big one, outside.” |
+| Spool, “Where do jobs come from?” (a button) | “From the repair depot, on Earth. Anybody who needs help sends it a call, and it goes on the Fix List.” |
 | Pilot computer | “No new messages.” |
 
 **Win card**
@@ -832,17 +830,18 @@ Beacon's face is on the panel. Pressing the button wins the mission. The stars o
 | | What it says |
 | --- | --- |
 | Badge | Line open |
-| What you learned | The **LAN** is the small network on board. The **WAN** is the big one outside. The LAN kept working when the WAN was cut off. The biggest one of all is the **internet**: everybody’s networks, joined together. |
+| What you learned | What is **on board** and what is **outside** can fail separately. Messages on board still arrived with the **broadband** cable out. Broadband is our way to the **internet**: everybody’s networks, joined together. |
 | Own up | At home the line outside often has a plug of another shape, so it cannot go in the wrong hole. |
-| Tell me more | A message on board goes in one side of the gateway and out to the other computer. One for Earth goes out through the WAN socket and up to the dish. They can fail separately, so test both. LAN sockets are for your own devices. The WAN socket is your way to the **internet**. At home the socket for the line outside may say WAN, Internet, DSL or Line. |
-| Field mission | With a parent, look at the back of your internet box, which may be called a gateway. Can you find the word LAN, or a row of numbers? Which socket goes outside? Look, but do not unplug: someone may be using it. |
+| Tell me more | A message on board goes in one side of the gateway and out to the other computer. One for the depot goes out of the socket by itself, and down the broadband cable. They can fail separately, so test both. The four sockets are for your own devices. At home the socket for the line outside may say Internet, DSL or Line. |
+| Field mission | With a parent, look at the back of your internet box, which may be called a gateway. Can you find a row of sockets? Which socket goes outside? Look, but do not unplug: someone may be using it. |
 
 **How it is built**
 
 - `S.ports` and `boxLinks()` decide which lights are on and `boxTrip()` how far a message gets. The wrong socket is real state too: the plug is drawn where the player put it.
 - The plug panel is `socketPanel()`, shared with First Hello.
-- The message from Earth is `follow()` along the beam, the dish's cable and the laptop's.
-- A LAN cable is never the loose one: the mission would teach the opposite of its name.
+- `dock: true` on the mission draws the space dock and the broadband cable in place of the dish's beam.
+- A cable on board is never the loose one: the mission would teach the opposite of its name.
+- Still to come, with the third shuttle mission (Unplugged): Patch walking out into the bay, and the shuttle taking off.
 
 ---
 
@@ -1616,7 +1615,7 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 | Spool | “It only looks for what is on its list. The virus is not on it!” | A scan looks for things it has on a list. “Nothing found” means nothing it *knows*. |
 | Null | “it is only a little list. my virus is not on it :)” | |
 
-**Step 2. Cut it off.** At the gateway, pull out one cable. It is the plug panel from Come In, Earth, the other way round.
+**Step 2. Cut it off.** At the gateway, pull out one cable. It is the plug panel from No New Jobs, the other way round.
 
 | Pulled | What happens |
 | --- | --- |
@@ -1763,10 +1762,10 @@ Then send a hello to Juno from the laptop. The message goes out, the answer come
 
 | Mission | Choice | Why |
 | --- | --- | --- |
-| First Hello | LAN is taught here and WAN in Come In, Earth, with the WAN end of the box behind a door | Both words are on the case, and both at once is too much |
-| First Hello and Come In, Earth | The one box is called the gateway | It is a real name for it, and modem and router are not taught until Two Boxes |
-| Come In, Earth | “Internet” moves here from Two Boxes | WAN leads straight to it, and Two Boxes keeps just two new words |
-| Come In, Earth | The loose plug fits a LAN socket too | The player has to read the label |
+| First Hello and No New Jobs | No LAN or WAN: the game says “on board” and “outside” | The two words wait for Two Boxes, where the router has both on its case |
+| First Hello and No New Jobs | The one box is called the gateway | It is a real name for it, and modem and router are not taught until Two Boxes |
+| No New Jobs | “Broadband” and “internet” are taught here | The cable is one like a home has |
+| No New Jobs | The loose plug fits a socket on board too | The player has to tell the two kinds apart |
 | Two Boxes | The autopilot is there but asleep | It fills the router's third socket without starting Autopilot Offline early |
 | No Strings | K-1 is moved closer, and nothing is repaired | Distance is the lesson, and there is no fault in it |
 | No Strings | “Access point” moves to Noisy Neighbours | On the cargo ship there is no such box to point at |
