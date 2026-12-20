@@ -7,8 +7,17 @@ const CABLE = {
   server: [outlet(0), [892, -55], [690, -55], [690, -103]],
   // along the top of the rec deck
   tv: [outlet(1), [908, 50], [230, 50], [230, 150]],
-  // along the main deck's back wall, through the big door
-  engine: [outlet(2), [924, 498], [-20, 498], [-20, 838], [-60, 838]],
+  // along the main deck's back wall to engineering, where an old hub joins two machines to the one cable
+  hub: [outlet(2), [924, 498], [-10, 498]],
+  engine: [
+    [-20, 510],
+    [-20, 838],
+    [-60, 838],
+  ],
+  power: [
+    [-38, 480],
+    [-38, 340],
+  ],
   laptop: [outlet(3), [940, 802], [650, 802], [650, 930]],
   // all the way down, to the cargo bay
   ap: [outlet(4), [956, 1195], [1110, 1195], [1110, 1270]],
@@ -30,7 +39,9 @@ const HUE = {
   ap: '#b58be0',
   helm: '#e08fb0',
   server: '#e6dd86',
-  engine: '#5a93ff',
+  hub: '#5a93ff',
+  engine: '#b18cff',
+  power: '#8fe0d0',
   book: '#b9a888',
   console: '#e8c547',
   trunk: '#4fb0c6',
@@ -56,7 +67,8 @@ const rev = (a) => [...a].reverse(),
    device's own cable hangs off, such as a second switch's. run(k) is the whole way from the switch in the server bay */
 const BASE = Object.fromEntries(Object.entries(CABLE).map(([k, c]) => [k, c.map((p) => [...p])])),
   LEN = {},
-  VIA = {},
+  HUNG = { engine: 'hub', power: 'hub' }, // what hangs off another cable in every mission
+  VIA = { ...HUNG },
   run = (k) => (VIA[k] ? [...CABLE[VIA[k]], ...CABLE[k]] : CABLE[k]);
 let laid = '';
 function lay(cables = {}, via = {}) {
@@ -66,12 +78,12 @@ function lay(cables = {}, via = {}) {
   for (const k in CABLE) delete CABLE[k];
   for (const k in VIA) delete VIA[k];
   for (const [k, c] of Object.entries({ ...BASE, ...cables })) if (c) CABLE[k] = c;
-  Object.assign(VIA, via);
+  Object.assign(VIA, HUNG, via);
   for (const k in LEN) delete LEN[k];
   for (const k in CABLE) LEN[k] = span(run(k));
   if (bg) paintShip(); // the cables are painted into the floor
 }
-for (const k in CABLE) LEN[k] = span(CABLE[k]);
+for (const k in CABLE) LEN[k] = span(run(k));
 function along(c, d) {
   if (typeof c === 'string') c = run(c);
   for (let i = 1; i < c.length; i++) {
@@ -92,11 +104,22 @@ function route3(to) {
         ? 'wan'
         : r < 0.8
           ? pick(
-              ['tv', 'laptop', 'scanner', 'fridge', 'server', 'helm', 'engine'].filter(
-                (k) => k !== to && awake(k) && !silent(k),
+              ['tv', 'laptop', 'scanner', 'fridge', 'server', 'helm', 'engine', 'power'].filter(
+                (k) => k !== to && awake(k) && !silent(k) && !(VIA[k] && VIA[k] === VIA[to]), // those two need no switch
               ),
             )
           : 'router';
-  const head = from === 'wan' ? IN : from === 'router' ? UP : rev(CABLE[from]);
+  const head = from === 'wan' ? IN : from === 'router' ? UP : rev(run(from));
   return { path: [...head, ...run(wire(to))], gate: from === 'wan' ? inWan : 0, sw: span(head), from };
 }
+/* A hub copies whatever comes in at one socket to all the others. So a message for one of the machines on it also goes to the other, which
+   throws it away, and so does one that either of them sends. copies() is those, to go along with the message itself */
+const copies = (way, to) =>
+  Object.keys(VIA)
+    .filter((k) => VIA[k] === 'hub' && k !== to && k !== way.from && linked(k))
+    .flatMap((k) => [
+      ...(VIA[to] === 'hub'
+        ? [{ path: [...way.path.slice(0, -CABLE[to].length), ...CABLE[k]], to: k, gate: way.gate, sw: way.sw }]
+        : []),
+      ...(VIA[way.from] === 'hub' ? [{ path: [...rev(CABLE[way.from]), ...CABLE[k]], to: k, gate: 0, sw: 0 }] : []),
+    ]);

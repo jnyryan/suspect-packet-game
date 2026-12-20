@@ -272,7 +272,7 @@ function use(id) {
         .map((d) => `<dt class="num">${ipH(c.addr[d])}</dt><dd>${cap(The(d))}</dd>`)
         .join(
           '',
-        )}<dt>.2 to .6, .8</dt><dd>Terminal, Vega, helm, access point, Vega’s projector, engine core</dd><dt>.101 to .105</dt><dd>Killbots</dd><dt>.106</dt><dd>Pip</dd></dl><p class="tip">A device whose address was set by hand never shows up in this log.</p>${SAVED(id)}${more('The way a router hands out addresses is called DHCP.')}${OK()}`,
+        )}<dt>.2 to .8</dt><dd>Terminal, Vega, helm, access point, Vega’s projector, power computer, engine core</dd><dt>.101 to .105</dt><dd>Killbots</dd><dt>.106</dt><dd>Pip</dd></dl><p class="tip">A device whose address was set by hand never shows up in this log.</p>${SAVED(id)}${more('The way a router hands out addresses is called DHCP.')}${OK()}`,
     );
     gearPic('book', 0.95, 48);
     $('#ok').onclick = shut;

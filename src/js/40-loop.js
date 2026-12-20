@@ -42,13 +42,13 @@ function step(dt) {
     if (S) {
       const busy = S.c.victim ? [S.c.victim, S.c.victim] : [],
         d = pick(
-          [...IDS, ...IDS, ...busy, 'scanner', 'server', 'helm', 'engine', 'core', 'ap', 'ap'].filter(
+          [...IDS, ...IDS, ...busy, 'scanner', 'server', 'helm', 'engine', 'power', 'core', 'ap', 'ap'].filter(
             (d) => awake(d) && !silent(d),
           ),
         ),
         own = S.c.addr[d] === undefined,
         bot = rnd(6), // who on the Wi-Fi it is for: a killbot, or Pip
-        n = own ? { scanner: TERM, server: 3, helm: 4, engine: 8, core: 6, ap: 101 + bot }[d] : S.c.addr[d],
+        n = own ? { scanner: TERM, server: 3, helm: 4, engine: 8, power: 7, core: 6, ap: 101 + bot }[d] : S.c.addr[d],
         to = S.fixed || own ? d : pick(answers(n)),
         way = route3(to);
       if (hub > t)
@@ -66,7 +66,10 @@ function step(dt) {
             bot,
             air: k === wire(to) && wireless(to) && to,
           });
-      else packs.push({ d: 0, ...way, to, lost: to !== d, n, meant: d, bot });
+      else {
+        packs.push({ d: 0, ...way, to, lost: to !== d, n, meant: d, bot });
+        for (const c of copies(way, wire(to))) packs.push({ d: 0, ...c, lost: false, copy: true, n, meant: c.to, bot });
+      }
     }
   }
   if (!out())
@@ -308,6 +311,8 @@ const TALL = {
   crumb: 90,
   breaker: 88,
   engine: 190,
+  power: 92,
+  hub: 60,
   modem: 96,
   server: 160,
   core: 132,

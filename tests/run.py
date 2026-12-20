@@ -309,10 +309,20 @@ def network(browser):
         else:
             g.wait(4500)
         assert g.mode() == 'play', 'the mission must carry on after the airlock'
-    for t in ['core', 'server', 'chair', 'ap', 'bots', 'helm', 'dock', 'engine']:
+    for t in ['core', 'server', 'chair', 'ap', 'bots', 'helm', 'dock', 'engine', 'power', 'hub']:
         g.use(t)
         assert g.mode() == 'panel', t
+        if t in ('engine', 'power'):
+            assert 'Cable, to the hub' in g.text(), g.text()
+        if t == 'hub':
+            assert 'copies every packet' in g.text() and 'only where it is meant to go' in g.text(), g.text()
         g.close()
+    g.use('scanner')  # both machines on the hub have an address
+    for n in ('.7', '.8'):
+        g.pg.fill('#in', 'ping ' + n)
+        g.pg.press('#in', 'Enter')
+        assert f'192.168.1{n}: reply' in g.text('#out'), g.text('#out')
+    g.close()
     g.done()
 
 
@@ -698,7 +708,7 @@ def missions(browser):
                 g.pg.fill('#in', c)
                 g.pg.press('#in', 'Enter')
             out = g.text('#out')
-            assert '15 devices answered' in out and 'Pip' in out and 'no answer' in out and 'DUP' not in out and 'undefined' not in out, out
+            assert '16 devices answered' in out and 'Pip' in out and 'no answer' in out and 'DUP' not in out and 'undefined' not in out, out
             g.close()
             g.use('modem')
             g.press('#plug')
@@ -4378,7 +4388,7 @@ def tickets(browser):
             words(g, 11, 'Ticket time')
             unknown(11, 'flag .10')
             out = order('arp-scan', taps)
-            assert '16 devices answered' in out and here[c['stay']]['mac'] in out and 'DUP' not in out
+            assert '17 devices answered' in out and here[c['stay']]['mac'] in out and 'DUP' not in out
             assert not any(m['mac'] in out for m in left.values()) and f'192.168.1.{c["addr"][nap]} ' not in out
             assert 'no answer' in order(f'ping .{c["addr"][nap]}', taps) and 'asleep' in order(f'ping .{c["addr"][nap]}', taps)
             assert 'reply' in order(f'ping .{here[c["stay"]]["n"]}', taps)

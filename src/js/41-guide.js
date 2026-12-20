@@ -13,6 +13,8 @@ const WHATIS = {
   book: 'Who has which address',
   scanner: 'Type commands here',
   server: 'The computer Vega runs on',
+  hub: 'Copies everything to everybody on it',
+  power: 'Turns the lights on and off',
   engine: 'Makes the light the engines use',
   core: 'The ship’s AI',
 };
