@@ -118,10 +118,10 @@ const ASK = [
     'Who is Null?',
     () =>
       taught('virus')
-        ? 'Null is a virus: a program that copies itself from one computer to another. Who made it? Unknown.'
-        : 'Unknown. It types in lower case, and it likes changing settings.',
+        ? 'A hacker, far away. It sends out a virus: a program that copies itself from one computer to another. Who is it? Unknown.'
+        : 'A hacker: it gets into computers that are not its own. Who is it? Unknown.',
     'null',
-    () => taught('virus') && 'It crosses networks by itself, so its proper name is a <b>worm</b>.',
+    () => taught('virus') && 'The virus crosses networks by itself, so its proper name is a <b>worm</b>.',
   ],
   [
     'What is an update?',

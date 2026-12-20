@@ -208,7 +208,7 @@ function use(id) {
       taunt('ok, you found the breaker. gold star.');
       msg(
         'spool',
-        'A computer runs the power, and Null told it to turn off. The breaker works by hand. Null has no hands!',
+        'A computer runs the power, and Null told it to turn off. The breaker works by hand, so Null cannot reach it!',
       );
     } else if (s.kind === 'bot')
       talk(

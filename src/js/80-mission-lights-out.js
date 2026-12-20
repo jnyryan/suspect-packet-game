@@ -1,4 +1,4 @@
-/* ---------- mission: Lights Out. The last one. Null is in the power computer and keeps every light off, and the laptop that has to fetch
+/* ---------- mission: Lights Out. The last one. Null's virus is in the power computer and keeps every light off, and the laptop that has to fetch
    the cure from Earth cannot reach anything. It has two things wrong with it: one is bad luck, and one is Null's ---------- */
 {
   /* S.c.touch: the fault that can be touched, 'lead' (a snapped cable), 'mini' (a small switch with its power out) or 'ap' (the access
@@ -395,8 +395,8 @@
             ['Joined by', 'Cable, to the hub'],
           ],
           S.unlit
-            ? 'Null is in here, and it tells the lights to stay off. The update from Earth will throw it out. Only the laptop can give it that.'
-            : 'Null is gone.',
+            ? 'Null’s virus is in here, and it tells the lights to stay off. The update from Earth will throw it out. Only the laptop can give it that.'
+            : 'The virus is gone.',
           S.unlit && 'The breaker is on, and every plug has power. So the network still runs. Only the lights are off.',
           () =>
             icon($('#pic'), (g, w, h) => {
@@ -721,7 +721,7 @@
     },
     open() {
       show(
-        `${head('Who turned out the lights?')}<p class="tip">“Null is in the computer that runs the lights, and it will not let go. Earth has an <b>update</b> that throws it out. Only the field laptop can fetch it, and the laptop is dead.”</p><ul class="clues">${CONTROLS}<li><b>Null</b> is a virus: a program that copies itself from one computer to another.</li><li><b>Solve it:</b> bring Juno two pieces of proof for each thing that is wrong. There are no hints this time.</li></ul>${START('Torch on')}`,
+        `${head('Who turned out the lights?')}<p class="tip">“Null’s <b>virus</b> is in the computer that runs the lights, and it will not let go. Earth has an <b>update</b> that throws it out. Only the field laptop can fetch it, and the laptop is dead.”</p><ul class="clues">${CONTROLS}<li><b>A virus</b> is a program that copies itself from one computer to another.</li><li><b>Solve it:</b> bring Juno two pieces of proof for each thing that is wrong. There are no hints this time.</li></ul>${START('Torch on')}`,
         { play: 1 },
       );
       botIcon($('#pic'), 'juno');

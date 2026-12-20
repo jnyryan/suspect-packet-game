@@ -1,10 +1,10 @@
-/* ---------- mission: Clean Sweep. Back on the shuttle, two of its three computers have Null on them. Cut them off, find out which ones,
+/* ---------- mission: Clean Sweep. Back on the shuttle, two of its three computers have Null's virus on them. Cut them off, find out which ones,
    clean them and mend the way in, then join up again ---------- */
 {
-  /* S.sick: the computers with Null on them. S.updated: those with the update. S.ports: which cables are in, as on any visit to the
+  /* S.sick: the computers with the virus on them. S.updated: those with the update. S.ports: which cables are in, as on any visit to the
      shuttle, and S.homes: where each one belongs. S.wall: what the gateway's firewall lets in, 'all', 'none' or 'answers'.
      S.own and S.scan: what each test of a computer really showed, 'yes' or 'no', for Pip's table. S.stick: Spool has handed over the
-     memory stick. S.alone: how long a test has run. S.near: how long each clean computer has been joined to one that has Null */
+     memory stick. S.alone: how long a test has run. S.near: how long each clean computer has been joined to one that has it */
   const COMPUTERS = ['pilot', 'cargo', 'laptop'],
     NAME = { pilot: 'pilot computer', cargo: 'cargo computer', laptop: 'laptop', box: 'gateway' },
     the = (k) => `the ${NAME[k]}`,
@@ -13,14 +13,14 @@
         .map(the)
         .join(ks.length > 2 ? ', ' : ' and ')
         .replace(/, (?=[^,]*$)/, ' and '),
-    CATCH = 4, // seconds beside one that has Null before a clean one has it too
+    CATCH = 4, // seconds beside one that has the virus before a clean one has it too
     TEST = 3.5, // seconds on its own before the gateway has heard enough
     EVERY = 1.3; // seconds between two messages that nobody wrote
 
   /* ---- the three rules. Everything on the screen comes from here ----
-     1. A computer with Null on it sends messages that nobody wrote, as far as the cables let them go.
-     2. A clean computer that is joined to one with Null catches it, unless it has the update.
-     3. A scan finds only what is on its list, and Null is on the new list alone. */
+     1. A computer with the virus on it sends messages that nobody wrote, as far as the cables let them go.
+     2. A clean computer that is joined to one with the virus catches it, unless it has the update.
+     3. A scan finds only what is on its list, and the virus is on the new list alone. */
   function now() {
     const joined = COMPUTERS.filter((k) => ports()[k]),
       sends = joined.filter((k) => S.sick.includes(k));
@@ -57,7 +57,7 @@
                       ? 'line'
                       : 'hello';
 
-  /* ---- what happens by itself: the messages nobody wrote, the test of one computer on its own, and catching Null ---- */
+  /* ---- what happens by itself: the messages nobody wrote, the test of one computer on its own, and catching the virus ---- */
   let strays = [], // { path, len, d, stop }
     nextStray = 0,
     game = null;
@@ -144,7 +144,7 @@
   /* ---- Pip's table: what each test showed, and nothing else ---- */
   const cell = (r) => (r ? (r === 'yes' ? '<td class="not">✕ Yes</td>' : '<td class="yes">✓ No</td>') : '<td>?</td>'),
     found = (r) =>
-      r ? (r === 'yes' ? '<td class="not">✕ Null</td>' : '<td class="yes">✓ Nothing</td>') : '<td>?</td>',
+      r ? (r === 'yes' ? '<td class="not">✕ Virus</td>' : '<td class="yes">✓ Nothing</td>') : '<td>?</td>',
     table = () =>
       `<table class="chart"><tr><th scope="col">Pip’s table</th><th scope="col">Sends by itself?</th><th scope="col">New scan</th></tr>${COMPUTERS.map(
         (k) => `<tr><th scope="row">${cap(NAME[k])}</th>${cell(S.own[k])}${found(S.scan[k])}</tr>`,
@@ -162,7 +162,7 @@
       buttons = [
         k === 'pilot' && !S.tasks.old && btn('scan', 'Run the scan', 1),
         S.stick && step !== 'last' && !S.scan[k] && btn('scan', 'Run the new scan', 1),
-        proved && sick && btn('off', 'Remove Null', 1),
+        proved && sick && btn('off', 'Remove the virus', 1),
         S.stick && any && !up && btn('up', 'Update', 1),
         k === 'pilot' && (step === 'last' || step === 'update') && btn('scan', 'Run the first scan again', 1),
         k === 'laptop' && step === 'hello' && btn('hello', 'Say hello to Juno', 1),
@@ -170,7 +170,7 @@
     show(
       `${head(cap(NAME[k]))}<dl class="facts"><dt>Cable</dt><dd>${joined.includes(k) ? 'Plugged in' : 'Not plugged in'}</dd><dt>Messages you wrote</dt><dd>None</dd>${
         S.tasks.cut
-          ? `<dt>Sends by itself?</dt><dd>${{ yes: 'Yes', no: 'No' }[S.own[k]] || '?'}</dd><dt>New scan</dt><dd>${{ yes: 'Null is on it', no: 'Nothing found' }[S.scan[k]] || '?'}</dd>`
+          ? `<dt>Sends by itself?</dt><dd>${{ yes: 'Yes', no: 'No' }[S.own[k]] || '?'}</dd><dt>New scan</dt><dd>${{ yes: 'The virus is on it', no: 'Nothing found' }[S.scan[k]] || '?'}</dd>`
           : ''
       }${any ? `<dt>Update</dt><dd>${up ? '✓ Done' : 'Not yet'}</dd>` : ''}</dl><p class="tip" id="log" aria-live="polite">${
         note ||
@@ -178,8 +178,8 @@
           ? 'Everything is clean, and you are joined up again.'
           : proved
             ? sick
-              ? `You proved it. Null is on ${the(k)}.`
-              : 'Null is off. But the way in is still open.'
+              ? `You proved it. The virus is on ${the(k)}.`
+              : 'The virus is gone. But the way in is still open.'
             : k === 'laptop' && step === 'line'
               ? 'It cannot send anything until its cable and the outside line are both in.'
               : up && !sick
@@ -226,8 +226,8 @@
         S.was = { k, small: 'This list was last updated before your first mission.' };
         after = () => {
           send(); // at that very moment
-          say('spool', 'It only looks for what is on its list.', 'Null is not on it!');
-          msg('null', 'it is only a little list. i am not on it :)');
+          say('spool', 'It only looks for what is on its list.', 'The virus is not on it!');
+          msg('null', 'it is only a little list. my virus is not on it :)');
         };
         return machine(
           k,
@@ -249,7 +249,7 @@
       if (!S.cured?.includes(k)) learn(`new:${k}:${S.scan[k]}`);
       machine(
         k,
-        hit ? `<b>Null is on ${the(k)}.</b>` : '<b>Nothing found.</b> And this list is new.',
+        hit ? `<b>The virus is on ${the(k)}.</b>` : '<b>Nothing found.</b> And this list is new.',
         'The memory stick has a new list on it. It came by hand, because nothing on this shuttle can be trusted to fetch it.',
       );
     })();
@@ -265,13 +265,13 @@
     machine(
       k,
       now().catching.includes(k)
-        ? 'Null is off. But look what is at the other end of the cable!'
-        : 'Good. Null is off. But the way in is still open. Update it.',
+        ? 'The virus is gone. But look what is at the other end of the cable!'
+        : 'Good. The virus is gone. But the way in is still open. Update it.',
       UPDATE,
     );
   }
   const UPDATE =
-    'An <b>update</b> is a newer version of a program. It mends the weak spots that a virus gets in by. Null got in through one of those.';
+    'An <b>update</b> is a newer version of a program. It mends the weak spots that a virus gets in by. Null’s virus got in through one of those.';
   function update(k) {
     S.updated.push(k);
     S.near[k] = 0;
@@ -283,8 +283,10 @@
       k,
       S.sick.includes(k)
         ? 'That stops it getting in. It does not get it out.'
-        : 'An <b>update</b> mends the weak spots that a virus gets in by. Null cannot get in here now.',
-      S.sick.includes(k) ? UPDATE : 'It is a newer version of a program. Null got in through one of those weak spots.',
+        : 'An <b>update</b> mends the weak spots that a virus gets in by. Null’s virus cannot get in here now.',
+      S.sick.includes(k)
+        ? UPDATE
+        : 'It is a newer version of a program. Null’s virus got in through one of those weak spots.',
     );
   }
   function done(k) {
@@ -294,7 +296,7 @@
       left
         ? say('spool', 'One clean computer!', 'Now find the next one.')
         : waiting().length
-          ? say('spool', 'Null is off them all!', 'Can it get back in?')
+          ? say('spool', 'The virus is off them all!', 'Can it get back in?')
           : say('spool', 'All clean! Run the scan', 'on the pilot computer again.');
     if (!left) sfx.win();
     machine(k, '✓ Clean, and it has the <b>update</b>. It stays that way, whatever it is plugged into.', UPDATE);
@@ -305,7 +307,7 @@
     const open = waiting();
     if (!open.length) return scan('pilot', 1);
     const k = open[0];
-    guess('One more thing', `${cap(the(k))} is clean. Could it catch Null tomorrow?`, ['Yes', 'No'], (i) => {
+    guess('One more thing', `${cap(the(k))} is clean. Could it catch the virus tomorrow?`, ['Yes', 'No'], (i) => {
       sprung();
       show(
         `${head(i ? 'It could' : 'Yes, it could')}<p class="tip">“It is clean today. But the way in is still open. Give ${list3(open)} the <b>update</b> first.”</p>${OK('Got it')}`,
@@ -323,8 +325,8 @@
       refuse: (k) =>
         k === 'line' && !S.tasks.door
           ? toClean() || waiting().length || !S.tasks.last
-            ? '“Not yet! Not while there is Null on board.”'
-            : '“Set its door first. Null came in that way.”'
+            ? '“Not yet! Not while there is a virus on board.”'
+            : '“Set its door first. The virus came in that way.”'
           : '',
       moved(k) {
         if (k === 'line' && !ports().line && !S.tasks.cut) {
@@ -349,7 +351,7 @@
           }[stage()] ||
           (sends.length || toClean()
             ? joined.length > 1
-              ? 'Careful! A clean computer can catch Null from another one. Try them one at a time.'
+              ? 'Careful! A clean computer can catch the virus from another one. Try them one at a time.'
               : joined.length
                 ? `Only ${the(joined[0])} is plugged in. Nobody is typing. Does anything come?`
                 : `${S.own.pilot || S.own.cargo || S.own.laptop ? '' : 'Now it cannot bother anybody else. '}Every computer is unplugged. Plug in just one, and watch.`
@@ -393,7 +395,7 @@
           all: 'That is how it is now. It lets in anybody at all.',
           none: 'Very safe. But then no answer can ever reach us.',
           answers:
-            '“So that is how Null got in. We were docked with the cargo ship, and our door was open. Nobody did anything wrong. Nobody had looked.”',
+            '“So that is how the virus got in. We were docked with the cargo ship, and our door was open. Nobody did anything wrong. Nobody had looked.”',
         }[k];
         $('#log').scrollIntoView({ block: 'nearest' });
         if (k !== 'answers') return tone(95, 0.16, 0, 'sine', 0.3, 60);
@@ -457,7 +459,7 @@
     ship: [
       'What about the cargo ship?',
       'I cleaned that one yesterday. The docking radio took me all day.',
-      'Null was in the autopilot and the docking radio. Everything with a computer in it has been cleaned.',
+      'The virus was in the autopilot and the docking radio. Everything with a computer in it has been cleaned.',
     ],
     us: [
       'Did we bring it here?',
@@ -554,7 +556,7 @@
     },
     open() {
       show(
-        `${head('Time to tidy up')}<p class="tip">“Patch! Spool here. There is a <b>virus</b> on our shuttle, and it calls itself Null. Let’s get it off!”</p><ul class="clues">${CONTROLS}<li><b>A virus</b> is a program that copies itself from one computer to another.</li></ul>${START('Let’s clean')}`,
+        `${head('Time to tidy up')}<p class="tip">“${esc(me().name)}! Spool here. Null’s <b>virus</b> is on our shuttle. Let’s get it off!”</p><ul class="clues">${CONTROLS}<li><b>A virus</b> is a program that copies itself from one computer to another.</li></ul>${START('Let’s clean')}`,
         { play: 1 },
       );
       botIcon($('#pic'), 'spool');
@@ -563,7 +565,7 @@
     todo: () => [
       [S.tasks.old, 'Run the scan that is already here'],
       [S.tasks.cut, 'Cut the shuttle off from everybody else'],
-      [S.tasks.cut && (!toClean() || (culprits().length < 2 && !!S.proved)), 'Find out which computers have Null'],
+      [S.tasks.cut && (!toClean() || (culprits().length < 2 && !!S.proved)), 'Find out which computers have the virus'],
       [S.tasks.last, 'Clean them, and make sure they stay clean'],
       [S.tasks.hello, 'Join up again, and say hello'],
     ],
@@ -621,7 +623,7 @@
           ? `On its own, ${the(k)} sent messages that nobody wrote.`
           : `On its own, ${the(k)} did not make a sound.`;
       if (test === 'new')
-        return r === 'yes' ? `New scan: Null is on ${the(k)}.` : `New scan: nothing found on ${the(k)}.`;
+        return r === 'yes' ? `New scan: the virus is on ${the(k)}.` : `New scan: nothing found on ${the(k)}.`;
       return {
         old: 'Old scan: nothing found on the pilot computer.',
         gate: 'With every computer unplugged, the gateway went quiet.',
@@ -663,7 +665,7 @@
             ? 'On its own, it did not make a sound. And the new scan found nothing.'
             : 'You have not done both tests on that one yet. Try it on its own, and scan it.',
       weak(p, d) {
-        if (p.includes('old')) return 'That one says nothing is there. It would! Null is not on its list.';
+        if (p.includes('old')) return 'That one says nothing is there. It would! The virus is not on its list.';
         if (p.some((c) => ['blink', 'slow'].includes(c))) return 'I did say that. But it is not a test.';
         if (p.includes('gate')) return 'So it is not the gateway. That does not say which computer it is.';
         if (p.some((c) => !c.includes(`:${d}:`))) return `One of those is not about ${the(d)}.`;
@@ -674,7 +676,7 @@
       fix(d) {
         sprung();
         show(
-          `${head(`Clean ${the(d)}`)}<p class="tip">“Two jobs, and either can come first. <b>Remove Null</b>, and do the <b>update</b>. And mind what is plugged in while you do it!”</p>${more(UPDATE)}${OK('On my way')}`,
+          `${head(`Clean ${the(d)}`)}<p class="tip">“Two jobs, and either can come first. <b>Remove the virus</b>, and do the <b>update</b>. And mind what is plugged in while you do it!”</p>${more(UPDATE)}${OK('On my way')}`,
         );
         botIcon($('#pic'), 'spool');
         keysFor('#ok');

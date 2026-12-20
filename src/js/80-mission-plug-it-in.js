@@ -21,7 +21,7 @@
   const TALE = {
     cargo: {
       head: 'The missing list',
-      open: 'I’m Spool. The cargo computer has gone quiet, so nobody knows what is in the crates. One part is broken. Let’s find out which!',
+      open: 'Spool here. The cargo computer has gone quiet, so nobody knows what is in the crates. One part is broken. Let’s find out which!',
       short: 'computer',
       why: 'Nobody knows what is in the crates!',
       back: 'Its list is back. The ticking crate is full of alarm clocks.',
@@ -637,7 +637,7 @@
         `${head(t.head)}<p class="tip">“${
           t.open
             ? t.open
-            : `I’m Spool. The ${name()} says “Not connected”. ${t.why} One part is broken. Help me find out which.`
+            : `Spool here. The ${name()} says “Not connected”. ${t.why} One part is broken. Help me find out which.`
         }”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> look at all three parts, then try them on my test bench. What you find out is saved in Intel.</li></ul>${START('Let’s go')}`,
         { play: 1 },
       );

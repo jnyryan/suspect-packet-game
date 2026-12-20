@@ -498,7 +498,7 @@
     }),
     open() {
       show(
-        `${head(`Welcome aboard, ${esc(me().name)}`)}<p class="tip">“I’m Spool. I look after the cables. Put your laptop on the table, plug it in, and send me a hello!”</p><ul class="clues">${CONTROLS}</ul>${OK('Let’s go')}`,
+        `${head(`Welcome aboard, ${esc(me().name)}`)}<p class="tip">“It’s me, Spool, your old friend! I look after the cables here. Put your laptop on the table, plug it in, and send me a hello!”</p><ul class="clues">${CONTROLS}</ul>${OK('Let’s go')}`,
         { play: 1 },
       );
       botIcon($('#pic'), 'spool');

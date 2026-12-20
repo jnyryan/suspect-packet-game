@@ -47,7 +47,7 @@ This is the big ship, the Star Cruiser. The shuttle and the cargo ship are descr
 
 ## Ideas, not yet built
 
-The plan is in [levels.md](levels.md): 17 missions on three ships, a small shuttle, a cargo ship and this one, which it calls the **Star Cruiser**. All of them are built. It also says what Null is: a virus, as the player finds out in Nobody Asked. Noisy Neighbours covers interference, so Radio Silence would build on it. The ideas below are not part of that plan.
+The plan is in [levels.md](levels.md): 17 missions on three ships, a small shuttle, a cargo ship and this one, which it calls the **Star Cruiser**. All of them are built. It also says who Null is: a hacker nobody knows, whose virus the player finds out about in Nobody Asked. Noisy Neighbours covers interference, so Radio Silence would build on it. The ideas below are not part of that plan.
 
 - **Clogged link:** a giant game update fills the link to Earth, and the player decides what goes first. Teaches broadband.
 - **Radio Silence:** Null jams the Wi-Fi and the killbots freeze. Choose Bluetooth (short range), Zigbee (each bot passes messages on) or LoRa (very long range, tiny messages) for each job.

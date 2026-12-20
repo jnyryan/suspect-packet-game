@@ -18,7 +18,12 @@ function modem() {
       );
       if (hacked()) {
         msg('null', 'hey. i was using that.');
-        msg('juno', 'Unplugging will not help. Null is already on board. We still need to find what it changed.');
+        msg(
+          'juno',
+          taught('virus')
+            ? 'Unplugging will not help. Null’s virus is already on board. We still need to find what it changed.'
+            : 'Unplugging will not undo anything. We still need to find what is wrong.',
+        );
       }
     } else
       msg(

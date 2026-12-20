@@ -594,7 +594,7 @@
         (S.c.net === 'other' ? ' It comes from our own docking radio!' : '') +
         (S.clues.includes('crumb') ? ' Crumb is in the clear.' : ''),
       more: () =>
-        S.c.net === 'other' && 'That Wi-Fi comes from the docking radio on our own nose. Null is in that too.',
+        S.c.net === 'other' && 'That Wi-Fi comes from the docking radio on our own nose. Null has got into that too.',
       fix,
     },
     card: () => {

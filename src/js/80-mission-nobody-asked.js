@@ -371,8 +371,8 @@
     S.told = 1; // so the word can be said
     sprung();
     const line = S.again
-        ? 'It is Null again. Null is a <b>virus</b>: a program that copies itself from one computer to another. It got in before you shut the door.'
-        : 'Null is a <b>virus</b>. That is a program that copies itself from one computer to another. It was on the shuttle, and now it is here too.',
+        ? 'It is Null’s <b>virus</b> again: a program that copies itself from one computer to another. It got in before you shut the door.'
+        : 'Null is a hacker. It sends out a <b>virus</b>: a program that copies itself from one computer to another. That virus was on the shuttle, and now it is here too.',
       rule =
         'If something is broken, it is probably bad luck. If something has been changed, it might be Null. Keep your eyes open.';
     show(
@@ -581,7 +581,7 @@
     card: () => ({
       badge: 'Doorkeeper',
       learned:
-        'A <b>firewall</b> guards the door between your network and outside. It lets in answers to you, and keeps strangers out. Null is a <b>virus</b>, and it got in before the door was shut.',
+        'A <b>firewall</b> guards the door between your network and outside. It lets in answers to you, and keeps strangers out. Null is a hacker, and its <b>virus</b> got in before the door was shut.',
       own: 'Your box at home almost certainly does this already, without being asked.',
       more: [
         'The usual setting is: let our own messages out, let the answers back in, and stop everything else. Real firewalls do not look at who is writing but at numbers on the front, and some owners let a few strangers in on purpose, to run a game for friends.',

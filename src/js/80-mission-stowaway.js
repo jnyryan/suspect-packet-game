@@ -1,5 +1,5 @@
 /* ---------- mission: Stowaway. There is one radio too many on the Wi-Fi. An old machine on the outside of the hull guessed the easy
-   password, with Null inside it. Find its name, how it got in and where it is, then choose a better password and give visitors a Wi-Fi
+   password, with Null's virus inside it. Find its name, how it got in and where it is, then choose a better password and give visitors a Wi-Fi
    of their own ---------- */
 {
   /* S.c.more: the devices with an address that are not the ship's own: the inspector's tablet, the player's, and the stranger (stray).
@@ -233,7 +233,7 @@
       `${head('Look outside')}<canvas class="scene" style="height:min(230px,34vh)" role="img" aria-label="Through the round window: a small machine on the outside of the hull, with one red light on"></canvas><p class="tip">${cap(
         `an ${old()}`,
       )}, on the outside of the ship. ${OLD[S.c.old][1]} So why is its light on?</p>${SAVED('where')}${more(
-        'It has a small computer and a radio inside, like a lot of things do. That is all Null needs.',
+        'It has a small computer and a radio inside, like a lot of things do. That is all Null’s virus needs.',
         'It is nobody’s fault. Everybody forgot it was there, so it was on nobody’s list.',
       )}<div class="row">${btn('ok', 'Close<kbd>E</kbd>', 1)}${btn('red', 'The red button')}${READ()}</div>`,
     );
@@ -360,8 +360,8 @@
         'The firewall guards the line to the outside. Wi-Fi is another way in, with a lock of its own. The lock is the password.',
     ],
     [
-      'Is Null not on board already?',
-      () => 'It is. This is its second way in, for when somebody throws it out. It likes to have a spare.',
+      'Is Null’s virus not on board already?',
+      () => 'It is. This is a second way in, for when somebody throws it out. Null likes to have a spare.',
       '',
       () => 'It came from the shuttle, by radio. The machine outside never had a password of its own.',
     ],
@@ -551,7 +551,7 @@
       problem: () => `The stranger is an ${old()}, outside. Somebody or something let it in.`,
       alibi: (d) =>
         ({
-          stray: 'I was asleep for years. Then Null got into me. But a good lock would have kept us both out.',
+          stray: 'I was asleep for years. Then Null’s virus got into me. But a good lock would have kept us both out.',
           itab: 'Commander Juno put me on the list. I joined once, with the password I was given.',
           kb3: 'I was singing all night. Five killbots heard me. Do you have any requests?',
           fridge: 'I am on a cable. I have never used a password. Would you like to see some cheese?',
@@ -565,7 +565,7 @@
         return 'That does not tell me how a stranger got in. Try another pair.';
       },
       solved: () =>
-        `The password was “${S.c.weak}”, and that is easy to guess. Null was inside the ${old()}, and it got in after ${S.c.tries} wrong tries. We made it easy because visitors needed it. Next time, we make the right thing easy.`,
+        `The password was “${S.c.weak}”, and that is easy to guess. Null’s virus was inside the ${old()}, and it got in after ${S.c.tries} wrong tries. We made it easy because visitors needed it. Next time, we make the right thing easy.`,
       more: () =>
         'Nobody is to blame. A guesser starts with a list of easy passwords, so one short common word does not last long.',
       fix,
