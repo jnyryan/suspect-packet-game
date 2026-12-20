@@ -47,7 +47,7 @@ const TAUGHT = {
   null: 'autopilot',
   setting: 'autopilot', // the word
   firewall: 'firewall',
-  virus: 'firewall', // what Null is
+  virus: 'firewall', // what Null lets loose
   plates: 'sorting',
   hub: 'sorting',
   noise: 'noisy', // interference

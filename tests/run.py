@@ -216,7 +216,7 @@ def playthrough(browser):
         g.put(-150, 390)  # at the breaker, in engineering
         g.wait(350)
         g.press('#use')
-        assert g.state()['power'] == 'back' and 'Null has no hands' in g.text('#feed')
+        assert g.state()['power'] == 'back' and 'Null cannot reach it' in g.text('#feed')
         g.use('plates')
         assert (g.pg.locator('#nb').count() == 1) == ('.?' in g.text('.cards') or '?' in g.text('.cards')) == rnd, 'played again, the addresses have to be remembered or looked up'
         wrong = next(d for d in addr if addr[d] != int(g.text('.pkt .num').split('.')[-1]))
@@ -2977,7 +2977,7 @@ def autopilot(browser):
         g.wait(450)
         g.shot('08-confirmed')
         assert 'Confirmed: the autopilot’s setting' in g.text() and 'not_null' in g.text() and 'Crumb is in the clear' in g.text()
-        assert 'our own docking radio' in g.text() and 'Null is in that too' in g.more()
+        assert 'our own docking radio' in g.text() and 'Null has got into that too' in g.more()
         g.wait(450)
         g.press('#ok') if touch else (g.pg.focus('#ok'), kb.press('Enter'))  # as in Plug It In
         g.wait(200)
@@ -4364,7 +4364,7 @@ def firewall(browser):
         until(g, "suspectPacket.mode === 'panel'")
         hit('#ok')
         g.wait(450)
-        assert 'virus' in g.text() and 'worm' in g.more() and ('But we shut the door!' in g.text()) != harder and ('Null again' in g.text()) == harder and fits()
+        assert 'virus' in g.text() and 'worm' in g.more() and ('But we shut the door!' in g.text()) != harder and ('Null’s virus again' in g.text()) == harder and ('Null is a hacker' in g.text()) != harder and fits()
         g.shot('12-vega')
         hit('#fault')
         assert 'You are the one who shut it.' in g.text() and g.mode() == 'panel'
@@ -4874,7 +4874,7 @@ def stowaway(browser):
         assert 'There was a window' in g.text()
         shut()
         act('core')
-        for q, a in [('Why did the firewall not stop it?', 'another way in'), ('Is Null not on board already?', 'second way in'), ('What is guest Wi-Fi?', 'for visitors')]:
+        for q, a in [('Why did the firewall not stop it?', 'another way in'), ('Is Null’s virus not on board already?', 'second way in'), ('What is guest Wi-Fi?', 'for visitors')]:
             hit(f'[data-q="{g.pg.locator("[data-q]").all_inner_texts().index(q)}"]')
             assert a in g.text('.tip')
         shut()
@@ -5229,7 +5229,7 @@ def sweep(browser):
         fitting(g)
         g.shot('03-old')
         shut()
-        assert 'i am not on it' in g.text('#feed')
+        assert 'my virus is not on it' in g.text('#feed')
         reload('only a little list')
 
         # cut it off
@@ -5269,7 +5269,7 @@ def sweep(browser):
         assert 'I have written it all down. ' + ', '.join('not quiet' if k in sick else 'quiet' for k in ALL).capitalize() in g.text('#feed')
         for k in ALL:
             scan(k)
-            assert ('Null is on' in g.text('#log')) == (k in sick) and g.state()['scan'][k] == ('yes' if k in sick else 'no')
+            assert ('virus is on' in g.text('#log')) == (k in sick) and g.state()['scan'][k] == ('yes' if k in sick else 'no')
             fitting(g)
             g.shot(f'08-{k}')
             shut()
@@ -5368,7 +5368,7 @@ def sweep(browser):
         act('pilot')
         if clean:
             hit('#scan')
-            assert 'catch Null tomorrow?' in g.text()
+            assert 'catch the virus tomorrow?' in g.text()
             g.shot('15-tomorrow')
             hit('[data-pick="1"]')
             assert 'the way in is still open' in g.text()

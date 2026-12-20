@@ -6,7 +6,7 @@ Browser game teaching networking to children from about 9 to 12. There is one ve
 
 `docs/levels.md` plans 17 missions on three ships, and all 17 are built. Each ship numbers its own from 1: two on the shuttle with one box (First Hello, then Come In, Earth), four on the cargo ship (Two Boxes to Autopilot Offline), and eleven on the big ship, the Star Cruiser (The Sorting Room to Lights Out). One of those, Clean Sweep, is played on board the shuttle while it is docked. They are played ship by ship, in order. So call a mission by its name, or its id in code, and never by a number: a new one can move the numbers after it. Nothing before The Sorting Room happens on the Star Cruiser, and that is Patch's first time aboard. The menus are a start page, New game, and a ship page, with up to four saves. Mission ids and the localStorage key never change. Anything that gets built must bring this file up to date.
 
-Null is a **virus**. The player finds that out at the end of Nobody Asked, so nothing before then may say it. Nobody in the game ever says who made Null, or hints at it. Patch is a robot (“he”).
+Null is an unknown, always far-away **hacker** who releases viruses (“it”). What travels from ship to ship is Null’s **virus**. “Hacker” waits for Autopilot Offline, and the player finds out about the virus at the end of Nobody Asked, so nothing before then may say or hint it. Nobody in the game ever says who Null is, or hints at it. Patch is a robot (“he”) and an old friend of Spool’s; the rest of the squad are new faces to him.
 
 ## Commands
 

@@ -2,7 +2,7 @@
 
 The plan for Null Signal: 17 missions on three ships. It says what each mission teaches, in what order, and how it plays.
 
-**The plan is built.** All 17 missions can be played: two on the shuttle, four on the cargo ship and eleven on the Star Cruiser. One of the Star Cruiser's, Clean Sweep, is played on board the docked shuttle. So are the new menus, and [what Null is](#null) is in the game.
+**The plan is built.** All 17 missions can be played: two on the shuttle, four on the cargo ship and eleven on the Star Cruiser. One of the Star Cruiser's, Clean Sweep, is played on board the docked shuttle. So are the new menus, and [who Null is](#null) is in the game. The story has since changed, as [backstory.md](backstory.md) tells: Null is a hacker, and what travels is Null's virus. The rest of the new backstory is not built yet.
 
 **Missions go by name here.** Each ship numbers its own missions from 1 on the ship page, so a number alone does not say which mission it is, and a new mission can move the ones after it. Older notes and commits use numbers from 1 to 17: the table in [The numbers they used to have](#what-changes-old-number-and-new) shows which is which.
 
@@ -11,7 +11,7 @@ Every built mission is described as it was built. Clean Sweep is written out in 
 | To find out | Read |
 | --- | --- |
 | What order to build things in | [The nine steps](#the-nine-steps) |
-| What Null is, and what it can and cannot do | [Null](#null) |
+| Who Null is, and what Null and its virus can do | [Null](#null) |
 | Which lines in the game the new story changes | [Lines that must change](#lines-in-the-game-that-must-change) |
 | What every mission has to obey | [Rules for every mission](#rules-for-every-mission) |
 | Where the crew are | [Who is where](#who-is-where) |
@@ -35,11 +35,11 @@ The player is **Patch**, a robot like the rest of the squad. He is a **Tech Mech
 
 1. **The shuttle.** Patch is waiting for the next job. It is the cargo ship, which has broken down with five killbots on board.
 2. **The cargo ship.** Patch docks with it, checks its network and mends it. The autopilot still will not fly, because something called **Null** has changed one of its settings. With that put right, the ship flies to the Star Cruiser and delivers the killbots.
-3. **What nobody knows yet.** Null is a virus. While the shuttle was docked with the cargo ship, their networks were joined, and Null copied itself across.
-4. **The Star Cruiser.** Patch stays on board, with the shuttle docked outside. Null is quiet, and only listens. Then it comes across from the shuttle, because the Star Cruiser's firewall is set to let everything in. Patch shuts that door, but Null is already inside.
-5. **The last part.** Null changes one setting after another. Patch finds each one, then cleans the shuttle, and at last clears Null off the Star Cruiser.
+3. **What nobody knows yet.** Null is a hacker who is always far away, and releases viruses. One of them is on the cargo ship. While the shuttle was docked with it, their networks were joined, and Null's virus copied itself across.
+4. **The Star Cruiser.** Patch stays on board, with the shuttle docked outside. The virus is quiet, and Null only listens. Then it comes across from the shuttle, because the Star Cruiser's firewall is set to let everything in. Patch shuts that door, but the virus is already inside.
+5. **The last part.** Null changes one setting after another. Patch finds each one, then cleans the virus off the shuttle, and at last clears it off the Star Cruiser.
 
-Nobody ever finds out who made Null. See [Who made Null?](#who-made-null)
+Nobody ever finds out who Null is. See [Who is Null?](#who-is-null)
 
 The Star Cruiser is a patrol ship. It is never called a battleship, and it has no guns.
 
@@ -65,7 +65,7 @@ The Star Cruiser is a patrol ship. It is never called a battleship, and it has n
 | 7 | The Way Out | Messages for outside need to know which door to use | One laptop reaches the ship but not Earth | That laptop's "way out" setting |
 | 8 | Stowaway | Strong passwords, and a separate Wi-Fi for visitors | The Wi-Fi is slow and has one radio too many | A weak Wi-Fi password |
 | 9 | Full Bars, No Internet | Somebody runs the line outside. Test one step at a time | The Wi-Fi looks perfect but nothing loads | The line outside is down |
-| 10 | Clean Sweep | How to get rid of a virus: cut it off, scan, update, join again | The shuttle keeps sending messages that nobody wrote | Two of its computers have Null on them |
+| 10 | Clean Sweep | How to get rid of a virus: cut it off, scan, update, join again | The shuttle keeps sending messages that nobody wrote | Two of its computers have Null's virus on them |
 | 11 | Lights Out | Nothing new. Everything at once | It is dark and the laptop is dead | Two faults, one hiding the other |
 
 They are listed as the ship page lists them, and played in the same order, ship by ship. Clean Sweep happens on board the shuttle, which is docked with the Star Cruiser by then, so it is one of the Star Cruiser's missions.
@@ -224,7 +224,7 @@ The ships are covered in words: labels, floor text, numbers on packets, Vega's q
 | `plates` (switch) label | The Sorting Room | No label |
 | `ap` (access point) label | Noisy Neighbours | No label |
 | The row “Door to the outside” on the router, and the word “firewall” | Nobody Asked | Row left out |
-| Vega calling Null a virus | The end of Nobody Asked | Vega says “Unknown.” |
+| Vega saying that Null sends out a virus | The end of Nobody Asked | Vega says “Unknown.” |
 | `scanner` (terminal) label, numbers on packets | House Numbers | Messages are drawn as plain envelopes |
 | Rows that show an IP address (`server`, `ap`, `bots`) | House Numbers | Row left out |
 | `book` (lease log) label | Take a Ticket | No label |
@@ -239,7 +239,9 @@ If a player tries something that has no label yet, Pip says: “That is a job fo
 
 ## Who is where
 
-Everybody here is a robot, and that includes Patch. None of them is ever the culprit, and neither is he. Null came across by itself. Nobody carried it and nobody let it in.
+Everybody here is a robot, and that includes Patch. None of them is ever the culprit, and neither is he. Null's virus came across by itself. Nobody carried it and nobody let it in.
+
+**Spool is an old friend of Patch's**, from before First Hello, and welcomes him to the shuttle. The rest of the squad are new faces to Patch, who meets them as the player does. So Spool never introduces themself like a stranger, but still says enough that a child who has never played finds out who Spool is and that Spool looks after the cables.
 
 | | Job | Shuttle | Cargo ship | Star Cruiser |
 | --- | --- | --- | --- | --- |
@@ -341,7 +343,7 @@ The big ship. It was laid out again after Lights Out was built, and [null-signal
 | --- | --- |
 | Its network | AI server, switch, router and modem side by side in the server bay, at the top. The terminal and the lease log are in the operations bay, with the ops table. Each device has its own cable to the switch. A separate access point in the cargo bay does the Wi-Fi |
 | What changes | Its name on the screen, and nothing before The Sorting Room happens here any more |
-| What runs the power | A small **power computer** beside the breaker in engineering. Lights Out makes it a thing to use. It turns the lights and the power on and off, so Null can too. The breaker itself is worked by hand, so Null cannot hold it. See [the lights](#the-lights) |
+| What runs the power | A small **power computer** beside the breaker in engineering. Lights Out makes it a thing to use. It turns the lights and the power on and off, so Null's virus can too. The breaker itself is worked by hand, so Null cannot reach it. See [the lights](#the-lights) |
 | The engine core | In engineering, at the back of the ship. It makes the light the engines use, has an address of its own (.8) like everything else, and is never a suspect |
 | The hub | An old one in engineering. The engine core and the power computer plug into it, and one cable joins it to the switch. It copies every message to both of them, and its panel says that a switch sends each one only where it is meant to go. It has its name once the player has been the main switch in The Sorting Room. No mission is about it |
 | What it says on arrival | The welcome lines the crew had in Welcome Aboard fit The Sorting Room, when Patch first comes on board. They are under [The Sorting Room](#mission-7-the-sorting-room) |
@@ -447,11 +449,13 @@ Children have saves from the game as it is today. None may be lost.
 
 ## Null
 
-Null is a **virus**: a program that copies itself from one computer to another. It spreads across a network by itself, and the proper word for a virus that does that is a **worm**. The game says so once, under Tell me more. Everywhere else it says “virus”, and so does this plan.
+Null is a **hacker** nobody knows, who sabotages things, gets into computers and releases viruses. Null is always far away, and the network is the only way in. The player only ever meets Null through messages. The game calls Null “it”.
 
-### What a virus can and cannot do
+What travels from ship to ship is **Null's virus**: a program that copies itself from one computer to another. It spreads across a network by itself, and the proper word for a virus that does that is a **worm**. The game says so once, under Tell me more. Everywhere else it says “virus”, and so does this plan.
 
-A virus cannot touch anything. It can change settings, and it can control whatever a computer controls.
+### What Null can and cannot do
+
+Null cannot touch anything on board. Through a virus, or through the network, it can change settings and control whatever a computer controls.
 
 | Null can | Null cannot |
 | --- | --- |
@@ -478,8 +482,8 @@ It also teaches that most faults are not attacks, so you check the cable first. 
 | 4 | The shuttle | The old docking camera on the Star Cruiser's hull | By radio. The camera then guesses the Wi-Fi password | Stowaway |
 
 - **The message did not let it in.** Patch writes to the shuttle in Nobody Asked, an answer comes back, and Null comes in with it. Null could have come at any time, because the door was open. Say so, or it sounds like Patch's fault.
-- **Why it waits.** In The Sorting Room and Noisy Neighbours Null is on the shuttle and only listens. It can send a message on board, because nothing stops it. That is a clue, and Nobody Asked is the answer to it.
-- **Why the shuttle is not cleaned until Clean Sweep.** The scan cannot find Null until somebody has taught it what Null looks like. Earth is working on that, and it takes a while.
+- **Why it waits.** In The Sorting Room and Noisy Neighbours Null's virus is on the shuttle, and Null only listens through it. It can send a message on board, because nothing stops it. That is a clue, and Nobody Asked is the answer to it.
+- **Why the shuttle is not cleaned until Clean Sweep.** The scan cannot find the virus until somebody has taught it what the virus looks like. Earth is working on that, and it takes a while.
 - **The cargo ship** is cleaned as well. Spool says so in Clean Sweep, so nobody has to worry about it.
 
 ### What Null does in each mission
@@ -505,33 +509,33 @@ It also teaches that most faults are not attacks, so you check the cable first. 
 - **In The Sorting Room and Noisy Neighbours** there is no red alert, because Null did nothing. The last line of the win card is signed Null.
 - Two threads run underneath for anyone who notices. In Noisy Neighbours the crew make the Wi-Fi password easy for film night, and in Stowaway that turns out to be Null's second way in. Visitors from the same film night used up the tickets in Take a Ticket.
 - Null writes in lower case, is cheeky, and is never nasty to the player. The game's full name is “Suspect Packet: Null Signal”, so the name is no secret. Inside the missions, the name and the mask first appear in Autopilot Offline, apart from the network name in No Strings.
-- Null is “it”. Nothing about it is frightening: nobody loses anything they cannot get back, and cleaning it off is tidying up, not a fight.
+- Null is “it”. Nothing about it is frightening: nobody loses anything they cannot get back, and cleaning off its virus is tidying up, not a fight.
 
 ### The lights
 
-Null turns off the power in Stolen Address and the lights in Lights Out. A virus can only do that if a computer runs them, so one does: the **power computer**, a small box beside the breaker in engineering.
+Null turns off the power in Stolen Address and the lights in Lights Out. It can only do that from far away if a computer runs them, so one does: the **power computer**, a small box beside the breaker in engineering.
 
 | Mission | What Null tells it | What puts it right |
 | --- | --- | --- |
-| Stolen Address | “Turn the power off” | The breaker, as today. It is worked by hand, and a virus has no hands |
+| Stolen Address | “Turn the power off” | The breaker, as today. It is worked by hand, and Null cannot reach it |
 | Lights Out | “Keep the lights off” | The breaker is on and there is power. Only the lights are out, and the power computer keeps them out until it has been updated |
 
 This also makes Lights Out simpler to build. The network stays on because it has power, so nothing needs batteries.
 
 <a id="who-is-null"></a>
 
-### Who made Null?
+### Who is Null?
 
-Decided: nobody ever finds out. The game says what Null is. It never says who made it, or why, and no line hints at an answer. The finale keeps Null's last line as written: “ok. that was good. who taught you?”
+Decided: nobody ever finds out, in this game or a later one. The game says that Null is a hacker. It never says who, or why, and no line hints at an answer. The finale keeps Null's last line as written: “ok. that was good. who taught you?”
 
 When a player asks Vega “Who is Null?”, the answer depends on the mission:
 
 | Mission | Vega says |
 | --- | --- |
-| From Autopilot Offline until the end of Nobody Asked | “Unknown. It types in lower case, and it likes changing settings.” |
-| From the end of Nobody Asked | “Null is a virus: a program that copies itself from one computer to another. Who made it? Unknown.” Under Tell me more: “It crosses networks by itself, so its proper name is a worm.” |
+| From Autopilot Offline until the end of Nobody Asked | “A hacker: it gets into computers that are not its own. Who is it? Unknown.” |
+| From the end of Nobody Asked | “A hacker, far away. It sends out a virus: a program that copies itself from one computer to another. Who is it? Unknown.” Under Tell me more: “The virus crosses networks by itself, so its proper name is a worm.” |
 
-Nobody asks how Null got on to the cargo ship, and nobody says.
+Nobody asks how the virus got on to the cargo ship, and nobody says.
 
 ## Every networking word, and where it is taught
 
@@ -596,7 +600,7 @@ Nobody asks how Null got on to the cargo ship, and nobody says.
 
 Vega answers on the Star Cruiser, so a child hears this from Spool first. Spool's “LAN or WAN?” button on the shuttle, and Vega's answer, both say exactly this.
 
-**Words that trip people up.** “Reply” waits for House Numbers, so until then say “answer”, above all in Nobody Asked. “Scan” on its own waits for Clean Sweep: the command in Take a Ticket is always “`arp-scan`”. Null is not a “hacker” or a “somebody”: say “Null”, “it”, or “has been changed”. Say “device” or “part” where you might say “hardware” before Plug It In. “Setting” waits for Autopilot Offline. The name of the mission “Plug It In” is fine, and so is “packet” in the name of the game.
+**Words that trip people up.** “Reply” waits for House Numbers, so until then say “answer”, above all in Nobody Asked. “Scan” on its own waits for Clean Sweep: the command in Take a Ticket is always “`arp-scan`”. Null is a “hacker”, a word that waits for Autopilot Offline, but not a “somebody”: say “Null”, “it”, or “has been changed”. Null is not “a virus”: say “Null’s virus”, or “the virus”. Say “device” or “part” where you might say “hardware” before Plug It In. “Setting” waits for Autopilot Offline. The name of the mission “Plug It In” is fine, and so is “packet” in the name of the game.
 
 ### What Stolen Address still has to fix
 
@@ -604,31 +608,31 @@ Nothing is left. These were mended when House Numbers and Take a Ticket were bui
 
 ## Lines in the game that must change
 
-The game was built when Null was going to stay a mystery. These are the lines that the new story made wrong. **All of them were changed in step 7**, and “Today” is what they said before. File names are from before step 7 too, all in `src/js/` unless it says otherwise. Of the small touches to Patch's drawing, only the seam and bolts on the dome are done: the joints, grippers and charge light are not.
+The game was built when Null was going to stay a mystery. These are the lines that the new story made wrong. **All of them were changed in step 7**, and “Today” is what they said before. That was when Null was to be a virus. Where the newer story, in which Null is a hacker, changed a line again, “Change it to” gives the newer one. File names are from before step 7 too, all in `src/js/` unless it says otherwise. Of the small touches to Patch's drawing, only the seam and bolts on the dome are done: the joints, grippers and charge light are not.
 
 | File | Today | Change it to | Why |
 | --- | --- | --- | --- |
-| `71-bridge-cargo-airlock.js`, `ASK` | Who is Null? “Unknown. Null types in lower case and thinks turning the lights off is clever.” | The two answers under [Who made Null?](#who-made-null) | Null is a virus, and the game says so from the end of Nobody Asked |
-| `72-modem-hub.js`, `modem()` | Juno: “Unplugging keeps Null out, but it does not undo what Null already changed. We still need to find it.” | “Unplugging will not help. Null is already on board. We still need to find what it changed.” | From Nobody Asked Null is inside, so the modem does not keep it out |
-| `36-cargo-ship.js`, `CARGO_NETS` | The comment says `not_null` comes “from somewhere just outside the nose”. Nothing is drawn there | It comes from the **docking radio**, a small aerial on the outside of the nose. Draw it, at the place the signal already comes from. Keep the place, the power and the wall, so the bars do not change | A virus has no radio. It has to use one |
+| `71-bridge-cargo-airlock.js`, `ASK` | Who is Null? “Unknown. Null types in lower case and thinks turning the lights off is clever.” | The two answers under [Who is Null?](#who-is-null) | The game says who Null is, and from the end of Nobody Asked that it sends out a virus |
+| `72-modem-hub.js`, `modem()` | Juno: “Unplugging keeps Null out, but it does not undo what Null already changed. We still need to find it.” | “Unplugging will not help. Null’s virus is already on board. We still need to find what it changed.” Before Nobody Asked has said “virus”: “Unplugging will not undo anything. We still need to find what is wrong.” | From Nobody Asked the virus is inside, so the modem does not keep it out |
+| `36-cargo-ship.js`, `CARGO_NETS` | The comment says `not_null` comes “from somewhere just outside the nose”. Nothing is drawn there | It comes from the **docking radio**, a small aerial on the outside of the nose. Draw it, at the place the signal already comes from. Keep the place, the power and the wall, so the bars do not change | Null is far away, and has to use a radio that is there |
 | `80-mission-06-autopilot-offline.js`, the setting found | “Somebody changed a **setting**.” | “A **setting** has been changed.” | It was not a somebody |
-| Same file, `solved` | “Null told the autopilot to listen to a Wi-Fi called not_null.” and the three others like it | Keep them. When the network is `not_null`, add one sentence: “It comes from our own docking radio!” Under Tell me more (`debrief.more`): “That Wi-Fi comes from the docking radio on our own nose. Null is in that too.” | This is where the player learns where `not_null` comes from |
+| Same file, `solved` | “Null told the autopilot to listen to a Wi-Fi called not_null.” and the three others like it | Keep them. When the network is `not_null`, add one sentence: “It comes from our own docking radio!” Under Tell me more (`debrief.more`): “That Wi-Fi comes from the docking radio on our own nose. Null has got into that too.” | This is where the player learns where `not_null` comes from |
 | Same file, the win card | “The autopilot was listening to somebody else’s Wi-Fi.” (and the helm's) | “...to the wrong Wi-Fi.” | The docking radio is the cargo ship's own |
 | `80-mission-07-sorting-room.js`, the reveal | “This is the shuttle’s gateway.” “Inside the shuttle’s gateway: ...” and the picture's description | “This is a gateway, just like the shuttle’s.” “Inside a gateway like the shuttle’s: ...” | The shuttle needs its gateway: Null is listening through it |
-| `80-mission-11-stolen-address.js`, `solved` | “Null typed .20 into the games console by hand.” | “Null gave the games console the address .20. The router did not, so it was never in the lease log.” (The number and the devices still come from the case) | A virus has no hands |
+| `80-mission-11-stolen-address.js`, `solved` | “Null typed .20 into the games console by hand.” | “Null gave the games console the address .20. The router did not, so it was never in the lease log.” (The number and the devices still come from the case) | Null is far away |
 | Same file, Spool | “Somebody changed something.” | “So something has been changed.” | As above |
 | Same file, Latch | “Somebody set an address by hand on this ship.” | “One address on this ship did not come from the router.” | As above |
 | `52-panels.js`, `WORDS.hand` | “Somebody typed the address in, so the lease log does not know about it.” | “The address was set on the device itself, so the lease log does not know about it.” | True whoever set it. The words “set by hand” stay, because that is what real settings pages say |
 | `52-panels.js`, the lease log's tip | “A device whose address was typed in by hand never shows up in this log.” | “was set by hand” | As above |
-| `52-panels.js`, `use()` and `blackout()`, the power cut | “Power is out. Get to the breaker...” and “No power. Nothing here works in the dark.” | Keep both. When the breaker is used, add Spool in the chat: “A computer runs the power, and Null told it to turn off. The breaker works by hand. Null has no hands!” Draw the power computer beside the breaker | Says how a virus can turn the power off |
+| `52-panels.js`, `use()` and `blackout()`, the power cut | “Power is out. Get to the breaker...” and “No power. Nothing here works in the dark.” | Keep both. When the breaker is used, add Spool in the chat: “A computer runs the power, and Null told it to turn off. The breaker works by hand, so Null cannot reach it!” Draw the power computer beside the breaker | Says how Null can turn the power off |
 | `13-missions.js`, `PLAN` | Stowaway: “Somebody extra is on board.” | “One radio too many.” | It is a device |
 | `page.html`, the search description | “Walk round a small shuttle...” | “Play as Patch, a robot who repairs networks. Walk him round a small shuttle...” | It never says who you play as |
 | `70-menus.js`, `lookPage()` | “Helmet”, “Suit colour”, and “Blue suit” and so on for a screen reader | “Head”, “Colour”, and “Blue” and so on | A robot has no helmet and no suit |
 | `10-saves.js`, `GEARS` | “Fin”, “Antennas”, “Hood”, “Ears” | “Fin”, “Antennas”, “Dome”, “Ears”, in the same order | A hood is clothing. Saves keep the number and not the word, so no save changes |
 | Comments in `70-menus.js` and the name `operator()` in `21-squad.js` | “the player, the helmet and the colour” | Mend the comments. The name of the function can stay | Nobody playing sees it |
-| `page.html`, the search description | “name the device the hacker Null hijacked” | “name the device the virus Null hijacked” | |
+| `page.html`, the search description | “name the device the hacker Null hijacked” | No change in the end | |
 | `game.json` (repo root) | “A hacker is inside the ship's network. Find out what Null changed.” | “A virus is loose in the ship's network. Find out what Null changed.” | Shown on the page that lists the games |
-| `README.md` | Says only that Null changes settings | Say that Null is a virus | It must not claim that before the game does |
+| `README.md` | Says only that Null changes settings | Say that Null is a hacker with a virus | It must not claim that before the game does |
 
 **Does Patch look like a robot?** Nearly. The glowing visor, the antennas, the ears and the round joints already match the rest of the squad, and nothing in the drawing shows a face or skin. But boots, a backpack and a hood could also be a person in a suit. So:
 
@@ -647,7 +651,7 @@ It is one drawing, used on the ship, in the chat, in the debrief and in the menu
 
 - **No Strings:** “No lock, and nobody knows whose it is.” Still true at that point. Nobody has found the docking radio yet.
 - **Autopilot Offline:** every line Null says, “Null’s choice. Not ours.”, and the replay with killbot 3's karaoke machine.
-- **House Numbers and Take a Ticket:** “Null swapped two lines” and “Null changed the ticket time”. A virus can do both. Ledger's “somebody types a number in by hand” is about people, and is true.
+- **House Numbers and Take a Ticket:** “Null swapped two lines” and “Null changed the ticket time”. Null can do both. Ledger's “somebody types a number in by hand” is about people, and is true.
 - **Stolen Address:** “Which device did Null hijack?”, “Null got into one of our devices and changed a setting.”, and all of Null's own lines.
 - **Plug It In, Sorting Room, Noisy Neighbours:** no line blames Null. Broken things are bad luck.
 
@@ -679,7 +683,7 @@ Welcome Aboard used to be on the big ship, with Juno at the helm and Vega to ask
 | | What it says |
 | --- | --- |
 | Heading | Welcome aboard, {name} |
-| Spool | “I’m Spool. I look after the cables. Put your laptop on the table, plug it in, and send me a hello!” |
+| Spool | “It’s me, Spool, your old friend! I look after the cables here. Put your laptop on the table, plug it in, and send me a hello!” |
 | Below | How to move, how to inspect |
 | Button | Let’s go |
 
@@ -1048,7 +1052,7 @@ The first mystery: one clue proves it.
 | Opening panel (Spool's picture) | What it says |
 | --- | --- |
 | Heading | The missing list |
-| Spool | “I’m Spool. The cargo computer has gone quiet, so nobody knows what is in the crates. One part is broken. Let’s find out which!” |
+| Spool | “Spool here. The cargo computer has gone quiet, so nobody knows what is in the crates. One part is broken. Let’s find out which!” |
 
 The ticking is a crate of alarm clocks. Crumb, after the win: “I KNEW it was clocks.”
 
@@ -1094,7 +1098,7 @@ Null's first real move, and the first mission where swapping parts cannot help. 
 
 **Story.** The cargo ship is ready to fly to the Star Cruiser. Patch presses Go at the helm, and nothing happens.
 
-**How the autopilot works.** It can take its orders from one place at a time, and a setting says which: the cable from the router, or a Wi-Fi network. It should be the cable. Null has set it to a Wi-Fi called `not_null`. That comes from the cargo ship's own **docking radio**, a small aerial on the outside of the nose that helps ships find each other. It has a computer in it, and Null is in there too. So orders arrive at its socket, and it is not listening there. Its link light is still on, because a link light only says that the cable is alive.
+**How the autopilot works.** It can take its orders from one place at a time, and a setting says which: the cable from the router, or a Wi-Fi network. It should be the cable. Null has set it to a Wi-Fi called `not_null`. That comes from the cargo ship's own **docking radio**, a small aerial on the outside of the nose that helps ships find each other. It has a computer in it, and Null has got into that too. So orders arrive at its socket, and it is not listening there. Its link light is still on, because a link light only says that the cable is alive.
 
 **Setting the scene**
 
@@ -1209,7 +1213,7 @@ That line of Ledger's says “settings”, so it only shows after the word has b
 - Flying: the engines, the stars and the Star Cruiser in the window.
 - The debrief with Beacon, from Plug It In.
 
-**Changed in step 7.** The docking radio is drawn, and the player hears about it once the case is solved. Null is named and met here, and nobody finds out that it is a virus until Nobody Asked.
+**Changed in step 7.** The docking radio is drawn, and the player hears about it once the case is solved. Null is named and met here, and nobody finds out about its virus until Nobody Asked.
 
 **As built**
 
@@ -1232,7 +1236,7 @@ That line of Ledger's says “settings”, so it only shows after the word has b
 
 - Every result comes from `S.c.addr` (who really has which number). `S.labels` is only what the list claims, and the star map follows the number: nothing says by hand where it lands.
 - The packets on the floor carry the real numbers, so somebody who watches them can see a packet for .20 go to the games console.
-- The text never says a mission's number, because one may be added before these. Nor does it say how Null got aboard, or what Null is.
+- The text never says a mission's number, because one may be added before these. Nor does it say how Null got in, or who Null is.
 
 ---
 
@@ -1393,7 +1397,7 @@ Vega has been reading the first one, and has worked out what it is:
 
 | | What it says | Tell me more |
 | --- | --- | --- |
-| Vega | “Null is a **virus**. That is a program that copies itself from one computer to another. It was on the shuttle, and now it is here too.” | One for the whole scene: This kind of virus crosses a network by itself, so its proper name is a **worm**. One copy is on the shuttle, and one is on board. A firewall checks what comes through the door. It does not search the rooms. |
+| Vega | “Null is a hacker. It sends out a **virus**: a program that copies itself from one computer to another. That virus was on the shuttle, and now it is here too.” | One for the whole scene: This kind of virus crosses a network by itself, so its proper name is a **worm**. One copy is on the shuttle, and one is on board. A firewall checks what comes through the door. It does not search the rooms. |
 | Pip | “But we shut the door!” | |
 | Vega | “The firewall stops the next one. It cannot take out one that is already in.” | |
 | Juno | “If something is broken, it is probably bad luck. If something has been changed, it might be Null. Keep your eyes open.” | |
@@ -1417,7 +1421,7 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 | | What it says |
 | --- | --- |
 | Badge | Doorkeeper |
-| What you learned | A **firewall** guards the door between your network and outside. It lets in answers to you, and keeps strangers out. Null is a **virus**, and it got in before the door was shut. |
+| What you learned | A **firewall** guards the door between your network and outside. It lets in answers to you, and keeps strangers out. Null is a hacker, and its **virus** got in before the door was shut. |
 | Own up | Your box at home almost certainly does this already, without being asked. |
 | Tell me more | The usual setting is: let our own messages out, let the answers back in, and stop everything else. Real firewalls do not look at who is writing but at numbers on the front, and some owners let a few strangers in on purpose, to run a game for friends. A real **worm** also needs a weak spot in the computer it lands on. And no firewall stops a thing that somebody carries on board or downloads themselves. |
 | Field mission | With a parent, look for the word “firewall” in the settings of a computer or your internet box. Is it on? Look, but do not change it. |
@@ -1425,7 +1429,7 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 
 **Hints.** One of the two messages was an answer. Did anybody ask for the other? Then: everything from outside comes in through the router. What is its door set to let in?
 
-**On replay.** The stranger's message goes to the wall screen, the games console or the fridge, and that one is a suspect. The wrong setting is “Everything” or “Anything from the shuttle”. There is one more suspect, the switch, and one more false lead, Ledger's. Ledger's line names the device the stranger's message went to. Patch asks Spool for something else. Vega's last scene is shorter: “It is Null again.” Every line of text must still be true.
+**On replay.** The stranger's message goes to the wall screen, the games console or the fridge, and that one is a suspect. The wrong setting is “Everything” or “Anything from the shuttle”. There is one more suspect, the switch, and one more false lead, Ledger's. Ledger's line names the device the stranger's message went to. Patch asks Spool for something else. Vega's last scene is shorter: “It is Null’s virus again.” Every line of text must still be true.
 
 **As built**
 
@@ -1529,7 +1533,7 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 
 **State:** built. **Id:** `stowaway`. **Teaches:** strong passwords and guest Wi-Fi. **New words:** strong password, guest Wi-Fi. **Place:** the whole ship, ending at the back airlock. **Crew:** Latch, Ledger and Beacon.
 
-- **Null in this mission.** Null is on board already, since Nobody Asked. This is its second way in, for when somebody throws it out. Vega says that only if the player asks, and the question is only there once Null has spoken.
+- **Null in this mission.** Null's virus is on board already, since Nobody Asked. This is a second way in, for when somebody throws it out. Vega says that only if the player asks, and the question is only there once Null has spoken.
 - **Symptom.** The Wi-Fi is slow tonight, and the access point has 11 radios on it. Latch counts 10.
 - **To-do list.** “Find out who is on the Wi-Fi, and should not be.” “Find out how they got in.” “Find out where they are, with the tablet.” “Prove it to Juno.” The first two can be done in either order.
 - **Suspects.** An old docking camera, the Wi-Fi password, the inspector's tablet, the smart fridge, the karaoke killbot, the access point.
@@ -1570,19 +1574,19 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 
 ## Clean Sweep
 
-**State:** built. **Id:** `sweep`. **Teaches:** how to get rid of a virus: cut it off, scan, update, join again. **New words:** update, scan. **Length:** about 8 minutes. **Place:** on board the shuttle, the one from First Hello. **Crew:** Spool and Pip. **What is wrong:** two of the shuttle's three computers have Null on them.
+**State:** built. **Id:** `sweep`. **Teaches:** how to get rid of a virus: cut it off, scan, update, join again. **New words:** update, scan. **Length:** about 8 minutes. **Place:** on board the shuttle, the one from First Hello. **Crew:** Spool and Pip. **What is wrong:** two of the shuttle's three computers have the virus's virus on them.
 
 **Story.** The firewall on the Star Cruiser keeps turning the same visitor away. All day long, something on the shuttle has been knocking. Earth has sent what is needed to find it, and Patch goes back to the little ship where it all started.
 
-**How it works.** Null is on a computer or it is not (`sick`). Each computer also has the update or it does not (`updated`). Three rules, and everything on the screen comes from them:
+**How it works.** The virus is on a computer or it is not (`sick`). Each computer also has the update or it does not (`updated`). Three rules, and everything on the screen comes from them:
 
-1. A computer with Null on it sends messages that nobody wrote. They go as far as the cables let them.
+1. A computer with the virus on it sends messages that nobody wrote. They go as far as the cables let them.
 2. A clean computer catches Null again if it is joined to one that has it. An updated computer cannot catch it.
-3. A scan only finds what is on its list. The old list does not have Null on it. The new one does.
+3. A scan only finds what is on its list. The old list does not have the virus on it. The new one does.
 
 **Setting the scene**
 
-- Patch starts just inside the door, beside Spool. The laptop is already on its table, with its cable out: beside two computers with Null on them it would have caught it before the player arrived. When the mission is played again Spool has pulled all three cables, so that what is plugged in gives nothing away.
+- Patch starts just inside the door, beside Spool. The laptop is already on its table, with its cable out: beside two computers with the virus on them it would have caught it before the player arrived. When the mission is played again Spool has pulled all three cables, so that what is plugged in gives nothing away.
 - The pilot computer and the cargo computer are plugged into the gateway. The outside line is in the WAN socket, and the beam is on.
 - Small grey envelopes with a question mark go from two of the computers to the gateway and out to the dish, though nobody is typing.
 - Spool has a **memory stick** with the new scan and the update on it. It came by hand, because nothing on this shuttle can be trusted to fetch it.
@@ -1592,7 +1596,7 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 | | What it says |
 | --- | --- |
 | Heading | Time to tidy up |
-| Spool | “Patch! Spool here. There is a virus on our shuttle, and it calls itself Null. Let’s get it off!” |
+| Spool | “{name}! Spool here. Null’s virus is on our shuttle. Let’s get it off!” |
 | Button | Let’s clean |
 
 **To-do list**
@@ -1601,7 +1605,7 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 | --- | --- |
 | 1 | Run the scan that is already here |
 | 2 | Cut the shuttle off from everybody else |
-| 3 | Find out which computers have Null |
+| 3 | Find out which computers have the virus |
 | 4 | Clean them, and make sure they stay clean |
 | 5 | Join up again, and say hello |
 
@@ -1609,8 +1613,8 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 
 | | What it says | Tell me more |
 | --- | --- | --- |
-| Spool | “It only looks for what is on its list. Null is not on it!” | A scan looks for things it has on a list. “Nothing found” means nothing it *knows*. |
-| Null | “it is only a little list. i am not on it :)” | |
+| Spool | “It only looks for what is on its list. The virus is not on it!” | A scan looks for things it has on a list. “Nothing found” means nothing it *knows*. |
+| Null | “it is only a little list. my virus is not on it :)” | |
 
 **Step 2. Cut it off.** At the gateway, pull out one cable. It is the plug panel from Come In, Earth, the other way round.
 
@@ -1626,7 +1630,7 @@ Under Tell me more, at the gateway: “First rule with a virus: stop it spreadin
 | Test | How | Clue |
 | --- | --- | --- |
 | **On its own** | Leave only one computer plugged in, and watch the gateway. Does anything arrive that nobody wrote? | “On its own, the pilot computer sent messages that nobody wrote.” |
-| **The new scan** | Put the memory stick in, and run it | “New scan: Null is on the pilot computer.” |
+| **The new scan** | Put the memory stick in, and run it | “New scan: the virus is on the pilot computer.” |
 
 Pip keeps a table, and every cell is filled in by what really happened:
 
@@ -1636,7 +1640,7 @@ Pip keeps a table, and every cell is filled in by what really happened:
 | Cargo computer | ? | ? |
 | Laptop | ? | ? |
 
-Then tell Spool, who does the debrief here, at the folding table. It takes two clues for each one. There are two to find, so it happens twice: prove one and clean it, then prove the next. So the second one still has Null on it while the first is being cleaned, and what is plugged in matters.
+Then tell Spool, who does the debrief here, at the folding table. It takes two clues for each one. There are two to find, so it happens twice: prove one and clean it, then prove the next. So the second one still has the virus on it while the first is being cleaned, and what is plugged in matters.
 
 | | First time |
 | --- | --- |
@@ -1645,26 +1649,26 @@ Then tell Spool, who does the debrief here, at the folding table. It takes two c
 | Has Null | The pilot computer and the cargo computer |
 | False lead | The gateway's lights blink all the time. Spool: “I do not like how that box is blinking.” It blinks because it is passing on what the computers send |
 | When it is played again | The laptop is slow, whenever it is one of the clean ones. Spool: “That laptop takes ages to wake up. Suspicious.” It is old, and that is all |
-| A weak clue | The old scan: “That one says nothing is there. It would! Null is not on its list.” |
+| A weak clue | The old scan: “That one says nothing is there. It would! The virus is not on its list.” |
 | Wrong call: the laptop | “On its own, it did not make a sound. And the new scan found nothing.” |
 | Wrong call: the gateway | “With every computer unplugged, it went quiet. It only passes things on.” |
 | Solved | “It is on there, all right. Let’s get it off.” |
 
-**Step 4. Clean it.** Each computer has two buttons: **Remove Null** and **Update**. Either can come first. What matters is doing both, and what is plugged in meanwhile.
+**Step 4. Clean it.** Each computer has two buttons: **Remove the virus** and **Update**. Either can come first. What matters is doing both, and what is plugged in meanwhile.
 
 | What the player does | What happens |
 | --- | --- |
-| Removes Null and updates | Clean, with a tick. It stays that way, whatever it is plugged into |
-| Removes Null, with no update, while joined to one that has it | It is back in four seconds. Null: “miss me?” Spool: “It came straight back down the cable. Take the cable out, or do the update.” |
-| Removes Null, with no update, on its own | Clean for now. Spool: “Good. But the way in is still open. Update it.” |
-| Updates, and does not remove Null | Spool: “That stops it getting in. It does not get it out.” |
-| Leaves the laptop without the update | The last step asks: “The laptop is clean. Could it catch Null tomorrow?” |
+| Removes the virus and updates | Clean, with a tick. It stays that way, whatever it is plugged into |
+| Removes the virus, with no update, while joined to one that has it | It is back in four seconds. Null: “miss me?” Spool: “It came straight back down the cable. Take the cable out, or do the update.” |
+| Removes the virus, with no update, on its own | Clean for now. Spool: “Good. But the way in is still open. Update it.” |
+| Updates, and does not remove the virus | Spool: “That stops it getting in. It does not get it out.” |
+| Leaves the laptop without the update | The last step asks: “The laptop is clean. Could it catch the virus tomorrow?” |
 
 | | What it says | Tell me more |
 | --- | --- | --- |
-| What an update is | An **update** is a newer version of a program. It mends the weak spots that a virus gets in by. | Null got in through one of those weak spots. |
+| What an update is | An **update** is a newer version of a program. It mends the weak spots that a virus gets in by. | Null’s virus got in through one of those weak spots. |
 
-A clean computer that is left joined to one with Null, without the update, catches it: Null says “ooh. a new one. thanks.”, Spool says no harm done, and it is one more to find, with new clues.
+A clean computer that is left joined to one with the virus, without the update, catches it: Null says “ooh. a new one. thanks.”, Spool says no harm done, and it is one more to find, with new clues.
 
 All three need the update, and so does the scan on the pilot computer. When they all have it, run the scan once more. “Nothing found.” This time the list is new.
 
@@ -1672,7 +1676,7 @@ Under Tell me more: “That is the best a scan can say. Nothing that it *knows*.
 
 **Step 5. Join up again.** Two things, at the gateway:
 
-1. **The firewall.** The shuttle's gateway has one too, set to “Everything”. The player sets it to “Answers to us, and nothing else”. Spool: “So that is how Null got on board here. We were docked with the cargo ship, the two networks were joined, and our door was open. Nobody did anything wrong. Nobody had looked.”
+1. **The firewall.** The shuttle's gateway has one too, set to “Everything”. The player sets it to “Answers to us, and nothing else”. Spool: “So that is how the virus got on board here. We were docked with the cargo ship, the two networks were joined, and our door was open. Nobody did anything wrong. Nobody had looked.”
 2. **The cable.** Plug the outside line back in. The beam comes on. Nothing leaves by itself. The line does not go back in before all three are clean and updated and the door is set.
 
 Then send a hello to Juno from the laptop. The message goes out, the answer comes back, and nothing comes in behind it. Juno: “Hello, {name}. Loud and clear.” They are the words Spool said in the very first mission.
@@ -1683,7 +1687,7 @@ Then send a hello to Juno from the laptop. The message goes out, the answer come
 | --- | --- | --- |
 | Spool, step 2 | “Which cable goes outside? You know this one.” | |
 | Spool, step 3 | “Try them one at a time. Just like a swap test.” | |
-| Spool, “What about the cargo ship?” | “I cleaned that one yesterday. The docking radio took me all day.” | Null was in the autopilot and the docking radio. Everything with a computer in it has been cleaned. |
+| Spool, “What about the cargo ship?” | “I cleaned that one yesterday. The docking radio took me all day.” | The virus was in the autopilot and the docking radio. Everything with a computer in it has been cleaned. |
 | Spool, “Did we bring it here?” | “It came here by itself. We are the ones sending it away.” | It copied itself. That is all it does. Any ship that had docked with that one would have got it. |
 | Pip | “I have written it all down. Quiet, quiet, not quiet.” | |
 | Door | “Not yet. Nobody leaves with a virus on board.” | |
@@ -1699,9 +1703,9 @@ Then send a hello to Juno from the laptop. The message goes out, the answer come
 | Field mission | With a parent, see if a phone, tablet or computer has an update waiting. Let them decide when to do it. |
 | Last line, from Null | “i never liked that shuttle. too tidy.” |
 
-**Hint.** Only one, and it says something about the step the player is on. While Null keeps coming back, it is: look at what is still plugged in.
+**Hint.** Only one, and it says something about the step the player is on. While the virus keeps coming back, it is: look at what is still plugged in.
 
-**On replay.** Which computers have Null: any one or two of the three, so the laptop can have it and is then proved like the others. At least one is always clean, and the gateway never has it. The false leads must still be false. The old scan finds nothing every time.
+**On replay.** Which computers have the virus: any one or two of the three, so the laptop can have it and is then proved like the others. At least one is always clean, and the gateway never has it. The false leads must still be false. The old scan finds nothing every time.
 
 **In the code:** `now()` is the one function for the three rules, and the envelopes, lights, tests, Pip's table and the ending all ask it. At the gateway there is a button for each cable, to pull it out or put it back. The first scan, run again at the end, is on the pilot computer. The scan is never called `arp-scan` here. A test on its own takes a few seconds, and with nothing plugged in it gives the clue about the gateway.
 
@@ -1711,7 +1715,7 @@ Then send a hello to Juno from the laptop. The message goes out, the answer come
 
 **State:** built. **Id:** `lights`. **New words:** none. **Place:** the whole ship, in the dark. **Crew:** everyone, and no help.
 
-- **Symptom.** Every light on board is out. There is power, so the network is still running. Null is in the computer that runs the lights (the power computer), and tells it to keep them off. Earth has an update that throws Null out, and only the field laptop can fetch it. The laptop cannot reach anything. The opening says all of this, and what a virus is, so it works for a child who has not played Clean Sweep.
+- **Symptom.** Every light on board is out. There is power, so the network is still running. Null's virus is in the computer that runs the lights (the power computer), and tells it to keep them off. Earth has an update that throws it out, and only the field laptop can fetch it. The laptop cannot reach anything. The opening says all of this, and what a virus is, so it works for a child who has not played Clean Sweep.
 - **The look.** The ship is dark, but not black. The squad have torches, what has power glows a little, and every working link has a green light. Labels stay readable.
 - **The power computer is not a suspect.** It can be looked at. It has a cable to the hub in engineering, and a number of its own kept aside (.7), in every mission.
 - **Two faults.** The first can be touched and is bad luck: the first time, the laptop's cable has snapped. The second is a setting that Null changed: the first time, the laptop's gateway points at Vega. The second cannot be proved until the first is mended, because while the laptop is cut off its settings make no difference. Null claims both.
@@ -1770,19 +1774,19 @@ Then send a hello to Juno from the laptop. The message goes out, the answer come
 | Autopilot Offline | The autopilot has a cable and a radio, and a setting that picks one | The agreed drawing has it on a cable, and the agreed story has it on the wrong Wi-Fi. This makes both true |
 | Autopilot Offline | Cable and Cargo Ship are both right answers | Both really would work |
 | All | Patch is a robot, and “he” | It was open when the story was first written, and it has been decided since |
-| All | Null is a virus, and the game says so at the end of Nobody Asked | Autopilot Offline already has its new idea, the setting. And a firewall is easier to explain when you know what it keeps out |
+| All | Null is a hacker, and the game first says “virus” at the end of Nobody Asked | Autopilot Offline already has its new idea, the setting. And a firewall is easier to explain when you know what it keeps out |
 | Nobody Asked | The firewall comes before addresses | Asked for or not asked for is enough to explain it. Who sent it and which number it has can wait |
 | Nobody Asked | Messages to the shuttle go from dish to dish, not along a cable | The shuttle really is outside, like Earth, and everything comes in by the same door |
 | Nobody Asked | Nobody changed the firewall. It came that way | If Null had opened the door, how did it get in to do that? |
-| Nobody Asked and Clean Sweep | Patch's message did not let Null in, and the game says so | Nobody is to blame |
-| Stolen Address and Lights Out | A computer runs the power, and the breaker is worked by hand | A virus can then turn the lights off, and cannot stop a hand |
+| Nobody Asked and Clean Sweep | Patch's message did not let the virus in, and the game says so | Nobody is to blame |
+| Stolen Address and Lights Out | A computer runs the power, and the breaker is worked by hand | Null can then turn the lights off, and cannot stop a hand |
 | The Way Out | Vega's clue can stand in for the ping test | It says the same thing: packets for Earth are going to the wrong place |
 | Stowaway | The stranger is the ship's own old camera | Somebody would have had to stick a gadget to the hull |
 | Stowaway | The old machine is by the back airlock every time | It is the only window in the hull that the player can stand at. What changes is the machine, its name and the password |
 | Full Bars, No Internet | A fault at the access point or the router is a box that is stuck | Its radio stays on, so the bars stay full, and the first hop that fails really is the broken one |
 | Clean Sweep | It happens on the shuttle, though it is a Star Cruiser mission | The room is small enough to see all at once, and it goes back to where the player began |
 | Clean Sweep | The old scan finds nothing | It shows that “nothing found” is not a promise, which is the truest thing about scans |
-| Clean Sweep | The laptop starts with its cable out | Beside two computers with Null on them it would have caught it already |
+| Clean Sweep | The laptop starts with its cable out | Beside two computers with the virus on them it would have caught it already |
 | Lights Out | Only the laptop and what lies between it and Earth are suspects | Nothing wrong with another device could stop it |
 | All | One game, with the detail under Tell me more, and the harder parts when a mission is played again | It was two modes, and a child had to choose between them before knowing what either meant |
 | The Sorting Room | The reveal opens the shuttle's box to find the switch inside | LAN is known by now, so it can be used to explain the switch |
@@ -1795,7 +1799,7 @@ Looked up for the new story:
 
 - A firewall checks traffic, and may not help once a bad program is on the computer ([CISA](https://www.cisa.gov/news-events/news/understanding-firewalls-home-and-small-office-use)).
 - A home router turns away what nobody asked for and lets in what belongs to something you started ([RFC 6092](https://www.rfc-editor.org/rfc/rfc6092.html), which is advice for the makers of home routers). Address sharing in most home routers has the same effect.
-- A worm spreads by itself, and a virus in the strict sense needs a program to ride on ([Cisco](https://sec.cloudapps.cisco.com/security/center/resources/virus_differences)). So Null is a worm, and “virus” is the everyday word. The game says so under Tell me more.
+- A worm spreads by itself, and a virus in the strict sense needs a program to ride on ([Cisco](https://sec.cloudapps.cisco.com/security/center/resources/virus_differences)). So Null's virus is a worm, and “virus” is the everyday word. The game says so under Tell me more.
 - Cut the machine off first ([NCSC](https://www.ncsc.gov.uk/section/respond-recover/malware)), and make sure it is clean before you join it up again ([UK Department for Education](https://cyber-security-hub.education.gov.uk/eradication-ransomware)). Wiping the machine is often safer than cleaning it ([Swiss National Cyber Security Centre](https://www.bacs.admin.ch/en/device-infected)).
 - A scan that works from a list cannot find what is not on it yet ([Rutgers University notes](https://people.cs.rutgers.edu/~pxk/classes/419/notes/malware-6-defenses.html)).
 - An update can close the way in. Computers that had the March 2017 update were protected from the WannaCry worm two months later ([Microsoft](https://www.microsoft.com/en-us/msrc/blog/2017/05/customer-guidance-for-wannacrypt-attacks)).

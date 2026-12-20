@@ -72,7 +72,7 @@ function cargoTrip(from, to) {
 /* the radio in the router. It is small, and the ship is small, so it fades fast: four bars in the cockpit, one at the far end of
    the bay, none in the airlock */
 const CARGO_RADIO = { x: CX + 1240, y: 440, fade: 0.09, aerial: [CX + 1240, 330], on: () => cargoLinks().router };
-/* every Wi-Fi that can be heard on board. Ours comes from the router. Null has no radio, so it uses the ship's own docking radio, the
+/* every Wi-Fi that can be heard on board. Ours comes from the router. Null is far away, so it uses the ship's own docking radio, the
    small one outside on the nose (holdShell() draws it). That is loud: four bars at the autopilot and beside Beacon, and none at the far end
    of the bay. Nobody finds that out before Autopilot Offline. Killbot 3's karaoke machine is quiet */
 const CARGO_NETS = {
