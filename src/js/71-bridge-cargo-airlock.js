@@ -20,7 +20,12 @@ const ASK = [
       'A box with a socket for every device. It reads who each message is for, and sends it down one cable only. Ours is in the server bay.',
     'plates',
   ],
-  ['What is a hub?', () => 'An old box that copied every message to every cable. Very busy. Very rude.', 'plates'],
+  [
+    'What is a hub?',
+    () =>
+      'An old box that copies every message to every cable plugged into it. Very busy. Very rude. We still have one, in engineering.',
+    'hub',
+  ],
   [
     'What is an access point?',
     () =>
@@ -171,11 +176,34 @@ function extra(id) {
       0.64,
       50,
     );
+  const onHub = fact('Joined by', taught('hub') ? 'Cable, to the hub' : 'Cable', 'wifi');
+  if (id === 'hub') {
+    info(
+      id,
+      'Hub',
+      `<p class="tip">An old box that joins cables. A <b>hub</b> copies every ${parcel(1)} to everything plugged into it. The big switch sends each one only where it is meant to go.</p>` +
+        more(
+          `So the engine core and the power computer get each other’s ${parcel()}, and throw away the ones that are not for them. Watch the two cables!`,
+          'With two quiet machines, nobody minds. On a whole ship the cables would fill up, and anything on a hub can see what is meant for somebody else. So people use switches now.',
+        ),
+      1.3,
+      36,
+    );
+  }
+  if (id === 'power')
+    info(
+      id,
+      'Power computer',
+      `<dl class="facts">${fact('Status', 'Running')}${onHub}${fact('IP address', ipH(7), 'address', 'num')}</dl>` +
+        '<p class="tip">This turns the lights and the power on and off. The breaker beside it does the same by hand.</p>',
+      1.1,
+      54,
+    );
   if (id === 'engine')
     info(
       id,
       'Engine core',
-      `<dl class="facts">${fact('Status', 'Running')}${fact('Joined by', 'Cable', 'wifi')}${fact('IP address', ipH(8), 'address', 'num')}</dl>` +
+      `<dl class="facts">${fact('Status', 'Running')}${onHub}${fact('IP address', ipH(8), 'address', 'num')}</dl>` +
         '<p class="tip">This makes the purple light that pushes the ship along. It is on the network too, so the bridge can ask how it is doing.</p>',
       0.5,
       54,

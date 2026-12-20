@@ -400,6 +400,7 @@
     level: 7,
     line: 'So many cables, so few sockets.',
     words: ['switch', 'hub'],
+    notYet: () => [!S.tasks.plates && 'hub'], // the hub in engineering waits until the player has been the switch
     remind: ['network', 'cable', 'light', 'router', 'wifi'],
     state() {
       const first = !record(me(), 'sorting').plays, // everybody starts with the same one
@@ -419,7 +420,7 @@
       mini: { name: 'small switch', x: MINI[0], y: MINI[1], hw: 42, kind: 'spot', solid: true },
       laptop: { ...ORIGIN.laptop, x: 380, y: 200, room: 'rec deck', solid: true }, // borrowed for games night
     }),
-    places: { latch: [660, 340], spool: [800, -40] },
+    places: { latch: [690, 345], spool: [800, -40] },
     open() {
       show(
         `${head('Welcome aboard')}<p class="tip">“Welcome to the Star Cruiser, ${esc(me().name)}. It is games night, and the whole rec deck just went quiet. Every other room is fine.”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> help Spool first, then find out what the quiet things share. Bring me one piece of proof.</li></ul>${START('Let’s go')}`,

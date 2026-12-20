@@ -345,7 +345,8 @@ The big ship. It was laid out again after mission 17 was built, and [null-signal
 | Its network | AI server, switch, router and modem side by side in the server bay, at the top. The terminal and the lease log are in the operations bay, with the ops table. Each device has its own cable to the switch. A separate access point in the cargo bay does the Wi-Fi |
 | What changes | Its name on the screen, and nothing before mission 7 happens here any more |
 | What runs the power | A small **power computer** beside the breaker in engineering. Mission 17 makes it a thing to use. It turns the lights and the power on and off, so Null can too. The breaker itself is worked by hand, so Null cannot hold it. See [the lights](#the-lights) |
-| The engine core | In engineering, at the back of the ship. It makes the light the engines use, has a cable and an address of its own (.8) like everything else, and is never a suspect |
+| The engine core | In engineering, at the back of the ship. It makes the light the engines use, has an address of its own (.8) like everything else, and is never a suspect |
+| The hub | An old one in engineering. The engine core and the power computer plug into it, and one cable joins it to the switch. It copies every message to both of them, and its panel says that a switch sends each one only where it is meant to go. It has its name once the player has been the main switch in mission 7. No mission is about it |
 | What it says on arrival | The welcome lines the crew had in Welcome Aboard fit mission 7, when Patch first comes on board. They are under [Mission 7](#mission-7-the-sorting-room) |
 
 ## The menus
@@ -1681,7 +1682,7 @@ Then send a hello to Juno from the laptop. The message goes out, the answer come
 
 - **Symptom.** Every light on board is out. There is power, so the network is still running. Null is in the computer that runs the lights (the power computer), and tells it to keep them off. Earth has an update that throws Null out, and only the field laptop can fetch it. The laptop cannot reach anything. The opening says all of this, and what a virus is, so it works for a child who has not played mission 16.
 - **The look.** The ship is dark, but not black. The squad have torches, what has power glows a little, and every working link has a green light. Labels stay readable.
-- **The power computer is not a suspect.** It can be looked at. It is on the Wi-Fi, with a number of its own kept aside.
+- **The power computer is not a suspect.** It can be looked at. It has a cable to the hub in engineering, and a number of its own kept aside (.7), in every mission.
 - **Two faults.** The first can be touched and is bad luck: the first time, the laptop's cable has snapped. The second is a setting that Null changed: the first time, the laptop's gateway points at Vega. The second cannot be proved until the first is mended, because while the laptop is cut off its settings make no difference. Null claims both.
 - **Suspects.** The laptop and its cable, the switch, the access point, the router, the modem, the line outside, and the settings: firewall, label list, ticket time, the laptop's number, its gateway and the Wi-Fi password. The other devices are left out: nothing that happens to them could stop the laptop.
 - **The clues that prove it.** Two for each, and nothing says which test to use:

@@ -283,6 +283,21 @@ Object.assign(GEAR, {
     R(g, -9, -76, 18, m, 2, '#6fe3ff', 0);
     g.restore();
   },
+  /* an old box with a row of sockets. It cannot tell who a message is for, so all its lights blink together */
+  hub(g, t, o) {
+    const on = !o.down && (lit.hub || 0) > t;
+    P(g, 'M-24 -14V0M24 -14V0', null, 7);
+    R(g, -34, -50, 68, 38, 5, '#8f8a78');
+    R(g, -34, -50, 68, 8, 4, '#b5af9a', 0);
+    R(g, -34, -50, 68, 38, 5, null);
+    if (taught('hub')) T(g, 'HUB', -14, -34, 15, '#1a1405');
+    for (let i = 0; i < 4; i++) {
+      R(g, -29 + i * 13, -24, 9, 9, 1.5, i < 3 ? '#3a4a42' : '#1a1f1d', 1.5);
+      if (i < 3) C(g, 8 + i * 9, -36, 2.8, on ? '#8dffab' : '#26443a', 1.2);
+    }
+  },
+  /* on the wall beside the breaker. It turns the power on and off, so a program can. The breaker is worked by hand */
+  power: (g) => powerComputer(g),
   /* a glass tube of the same light the engines use. It shines as long as they do, and only its little lamps are about the network */
   engine(g, t, o) {
     g.scale(1.2, 1.2);
@@ -402,7 +417,8 @@ const FIXED = {
   4: 'helm',
   5: 'Wi-Fi access point',
   6: 'Vega’s projector',
-  8: 'engine core', // 7 is the power computer, in Lights Out
+  7: 'power computer',
+  8: 'engine core',
   101: 'killbot 1',
   102: 'killbot 2',
   103: 'killbot 3',

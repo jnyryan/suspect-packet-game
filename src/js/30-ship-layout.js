@@ -137,7 +137,12 @@ const DUCT = [916, 80], // x, how wide
   MESH = [
     [916, 557, 80, 202],
     [750, 785, 160, 34],
-    [-37, 530, 34, 182],
+    [-37, 534, 34, 178],
+    [-55, 366, 34, 100], // from the hub to the power computer
+    [880, -88, 172, 112], // the server bay: all of them, on the way to the channel
+    [673, -72, 207, 34],
+    [1052, -79, 152, 34],
+    [1204, -95, 163, 34],
     [400, 483, 160, 31],
     [750, 483, 160, 31],
     [1160, 483, 160, 31],
@@ -177,6 +182,8 @@ const STUFF = {
   modem: { name: 'modem', x: 1350, y: -110, hw: 34, kind: 'spot' },
   table: { name: 'ops table', x: 1112, y: 330, hw: 84, kind: 'table' },
   breaker: { name: 'breaker', x: -170, y: 352, hw: 30, kind: 'breaker' },
+  power: { name: 'power computer', x: -38, y: 351, hw: 34, kind: 'spot', flat: 1 },
+  hub: { name: 'hub', x: -38, y: 525, hw: 34, kind: 'spot' },
   engine: { name: 'engine core', x: -102, y: 850, hw: 46, kind: 'spot' },
   server: { name: 'AI server', x: 690, y: -110, hw: 60, kind: 'spot' },
   core: { name: 'Vega', x: 1760, y: 470, hw: 40, kind: 'spot' },
@@ -197,12 +204,14 @@ const STUFF = {
 const ORIGIN = { ...STUFF };
 const HOME = Object.fromEntries(Object.keys(CREW).map((k) => [k, [STUFF[k].x, STUFF[k].y]])); // where the squad stand, unless a mission's places says otherwise
 const COUNTER = 1455; // the middle of the mess counter, with the microwave and the baby monitor on it
+const RACER = [590, 318]; // the gaming chair, in front of the games console
 const SOLID = [
   [230, 352, 82, 26],
+  [...RACER, 28, 14],
   [160, 998, 86, 50],
   [160, 1118, 86, 50],
   [1400, 1118, 72, 34],
-]; // sofa, two beds, galley table: x,y,half width,half depth
+]; // sofa, gaming chair, two beds, galley table: x,y,half width,half depth
 const round = (s) => [s.x - s.hw - 16, s.y - 40, s.x + s.hw + 16, s.y + 14]; // the floor a thing stands on
 const BLOCK = [
   ...SOLID.map(([x, y, a, b]) => [x - a - 16, y - b - 4, x + a + 16, y + b + 8]),
@@ -220,6 +229,7 @@ const BLOCK = [
     'dock',
     'modem',
     'engine',
+    'hub',
   ].map((k) => round(STUFF[k])),
   [1022, 274, 1202, 352], // the ops table
   [230, 920, 414, 989], // the lockers

@@ -3,7 +3,7 @@
 const parcel = (n) => (taught('packet') ? 'packet' : 'message') + (n === 1 ? '' : 's');
 function swInfo(body, done) {
   show(
-    `${head('Switch')}${body}<p class="tip">Every cable on the ship plugs in here. The switch checks who each ${parcel(1)} is for, then sends it down one cable only. The router decides what goes in and out of the ship, and the switch divides it up inside.</p>${more(
+    `${head('Switch')}${body}<p class="tip">Nearly every cable on the ship plugs in here. The switch checks who each ${parcel(1)} is for, then sends it down one cable only. The router decides what goes in and out of the ship, and the switch divides it up inside.</p>${more(
       taught('mac')
         ? 'A real switch goes by the MAC address, the name a device is given in the factory, and not the IP address.'
         : taught('address')

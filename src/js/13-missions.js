@@ -30,6 +30,7 @@ const TAUGHT = {
   firewall: 9,
   virus: 9, // what Null is
   plates: 7,
+  hub: 7,
   noise: 8, // interference
   scanner: 10,
   server: 10,

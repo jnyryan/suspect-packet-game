@@ -356,6 +356,7 @@ function litCables() {
   const ks = Object.keys(CABLE);
   if (mail) return ks.filter((k) => mail.path.includes(CABLE[k][1]));
   if (near === 'plates') return still ? [] : [ks[Math.floor(t / 0.9) % ks.length]];
+  if (near === 'hub') return ['hub', ...ks.filter((k) => VIA[k] === 'hub')];
   return wireless(near) ? ['ap'] : CABLE[near] ? [VIA[near], near].filter(Boolean) : []; // on the Wi-Fi, it is the access point's
 }
 function showCables(g) {
@@ -694,8 +695,7 @@ function paintShip() {
 function signs(g) {
   if (taught('earth')) T(g, 'Relay to Earth', 1950, -146, 17, '#cfe9f5cc');
 }
-/* the power computer, beside the breaker. It turns the power on and off, so a program can. The breaker is worked by hand */
-const POWER_AT = [-38, 351];
+/* the power computer, which GEAR.power draws */
 function powerComputer(g) {
   const on = !out();
   P(g, 'M-34 -38H-101', null, 9);
@@ -734,13 +734,6 @@ function bed(g, y) {
 }
 const DECOR = [
   {
-    y: POWER_AT[1],
-    d(g) {
-      g.translate(...POWER_AT);
-      powerComputer(g);
-    },
-  },
-  {
     y: 366,
     d(g) {
       g.translate(230, 366);
@@ -749,6 +742,22 @@ const DECOR = [
       R(g, 4, -30, 74, 30, 6, '#6d5743', 3);
       R(g, -98, -34, 24, 38, 7, '#4a3a2f');
       R(g, 74, -34, 24, 38, 7, '#4a3a2f');
+    },
+  },
+  {
+    // a gaming chair, seen from behind, because it faces the console
+    y: RACER[1],
+    d(g) {
+      g.translate(...RACER);
+      P(g, 'M0 -30V-8M-26 0L0 -9L26 0', null, 8);
+      P(g, 'M0 -30V-10', null, 4, '#8b9a92');
+      for (const x of [-27, 0, 27]) C(g, x, 1, 4.5, '#333d3a', 2.5);
+      R(g, -33, -40, 66, 16, 7, '#26312d', 5);
+      for (const x of [-40, 30]) R(g, x, -58, 10, 24, 4, '#39443f', 4); // the arms
+      P(g, 'M-24 -34L-30 -84L-21 -94L-17 -122Q0 -130 17 -122L21 -94L30 -84L24 -34Z', '#26312d', 6);
+      P(g, 'M-17 -38L-21 -82L-12 -92L-9 -116M17 -38L21 -82L12 -92L9 -116', null, 5, '#8dff5a');
+      R(g, -9, -114, 18, 11, 4, '#8dff5a', 3);
+      P(g, 'M-7 -82H7M-7 -70H7M-7 -58H7', null, 4, '#4c5952');
     },
   },
   { y: 1030, d: (g) => bed(g, 1030) },

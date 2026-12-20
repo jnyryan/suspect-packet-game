@@ -87,9 +87,11 @@
     if (o.face) face(g, 20, -44, t, o.face);
   };
   GEAR.taken.fit = [130, 56];
-  /* what is on the screen of the power computer, beside the breaker: the computer itself is part of the ship */
-  TALL.power = 92;
-  GEAR.power = (g, t) => {
+  /* what is on the screen of the power computer in this mission: the computer itself is part of the ship */
+  const plain = GEAR.power;
+  GEAR.power = (g, t, o) => {
+    plain(g, t, o);
+    if (S?.mission !== 'lights' || mode === 'title') return;
     if (S?.cleared) P(g, 'M-12 -54L-3 -45L13 -64', null, 6, '#5dff92');
     else {
       R(g, -24, -70, 48, 32, 3, '#1d0f17', 3);
@@ -298,7 +300,7 @@
                 : lamp_(1, 'All on'),
             ],
           ],
-          'Every cable on the ship plugs in here. It has power, and the messages are moving.',
+          'Nearly every cable on the ship plugs in here. It has power, and the messages are moving.',
         );
       },
       router() {
@@ -390,7 +392,7 @@
           'Power computer',
           [
             ['Says', S.unlit ? 'Lights: off. Keep them off' : 'Up to date'],
-            ['Joined by', 'Wi-Fi'],
+            ['Joined by', 'Cable, to the hub'],
           ],
           S.unlit
             ? 'Null is in here, and it tells the lights to stay off. The update from Earth will throw it out. Only the laptop can give it that.'
@@ -400,7 +402,6 @@
             icon($('#pic'), (g, w, h) => {
               g.translate(w / 2, h / 2 + 62 * (w / 112));
               g.scale((1.4 * w) / 112, (1.4 * w) / 112);
-              powerComputer(g);
               GEAR.power(g, 1);
             }),
         );
@@ -520,7 +521,7 @@
     if (d === 'ticket') {
       // the visitors went home long ago, so their tickets come back
       S.c.addr.laptop = S.c.more.v0.n;
-      S.c.more = { power: S.c.more.power };
+      S.c.more = {};
     }
     if (d === 'taken') S.c.addr.laptop = S.c.spare;
     S.had = S.clues.length;
@@ -560,13 +561,12 @@
       () => then(give, 700),
       { speed: 1150, size: 1.6, tail: wifi() ? 1 : 0 },
     );
-    /* 2. from the laptop to the power computer, the last of the way by radio */
+    /* 2. from the laptop to the power computer, through the hub */
     function give() {
-      follow([...up, ...(wifi() ? [] : run('ap')), hop, [pc.x, pc.y - 54]], () => then(speak, 600), {
+      follow([...up, ...(wifi() ? [hop, ...rev(run('ap'))] : []), ...run('power')], () => then(speak, 600), {
         speed: 1000,
         size: 1.6,
         radio: wifi() ? 1 : 0,
-        tail: 1,
       });
     }
     function speak() {
@@ -656,7 +656,7 @@
             // the ones it goes in front of move along by one socket. The laptop has no cable then, so there is room
             server: [outlet(1), [908, -55], [690, -55], [690, -103]],
             tv: [outlet(2), [924, 50], [230, 50], [230, 150]],
-            engine: [outlet(3), [940, 498], [-20, 498], [-20, 838], [-60, 838]],
+            hub: [outlet(3), [940, 498], [-10, 498]],
           }
         : {}),
       ...(wifi() ? { laptop: null } : {}),
@@ -675,7 +675,6 @@
     via: () => (S.c.touch === 'mini' ? { laptop: 'trunk' } : {}),
     aired: ['laptop'], // it joins by Wi-Fi when it has no cable
     things: () => ({
-      power: { name: 'power computer', x: POWER_AT[0], y: POWER_AT[1], hw: 34, kind: 'spot', aired: true, flat: 1 },
       ...(S.c.touch === 'mini'
         ? { mini: { name: 'small switch', x: MINI[0], y: MINI[1], hw: 42, kind: 'spot', solid: true } }
         : {}),
@@ -700,6 +699,8 @@
         'server',
         'helm',
         'engine',
+        'power',
+        'hub',
         'ap',
         'plates',
         'mini',
@@ -954,7 +955,6 @@
         ticket: 0,
       }[b];
     if (b === 'taken') c.addr.laptop = was;
-    more_.power = { name: 'power computer', n: POWER, mac: '02:50:57:00:00:07' };
     c.street = [ROUTER, VEGA, POWER, ...new Set([...Object.values(c.addr).filter(Boolean), spare])].sort(
       (x, y) => x - y,
     );
