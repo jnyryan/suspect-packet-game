@@ -1,8 +1,8 @@
 # Suspect Packet: level plan
 
-The plan for Null Signal: 17 missions on three ships. It says what each mission teaches, in what order, and how it plays.
+The plan for Null Signal: 18 missions on three ships. It says what each mission teaches, in what order, and how it plays.
 
-**The plan is built.** All 17 missions can be played: two on the shuttle, four on the cargo ship and eleven on the Star Cruiser. One of the Star Cruiser's, Clean Sweep, is played on board the docked shuttle. So are the new menus, and [who Null is](#null) is in the game. The story has since changed, as [backstory.md](backstory.md) tells: Null is a hacker, and what travels is Null's virus. The rest of the new backstory is not built yet.
+**The plan is built.** All 18 missions can be played: three on the shuttle, four on the cargo ship and eleven on the Star Cruiser. One of the Star Cruiser's, Clean Sweep, is played on board the docked shuttle. So are the new menus, and [who Null is](#null) is in the game. The story has since changed, as [backstory.md](backstory.md) tells: Null is a hacker, and what travels is Null's virus. The rest of the new backstory is not built yet.
 
 **Missions go by name here.** Each ship numbers its own missions from 1 on the ship page, so a number alone does not say which mission it is, and a new mission can move the ones after it. Older notes and commits use numbers from 1 to 17: the table in [The numbers they used to have](#what-changes-old-number-and-new) shows which is which.
 
@@ -43,13 +43,14 @@ Nobody ever finds out who Null is. See [Who is Null?](#who-is-null)
 
 The Star Cruiser is a patrol ship. It is never called a battleship, and it has no guns.
 
-## The 17 missions
+## The 18 missions
 
 | On its ship | Mission | What a child learns | What has gone wrong | What it turns out to be |
 | --- | --- | --- | --- | --- |
 | | **Shuttle** | | | |
 | 1 | First Hello | Devices joined by cable can send each other messages | Nothing. Your laptop needs setting up | |
 | 2 | No New Jobs | What is on board and what is outside can fail separately | The Fix List is empty | The broadband cable is loose |
+| 3 | Unplugged | Broadband comes by cable, satellite through the air. Change the line outside, and everything on board still works | Nothing. The shuttle cannot fly with a cable plugged in | |
 | | **Cargo ship** | | | |
 | 1 | Two Boxes | What the modem does, what the router does | Nothing. The network needs a safety check | |
 | 2 | No Strings | Wi-Fi is radio, and it is not the internet | One killbot is hard to reach | It is too far from the router |
@@ -86,6 +87,7 @@ Until each ship got numbers of its own, the missions had one run of numbers, and
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 1 | 1 | 1 | First Hello (was Welcome Aboard) | `welcome` | Shuttle |
 | | 2 | 2 | 2 | No New Jobs (was Come In, Earth) | `orders` | Shuttle |
+| | | | 3 | Unplugged | `unplugged` | Shuttle |
 | 2 | 3 | 3 | 1 | Two Boxes | `boxes` | Cargo ship |
 | 3 | 4 | 4 | 2 | No Strings | `strings` | Cargo ship |
 | 4 | 5 | 5 | 3 | Plug It In | `plug` | Cargo ship |
@@ -413,6 +415,7 @@ The journey is the menu. It is the same page for a new game and for one in progr
 | --- | --- |
 | First Hello | Plug in a cable. Say hello. |
 | No New Jobs | What is inside, and what is outside? |
+| Unplugged | How do we keep in touch with no cable? |
 | Two Boxes | One box is now two. What does each do? |
 | No Strings | Talk to killbots by radio. |
 | Plug It In | Find the broken part. |
@@ -489,7 +492,7 @@ It also teaches that most faults are not attacks, so you check the cable first. 
 
 | Mission | What Null does | What the player sees |
 | --- | --- | --- |
-| First Hello to Two Boxes | Nothing | Nothing |
+| First Hello to Two Boxes, Unplugged too | Nothing | Nothing |
 | No Strings | It is in the docking radio on the cargo ship's nose, and uses it to send out a Wi-Fi | A network called `not_null` in the Wi-Fi list. Nobody explains it |
 | Plug It In | Watches | After the win, one message from “unknown”: “nice cable.” |
 | Autopilot Offline | **First named.** Sets the autopilot to listen to `not_null` | “going somewhere?” Then, once the player has found it: “hi. i’m null. i changed one setting. took me four seconds.” |
@@ -548,6 +551,7 @@ Nobody asks how the virus got on to the cargo ship, and nobody says.
 | Ethernet cable | The cable that carries messages. Not the one that brings electricity | First Hello | 1 |
 | link light | The little light that says the cable works and something is awake at the other end | First Hello | 1 |
 | broadband | The fast line that brings the internet to a home | No New Jobs | |
+| satellite | A machine that flies round the Earth, very high up. A dish sends messages up to it, and it sends them down to another dish | Unplugged | |
 | LAN | Local Area Network. The small one, on board | Two Boxes | 5 |
 | WAN | Wide Area Network. The big one, outside | Two Boxes | 5 |
 | gateway | A modem and a router in one box. Named in First Hello, explained in Two Boxes, with its other name, ISP router | First Hello, then Two Boxes | |
@@ -841,7 +845,52 @@ Pressing the button wins the mission.
 - The plug panel is `socketPanel()`, shared with First Hello.
 - `dock: true` on the mission draws the hangar and the broadband cable in place of the dish's beam.
 - A cable on board is never the loose one: the mission would teach the opposite of its name.
-- The hangar is open to wander in, with its props from `BAY` and `RACKS` in `35-shuttle-box.js`. Still to come, with the third shuttle mission (Unplugged): the shuttle taking off through the big door.
+- The hangar is open to wander in, with its props from `BAY` and `RACKS` in `35-shuttle-box.js`. The shuttle takes off at the end of Unplugged, not here.
+
+<a id="unplugged"></a>
+
+## Unplugged
+
+**State:** built. **Id:** `unplugged`. **Teaches:** satellite, and that the line outside can be changed while everything on board keeps working. **Length:** about 4 minutes. **Ship:** shuttle, parked in the hangar at the depot. **Nothing is faulty.** It is the last mission on Earth: at the end the shuttle takes off for the cargo ship. Satellite is met here first, and not on the cargo ship.
+
+Beacon's job is on the Fix List, but a shuttle cannot fly with the broadband cable plugged into it. Patch checks the depot can hear him, unplugs the cable at the post in the hangar, and finds that messages on board still arrive while the depot goes quiet. He plugs the dish's cable into the gateway, but its light stays off: the dish cannot see the sky in the hangar. Once the big hangar door is open the depot answers again, by satellite, and the shuttle takes off.
+
+**Setting the scene**
+
+- As in No New Jobs: Patch by the tech workstation, the laptop on it in socket 2, Spool between the workstation and the helm.
+- The broadband cable runs from the post, marked “To the depot”, into the roof and down to the outside socket. Its light is on. The big hangar door is shut.
+
+**Opening panel** (Spool's picture): heading “Unplugged”. “Beacon is waiting for us. But a shuttle cannot fly with a cable plugged into it.” “How will we keep in touch with the depot?” Button: Let’s find out.
+
+**To-do list**
+
+| Step | What it says | What happens |
+| --- | --- | --- |
+| 1 | Send the depot a message | It arrives, down the broadband cable |
+| 2 | Unplug the broadband cable at the post | Out in the hangar. The post's light goes out |
+| 3 | Send two messages from your laptop | The cargo computer's arrives (“Everything on board still works”). The depot's stops at the gateway |
+| 4 | Plug the dish into the gateway | The broadband cable comes out of the outside socket and the dish's goes in: a socket on board is refused, as in No New Jobs. “Click! It is in. But its light is still off.” Spool: “The dish cannot see the sky in here. Open the big hangar door.” |
+| 5 | Open the hangar door | It rolls up on the sky, with a satellite high up. The outside light comes on, and a dashed beam joins the dish and the satellite |
+| 6 | Send the depot a message by satellite | The envelope goes up to the satellite, more slowly. “It arrived, by satellite! It went all the way up into space and back down.” Tell me more: about 36,000 km up, so even at the speed of light a message and its answer take about half a second |
+| 7 | Take off from the helm | The refuelling hose comes off, the engines light up green, and Spool says “Hold on to something! Next stop, the cargo ship.” The win is banked at once, and the win card follows |
+
+Spool has a button, “What is a satellite?”: “A **satellite** is a machine that flies round the Earth, very high up. Our dish sends messages up to it, and it sends them down to a dish at the depot.” The hangar door says “Not yet” until step 5.
+
+**Win card**
+
+| | What it says |
+| --- | --- |
+| Badge | Off the cable |
+| What you learned | You changed our way **outside** from the **broadband** cable to a **satellite** dish, and everything **on board** kept working. Broadband comes in by cable. A satellite link goes through the air, up into space and back, so it works where no cable can reach. |
+| Own up | A real dish has a small box of its own between it and the gateway. We left it out. |
+| Tell me more | The dish needs a clear view of the sky, so it could not work with the hangar door shut. Satellite is slower than broadband, because the message goes such a long way. Ships, planes and farms far from any town use it. |
+| Field mission | Look out for dishes on roofs near you. Which way do they point? Most of them point at the same part of the sky, where the satellites are. |
+
+**How it is built**
+
+- `S.bb` is 0 once the cable is out at the post, `S.line` is `'dish'` once the gateway has the dish's cable, and `S.hangar` is set when the big door is open. `lineDead()` in `35-shuttle-box.js` turns them into the outside light, and `boxTrip()` sends a message to the depot by way of `SAT`, the satellite, once the line is the dish's. Every message and light comes from them.
+- The post is `bbpost`, a thing of this mission's own, drawn by `wallBox()`. `depotHall()` rolls the door up and draws the sky, the satellite and the beam.
+- `S.leaving` starts the take-off, and `step()` starts it again if the page is loaded in the middle.
 
 ---
 

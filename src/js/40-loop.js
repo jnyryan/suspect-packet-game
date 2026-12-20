@@ -327,6 +327,7 @@ const TALL = {
   cargo: 114,
   hatch: 66,
   workbench: 90,
+  bbpost: 60,
   pegboard: 134,
   bin: 52,
   kettle: 72,

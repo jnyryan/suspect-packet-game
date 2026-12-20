@@ -25,7 +25,7 @@ PAGE = Path(os.environ.get('PAGE') or ROOT / 'dist' / 'index.html')  # another b
 SHOTS = ROOT / 'tests' / 'shots'
 KEY = 'suspect-packet-null-v1'
 # what is on each ship, and the order the missions are played in: written out here as well, so that one that moves by accident is noticed
-FLEET = {'shuttle': ['welcome', 'orders'], 'cargo': ['boxes', 'strings', 'plug', 'autopilot'],
+FLEET = {'shuttle': ['welcome', 'orders', 'unplugged'], 'cargo': ['boxes', 'strings', 'plug', 'autopilot'],
          'ship': ['sorting', 'noisy', 'firewall', 'numbers', 'tickets', 'stolen', 'wayout', 'stowaway', 'fullbars', 'sweep', 'lights']}
 STORY = [m for ship in FLEET.values() for m in ship]
 ALL = len(STORY)
@@ -528,6 +528,8 @@ def saves(browser):
 
     # one save of today's: Continue says where it goes
     g.load(put_save(0, player('Ana', ['welcome', 'orders', 'boxes'])))
+    assert 'Shuttle: Unplugged' in g.text('#cont'), 'the first one not cleared'
+    g.load(put_save(0, player('Ana', ['welcome', 'orders', 'unplugged', 'boxes'])))
     assert 'Cargo ship: No Strings' in g.text('#cont')
 
     # New game never wipes a save: it makes another, called Patch 2 if there is a Patch, with a look nobody else has
@@ -588,7 +590,7 @@ def saves(browser):
 
 
 # what each mission mends at the end, as it tells finish()
-MENDS = {'welcome': ['pilot'], 'orders': ['box'], 'boxes': ['spool'], 'strings': ['beacon'], 'plug': ['cargo'], 'autopilot': ['autopilot'],
+MENDS = {'welcome': ['pilot'], 'orders': ['box'], 'unplugged': ['box'], 'boxes': ['spool'], 'strings': ['beacon'], 'plug': ['cargo'], 'autopilot': ['autopilot'],
          'sorting': ['mini'], 'noisy': ['ap'], 'firewall': ['router'], 'numbers': ['tv'], 'tickets': ['itab', 'router'], 'stolen': ['tv', 'console'], 'wayout': ['laptop'], 'stowaway': ['ap'], 'fullbars': ['tv'], 'sweep': ['desk'], 'lights': ['chair'], 'loose': ['fridge']}
 
 
@@ -776,7 +778,7 @@ def missions(browser):
 
 # The networking words in docs/levels.md, under the mission that teaches them. "Server bay" is the name of a room, so it may stay.
 # LAN and WAN wait for Two Boxes, and "broadband" comes with No New Jobs. "Access point" waits for Noisy Neighbours
-WORDS = {'welcome': 'gateway', 'orders': 'broadband|internet|earth', 'boxes': 'router|modem|ISP|LAN|WAN', 'strings': r'wi-?fi|signal|bars|password', 'plug': 'swap test|hardware',
+WORDS = {'welcome': 'gateway', 'orders': 'broadband|internet|earth', 'unplugged': 'satellites?', 'boxes': 'router|modem|ISP|LAN|WAN', 'strings': r'wi-?fi|signal|bars|password', 'plug': 'swap test|hardware',
          'autopilot': r'settings?|null|hacker|hacked', 'sorting': r'switch\w*|hub', 'noisy': r'interference|noise|[\d.]*GHz|access point',
          'firewall': r'firewall\w*|virus\w*|worms?', 'numbers': r'IP|address\w*|192\.168[\d.]*|packets?|terminal|ping|reply|replies|timed out|\d*ms|servers?(?! bay)',
          'tickets': r'DHCP|leases?|range|by hand|manual entry|arp-scan|MAC|169\.254', 'stolen': r'conflict|flag\w*|DUP|duplicate',
@@ -877,7 +879,7 @@ def to_port(g, how, port):
         g.pg.mouse.up()
 
 
-def inside(g, thing, touch):
+def inside(g, thing, touch, panel=True):
     """Go to something in the shuttle with one box the way a child would, and use it: tap it, or walk there with the arrow keys and press E.
     The tech workstation is against the front wall and the helm stands in the nose, so the keys go round them."""
     x, y = g.pg.evaluate(f'(s => [s.x, s.y])(suspectPacket.things.{thing})')
@@ -903,6 +905,8 @@ def inside(g, thing, touch):
             g.pg.keyboard.up(key)
     g.wait(150)
     g.pg.keyboard.press('e')
+    if not panel:  # something to watch, not a panel
+        return g.wait(300)
     g.pg.wait_for_function("suspectPacket.mode === 'panel'", timeout=9000)
     g.wait(450)
 
@@ -1303,7 +1307,134 @@ def orders(browser):
         print(f"     orders {size} {mode}: {g.state()['time']:.0f} s on the clock")
         g.press('#ok')
         g.wait(300)
-        assert g.state()['mission'] == 'boxes' and 'Beacon' in g.text()
+        assert g.state()['mission'] == 'unplugged' and 'Beacon' in g.text()
+        g.done()
+
+
+UNPLUGGED = ['Your laptop', 'Message the depot', 'broadband post', 'The dish’s cable', 'by satellite', 'Mission complete']
+
+
+def walk(g, legs):
+    """Hold down one arrow key after another, each until the player is past a line."""
+    for key, to in legs:
+        g.pg.keyboard.down(key)
+        g.pg.wait_for_function(f'suspectPacket.state.{to}', timeout=15000)
+        g.pg.keyboard.up(key)
+
+
+OUT_TO_POST = [('ArrowUp', 'y < 1110'), ('ArrowLeft', 'x < 2580'), ('ArrowUp', 'y < 800'), ('ArrowRight', 'x > 3000')]  # out by the airlock, and round
+BACK_IN = [('ArrowLeft', 'x < 2580'), ('ArrowDown', 'y > 1076'), ('ArrowRight', 'x > 2780'), ('ArrowDown', 'y > 1140')]
+
+
+def unplugged(browser):
+    """Unplugged: the depot answers by broadband, goes quiet once the cable is out while messages on board still arrive, and answers again
+    by satellite, but only once the dish can see the sky. By touch and by keys, the first time and again, and loaded again half way."""
+    cases = [('laptop', 'first', False, False), ('tablet', 'first', True, True), ('phone', 'again', True, False), ('upright', 'again', False, True)]
+    for size, mode, touch, still in share(cases):
+        g = Game(browser, f'unplugged-{size}-{mode}', *SIZES[size], touch, mode, start=False, still=still, spy=SPY)
+        if mode == 'again':
+            g.load(put_save(0, player('Patch', ['welcome', 'orders', 'unplugged'])))
+            g.ready()
+        kb = g.pg.keyboard
+        g.pick('unplugged')
+        g.press('#play')
+        g.wait(300)
+        assert 'cannot fly with a cable' in g.text()
+        g.shot('1-opening')
+        g.press('#ok') if touch else kb.press('e')
+        g.wait(600)
+        s = g.state()
+        assert s['ports'] == {'pilot': 'lan4', 'cargo': 'lan1', 'laptop': 'lan2', 'line': 'wan'} and s['bb'] == 1 and not s['hangar']
+        assert not any(re.search(r'\b(LAN|WAN)\b', t) for t in g.pg.evaluate('[...seen]')), 'LAN and WAN wait for Two Boxes'
+        tap = (lambda s: g.press(s)) if touch else (lambda s: (g.pg.focus(s), kb.press('Enter')))
+
+        def message(to, says):
+            inside(g, 'desk', touch)
+            tap(f'[data-to={to}]')
+            g.wait(300)
+            assert g.mode() == 'watch'
+            g.pg.wait_for_selector('#log', timeout=20000)
+            assert says in g.text('#log'), (to, g.text('#log'))
+            told = g.more()
+            g.wait(450)
+            g.close()
+            return told
+
+        def go(thing, legs):  # out into the hangar: a tap where it is, or the arrow keys and E
+            if touch:
+                g.use(thing)
+            else:
+                walk(g, legs)
+                kb.press('e')
+                g.wait(450)
+            assert g.mode() == 'panel' or thing == 'hatch', thing
+
+        message('earth', 'down the broadband cable')
+        assert g.state()['tasks']['hello']
+        g.shot('2-hello')
+        go('bbpost', OUT_TO_POST)
+        assert 'broadband post' in g.text().lower() and 'Plugged in' in g.text()
+        g.shot('3-post')
+        tap('#pull')
+        g.wait(300)
+        assert g.state()['bb'] == 0 and g.state()['tasks']['unplug']
+        if touch:
+            g.put(2972, 1150)
+            g.wait(700)  # the camera catches up
+        else:
+            walk(g, BACK_IN)
+        message('cargo', 'still works')
+        message('earth', 'Nothing can get out')
+        assert g.state()['tasks']['test']
+        g.shot('4-quiet')
+        inside(g, 'box', touch)
+        assert 'Where does it go?' in g.text() and g.state()['line'] == 'dish' and not g.state()['ports']['line']
+        how = 'finger' if touch and size in ('tablet', 'phone') else 'taps' if touch else 'keys' if size == 'laptop' else 'mouse'
+        to_port(g, how, 'lan3')
+        g.wait(300)
+        assert 'nothing happens' in g.text('#log')
+        to_port(g, how, 'wan')
+        g.wait(400)
+        assert g.state()['ports']['line'] == 'wan' and 'still off' in g.text('#log') and g.state()['tasks']['dish']
+        g.shot('5-dish')
+        tap('#ok')
+        g.wait(300)
+        message('earth', 'Nothing can get out')  # the dish cannot see the sky through the hangar roof
+        if still:
+            g.resume()  # loaded again with the dish in and the door shut
+            assert g.state()['line'] == 'dish' and g.state()['ports']['line'] == 'wan' and not g.state()['hangar']
+        if touch:
+            g.use('hatch')
+        else:
+            walk(g, [('ArrowUp', 'y < 1110'), ('ArrowLeft', 'x < 2580'), ('ArrowUp', 'y < 800'), ('ArrowRight', 'x > 3680'), ('ArrowDown', 'y > 1080')])
+            kb.press('e')
+        g.wait(1500 if not still else 400)
+        assert g.state()['hangar'] and g.state()['tasks']['door']
+        g.shot('6-door')
+        if touch:
+            g.put(2972, 1150)
+            g.wait(700)  # the camera catches up
+        else:
+            walk(g, [('ArrowUp', 'y < 800'), *BACK_IN])
+        assert '36,000 km' in message('earth', 'by satellite'), 'Tell me more says how far up the satellite is'
+        assert g.state()['tasks']['sat']
+        g.use('spool') if touch else inside(g, 'spool', touch)
+        g.press('#q')
+        assert 'flies round the Earth' in g.text()
+        g.close()
+        g.use('pilot') if touch else inside(g, 'pilot', touch, panel=False)
+        assert g.mode() == 'watch' and g.state()['leaving'] and g.state()['tasks']['go']
+        assert g.saved()['slots'][0]['done']['unplugged']['plays'] == (2 if mode == 'again' else 1), 'won before the take-off is over'
+        g.pg.wait_for_selector('.medals', timeout=15000)
+        g.wait(200)
+        g.shot('7-win')
+        won = g.text()
+        assert 'Off the cable' in won and 'satellite' in won and 'broadband' in won and 'Own up' in won and 'sky' in g.more()
+        words(g, 'unplugged', *(UNPLUGGED[-2:] if still else UNPLUGGED))  # what was read before the page was loaded again is not in the list
+        assert g.saved()['slots'][0]['done']['unplugged']['plays'] == (2 if mode == 'again' else 1)
+        g.press('#ok')
+        g.wait(300)
+        assert g.state()['mission'] == 'boxes' and 'Beacon' in g.text(), 'next, the cargo ship'
         g.done()
 
 
@@ -3594,6 +3725,8 @@ def title(browser):
     assert g.pg.evaluate('document.activeElement.id') == 'play' and g.text('.pick h2') == 'No New Jobs', 'the keyboard starts on Play'
     g.pg.focus('[data-pick="orders"]')
     kb.press('ArrowRight')
+    assert g.text('.pick h2') == 'Unplugged', 'on along the same ship'
+    kb.press('ArrowRight')
     assert g.text('.pick h2') == 'Two Boxes' and g.pg.evaluate('document.activeElement.dataset.pick') == 'boxes', 'on to the next ship'
     for _ in range(4):
         kb.press('ArrowRight')
@@ -5824,7 +5957,7 @@ def adding(browser):
 
     g, story, rows, facts = look(None)
     assert story == STORY and g.pg.evaluate('inside.SHIPS.map((s) => [s.place, s.missions])') == [list(x) for x in FLEET.items()], story
-    assert [facts[m]['hints'] for m in STORY] == [0, 0, 0, 0] + [2] * 8 + [1] * 4 + [0], 'as docs/levels.md says'
+    assert [facts[m]['hints'] for m in STORY] == [0] * 5 + [2] * 8 + [1] * 4 + [0], 'as docs/levels.md says'
     for m in STORY:  # the words the game lets a mission use are the ones these checks think it has
         for thing, first in TAUGHT.items():
             assert (thing in facts[m]['all']) == (STORY.index(m) >= STORY.index(first)), (m, thing)
@@ -5836,7 +5969,7 @@ def adding(browser):
         at = ship.index(after)
         for m in STORY:
             i, n, look_ = rows[m]
-            if m == 'strings' and after == 'orders':
+            if m == 'unplugged' and after == 'orders':
                 look_ = 'open'  # the new one is what this player should do next
             assert rows2[m] == [i, str(int(n) + (m in ship[at + 1:])), look_], (after, m, rows2[m])
         assert rows2['loose'] == [rows[after][0], str(at + 2), 'next' if after == 'orders' else 'open'], rows2['loose']
@@ -5853,8 +5986,8 @@ def adding(browser):
         g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, wins, missions, adding, wording, title, explore, ships, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, blackout, detail)}
-CUT = {'detail': 3, 'wins': 4, 'numbers': 6, 'tickets': 6, 'wayout': 7, 'stowaway': 7, 'fullbars': 8, 'sweep': 7, 'blackout': 7, 'sorting': 5, 'noisy': 4, 'firewall': 8, 'playthrough': 2, 'orders': 5, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2, 'adding': 3}  # how many parts to play side by side
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, unplugged, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, wins, missions, adding, wording, title, explore, ships, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, blackout, detail)}
+CUT = {'detail': 3, 'wins': 4, 'numbers': 6, 'tickets': 6, 'wayout': 7, 'stowaway': 7, 'fullbars': 8, 'sweep': 7, 'blackout': 7, 'sorting': 5, 'noisy': 4, 'firewall': 8, 'playthrough': 2, 'orders': 5, 'unplugged': 4, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2, 'adding': 3}  # how many parts to play side by side
 
 
 def play(job):
