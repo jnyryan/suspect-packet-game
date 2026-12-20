@@ -66,6 +66,7 @@ To run just one check, name it. For example, `python3 tests/run.py doors`.
 | `title` | The start page and the ship page: every mission, Continue, My words, the name and look, the keyboard |
 | `detail` | Tell me more: by touch, mouse and keyboard, at every size, for a screen reader and for Read aloud |
 | `explore` | Walking round each of the three ships with no mission, with and without a save |
+| `ships` | The same zoom on all three ships, and the cargo ship's chair and helm each used first time |
 | `wording` | That the ship's own panels use no word too early in the missions still to come |
 
 ## Docs

@@ -32,7 +32,7 @@ function offer() {
     about =
       near === 'router' && taught('wan')
         ? 'Joins the ship (LAN) to the outside (WAN)'
-        : WHATIS[near] && taught(near) && !here.view
+        : WHATIS[near] && taught(near)
           ? WHATIS[near]
           : '',
     h = about ? 64 : 46,
@@ -120,15 +120,8 @@ function guide() {
       P(g, ARROW, '#f5a92f', 3, '#ffe3ae');
       g.restore();
     },
-    [gx, top] = toScreen(s.x, s.y - TALL[id] - 62),
-    // in a room that is all on show it only has to come out from under the boxes
-    gy = here.view
-      ? Math.max(
-          top,
-          ...boxes.filter((b) => gx > b.left - 30 && gx < b.right + 30 && b.top < top).map((b) => b.bottom + 38),
-        )
-      : top;
-  if (here.view || bare(gx, gy, 24)) {
+    [gx, gy] = toScreen(s.x, s.y - TALL[id] - 62);
+  if (bare(gx, gy, 24)) {
     way = null;
     put(gx, gy, Math.PI / 2, Math.max(0.8, sc));
     return;
@@ -230,7 +223,7 @@ function mailDraw(L) {
   const m = mail,
     old = m.done && !still ? Math.max(0, 1 - (t - m.done)) : 1,
     end = still ? m.len : m.d,
-    flat = still && here.view; // nothing moves, so the whole route has to be on top, where it can be seen
+    flat = still && !onShip(); // nothing moves, so the whole route has to be on top, where it can be seen
   if (!old) return;
   const trail = () => {
     g.save();
@@ -312,9 +305,11 @@ function say(id, ...lines) {
 function settle() {
   focus = said = mail = null;
 }
-/* over somebody's head, with its point at x, y. Or under their feet, in a room that is all on show: there the space over them
+/* over somebody's head, with its point at x, y. Or under their feet, in a small place (`under`): there the space over them
    is where everything else is */
 function bubble(x, y, lines, under) {
+  // slid into view beside somebody else it would look like theirs, so it waits for whoever is talking. The chat has it
+  if (under && Math.abs(x - cam.x) > vw / 2 / sc) return;
   g.font = '600 22px "Chakra Petch","Trebuchet MS",sans-serif';
   const w = Math.max(...lines.map((s) => g.measureText(s).width)) + 36,
     h = lines.length * 28 + 18,
@@ -322,7 +317,11 @@ function bubble(x, y, lines, under) {
     side = vw / 2 / sc - (w / 2 + 10) * k, // how far from the middle it can be and still be seen whole
     dx = under ? (Math.max(cam.x - side, Math.min(cam.x + side, x)) - x) / k : 0,
     up = under ? -1 : 1;
-  if (under) y = Math.min(y, cam.y + (low - vh / 2) / sc - (h + 18) * k); // not under the chat, or off a short screen
+  if (under) {
+    // not off the bottom of a short screen, under the action button, or under the chat on a phone
+    const low = vh - (vw <= 620 && !chat.hidden && !chat.classList.contains('shut') ? 318 : 104);
+    y = Math.min(y, cam.y + (low - vh / 2) / sc - (h + 18) * k);
+  }
   g.save();
   g.translate(x, y);
   g.scale(k, k);

@@ -1293,10 +1293,8 @@ SOCKETS = {'cargo': (CX + 1028, 415), 'helm': (CX + 1225, 381), 'autopilot': (CX
 
 
 def lights(g):
-    """Which link lights are really lit in the picture, of those on the screen. The player must not be standing in front of one.
-    Only where the whole ship is on the screen: where the camera follows the player, a speech bubble can be over a lamp"""
-    if not g.pg.evaluate('!!suspectPacket.view'):
-        return {}
+    """Which link lights are really lit in the picture, of those on the screen. The player must not be standing in front of one"""
+    g.pg.wait_for_function(STILL, polling=150)  # or the picture moves on between finding a lamp and looking at it
     at = {k: g.pg.evaluate(f'suspectPacket.toScreen({x}, {y})') for k, (x, y) in SOCKETS.items()}
     at = {k: p for k, p in at.items() if 0 < p[0] < g.pg.viewport_size['width'] and 0 < p[1] < g.pg.viewport_size['height']}
     zoom = g.pg.evaluate('suspectPacket.toScreen(1, 0)[0] - suspectPacket.toScreen(0, 0)[0]')  # screen pixels to one unit on the ship
@@ -1308,7 +1306,7 @@ def lights(g):
 
 # where to stand to use each thing on the cargo ship, as it is drawn in the picture (x after CX, y)
 NEAR = {'crouter': (1240, 475), 'cmodem': (1366, 475), 'autopilot': (1490, 475), 'cargo': (1040, 475), 'chelm': (1480, 765),
-        'spool': (1250, 640), 'beacon': (1370, 664), 'seal': (453, 552), 'kbots': (846, 700), 'cchair': (1440, 724),
+        'spool': (1250, 640), 'beacon': (1370, 664), 'seal': (453, 552), 'kbots': (846, 700), 'cchair': (1310, 754),
         'crumb': (900, 590), 'bench': (930, 488), 'cable': (1110, 522)}
 BUBBLE = "([x, y]) => (b => !!b && x > b[0] && x < b[0] + b[2] && y > b[1] && y < b[1] + b[3])(suspectPacket.hint?.box)"  # the prompt over what is in reach
 OVER = "([x, y]) => Object.entries(suspectPacket.things).some(([id, s]) => Math.abs(x - s.x) < (s.hw || 36) + 16 && y < s.y + 22 && y > s.y - (suspectPacket.tall[id] || 0) - 24)"  # a tap there picks a thing
@@ -1449,7 +1447,6 @@ def boxes(browser):
         g.shot('02-cargo-ship')
         assert todo() == [False], 'only the first step shows'
         assert all(lights(g).values()), f'everything is on at the start: {lights(g)}, {g.name}'
-        assert (len(lights(g)) == 4) == (size in ('tablet', 'laptop', 'upright')), f'the whole ship is on the screen: {lights(g)}, {g.name}'
         seen = '\n'.join(g.pg.evaluate('[...seen]'))
         assert 'Box 1' in seen and 'Router' not in seen, 'the boxes have no names until they have been looked at'
         assert 'Autopilot' not in seen, 'the autopilot has no label until it matters'
@@ -2178,6 +2175,56 @@ def radio(browser):
             if other != 'welcome':
                 assert g.pg.evaluate('suspectPacket.things.beacon.x') == CX + 1370, 'the crew go back to their places'
             press('#bMenu', '#home')
+        g.done()
+
+
+def ships(browser):
+    """Patch is the same size on all three ships, and the cargo ship's chair and helm can each be used first time."""
+    zoom = "suspectPacket.toScreen(1, 0)[0] - suspectPacket.toScreen(0, 0)[0]"
+    for size, w, h, touch in (('laptop', 1280, 760, False), ('tablet', 1024, 768, True), ('upright', 768, 1024, True),
+                              ('phone', 390, 844, True), ('sideways', 844, 390, True)):
+        seen = {}
+        for mission in ('welcome', 'boxes', 'sorting'):  # the shuttle, the cargo ship and the Star Cruiser
+            g = Game(browser, f'ships-{size}', w, h, touch=touch, mission=mission)
+            g.wait(1500)
+            seen[mission] = round(g.pg.evaluate(zoom), 3)
+            g.shot(mission)
+            g.done()
+        assert len(set(seen.values())) == 1, f'a ship is closer than another, {size}: {seen}'
+
+    for how in ('tap', 'keys'):
+        g = Game(browser, f'ships-{how}', mission='boxes', touch=how == 'tap')
+        g.wait(600)
+
+        def walk(key, until):
+            g.pg.keyboard.down(key)
+            g.pg.wait_for_function(f'{until}', timeout=5000)
+            g.pg.keyboard.up(key)
+            g.wait(150)
+
+        for thing in ('chelm', 'cchair'):
+            g.put(CX + 1215, 655)  # just through the cockpit door
+            g.wait(1500)
+            if how == 'tap':  # one tap, on the middle of the thing itself
+                t = g.pg.evaluate(f'suspectPacket.things.{thing}')
+                g.pg.wait_for_function(STILL, polling=150)
+                g.pg.touchscreen.tap(*g.pg.evaluate(f"suspectPacket.toScreen({t['x']}, {t['y'] - 40})"))
+                g.wait(2000)
+            else:  # the arrow keys until it is in reach, then E
+                if thing == 'chelm':
+                    walk('ArrowRight', f'suspectPacket.state.x > {CX + 1460}')
+                    walk('ArrowDown', "suspectPacket.near === 'chelm'")
+                else:
+                    walk('ArrowRight', f'suspectPacket.state.x > {CX + 1300}')
+                    walk('ArrowDown', "suspectPacket.near === 'cchair'")
+                g.pg.keyboard.press('e')
+                g.wait(500)
+            if thing == 'chelm':
+                assert g.mode() == 'panel' and 'helm' in g.text().lower() and not g.state().get('sat'), f'the helm, by {how}: {g.state()}'
+                g.press('#ok')
+                g.wait(300)
+            else:
+                assert g.state().get('sat') == 1, f'the chair, by {how}: {g.state()}'
         g.done()
 
 
@@ -5719,7 +5766,7 @@ def detail(browser):
             g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, wins, missions, wording, title, explore, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, blackout, detail)}
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, wins, missions, wording, title, explore, ships, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, blackout, detail)}
 CUT = {'detail': 3, 'wins': 4, 'numbers': 6, 'tickets': 6, 'wayout': 7, 'stowaway': 7, 'fullbars': 8, 'sweep': 7, 'blackout': 7, 'sorting': 5, 'noisy': 4, 'firewall': 8, 'playthrough': 2, 'orders': 5, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2}  # how many parts to play side by side
 
 

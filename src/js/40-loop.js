@@ -594,7 +594,7 @@ function draw() {
   if (mail) mailMark();
   if (said) {
     const s = STUFF[said.id];
-    bubble(s.x, here.view ? s.y + 10 : s.y - TALL[said.id] - 8, said.lines, !!here.view);
+    bubble(s.x, here.under ? s.y + 10 : s.y - TALL[said.id] - 8, said.lines, here.under);
   }
   guide();
   offer();

@@ -10,7 +10,7 @@ function list() {
   const li = (d, s, c = '') => `<li class="${d ? 'done' : c}">${s}</li>`,
     all = mission().todo(),
     now = all.findIndex(([done]) => !done),
-    tight = here.view && vh < 500, // on a phone held sideways, a long list would cover what it is about
+    tight = !onShip() && vh < 500, // on a phone held sideways, a long list would cover what it is about
     from = tight ? now : 0;
   $('#list').innerHTML =
     (out() ? li(0, 'Restore power: breaker, in engineering at the back', 'hot') : '') +

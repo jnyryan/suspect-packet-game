@@ -320,13 +320,13 @@ Object.assign(PLACES, {
     get bounds() {
       return S?.flying ? [HOLD[0], HOLD[1], CX + 2400, HOLD[3]] : HOLD;
     },
-    /* On a tablet or a laptop the whole ship fits on the screen, and the camera stays still. On a phone it would be tiny, so the
-       camera follows the player. While it flies nobody walks, so it can be smaller, with the Star Cruiser ahead */
+    /* While the ship flies, the camera pulls back to show it, with the Star Cruiser ahead. A phone is too narrow for that, so
+       there it follows the player, as it does the rest of the time */
     get view() {
-      const v = S?.flying ? FLY_VIEW : CARGO_VIEW,
-        [x0, y0, x1, y1] = v;
-      return vw > 620 && Math.min(vw / (x1 - x0), (vh - 52) / (y1 - y0)) >= (S?.flying ? 0.38 : 0.5) ? v : null;
+      const [x0, y0, x1, y1] = FLY_VIEW;
+      return S?.flying && vw > 620 && Math.min(vw / (x1 - x0), (vh - 52) / (y1 - y0)) >= 0.38 ? FLY_VIEW : null;
     },
+    under: true, // speech bubbles go under people's feet
     least: 0.4,
     floor: [
       [CX + 410, 532, CX + 498, 696], // the airlock
@@ -339,7 +339,7 @@ Object.assign(PLACES, {
       [CX + 552, 400, CX + 850, 512], // crates
       [CX + 720, 734, CX + 1052, 774], // the killbots, all but K-1
       [CX + 1500, 670, CX + 1580, 745], // the helm
-      [CX + 1408, 650, CX + 1474, 700], // the captain's chair
+      [CX + 1278, 680, CX + 1344, 730], // the captain's chair, well clear of the helm
     ],
     things: {
       cargo: { name: 'cargo computer', x: CX + 1040, y: 440, hw: 46, kind: 'spot' },
@@ -347,7 +347,7 @@ Object.assign(PLACES, {
       cmodem: { name: 'modem', x: CX + 1366, y: 440, hw: 36, kind: 'spot' },
       autopilot: { name: 'autopilot', x: CX + 1490, y: 440, hw: 48, kind: 'spot' },
       chelm: { name: 'helm', x: CX + 1530, y: 730, hw: 40, kind: 'spot', ay: 40, wide: 20 },
-      cchair: { name: 'captain’s chair', x: CX + 1440, y: 690, hw: 30, kind: 'spot' },
+      cchair: { name: 'captain’s chair', x: CX + 1310, y: 720, hw: 30, kind: 'spot' },
       kbots: { name: 'killbots', x: CX + 846, y: 762, hw: 196, kind: 'spot', ay: -82, wide: 120, aired: 1 },
       seal: { name: 'airlock', x: CX + 453, y: 520, hw: 30, kind: 'spot' },
     },
@@ -396,8 +396,7 @@ Object.assign(PLACES, {
       })[id],
   },
 });
-const CARGO_VIEW = [CX + 170, 110, CX + 1700, 900],
-  FLY_VIEW = [CX + 300, 110, CX + 2380, 900];
+const FLY_VIEW = [CX + 300, 110, CX + 2380, 900];
 /* the Star Cruiser ahead, nose to the left, facing the cargo ship, and bigger as `cruise` goes from 0 to 1 */
 function comingCloser(g) {
   const s = 0.13 + 0.087 * cruise;

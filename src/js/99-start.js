@@ -50,7 +50,7 @@ window.suspectPacket = {
     return cruise; // how far the Star Cruiser has come into view ahead of the cargo ship
   },
   get view() {
-    return here.view; // set while the whole place fits on the screen, and the camera stays still
+    return here.view; // set while the camera pulls back to show everything at once
   },
   get aboard() {
     return Object.keys(here.things || {}); // the things of the place the player is in, if it is not the big ship

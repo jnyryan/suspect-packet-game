@@ -283,7 +283,7 @@ Agreed as design 7, and built. It is the room the old shuttle had, with one box 
 - **Which socket is whose.** LAN 1 is the pilot computer, LAN 4 is the cargo computer, and LAN 2 and 3 are free. The laptop's table is straight below the two free ones, so its cable can go into either and not cross another. The design picture has the two computers in LAN 2 and 3. Move them to 1 and 4.
 - **The line outside** goes from the WAN socket up through the roof to the dish. A dashed beam runs from the dish to Earth while the line is in.
 - **Everything is drawn from what is plugged in.** Pull a cable and its light goes out at both ends. The beam goes out when the line is loose.
-- **The whole room fits on the screen**, so the camera stays still.
+- **The same zoom as every ship.** On a laptop or a tablet the whole room fits on the screen, so the camera does not move.
 
 ### The cargo ship
 
@@ -319,7 +319,7 @@ Agreed as design 8, and built (`36-cargo-ship.js`). Three rooms in a line, so yo
 | Cockpit | x 1164, y 330, 400 by 460, then the window |
 | Doorways | x 527, y 590 to 700, and x 1155, y 590 to 720 |
 | Cargo computer, router, modem, autopilot | (1040, 440), (1240, 440), (1366, 440), (1490, 440) |
-| Helm, captain's chair | (1530, 730), (1440, 690) |
+| Helm, captain's chair | (1530, 730), (1310, 720) |
 | Killbots, middle of the row | (846, 762), in cradles against the near wall. K-1 is furthest from the router, K-5 is nearest |
 | Crates | x 560 to 842, y 420 to 504 |
 | Engines | (740, 246) and (740, 874) |
@@ -331,7 +331,7 @@ Agreed as design 8, and built (`36-cargo-ship.js`). Three rooms in a line, so yo
 
 - It is the place `cargo` in `PLACES`, drawn on a canvas of its own. It sits on the same map as the other two, past the shuttle: every place in the table above is drawn at `CX` (3400) plus the place in the design picture.
 - The four cables nest inside each other and never cross. The helm's cable is green and the autopilot's pink, the other way round from the design picture.
-- When the whole ship fits on the screen at half size or more, the camera stays still. On a phone it follows the player.
+- The same zoom as every ship, so the camera follows the player. It only pulls back to show the whole ship at the end of mission 6.
 - The engines glow faintly. The flares only grow while `S.flying` is set, which is for mission 6.
 - There is no mask on the autopilot. Its screen is dark, and its label waits until mission 6.
 - Its things have ids of their own (`crouter`, `cmodem`, `autopilot`, `chelm`, `cchair`, `kbots`, `seal`), so that the Star Cruiser's own router, modem and helm are left as they are.
@@ -1749,7 +1749,7 @@ Then send a hello to Juno from the laptop. The message goes out, the answer come
 | 14 | The stranger is the ship's own old camera | Somebody would have had to stick a gadget to the hull |
 | 14 | The old machine is by the back airlock every time | It is the only window in the hull that the player can stand at. What changes is the machine, its name and the password |
 | 15 | A fault at the access point or the router is a box that is stuck | Its radio stays on, so the bars stay full, and the first hop that fails really is the broken one |
-| 16 | It happens on the shuttle, though it is a Star Cruiser mission | The whole room fits on the screen, and it goes back to where the player began |
+| 16 | It happens on the shuttle, though it is a Star Cruiser mission | The room is small enough to see all at once, and it goes back to where the player began |
 | 16 | The old scan finds nothing | It shows that “nothing found” is not a promise, which is the truest thing about scans |
 | 16 | The laptop starts with its cable out | Beside two computers with Null on them it would have caught it already |
 | 17 | Only the laptop and what lies between it and Earth are suspects | Nothing wrong with another device could stop it |
