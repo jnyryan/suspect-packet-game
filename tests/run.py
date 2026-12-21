@@ -64,7 +64,7 @@ class Game:
     but still the first case, so that a check knows the answer. `replay()` plays it again from the menu, with a case dealt at random."""
     last = None
     # these open another page of the menus, and a tap is ignored for 400 ms after that, so a check waits a little after them
-    TURNS = ('#home', '#leave', '#cont', '#new', '#begin', '#bin', '#keep', '#who', '#done', '#explore', '[data-slot', '[data-del', '[data-tour')
+    TURNS = ('#home', '#leave', '#cont', '#new', '#begin', '#bin', '#keep', '#who', '#done', '#explore', '#words', '[data-word', '[data-slot', '[data-del', '[data-tour')
 
     def __init__(self, browser, name, w=1280, h=760, touch=False, mode='first', random_case=False, page=PAGE, start=True,
                  mission='stolen', still=False, spy=None):
@@ -107,12 +107,12 @@ class Game:
             self.press('#begin')
 
     def ship_of(self, mission):
-        """The ship page shows one ship's missions at a time: show the one with this mission."""
+        """On a narrow screen the ship page shows one ship's route at a time: show the one with this mission."""
         for i in range(3):
-            if self.pg.locator(f'[data-mission={mission}]').count():
+            if self.pg.locator(f'[data-mission={mission}]').is_visible():
                 return
             self.press(f'[data-ship="{i}"]')
-        assert self.pg.locator(f'[data-mission={mission}]').count(), mission
+        assert self.pg.locator(f'[data-mission={mission}]').is_visible(), mission
 
     def cleared(self, mission):
         """On the ship page: whether a mission is ticked."""
@@ -3698,8 +3698,33 @@ def explore(browser):
         g.done()
 
 
+NWORDS = 37  # the words the missions teach, all of them
+
+
+def back_at(g):
+    """Where the Back button is, how big and what it says."""
+    assert g.pg.locator('#leave').count() == 1
+    box = g.pg.locator('#leave').bounding_box()
+    return (round(box['x']), round(box['y']), round(box['width']), round(box['height']), g.text('#leave'))
+
+
+def route_fits(g, w):
+    """The missions on show are big enough for a finger, on the screen, clear of each other: all of them, or on a narrow screen one ship's."""
+    shown = g.pg.evaluate("""[...document.querySelectorAll('.node')].filter((b) => b.offsetParent).map((b) => {
+        const r = b.getBoundingClientRect(); return [b.dataset.pick, r.x, r.y, r.width, r.height, b.closest('.route').dataset.place]; })""")
+    places = {p for *_, p in shown}
+    assert len(places) == (1 if w < 760 else 3), (w, places)
+    sky = g.pg.locator('.sky').bounding_box()
+    for k, x, y, wide, high, _ in shown:
+        assert wide >= 44 and high >= 44, (k, wide, high)
+        assert x >= 0 and x + wide <= w and y >= sky['y'] and y + high <= sky['y'] + sky['height'], (k, x, y, sky)
+    for a, b in itertools.combinations(shown, 2):
+        assert a[1] + a[3] <= b[1] + 4 or b[1] + b[3] <= a[1] + 4 or a[2] + a[4] <= b[2] + 4 or b[2] + b[4] <= a[2] + 4, (a[0], b[0], 'overlap')
+
+
 def title(browser):
-    """The start page and the ship page: every mission's circle and line, Continue, My words, the name and the look,
+    """The start page and the ship page: the route through every mission and each one's line, Continue, My words and the word cards,
+    Back in one place, the name and the look,
     and the keyboard alone, at several sizes. docs/levels.md, The menus."""
     page = Path(tempfile.mkdtemp()) / 'index.html'
     page.write_text(added(PAGE.read_text(), 'loose', None))  # an extra mission, to see where it goes
@@ -3709,8 +3734,8 @@ def title(browser):
     later_words = re.compile(r'\b(%s)\b' % '|'.join(w for m, w in WORDS.items() if m != 'welcome'), re.I)
     # The names of missions and ships, and My words, may use any word. Everything else on the menus keeps to plain ones
     plain = """(() => { const c = document.querySelector('#panel').cloneNode(true);
-      c.querySelectorAll('.chips, .ship .nm, .pick h2, #cont small, #start h1 span').forEach((e) => e.remove());
-      return c.innerText + [...c.querySelectorAll('[aria-label]:not(.node, .ship, #who)')].map((e) => e.getAttribute('aria-label').split(':').pop()).join(' '); })()"""
+      c.querySelectorAll('.cloud, .ship .nm, .pick h2, #cont small, #start h1 span').forEach((e) => e.remove());
+      return c.innerText + [...c.querySelectorAll('[aria-label]:not(.node, .ship, .route, .mark, #who)')].map((e) => e.getAttribute('aria-label').split(':').pop()).join(' '); })()"""
     for name, w, h, touch, fresh in share([('laptop', 1280, 760, False, True), ('tablet', 820, 1180, True, False),
                                            ('phone', 390, 780, True, True), ('land', 780, 390, True, False), ('wide', 1180, 820, False, False)]):
         g = Game(browser, 'title-' + name, w, h, touch, page=page, start=None)
@@ -3739,23 +3764,29 @@ def title(browser):
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
         assert not g.pg.evaluate('document.documentElement.scrollHeight > innerHeight'), 'the ship page fits the screen'
         cleared = 0 if fresh else 3
-        assert g.pg.locator('.ship').count() == 3 and g.pg.locator('.sq i').count() == ALL
-        assert f'{cleared} of {ALL} done' in g.text('.fbar') and g.pg.locator('.sq i.done').count() == cleared
+        assert g.pg.locator('.ship').count() == 3 and g.pg.locator('.node').count() == ALL + 1
+        assert f'{cleared} of {ALL} done' in g.text('.fbar') and g.pg.locator('.node.done').count() == cleared
+        assert 'Change look' in g.text('#who') and g.pg.locator('#who canvas').count() == 1, 'the button says what it does'
+        route_fits(g, w)
+        at = back_at(g)
         nxt = 'welcome' if fresh else 'orders'
         assert g.pg.get_attribute(f'[data-pick={nxt}]', 'aria-pressed') == 'true' and 'next' in g.pg.get_attribute(f'[data-pick={nxt}]', 'class')
         assert g.text('#play') == 'Play'
         # every mission in turn, ship by ship: its name and line, and only a built one has Play
         seen = []
-        for i in range(3):
+        for i, place in enumerate(FLEET):
             g.press(f'[data-ship="{i}"]')
             assert g.pg.get_attribute(f'[data-ship="{i}"]', 'aria-pressed') == 'true'
-            for k in g.pg.eval_on_selector_all('.nodes [data-pick]', 'bs => bs.map((b) => b.dataset.pick)'):
+            route_fits(g, w)
+            for k in g.pg.eval_on_selector_all(f'.route[data-place="{place}"] [data-pick]', 'bs => bs.map((b) => b.dataset.pick)'):
                 if g.pg.get_attribute(f'[data-pick="{k}"]', 'aria-pressed') != 'true':
                     g.press(f'[data-pick="{k}"]')
                 assert g.pg.get_attribute(f'[data-pick="{k}"]', 'aria-pressed') == 'true', k
                 built = g.pg.get_attribute(f'[data-pick="{k}"]', 'data-mission') is not None
                 line = g.text('.pick p')
-                number = g.pg.evaluate(f"document.querySelector('[data-pick={k}]').firstChild.textContent")
+                number = g.pg.get_attribute(f'[data-pick="{k}"]', 'data-n')
+                # the bar at the bottom starts with the chosen mission's own symbol
+                assert g.text('.mark').strip() == number and g.pg.get_attribute('.mark', 'data-place') == place, k
                 assert number == (str(FLEET[['shuttle', 'cargo', 'ship'][i]].index(k) + 1) if k in STORY else '+'), (k, number)
                 assert (g.pg.locator('#play').count() == 1) == built and ('Coming soon' in line) == (not built), k
                 assert len(line) > 12 and g.pg.locator('#tour').count() == 1, k
@@ -3766,13 +3797,33 @@ def title(browser):
                 seen.append(k)
         assert seen == [m for ship in FLEET.values() for m in ship] + ['loose'], seen  # an extra mission goes last
         g.shot('4-cruiser')
-        # My words: the words of the cleared missions
+        # My words: every word the missions teach, the ones from cleared missions bright
+        got = 0 if fresh else 11  # No Strings no longer teaches access point
+        assert g.text('#words') == f'My words · {got} of {NWORDS}'
         g.press('#words')
         g.shot('5-words')
-        assert g.pg.locator('.wbox .chips li').count() == (0 if fresh else 11)  # No Strings no longer teaches access point
-        assert ('None yet' in g.text('.wbox')) == fresh
-        g.pg.keyboard.press('Escape') if name == 'wide' else g.press('#wshut')
-        assert g.pg.locator('.wbox').count() == 0
+        assert back_at(g) == at, 'Back is in the same place'
+        assert g.pg.locator('.cloud li').count() == NWORDS and g.pg.locator('[data-word]').count() == got
+        assert g.pg.locator('.cloud .secret').count() == 4, 'setting, firewall, virus and virus scan are not given away'
+        assert f'You have {got} of {NWORDS} words' in g.text('.tally') and ('Play a mission' in g.text('.tally')) == fresh
+        shown = g.pg.evaluate("document.querySelector('.cloud').textContent").lower()
+        assert not re.search('firewall|virus|setting', shown), shown
+        assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
+        assert all(b['height'] >= 44 for b in map(lambda e: e.bounding_box(), g.pg.query_selector_all('[data-word]')))
+        if got:
+            g.press('[data-word="gateway"]')
+            g.shot('5-word')
+            assert back_at(g) == at
+            assert g.text('#card h2') == 'Gateway' and 'First Hello' in g.text('#card .from') and len(g.text('#card .means')) > 20
+            g.press('#leave')
+            assert g.pg.locator('.cloud').count() == 1, 'Back from a word goes to the words'
+        g.pg.keyboard.press('Escape') if name == 'wide' else g.press('#leave')
+        g.wait(450)
+        assert g.pg.locator('#fleet').count() == 1
+        # the other pages have the same Back, in the same place
+        g.press('#who')
+        assert back_at(g) == at
+        g.press('#leave')
         # the name and the look
         g.press('#who')
         g.pg.fill('#nm', 'R&D <b>Bo')
@@ -3791,7 +3842,39 @@ def title(browser):
         assert g.text('#play') == ('Play' if fresh else 'Play again')
         g.start()
         assert g.state()['mission'] == 'boxes'
+        # and from the start page, New game, Explore and Who is playing have that Back too
+        g.press('#bMenu')
+        g.press('#home')
+        g.press('#leave')
+        for page_ in ['#explore', '#new'] + ([] if fresh else ['#cont']):
+            g.press(page_)
+            assert back_at(g) == at, page_
+            g.press('#leave')
+            assert g.pg.locator('#start').count() == 1, page_
         g.done()
+
+    # every word has a card that says what it means and where it was learned, can be read aloud, and plays that mission again
+    spy = "window.said = []; Object.defineProperty(window, 'speechSynthesis', { value: { cancel() {}, speak: (u) => said.push(u.text) } });"
+    g = Game(browser, 'title-words', 1180, 820, start=None, spy=spy)
+    g.load(put_save(0, player('Ana', STORY)))
+    g.press('#cont')
+    g.press('#words')
+    words_ = g.pg.eval_on_selector_all('[data-word]', 'bs => bs.map((b) => b.dataset.word)')
+    assert len(words_) == NWORDS and len(set(words_)) == NWORDS and not g.pg.locator('.cloud .secret').count()
+    for word in words_:
+        g.press(f'[data-word="{word}"]')
+        title_, means = g.text('#card h2'), g.text('#card .means')
+        assert title_ and len(means) > 20 and 'undefined' not in g.text(), word
+        assert re.search(r'You learned this in .+\.', g.text('#card .from')), word
+        g.press('#say')
+        assert means in g.pg.evaluate('said.at(-1)'), word
+        g.press('#leave')
+        assert g.pg.evaluate('document.activeElement.dataset.word') == word, 'back on the word that was open'
+    g.press('[data-word="gateway"]')
+    g.press('#again')
+    g.wait(450)
+    assert g.state()['mission'] == 'welcome' and g.mode() == 'panel'
+    g.done()
 
     # by keyboard alone
     g = Game(browser, 'title-keys', 1280, 760, page=page, start=None)
@@ -3830,6 +3913,24 @@ def title(browser):
     assert g.pg.evaluate('document.activeElement.dataset.ship') == '2' and g.text('.pick h2') == 'The Sorting Room', 'a ship opens on its next mission'
     kb.press('ArrowDown')
     assert g.pg.evaluate('document.activeElement.dataset.pick') == 'sorting'
+    g.pg.focus('#words')
+    kb.press('Enter')
+    g.wait(450)
+    first = g.pg.evaluate('document.activeElement.dataset.word')
+    assert first, 'the keyboard starts on a bright word'
+    kb.press('ArrowRight')
+    assert g.pg.evaluate('document.activeElement.dataset.word') not in (None, first)
+    kb.press('Enter')
+    g.wait(450)
+    assert g.pg.locator('#card').count() == 1
+    for where in ['.cloud', '#fleet', '#start']:  # Escape is Back
+        kb.press('Escape')
+        g.wait(450)
+        assert g.pg.locator(where).count() == 1, where
+    g.press('#cont')
+    g.press('[data-slot="0"]')
+    g.pg.focus('[data-pick="sorting"]') if g.pg.get_attribute('[data-pick="sorting"]', 'aria-pressed') == 'true' else g.press('[data-pick="sorting"]')
+    g.pg.focus('[data-pick="sorting"]')
     kb.press(' ')
     assert g.pg.evaluate('suspectPacket.state.mission') == 'sorting', 'Space on the chosen mission starts it'
     g.done()
@@ -6031,9 +6132,7 @@ def adding(browser):
         assert set(g.pg.evaluate('Object.values(inside.TAUGHT)')) <= set(STORY), 'a word is taught by a mission'
         g.press('#cont')
         rows = {}
-        for i in range(3):
-            g.press(f'[data-ship="{i}"]')
-            rows.update(g.pg.evaluate(f"Object.fromEntries([...document.querySelectorAll('[data-pick]')].map((b) => [b.dataset.pick, [{i}, b.firstChild.textContent, b.classList[1]]]))"))
+        rows = g.pg.evaluate("Object.fromEntries([...document.querySelectorAll('[data-pick]')].map((b) => [b.dataset.pick, [['shuttle', 'cargo', 'ship'].indexOf(b.closest('.route').dataset.place), b.dataset.n, b.classList[1]]]))")
         facts = g.pg.evaluate("""(ids) => Object.fromEntries(ids.map((id) => {
             inside.begin(id);
             const m = inside.MISSIONS[id], words = () => Object.keys(inside.TAUGHT).filter(inside.taught), now = words(), held = m.notYet;

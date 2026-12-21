@@ -167,10 +167,10 @@ const WORDS = {
     'A little light by the socket. On means the cable works, and something is awake at the other end.',
   ],
   router: ['Router', 'Joins your own devices together and passes messages in and out.'],
-  modem: ['Modem', 'Joins them to the line outside.'],
+  modem: ['Modem', 'Joins your network to the line outside.'],
   lan: ['LAN', 'Local Area Network. The small one, on board.'],
   wan: ['WAN', 'Wide Area Network. The big one, outside.'],
-  internet: ['Internet', 'Everything outside, joined together.'],
+  internet: ['Internet', 'Networks all over the world, joined together.'],
   wifi: ['Wi-Fi', 'Messages carried by radio.'],
   switch: ['Switch', 'Sends each message down the one cable that leads to whoever it is for.'],
   ap: ['Access point', 'The box that joins Wi-Fi to the cables.'],
@@ -193,6 +193,20 @@ const WORDS = {
   provider: ['Internet provider', 'The company that the line outside belongs to.'],
   guest: ['Guest Wi-Fi', 'A Wi-Fi for visitors. It reaches the internet, and nothing else on board.'],
   gate: ['Default gateway', 'The number of the way out. Anything for outside goes there first.'],
+  // from here on, only the word cards use them
+  message: ['Message', 'What one device sends to another.'],
+  gateway: ['Gateway', 'The box your devices join, and their way out to anything outside.'],
+  broadband: ['Broadband', 'A fast line that brings the internet to a home.'],
+  satellite: [
+    'Satellite',
+    'A machine that flies round the Earth, very high up. It passes messages from one dish to another.',
+  ],
+  isp: ['ISP router', 'The box your internet company gives you. It is a modem and a router in one.'],
+  hub: ['Hub', 'An older box. It copies every message to every cable.'],
+  interference: ['Interference', 'Other things making a noise on the same radio, so that messages get lost.'],
+  conflict: ['IP conflict', 'Two devices with the same number, so that messages can go to the wrong one.'],
+  password: ['Strong password', 'Long and hard to guess. Three random words make a good one.'],
+  hop: ['Hop', 'One step of a message’s journey, from one box to the next.'],
 };
 /* OK() for an opening panel, with that button beside it */
 const START = (s) =>
