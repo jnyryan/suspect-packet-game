@@ -119,7 +119,7 @@ CARRY.tablet = (g, t, o) => {
 
 /* ---- waves ---- */
 const aerial = () => radio().aerial,
-  inHand = () => [S.x + 7 * dir, S.y - 34];
+  inHand = () => [S.x + 7 * dir, S.y - 34 + bodyOf(me()).hold * SMALL];
 /* one wave, on its way in the direction a. s is how strong it is, from 0 to 1 */
 function ripple(g, x, y, a, s, hue = '#6fe3ff') {
   const r = 34;
