@@ -214,10 +214,10 @@
       bbpost: { name: 'broadband post', x: WALLBOX[0], y: WALLBOX[1] - 16, hw: 22, kind: 'spot', flat: 1, ay: 20 },
     }),
     night: 0.1,
-    places: { spool: [3006, 1160] },
+    places: { spool: [3220, 1222] },
     state: () => ({
-      x: 2972, // by the tech workstation
-      y: 1150,
+      x: 3110, // by the tech workstation
+      y: 1220,
       dir: -1,
       plugs: { power: 1, net: 1 },
       ports: { pilot: 'lan4', cargo: 'lan1', laptop: 'lan2', line: 'wan' },
@@ -289,7 +289,7 @@
       L.push({
         y: 1000,
         f() {
-          for (const y of [917, 1163]) {
+          for (const y of [917, 1233]) {
             const n = still ? 1 : 0.8 + 0.2 * Math.sin(t * 40 + y);
             P(g, `M2622 ${y - 26}L${2622 - 170 * n} ${y}L2622 ${y + 26}Z`, '#9dff6acc', 0);
             P(g, `M2622 ${y - 12}L${2622 - 90 * n} ${y}L2622 ${y + 12}Z`, '#f4ffe8', 0);

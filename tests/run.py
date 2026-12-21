@@ -885,17 +885,30 @@ def inside(g, thing, touch, panel=True):
     x, y = g.pg.evaluate(f'(s => [s.x, s.y])(suspectPacket.things.{thing})')
     if touch:
         g.wait(120)
-        g.pg.touchscreen.tap(*g.pg.evaluate(f'suspectPacket.toScreen({x}, {y - 40})'))
+        # the room is longer than some screens: until the thing is in sight, tap along the floor towards it
+        seen = lambda at: g.pg.evaluate('([x, y]) => document.elementFromPoint(x, y)?.id === "view"', at)
+        for _ in range(6):
+            at = g.pg.evaluate(f'suspectPacket.toScreen({x}, {y - 40})')
+            if seen(at) or g.mode() != 'play':  # in sight, or a panel is still open over it
+                break
+            px = g.state()['x']
+            step = px + max(-200, min(200, x - px))
+            g.pg.touchscreen.tap(*g.pg.evaluate(f'suspectPacket.toScreen({step}, 1100)'))
+            g.pg.wait_for_function(f'Math.abs(suspectPacket.state.x - {step}) < 12', timeout=9000)
+            g.wait(700)  # the camera catches up
+        g.pg.touchscreen.tap(*at)
         g.pg.wait_for_function("suspectPacket.mode === 'panel'", timeout=9000)
         return g.wait(450)  # taps are ignored for 400 ms after a panel opens
     s = g.state()
-    legs = [('x', 2806)] if s['y'] > 1070 and 2826 < s['x'] < 2970 and thing != 'desk' else []  # out from under the table first
+    legs = [('y', 1120), ('x', 2806)] if s['x'] < 2712 else []  # outside: in by the side door first
+    if s['y'] > 1140 and 2961 < s['x'] < 3105 and thing != 'desk':
+        legs += [('x', 2900)]  # out from under the table first
     if thing == 'desk':
-        legs += [('y', 1100), ('x', x)]
+        legs += [('y', 1135), ('x', x)]
     elif thing == 'pilot':
-        legs += [('y', 1118), ('x', x)]  # below the helm, above the workstation
+        legs += [('y', 1175), ('x', x)]  # below the helm, above the workstation
     else:
-        legs += [('y', 1060), ('x', x), ('y', min(y + 30, 1150))]
+        legs += [('y', 1070), ('x', x), ('y', min(y + 30, 1180))]
     for axis, to in legs:
         at = g.state()[axis]
         if abs(at - to) > 14:
@@ -993,7 +1006,8 @@ def welcome(browser):
             kb.press('Enter')
         g.wait(300)
         g.shot('1-opening')
-        assert 'Spool' in g.text() and 'Welcome aboard' in g.text(), 'the opening panel says who is speaking'
+        assert 'Spool' in g.text() and 'Welcome aboard' in g.text() and 'The door is open' in g.text(), 'the opening panel says who is speaking'
+        assert g.state()['x'] < 2660 and 'open door of the shuttle' in g.text('#list'), 'Patch starts outside, and is told to go in'
         if touch:
             g.press('#ok')
         else:
@@ -1006,7 +1020,7 @@ def welcome(browser):
         inside(g, 'desk', touch)
         g.pg.wait_for_selector('.lap', timeout=12000)
         assert g.state()['tasks']['desk'] and not g.state()['carry']
-        assert len(g.text('#list').split('\n')) == 2
+        assert len(g.text('#list').split('\n')) == 3
         assert 'Battery 9%' in g.text() and 'Not connected' not in g.text()
         g.shot('3-laptop')
         go = (lambda s: g.press(s)) if touch else (lambda s: kb.press('Enter'))  # the keyboard must already be on the right button
@@ -1078,7 +1092,7 @@ def welcome(browser):
         g.wait(600)
         g.shot('9-lit')
         assert 'link light' in g.text('#log') and 'one small network' in g.text('#log')
-        assert g.state()['tasks']['cables'] and len(g.text('#list').split('\n')) == 3
+        assert g.state()['tasks']['cables'] and len(g.text('#list').split('\n')) == 4
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
         go('#send')
         g.wait(300)
@@ -1137,7 +1151,7 @@ def quiet(browser):
             g.close()
         g.shot('poked')
         # the door is open: walk out into the hangar, and look at the workshop and the racks
-        for key, to in [('ArrowUp', 'y < 1110'), ('ArrowLeft', 'x < 2580')]:
+        for key, to in [('ArrowUp', 'y < 1150'), ('ArrowLeft', 'x < 2580')]:
             g.pg.keyboard.down(key)
             g.pg.wait_for_function(f'suspectPacket.state.{to}', timeout=15000)
             g.pg.keyboard.up(key)
@@ -1147,7 +1161,7 @@ def quiet(browser):
             assert g.mode() == 'panel', t
             g.wait(450)
             g.close()
-        for key, to in [('ArrowDown', 'y > 1076'), ('ArrowRight', 'x > 2780'), ('ArrowDown', 'y > 1140')]:  # from the kettle, back in by the airlock, for the laptop
+        for key, to in [('ArrowDown', 'y > 1111'), ('ArrowRight', 'x > 2780'), ('ArrowDown', 'y > 1175')]:  # from the kettle, back in by the airlock, for the laptop
             g.pg.keyboard.down(key)
             g.pg.wait_for_function(f'suspectPacket.state.{to}', timeout=15000)
             g.pg.keyboard.up(key)
@@ -1183,7 +1197,7 @@ def quiet(browser):
         assert g.cleared('welcome')
         g.pick('stolen')
         g.start()
-        assert g.pg.evaluate('suspectPacket.things.spool.x') != 3006, 'the crew go back to their places'
+        assert g.pg.evaluate('suspectPacket.things.spool.x') != 3220, 'the crew go back to their places'
         g.done()
 
 
@@ -1322,8 +1336,8 @@ def walk(g, legs):
         g.pg.keyboard.up(key)
 
 
-OUT_TO_POST = [('ArrowUp', 'y < 1110'), ('ArrowLeft', 'x < 2580'), ('ArrowUp', 'y < 800'), ('ArrowRight', 'x > 3000')]  # out by the airlock, and round
-BACK_IN = [('ArrowLeft', 'x < 2580'), ('ArrowDown', 'y > 1076'), ('ArrowRight', 'x > 2780'), ('ArrowDown', 'y > 1140')]
+OUT_TO_POST = [('ArrowUp', 'y < 1150'), ('ArrowLeft', 'x < 2580'), ('ArrowUp', 'y < 800'), ('ArrowRight', 'x > 3135')]  # out by the airlock, and round
+BACK_IN = [('ArrowLeft', 'x < 2580'), ('ArrowDown', 'y > 1111'), ('ArrowRight', 'x > 2780'), ('ArrowDown', 'y > 1175')]
 
 
 def unplugged(browser):
@@ -1379,7 +1393,7 @@ def unplugged(browser):
         g.wait(300)
         assert g.state()['bb'] == 0 and g.state()['tasks']['unplug']
         if touch:
-            g.put(2972, 1150)
+            g.put(3110, 1220)
             g.wait(700)  # the camera catches up
         else:
             walk(g, BACK_IN)
@@ -1406,13 +1420,13 @@ def unplugged(browser):
         if touch:
             g.use('hatch')
         else:
-            walk(g, [('ArrowUp', 'y < 1110'), ('ArrowLeft', 'x < 2580'), ('ArrowUp', 'y < 800'), ('ArrowRight', 'x > 3680'), ('ArrowDown', 'y > 1080')])
+            walk(g, [('ArrowUp', 'y < 1150'), ('ArrowLeft', 'x < 2580'), ('ArrowUp', 'y < 800'), ('ArrowRight', 'x > 3680'), ('ArrowDown', 'y > 1115')])
             kb.press('e')
         g.wait(1500 if not still else 400)
         assert g.state()['hangar'] and g.state()['tasks']['door']
         g.shot('6-door')
         if touch:
-            g.put(2972, 1150)
+            g.put(3110, 1220)
             g.wait(700)  # the camera catches up
         else:
             walk(g, [('ArrowUp', 'y < 800'), *BACK_IN])

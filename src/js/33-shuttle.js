@@ -52,9 +52,9 @@ function shuttleHull(g) {
   for (let i = 0; i < 4; i++) R(g, 2766 + i * 23, 1100, 14, 12, 3, '#123a44', 3);
 }
 /* ---------- inside the shuttle. 35-shuttle-box.js has its box, its table and its cables. The cabin itself and its two computers are here ---------- */
-const CABIN = { x: 2680, y: 900, w: 480, h: 280, f: '#66736b', wall: '#3f4b45' },
-  DISH = [3017, 846],
-  EARTH = [3116, 776];
+const CABIN = { x: 2680, y: 900, w: 720, h: 350, f: '#66736b', wall: '#3f4b45' },
+  DISH = [3152, 846],
+  EARTH = [3251, 776];
 /* a link light: it shines when it is on, so it does not rely on colour */
 function lamp(g, x, y, on, t, s = 1) {
   if (on) {
@@ -165,34 +165,34 @@ const globe = (g, x, y, r) => {
 };
 /* the shuttle with nothing in it: its hull, wings, engines, cabin, door and dish. shuttleRoof() has the same outline, with the roof on */
 const CABIN_HULL =
-  'M2690 872H3120C3188 876 3238 960 3238 1040C3238 1120 3188 1204 3120 1208H2690Q2648 1208 2648 1166V914Q2648 872 2690 872Z';
+  'M2690 872H3360C3428 876 3478 966 3478 1075C3478 1184 3428 1274 3360 1278H2690Q2648 1278 2648 1236V914Q2648 872 2690 872Z';
 function cabinShell(g) {
   for (const s of [-1, 1]) {
     g.save();
-    g.translate(0, 1040);
+    g.translate(0, 1075); // the middle of the hull, from front wall to back
     g.scale(1, s);
-    P(g, 'M2740 150L2704 232H2806L2930 150Z', '#7d8f4e', 6); // wing
-    P(g, 'M2716 206H2826L2806 228H2706Z', '#f5a92f', 4);
+    P(g, 'M2790 185L2754 267H2920L3090 185Z', '#7d8f4e', 6); // wing
+    P(g, 'M2766 241H2940L2920 263H2756Z', '#f5a92f', 4);
     g.restore();
   }
-  for (const y of [884, 1130]) R(g, 2622, y, 46, 66, 8, '#f08a2c', 5); // engines
-  R(g, 2610, 1018, 60, 138, 4, '#1d2623', 5); // the way to the airlock, behind the door
-  P(g, 'M2624 1024V1150M2638 1024V1150M2652 1024V1150', null, 4, '#39443f');
+  for (const y of [884, 1200]) R(g, 2622, y, 46, 66, 8, '#f08a2c', 5); // engines
+  R(g, 2610, 1053, 60, 138, 4, '#1d2623', 5); // the way to the airlock, behind the door
+  P(g, 'M2624 1059V1185M2638 1059V1185M2652 1059V1185', null, 4, '#39443f');
   P(g, CABIN_HULL, '#c9d3c4', 6);
   P(
     g,
-    'M2664 1190H3110C3170 1180 3216 1120 3226 1066C3232 1130 3186 1204 3120 1208H2690Q2668 1208 2656 1192Z',
+    'M2664 1260H3350C3410 1250 3456 1180 3466 1101C3472 1185 3426 1274 3360 1278H2690Q2668 1278 2656 1262Z',
     '#0002',
     0,
   );
-  P(g, 'M2700 884H3110', null, 5, '#ffffff77');
-  P(g, 'M3174 932C3204 958 3220 1002 3220 1040C3220 1078 3204 1122 3174 1148Z', '#123a44', 5); // cockpit glass
-  P(g, 'M3186 966C3200 986 3207 1012 3208 1034', null, 5, '#6fe3ff88');
-  P(g, 'M3176 1040H3218', null, 4);
+  P(g, 'M2700 884H3350', null, 5, '#ffffff77');
+  P(g, 'M3414 940C3444 970 3460 1025 3460 1075C3460 1125 3444 1180 3414 1210Z', '#123a44', 5); // cockpit glass
+  P(g, 'M3426 978C3440 1002 3447 1035 3448 1068', null, 5, '#6fe3ff88');
+  P(g, 'M3416 1075H3458', null, 4);
   paintRoom(g, CABIN);
-  hazard(g, 2683, 1024, 14, 126);
-  R(g, 2664, 1030, 26, 114, 5, '#8b9a92', 5); // the door, shut
-  P(g, 'M2677 1044V1130', null, 4);
+  hazard(g, 2683, 1059, 14, 126);
+  R(g, 2664, 1065, 26, 114, 5, '#8b9a92', 5); // the door, shut
+  P(g, 'M2677 1079V1165', null, 4);
   // the dish on the roof
   R(g, DISH[0] - 20, 862, 40, 16, 4, '#4c5952');
   P(g, `M${DISH[0]} 866V846`, null, 8);
@@ -201,7 +201,7 @@ function cabinShell(g) {
 let cabin = null; // the parts that never change, painted once
 function paintCabin() {
   const k = Math.min(sc * dpr, 2.5),
-    [x0, y0, x1, y1] = [2560, 800, 3260, 1290];
+    [x0, y0, x1, y1] = [2560, 800, 3500, 1360];
   cabin = cabin || document.createElement('canvas');
   cabin.width = (x1 - x0) * k;
   cabin.height = (y1 - y0) * k;
@@ -212,5 +212,5 @@ function paintCabin() {
   g.scale(k, k);
   g.translate(-x0, -y0);
   cabinShell(g);
-  T(g, 'SHUTTLE', 2772, 1158, 22, '#ffffff66'); // clear of the tech workstation
+  T(g, 'SHUTTLE', 2772, 1228, 22, '#ffffff66'); // clear of the tech workstation
 }

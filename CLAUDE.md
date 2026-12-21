@@ -85,7 +85,7 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 | `places` | Where squad members stand in this mission, as `{ juno: [x, y] }`. Crumb stays put if placed, and wanders if not |
 | `tablet()`, `calls()` | What the carried tablet opens, and whether that is the next thing to do, which makes the meter pulse |
 | `label(id)`, `action(id)` | Another name over a thing, and another word on its button and on the prompt that pops up over it when it is in reach. Return nothing to keep the usual one. A label shows even if the ship's own word has not been taught |
-| `guide()` | The id of the next place to go. An orange arrow points the way there, and the to-do list shows only finished lines and the current one |
+| `guide()` | The id of the next place to go, or a point `{ x, y }` with nothing to use there, such as a doorway. An orange arrow points the way there, and the to-do list shows only finished lines and the current one |
 | `place` | Where it happens, if not on the ship: `'shuttle'` or `'cargo'`. Also decides its ship on the ship page if it is in none of the lists |
 | `dock` | True if the shuttle is parked in the hangar at the depot, on Earth, as in First Hello, No New Jobs and Unplugged (Explore on the shuttle is too). Its door is then open on the hangar, with a workshop, four racks and the big hangar door: add `things: BAY.things`, `BAY.use(id)` and `BAY.act(id)` (35-shuttle-box.js), as those two missions do. The boxes rack names gateways, modems, routers, a hub and a switch before they are taught, on purpose, and the word checks leave that one panel out |
 | `judge` | Who hears the debrief, if not Juno at the ops table: a crew member on board, such as `'beacon'`. Before there is proof they say what is still to do |

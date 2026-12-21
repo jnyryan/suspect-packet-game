@@ -45,7 +45,7 @@ function roofDish(g, x, y, s) {
 }
 /* the shuttle: a packet on its roof, and two small orange flames */
 function shuttleRoof(g) {
-  for (const y of [945, 1135]) {
+  for (const y of [980, 1170]) {
     const f = still ? 1 : 1 + Math.sin(t * 13 + y) * 0.06 + Math.sin(t * 29 + y) * 0.04,
       q = g.createRadialGradient(2600, y, 2, 2600, y, 62);
     q.addColorStop(0, '#ff9b2a77');
@@ -59,31 +59,31 @@ function shuttleRoof(g) {
     P(g, 'M0 -8Q-22 -7 -40 0Q-22 7 0 8Z', '#fff3c4', 0);
     g.restore();
   }
-  farAway(g, 'shuttle', [2580, 770, 690, 540], (f) => {
+  farAway(g, 'shuttle', [2580, 770, 930, 610], (f) => {
     for (const s of [-1, 1]) {
       f.save();
-      f.translate(0, 1040);
+      f.translate(0, 1075);
       f.scale(1, s);
-      P(f, 'M2960 150L2740 256H2650L2690 150Z', '#7d8f4e', 7); // wing
-      P(f, 'M2770 241L2740 256H2650L2656 241Z', '#f5a92f', 5);
-      P(f, 'M2760 168L2716 232M2850 168L2790 214', null, 4, '#0005');
+      P(f, 'M3080 185L2790 291H2660L2710 185Z', '#7d8f4e', 7); // wing
+      P(f, 'M2831 276L2790 291H2660L2667 276Z', '#f5a92f', 5);
+      P(f, 'M2790 203L2736 267M2920 203L2840 249', null, 4, '#0005');
       R(f, 2600, 64, 90, 62, 12, '#39443f', 6); // engine
       R(f, 2596, 70, 24, 50, 5, '#f08a2c', 5);
       f.restore();
     }
     within(f, CABIN_HULL, () => {
-      skin(f, 2640, 872, 600, 336, ['#f0f4ea', '#d3dccd', '#9fac9f'], 118, 84);
-      for (const y of [905, 1145]) R(f, 2630, y, 620, 30, 0, '#7d8f4e');
+      skin(f, 2640, 872, 840, 406, ['#f0f4ea', '#d3dccd', '#9fac9f'], 118, 84);
+      for (const y of [908, 1212]) R(f, 2630, y, 860, 32, 0, '#7d8f4e');
     });
     P(f, CABIN_HULL, null, 7);
-    P(f, 'M3090 930C3160 936 3206 985 3206 1040C3206 1095 3160 1144 3090 1150Q3122 1040 3090 930Z', '#123a44', 7); // cockpit glass
-    P(f, 'M3112 984H3184M3112 1096H3184', null, 5);
-    P(f, 'M3136 950C3164 966 3182 986 3188 1010', null, 8, '#6fe3ffaa');
-    R(f, 2700, 985, 300, 110, 26, '#b7c3b4', 6);
-    for (const x of [2722, 2778]) roofWindow(f, x, 1022, 38, 36);
-    envelope(f, 2908, 1040, 2.6, '#f5a92f');
-    R(f, 2654, 990, 18, 100, 4, '#f5a92f');
-    roofDish(f, 2990, 900, 0.8);
+    P(f, 'M3320 945C3395 951 3446 1012 3446 1075C3446 1138 3395 1199 3320 1205Q3356 1075 3320 945Z', '#123a44', 7); // cockpit glass
+    P(f, 'M3346 1010H3423M3346 1140H3423', null, 5);
+    P(f, 'M3370 968C3400 986 3420 1008 3428 1036', null, 8, '#6fe3ffaa');
+    R(f, 2710, 1010, 470, 130, 30, '#b7c3b4', 6);
+    for (const x of [2740, 2804, 2868]) roofWindow(f, x, 1054, 42, 42);
+    envelope(f, 3058, 1075, 3.2, '#f5a92f');
+    R(f, 2654, 1025, 18, 100, 4, '#f5a92f');
+    roofDish(f, 3152, 915, 0.85);
   });
 }
 /* the cargo ship: its hold is full of containers */

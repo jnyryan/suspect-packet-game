@@ -1,10 +1,11 @@
 /* ---------- the shuttle with one box (place: 'shuttle'), as in most homes: two computers, a table for the laptop, and the box.
    33-shuttle.js paints the cabin, and the two computers. ---------- */
-const BOX = { x: 2925, y: 1000 },
+const BOX = { x: 3060, y: 1000 },
   PORT_Y = 954, // every socket on the box is this high
-  PORTS = { lan1: 2865, lan2: 2887, lan3: 2909, lan4: 2931, wan: 2975 }, // and this far along
+  PORTS = { lan1: 3000, lan2: 3022, lan3: 3044, lan4: 3066, wan: 3110 }, // and this far along
   LANS = ['lan1', 'lan2', 'lan3', 'lan4'],
-  DESK = { x: 2898, y: 1158 }, // the tech workstation, against the front wall
+  DESK = { x: 3033, y: 1228 }, // the tech workstation, against the front wall
+  HELM = { x: 3328, y: 1131 }, // the helm, standing in the nose, with the pilot computer built in
   LEAD_HUE = { pilot: '#e08fb0', cargo: '#d8a13a', laptop: '#8fb35a', line: '#5cc8f2' };
 /* S.ports says which socket each cable is in: pilot, cargo, laptop and line (the line from outside). One that is missing is loose.
    Everything drawn, and where every message stops, is worked out from it */
@@ -29,7 +30,7 @@ const SAT = [3940, 742]; // the satellite, in the sky past the open hangar door
 /* In the three missions on Earth, and in Explore, the shuttle is parked in a hangar at the repair depot, and the line from outside is a
    broadband cable from a post on the hangar floor into the shuttle's roof, until Unplugged changes it over. Anywhere else the line comes by the dish */
 const docked = () => !!S && (!!mission().dock || (!!mission().free && S.where === 'shuttle')); // in First Hello, No New Jobs, Unplugged and Explore
-const WALLBOX = [3017, 792]; // the post on the hangar floor where the broadband cable starts
+const WALLBOX = [DISH[0], 792]; // the post on the hangar floor where the broadband cable starts
 /* the line from outside, as far as the foot of its drop into the cabin */
 const drop = () =>
   !docked() || S?.line === 'dish'
@@ -49,16 +50,16 @@ function lead(k, port = ports()[k]) {
   const x = PORTS[port];
   if (k === 'cargo')
     return [
-      [2789, 975],
-      [2789, 1024],
+      [2825, 975],
+      [2825, 1024],
       [x, 1024],
       [x, PORT_Y],
     ];
   if (k === 'pilot')
     return [
-      [3066, 1078],
-      [3024, 1078],
-      [3024, 1024],
+      [HELM.x - 22, HELM.y - 18],
+      [HELM.x - 64, HELM.y - 18],
+      [HELM.x - 64, 1024],
       [x, 1024],
       [x, PORT_Y],
     ];
@@ -73,21 +74,21 @@ function lead(k, port = ports()[k]) {
     ? [...drop(), [DISH[0], PORT_Y], [x, PORT_Y]]
     : [...drop(), [DISH[0], 900], [x, 900], [x, PORT_Y]];
 }
-const looseLine = () => [...drop(), [DISH[0], 990], [3012, 1024], [3002, 1040]]; // fallen out: its plug on the floor
+const looseLine = () => [...drop(), [DISH[0], 990], [DISH[0] - 5, 1024], [DISH[0] - 15, 1040]]; // fallen out: its plug on the floor
 /* S.homes says which socket each cable belongs in, in a mission where every one of them can be pulled out and put back. A cable that
    is out then lies on the floor by its own computer. cablePanel() is the close-up for that */
 const LOOSE = {
   cargo: [
-    [2789, 975],
-    [2789, 1024],
-    [2812, 1034],
-    [2824, 1046],
+    [2825, 975],
+    [2825, 1024],
+    [2848, 1034],
+    [2860, 1046],
   ],
   pilot: [
-    [3066, 1078],
-    [3046, 1078],
-    [3030, 1090],
-    [3020, 1100],
+    [HELM.x - 22, HELM.y - 18],
+    [HELM.x - 42, HELM.y - 18],
+    [HELM.x - 58, HELM.y - 6],
+    [HELM.x - 68, HELM.y + 4],
   ],
   laptop: [
     [DESK.x + 4, DESK.y - 52],
@@ -275,7 +276,7 @@ const BAY = {
     lost: { name: 'lost and found', x: 3684, y: 664, hw: 36, kind: 'spot', flat: 1 },
     // behind the shuttle, by its engines: the refuelling rig, which nobody can walk through
     fuel: { name: 'refuelling rig', x: 2316, y: 1056, hw: 140, kind: 'spot', solid: true },
-    hatch: { name: 'hangar door', x: 3712, y: 1060, hw: 24, kind: 'spot', flat: 1 }, // in place of the shuttle's own door
+    hatch: { name: 'hangar door', x: 3712, y: 1095, hw: 24, kind: 'spot', flat: 1 }, // in place of the shuttle's own door
   }),
   said: {
     workbench: [
@@ -611,13 +612,13 @@ function areaHelp() {
   }
 }
 
-const HANGAR = [2150, 360, 3750, 1400]; // its walls
+const HANGAR = [2150, 360, 3750, 1470]; // its walls
 // what can be walked on outside the shuttle: the workshop at the left, the aisle along the racks, the right and the front
 const HANGAR_FLOOR = [
-  [2160, 674, 2600, 1384],
+  [2160, 674, 2600, 1454],
   [2160, 674, 3740, 800],
-  [3250, 674, 3740, 1384],
-  [2160, 1290, 3740, 1384],
+  [3490, 674, 3740, 1454],
+  [2160, 1360, 3740, 1454],
 ];
 let hangarUp = 0; // how far the big door is rolled up, from 0 to 1
 function depotHall(g) {
@@ -635,10 +636,10 @@ function depotHall(g) {
   P(g, `M${x0} 660H${x1}`, null, 7, '#2b3531');
   // little blue lights set in the floor round the parking place, which light up one after another
   const spots = [];
-  for (let x = 2570; x <= 3370; x += 80) spots.push([x, 806]);
-  for (let y = 886; y <= 1206; y += 80) spots.push([3370, y]);
-  for (let x = 3370; x >= 2570; x -= 80) spots.push([x, 1286]);
-  for (let y = 1206; y >= 886; y -= 80) spots.push([2570, y]);
+  for (let x = 2570; x <= 3610; x += 80) spots.push([x, 806]);
+  for (let y = 886; y <= 1286; y += 80) spots.push([3610, y]);
+  for (let x = 3610; x >= 2570; x -= 80) spots.push([x, 1366]);
+  for (let y = 1286; y >= 886; y -= 80) spots.push([2570, y]);
   spots.forEach(([x, y], i) => {
     const on = still ? 1 : 0.35 + 0.65 * Math.max(0, Math.cos((i / spots.length - t * 0.25) * Math.PI * 2)) ** 6;
     C(g, x, y, 13, `rgba(92,200,242,${0.18 * on})`, 0);
@@ -654,16 +655,16 @@ function depotHall(g) {
       '#1d2623',
     );
   });
-  R(g, 3262, 1216, 92, 44, 8, '#5cc8f21a', 3, '#5cc8f2aa'); // the bay's number, inside its lights
-  T(g, 'BAY 4', 3308, 1239, 22, '#bfe9fa');
-  T(g, 'REPAIR DEPOT', 2350, 1320, 30, '#ffffff44'); // painted on the floor
+  R(g, 3488, 1296, 92, 44, 8, '#5cc8f21a', 3, '#5cc8f2aa'); // the bay's number, inside its lights
+  T(g, 'BAY 4', 3534, 1319, 22, '#bfe9fa');
+  T(g, 'REPAIR DEPOT', 2350, 1390, 30, '#ffffff44'); // painted on the floor
   hazard(g, x0, y1 - 18, x1 - x0, 18);
   R(g, x0 - 30, y0, 30, y1 - y0 + 4, 0, '#2b3531', 0);
   // the big hangar door: a tall roller door in the right-hand wall. It is shut, unless S.hangar says it has been rolled up
   hangarUp = still ? +!!S?.hangar : hangarUp + (+!!S?.hangar - hangarUp) * 0.04;
   if (hangarUp > 0.01) {
-    R(g, x1, 740, 320, 600, 0, '#8fcdf0', 0); // the sky outside
-    R(g, x1, 1180, 320, 160, 0, '#6e9a58', 0);
+    R(g, x1, 740, 320, 670, 0, '#8fcdf0', 0); // the sky outside
+    R(g, x1, 1250, 320, 160, 0, '#6e9a58', 0);
     C(g, x1 + 250, 800, 30, '#ffe9a8', 0);
     const [sx, sy] = SAT; // the satellite, high up
     R(g, sx - 34, sy - 8, 24, 16, 2, '#2f74b5', 3);
@@ -678,12 +679,12 @@ function depotHall(g) {
     }
   }
   R(g, x1, y0, 40, 380, 0, '#2b3531', 0);
-  R(g, x1, 1340, 40, y1 - 1336, 0, '#2b3531', 0);
-  if (hangarUp < 0.01) R(g, x1, 740, 40, 600, 0, '#2b3531', 0);
-  const down = 600 * (1 - hangarUp);
+  R(g, x1, 1410, 40, y1 - 1406, 0, '#2b3531', 0);
+  if (hangarUp < 0.01) R(g, x1, 740, 40, 670, 0, '#2b3531', 0);
+  const down = 670 * (1 - hangarUp);
   R(g, x1 - 18, 724, 34, 16 + down, 3, '#8b9a92', 5);
   for (let y = 760; y < 724 + down; y += 22) P(g, `M${x1 - 14} ${y}H${x1 + 12}`, null, 2, '#59665f');
-  hazard(g, x1 - 26, 740, 8, 600);
+  hazard(g, x1 - 26, 740, 8, 670);
 }
 /* the shuttle's airlock, when it is parked: a short room outside the hull with a door at each end. Each door slides open as Patch
    comes near it and shuts once he is past, so going out the inner one opens first and the outer one after, and coming in the other
@@ -691,26 +692,26 @@ function depotHall(g) {
 const lockOpen = { 2606: 0, 2700: 0 };
 function airlock(g) {
   for (const x in lockOpen) {
-    const near = S && Math.abs(S.x - x) < 78 && S.y > 1000 && S.y < 1180;
+    const near = S && Math.abs(S.x - x) < 78 && S.y > 1035 && S.y < 1215;
     lockOpen[x] = still ? +near : lockOpen[x] + (+near - lockOpen[x]) * 0.14;
   }
-  R(g, 2594, 1014, 86, 146, 8, '#4c5952', 5); // its walls, outside the hull
-  R(g, 2604, 1032, 70, 110, 0, '#59665f', 0); // its floor
-  for (let y = 1044; y < 1140; y += 14) P(g, `M2608 ${y}H2670`, null, 2, '#ffffff12');
-  R(g, 2686, 1030, 50, 112, 0, CABIN.f, 0); // the cabin's own door is now the inner door
+  R(g, 2594, 1049, 86, 146, 8, '#4c5952', 5); // its walls, outside the hull
+  R(g, 2604, 1067, 70, 110, 0, '#59665f', 0); // its floor
+  for (let y = 1079; y < 1175; y += 14) P(g, `M2608 ${y}H2670`, null, 2, '#ffffff12');
+  R(g, 2686, 1065, 50, 112, 0, CABIN.f, 0); // the cabin's own door is now the inner door
   const door = (x) => {
     const h = 55 * (1 - lockOpen[x]);
     if (h > 1) {
-      R(g, x - 7, 1032, 14, h, 2, '#8b9a92', 3);
-      R(g, x - 7, 1142 - h, 14, h, 2, '#8b9a92', 3);
-      P(g, `M${x} ${1032 + h - 6}V${1032 + h}M${x} ${1142 - h}V${1142 - h + 6}`, null, 3, '#f5a92f');
+      R(g, x - 7, 1067, 14, h, 2, '#8b9a92', 3);
+      R(g, x - 7, 1177 - h, 14, h, 2, '#8b9a92', 3);
+      P(g, `M${x} ${1067 + h - 6}V${1067 + h}M${x} ${1177 - h}V${1177 - h + 6}`, null, 3, '#f5a92f');
     }
-    R(g, x - 10, 1022, 20, 10, 3, '#2b3531', 3);
-    R(g, x - 10, 1142, 20, 10, 3, '#2b3531', 3);
+    R(g, x - 10, 1057, 20, 10, 3, '#2b3531', 3);
+    R(g, x - 10, 1177, 20, 10, 3, '#2b3531', 3);
   };
   door(2606);
   door(2700);
-  C(g, 2640, 1024, 5, lockOpen[2606] > 0.5 || lockOpen[2700] > 0.5 ? '#8ff0a0' : '#ff9c86', 2); // a light over it: green when a door is open
+  C(g, 2640, 1059, 5, lockOpen[2606] > 0.5 || lockOpen[2700] > 0.5 ? '#8ff0a0' : '#ff9c86', 2); // a light over it: green when a door is open
 }
 function wallBox(g) {
   const [x, y] = WALLBOX;
@@ -735,15 +736,15 @@ Object.assign(PLACES, {
   shuttle: {
     mail: 200, // how fast a message travels here (px a second): slow enough to follow along each cable
     crew: ['spool'],
-    floor: () => [[2712, 1022, 3134, 1166], ...(docked() ? [...HANGAR_FLOOR, [2600, 1034, 2716, 1140]] : [])], // and the hangar, when docked
+    floor: () => [[2712, 1022, 3374, 1236], ...(docked() ? [...HANGAR_FLOOR, [2600, 1069, 2716, 1175]] : [])], // and the hangar, when docked
     blocks: [
       [DESK.x - 64, DESK.y - 34, DESK.x + 64, DESK.y + 12],
-      [3042, 1070, 3134, 1106], // the helm
+      [HELM.x - 46, HELM.y - 26, HELM.x + 46, HELM.y + 10], // the helm
     ],
-    bounds: () => (docked() ? [2150, 360, S?.hangar ? 4060 : 3790, 1400] : [2628, 742, 3250, 1216]), // the camera stays inside this
+    bounds: () => (docked() ? [2150, 360, S?.hangar ? 4060 : 3790, 1470] : [2628, 742, 3490, 1286]), // the camera stays inside this
     under: true, // speech bubbles go under people’s feet
     things: {
-      cargo: { name: 'cargo computer', x: 2764, y: 1000, hw: 46, kind: 'spot' },
+      cargo: { name: 'cargo computer', x: 2800, y: 1000, hw: 46, kind: 'spot' },
       box: {
         name: 'gateway',
         x: BOX.x,
@@ -753,9 +754,9 @@ Object.assign(PLACES, {
         // what is inside, once Two Boxes has named the two halves
         sub: () => (mission().free || record(me(), 'boxes').plays ? 'modem + router' : ''),
       },
-      pilot: { name: 'pilot computer', x: 3088, y: 1096, hw: 48, kind: 'spot' }, // built into the helm, in the nose
+      pilot: { name: 'pilot computer', x: HELM.x, y: HELM.y, hw: 48, kind: 'spot' }, // built into the helm, in the nose
       desk: { name: 'tech workstation', x: DESK.x, y: DESK.y, hw: 62, kind: 'spot', ay: -62 },
-      hatch: { name: 'door', x: 2692, y: 1072, hw: 16, kind: 'spot', flat: 1 },
+      hatch: { name: 'door', x: 2692, y: 1107, hw: 16, kind: 'spot', flat: 1 },
     },
     lit: () => boxLinks().lit, // for the two computers in 33-shuttle.js
     plugged: (id) => !!ports()[id],
