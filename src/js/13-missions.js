@@ -70,6 +70,8 @@ const TAUGHT = {
   gate: 'wayout', // the default gateway, the setting that says where the way out is
   yesterday: 'orders', // not a word: First Hello is the player's first day
 };
+/* Words that would give the story away: My words shows each as “?” until a mission that teaches it has been cleared */
+const SECRET = new Set(['setting', 'firewall', 'virus', 'virus scan']);
 /* A mission in none of the lists comes after everything, so it may use every word. A mission can also keep back a word of its own until the
    player has found out about it: notYet() lists those */
 const taught = (k) => {

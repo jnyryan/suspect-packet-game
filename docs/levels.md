@@ -382,30 +382,31 @@ One short page. It starts another save and never touches the ones that are there
 | **Start** | Makes the save and opens the ship page |
 
 - A name is the only thing it asks for. There is no choice of how hard the game is, here or anywhere else.
-- Each new save gets its own head and colour, so two saves look different without a question. Tapping the name on the ship page changes the name, head or colour.
+- Each new save gets its own head and colour, so two saves look different without a question. The button on the ship page with the robot's picture, the name and “Change look” changes the name, head or colour.
 
 **In the code:** a double tap on Start makes one save. Delete asks with “Keep it” picked, and “Delete it” smaller beside it.
 - **There can be four saves.** With four, New game says: “That is four games, which is the most. Delete one to start another.” It opens the same list as Continue, with a Delete button on each save. Delete asks once more, says whose game it is and how many missions are done, and says it cannot be undone. Nothing is ever deleted by starting a new game.
 
 ### The ship page: Flight path
 
-The journey is the menu. It is the same page for a new game and for one in progress. A new game has no ticks yet, and First Hello is marked as next.
+The journey is the menu. It is the same page for a new game and for one in progress. A new game has no ticks yet, and First Hello is marked as next. It shows everything there is to learn, and what has been mastered.
 
 | Part | What is there |
 | --- | --- |
-| Top bar | Back, the name, “3 of 17 done”, and **My words** |
-| Middle | The three ships in a line from Earth, each bigger than the last, joined by a dashed path. Under each are its name and one small square for each mission: filled if done, outlined in orange if it is next |
-| Below | The missions of the chosen ship, as circles numbered from 1. A done one has a tick |
-| Bottom | The name of the chosen mission, one short line about it, **Explore** (this ship) and a big **Play** |
+| Top bar | Back, the robot's picture with the name and “Change look”, “3 of 18 done”, and **My words · 9 of 37** |
+| Middle | The three ships in a line from Earth, each bigger than the last, joined by a dashed path. A box in the ship's colour goes round the chosen one |
+| Under the ships | **One dotted route through every mission**, in the order they are played. Numbers start again on each ship, so each ship has its own colour and shape: green circles (Shuttle), orange squares (Cargo ship), purple hexagons (Star Cruiser) |
+| Bottom | The chosen mission's symbol, its name, one short line about it, **Explore** (this ship) and a big **Play** |
 
+- A done mission is filled, with a tick. The next one glows. The chosen one has a white ring and is bigger, whether or not it is the next one.
 - It opens on the ship with the next mission, with that mission picked.
 - **Nothing is locked.** Any ship and any mission can be picked. “Next” is the first built mission, in the order they are played, that this save has not cleared. If all are cleared, it is the last one, and Play says “Play again”.
-- A mission that is not built has a dashed circle and says “Coming soon”, with no Play button. The count is out of 17 all the same.
-- **My words** lists the words from every mission this save has cleared. With none yet: “None yet. Play a mission to find some.”
-- Use shape as well as colour for done, next and coming soon.
-- Touch, keyboard and phone must all work. On a phone the three ships still fit in a row, and the numbered circles wrap.
+- A mission that is not built is faint and says “Coming soon”, with no Play button.
+- Use shape as well as colour. Where there is motion (the glow), respect reduced motion.
+- Touch, keyboard and phone must all work. On a narrow screen, where all the missions cannot be big enough for a finger, one ship's route shows at a time.
+- **Back** is in the same place, top left, on every menu page.
 
-**In the code:** a done circle keeps its number and has a tick in its corner. Coming soon is written before the line, and Explore stays. Back to base from a mission opens the ship page on that mission, or on the next one if it was just won. The arrow keys go from one circle to the next, on to the next ship, and up to the ships.
+**In the code:** Coming soon is written before the line, and Explore stays. Back to base from a mission opens the ship page on that mission, or on the next one if it was just won. The arrow keys go from one mission to the next, on to the next ship, and up to the ships.
 
 **What moves or goes.** The long “What you will learn” text, the “How help works here” text and the shelf of unfound words go. There is no score of any kind: no XP, no rank and no badge for doing well. The win card has the mission’s own badge and the count of brain bonuses. There is no time on the win card and no timer: this is not a speed test.
 
@@ -448,6 +449,12 @@ Children have saves from the game as it is today. None may be lost.
 
 **In the code:** the page also keeps a spare copy of the save, under `suspect-packet-null-v1-spare`. If an older page has written its two players over the save, the next load puts back the saves it did not know about and keeps what it added to the ones it did. A player nobody used is one named “Operator 1” or “Operator 2” with no XP and nothing cleared, and only in a save an older page wrote. The `saves` check covers every case in the list above.
 - The `saves` and `title` checks cover this today. Add: no save at all, one, two, four, an old save with one unused player, an old save with both used, and one from before missions had ids.
+
+### My words
+
+A full page with every word the game teaches, as a word cloud. A word from a cleared mission is bright, has a tick and opens its card. The others are faded with a dashed edge. Four words would give the story away before they are earned (setting, firewall, virus, virus scan), so they show as “?”.
+
+A **word card** has the word, a short plain explanation that is true, the mission that taught it, **Read it to me** and a button to play that mission again. There is no picture on it yet.
 
 ## Null
 

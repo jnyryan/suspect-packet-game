@@ -1384,6 +1384,9 @@ h1 {
 #panel.menu > * + * {
   margin-top: 0;
 }
+#panel.menu::before {
+  display: none; /* no hazard stripe over a page of the menus */
+}
 #panel.menu > div {
   flex: 1;
   min-height: 0;
@@ -1602,6 +1605,28 @@ button.bad {
   height: 110px;
   border-radius: 8px;
 }
+/* Back: one button, in one place, on every page but the start page */
+.menu .back {
+  position: fixed;
+  left: 14px;
+  top: 10px;
+  z-index: 3;
+  width: var(--back-w);
+  height: var(--back-h);
+  min-height: 0;
+  padding: 0;
+  font-size: 20px;
+}
+#panel.menu {
+  --back-w: 120px;
+  --back-h: 56px;
+}
+#panel.menu.sub {
+  padding-top: calc(var(--back-h) + 20px);
+}
+#panel.menu.sub:has(#fleet) {
+  padding-top: 0;
+}
 /* the ship page */
 #fleet {
   position: relative;
@@ -1613,7 +1638,8 @@ button.bad {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  padding: 10px 14px;
+  min-height: calc(var(--back-h) + 23px);
+  padding: 10px 14px 10px calc(var(--back-w) + 28px);
   background: #111715;
   border-bottom: 3px solid var(--line);
 }
@@ -1626,145 +1652,201 @@ button.bad {
     sans-serif;
   color: var(--quiet);
 }
+.fbar button {
+  min-height: var(--back-h);
+}
 #who {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 14px 4px 4px;
-  font-size: 22px;
+  padding: 4px 16px 4px 6px;
+  text-align: left;
+  line-height: 1.2;
 }
 #who canvas {
   width: 40px;
   height: 40px;
-  border-radius: 7px;
+  border-radius: 8px;
+}
+#who b {
+  display: block;
+  font-size: 19px;
+}
+#who small {
+  display: block;
+  font-size: 15px;
+  color: var(--amber);
+}
+#who:hover small {
+  color: inherit;
 }
 .sky {
   position: relative;
   flex: 1;
-  min-height: 150px;
+  min-height: 250px;
+}
+/* each ship's colour, and the shape of its missions */
+[data-place='shuttle'] {
+  --c: #a8c466;
+  --r: 50%;
+  --clip: none;
+}
+[data-place='cargo'] {
+  --c: #f0914a;
+  --r: 10px;
+  --clip: none;
+}
+[data-place='ship'] {
+  --c: #c29bff;
+  --r: 0;
+  --clip: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
 }
 .ships {
   position: absolute;
   inset: 0;
-  display: flex;
-  gap: 1.5%;
-  padding: 10px 2% 8px 4%;
+  display: grid;
+  grid-template-columns: minmax(0, 28fr) minmax(0, 35fr) minmax(0, 52fr);
+  grid-template-rows: minmax(0, 340px) auto;
+  align-content: center; /* on a tall screen the ships stay close to their missions */
+  column-gap: 1%;
+  padding: 10px 1.5% 12px;
+}
+.box {
+  grid-row: 1 / 3;
+  margin: 0;
+  border: 3px solid var(--c);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--c) 7%, transparent);
 }
 .ship {
+  grid-row: 1;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 6px 6px 10px;
+  gap: 2px;
+  min-height: 0;
+  padding: 6px;
   background: none;
   border-color: transparent;
-  font-size: clamp(16px, 2.4vw, 24px);
+  font-size: clamp(16px, 2.2vw, 26px);
 }
-.ship:nth-child(1) {
-  flex: 28;
-}
-.ship:nth-child(2) {
-  flex: 35;
-}
-.ship:nth-child(3) {
-  flex: 56;
-}
+.ship:hover,
 .ship[aria-pressed='true'] {
-  background: #f5a92f14;
-  border: 3px solid var(--amber);
-  color: var(--ink);
+  background: none;
+  border-color: transparent; /* the box round the chosen ship says it */
 }
 .ship .art {
   flex: 1;
   align-self: stretch;
 }
 .ship .nm {
+  color: var(--c);
   text-shadow: 0 2px 0 #0a0f10;
 }
-.sq {
+.route {
+  grid-row: 2;
+  --n: clamp(44px, 4.4vw, 58px);
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: repeat(var(--wide), var(--n));
+  gap: 22px clamp(2px, 1.4vw, 24px);
+  padding: 14px 0 10px;
+}
+.node {
+  width: var(--n);
+  height: var(--n);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: var(--r);
+}
+[data-place='ship'] .node {
+  border-radius: 50%;
+}
+.node.up {
+  translate: 0 -12px;
+}
+.node:hover {
+  background: none;
+  filter: brightness(1.3);
+}
+/* the symbol: two of the ship's shape, one inside the other, so that the hexagon gets its edge too */
+.sym {
+  position: relative;
+  isolation: isolate;
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: 4px;
+  width: 100%;
+  height: 100%;
+  background: var(--c);
+  border-radius: var(--r);
+  clip-path: var(--clip);
+  color: var(--c);
+  font:
+    700 21px/1 'Chakra Petch',
+    sans-serif;
 }
-/* done: filled. Next: a thick orange outline. Coming soon: dashed */
-.sq i {
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
-  border: 3px solid var(--line);
-  background: #111715;
+.sym::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  background: #1c2421;
+  border-radius: calc(var(--r) - 0px);
+  clip-path: var(--clip);
 }
-.sq i.done {
-  background: var(--ok);
-  border-color: var(--ok);
+[data-place='cargo'] .sym::before {
+  border-radius: 6px;
 }
-.sq i.next {
-  border-color: var(--amber);
-  background: #f5a92f55;
+/* done: filled, with a tick. Next: it glows. The chosen one has a white ring and is bigger. Coming soon: faint and dashed */
+.node.done .sym,
+.mark .sym {
+  color: #111715;
 }
-.sq i.soon {
-  border-style: dashed;
-  border-width: 2px;
+.node.done .sym::before,
+.mark .sym::before {
+  background: var(--c);
+}
+.node.next {
+  box-shadow: 0 0 20px 8px color-mix(in srgb, var(--c) 75%, transparent);
+  animation: glow 1.6s ease-in-out infinite alternate;
+}
+@keyframes glow {
+  to {
+    box-shadow: 0 0 6px 2px color-mix(in srgb, var(--c) 45%, transparent);
+  }
+}
+.node.soon {
+  opacity: 0.6;
+  border: 2px dashed var(--quiet);
+}
+.node[aria-pressed='true'] {
+  scale: 1.12;
+  box-shadow:
+    0 0 0 3px #111715,
+    0 0 0 7px var(--ink);
+  animation: none;
+}
+.node.next[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px #111715,
+    0 0 0 7px var(--ink),
+    0 0 22px 14px color-mix(in srgb, var(--c) 70%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .node.next {
+    animation: none;
+  }
 }
 .dock {
   background: #111715f2;
   border-top: 3px solid var(--line);
   padding: 14px clamp(12px, 3vw, 36px) 16px;
-  display: grid;
-  gap: 12px;
-}
-.nodes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px; /* the Star Cruiser's eleven fit in one row on an upright tablet */
-}
-.node {
-  position: relative;
-  width: 60px;
-  height: 60px;
-  min-height: 60px;
-  padding: 0;
-  border-radius: 50%;
-  border-width: 3px;
-  font-size: 25px;
-}
-.node i {
-  position: absolute;
-  right: -6px;
-  top: -6px;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font:
-    700 16px/1 'Chakra Petch',
-    sans-serif;
-  font-style: normal;
-  background: var(--ok);
-  color: #0e1a10;
-  border: 2px solid #0e1a10;
-}
-.node.done {
-  border-color: var(--ok);
-  background: #18211c;
-}
-.node.next {
-  border: 4px solid var(--amber);
-  background: #2a2213;
-}
-.node.soon {
-  border-style: dashed;
-  color: var(--quiet);
-  background: none;
-}
-.node[aria-pressed='true'] {
-  background: var(--amber);
-  border-color: #ffe3ae;
-  border-style: solid;
-  color: #1a1405;
-  box-shadow: 0 0 0 4px #f5a92f55;
 }
 .pick {
   display: flex;
@@ -1772,8 +1854,16 @@ button.bad {
   align-items: center;
   gap: 12px 20px;
 }
+.mark {
+  flex: none;
+  width: 72px;
+  height: 72px;
+}
+.mark .sym {
+  font-size: 34px;
+}
 .pick .say {
-  flex: 1 1 260px;
+  flex: 1 1 220px;
 }
 .pick h2 {
   font-size: clamp(26px, 4vw, 36px);
@@ -1800,57 +1890,171 @@ button.bad {
   min-width: 190px;
   font-size: 32px;
 }
-.wbox {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: min(560px, calc(100% - 24px));
-  max-height: calc(100% - 24px);
+/* My words */
+#mywords {
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
-  flex: none !important;
-  display: grid;
-  gap: 16px;
-  background: var(--panel);
-  border: 4px solid var(--amber);
-  border-radius: 18px;
-  padding: 24px;
-  box-shadow: 0 0 0 100vmax #050908b0;
+  padding: 0 clamp(10px, 4vw, 60px) 24px;
 }
-.wbox p {
+#mywords h2 {
+  text-align: center;
+  font-size: clamp(28px, 5vw, 40px);
+}
+#mywords .tally {
+  position: fixed;
+  top: 10px;
+  right: 14px;
+  left: calc(var(--back-w) + 28px);
+  min-height: var(--back-h);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0 0.3em;
   margin: 0;
-  font-size: 19px;
+  text-align: right;
+  font-size: clamp(16px, 2.2vw, 22px);
+  line-height: 1.2;
 }
-.wbox .go {
-  justify-self: start;
+.tally b {
+  color: var(--amber);
 }
-@media (max-width: 620px) {
+.cloud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: clamp(8px, 1.4vw, 14px);
+  margin: auto 0;
+  padding: 14px 0 0;
+  list-style: none;
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 700;
+}
+.cloud li {
+  font-size: max(16px, calc(var(--s) * 1px));
+}
+.cloud li > span:not(.sr),
+.cloud button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 4px 20px;
+  border: 2px dashed var(--line);
+  border-radius: 40px;
+  color: var(--quiet);
+  font: inherit;
+}
+.cloud .secret > span[aria-hidden] {
+  justify-content: center;
+  min-width: 62px;
+}
+.cloud button {
+  gap: 0.3em;
+  border: 2px solid var(--amber);
+  background: var(--amber);
+  color: #1a1405;
+}
+.cloud button:hover {
+  filter: brightness(1.15);
+}
+/* a word card */
+.sheet.wcard,
+#card.sheet {
+  width: min(720px, calc(100% - 24px));
+  padding: clamp(22px, 4vw, 40px);
+  border: 3px solid var(--amber);
+  border-radius: 20px;
+}
+#card h2 {
+  font-size: clamp(34px, 7vw, 52px);
+}
+#card .means {
+  font-size: clamp(22px, 3.4vw, 28px);
+  line-height: 1.4;
+}
+#card .from {
+  color: var(--quiet);
+}
+#card .row button {
+  min-height: 56px;
+  font-size: 21px;
+}
+@media (max-width: 759px) {
   .fbar .cnt {
     font-size: 16px;
   }
   .ships {
-    padding: 6px 1%;
-    gap: 1%;
+    padding: 8px 2% 10px;
+  }
+  .box {
+    grid-row: 1;
   }
   .ship {
+    font-size: 16px;
     padding: 4px 2px 8px;
   }
-  .sq i {
-    width: 12px;
-    height: 12px;
-    border-width: 2px;
+  /* one ship's route at a time, right across */
+  .route {
+    display: none;
   }
-  .node {
-    width: 52px;
-    height: 52px;
-    min-height: 52px;
-    font-size: 22px;
+  .route.sel {
+    display: grid;
+    grid-column: 1 / -1 !important;
+    --n: 48px;
+    column-gap: min(3vw, 24px);
+    padding-top: 26px;
+  }
+  .sky {
+    min-height: 220px;
+  }
+  .mark {
+    width: 56px;
+    height: 56px;
+  }
+  .mark .sym {
+    font-size: 26px;
+  }
+  .pick {
+    gap: 10px 14px;
+  }
+  .pick .say {
+    flex-basis: 200px;
   }
   .pick .acts {
     width: 100%;
   }
   .pick .acts .go {
     flex: 1;
+  }
+  .cloud li {
+    font-size: max(16px, calc(var(--s) * 0.68px));
+  }
+  .cloud li > span:not(.sr),
+  .cloud button {
+    min-height: 44px;
+    padding: 2px 12px;
+  }
+  .cloud .secret > span[aria-hidden] {
+    min-width: 44px;
+  }
+}
+@media (max-width: 480px) {
+  #panel.menu {
+    --back-w: 92px;
+    --back-h: 48px;
+  }
+  .menu .back {
+    font-size: 17px;
+  }
+  .fbar {
+    gap: 8px;
+  }
+  #who {
+    gap: 6px;
+    padding-right: 10px;
   }
 }
 /* the box close up: one picture, with a see-through button over each socket and over the plug */
@@ -1948,30 +2152,60 @@ button.bad {
 }
 /* a phone on its side: the ship page has to fit in very little height */
 @media (max-height: 460px) {
-  .fbar {
-    padding: 6px 12px;
+  #panel.menu {
+    --back-w: 100px;
+    --back-h: 44px;
   }
-  .fbar button,
-  #who {
-    min-height: 40px;
+  .menu .back {
     font-size: 17px;
   }
+  .fbar {
+    padding-block: 6px;
+    min-height: 0;
+  }
+  .menu .back {
+    top: 6px;
+  }
   #who canvas {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
+  }
+  #who b {
+    font-size: 15px;
+  }
+  #who small {
+    font-size: 12px;
   }
   .sky {
-    min-height: 96px;
+    min-height: 170px;
+  }
+  .ships {
+    padding-block: 4px 6px;
+  }
+  .ship {
+    font-size: 15px;
+    padding-block: 2px;
+  }
+  .route {
+    --n: 44px;
+    row-gap: 10px;
+    padding: 8px 0 4px;
+  }
+  .node.up {
+    translate: 0 -6px;
+  }
+  .sym {
+    font-size: 18px;
   }
   .dock {
-    gap: 6px;
-    padding: 8px 14px 10px;
+    padding: 6px 14px 8px;
   }
-  .node {
-    width: 46px;
-    height: 46px;
-    min-height: 46px;
-    font-size: 20px;
+  .mark {
+    width: 48px;
+    height: 48px;
+  }
+  .mark .sym {
+    font-size: 24px;
   }
   .pick h2 {
     font-size: 22px;
@@ -1984,7 +2218,7 @@ button.bad {
     font-size: 19px;
   }
   .pick .acts .go {
-    min-height: 56px;
+    min-height: 52px;
     min-width: 150px;
     font-size: 26px;
   }
