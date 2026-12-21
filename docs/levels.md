@@ -698,8 +698,13 @@ When it closes, Pip says in the chat: “I’m Pip, your drone. Anything people 
 | Step | What it says |
 | --- | --- |
 | 1 | Put your laptop on the tech workstation |
-| 2 | Plug in two cables |
-| 3 | Send Spool a hello |
+| 2 | Plug two cables into your laptop |
+| 3 | Plug the loose end into the gateway |
+| 4 | Go to your laptop and send Spool a hello |
+
+The arrow goes with the steps: the door, the workstation, the gateway, and the workstation again.
+
+**The laptop and the gateway are two things in two places.** Nothing on the laptop's screen opens the gateway, and nothing on the gateway sends the hello. The player walks between them, which is the first thing the mission teaches: a cable has two ends, and each goes into a device.
 
 **Step 1. The tech workstation.** Walk to it and press “Put it down”. If nobody moves for 8 seconds, Pip says: “Tap the floor where you want to go. Arrow keys work too.”
 
@@ -707,7 +712,8 @@ When it closes, Pip says in the chat: “I’m Pip, your drone. Anything people 
 
 1. **The laptop's screen.** A message is ready: “To: Spool. Hello!” The battery says 9%. Press “Send hello”, and it says **Not connected**. The next button is “Find the cables”. The battery matters: a laptop with no power would show nothing, and the point is that power and messages are separate things.
 2. **The laptop's sockets.** As today: a power cable with a lightning mark, an Ethernet cable with an envelope, a round socket and a square one.
-3. **The gateway.** New. The other end of the Ethernet cable, and a close-up of the gateway. Two sockets on board are taken, two are free, and the one for outside is behind its door. Either free socket is right. A taken one: “That one is in use. Find an empty one.”
+3. **Out of the close-up.** With both cables in the laptop, the button is “Back to the shuttle”. The Ethernet cable now runs out across the floor, well short of the gateway, with a ring round its plug. Spool says: “One end is still loose. Plug it in at the gateway.”
+4. **The gateway.** Walk to it and press “Plug in the cable”, for a close-up of the gateway. Two sockets on board are taken, two are free, and the one for outside is behind its door. Either free socket is right. A taken one: “That one is in use. Find an empty one.” Then “Back to the shuttle”, and Spool says: “The link light is on! Now go back to your laptop.”
 
 | | What it says |
 | --- | --- |
@@ -718,9 +724,9 @@ When it closes, Pip says in the chat: “I’m Pip, your drone. Anything people 
 | The other end goes in | Click! Two lights came on. That is the **link light**. The cable works, and something is awake at the other end. |
 | Then | Your laptop and the two computers are one small network, here on board. You are part of it now. |
 
-The link light is dark until both ends are in. With one end in, nobody is at the other end, and the loose end is drawn hanging from the laptop. The sockets are called Socket 1 to 4, and the shut one Closed socket.
+The link light is dark until both ends are in. With one end in, nobody is at the other end, and the loose end is drawn hanging from the laptop in its close-up, and lying on the floor of the shuttle. If the laptop is looked at before the gateway, its screen says: “**Not connected.** The other end of your cable is loose. Plug it in at the gateway.” If the gateway is done before the power cable, the workstation opens the two sockets again for the power. The sockets are called Socket 1 to 4, and the shut one Closed socket.
 
-**Step 3. Send hello.** The panel closes and one bright envelope goes along the laptop's cable, through the gateway, and along the pilot computer's cable. Any tap skips it.
+**Step 3. Send hello.** Back at the laptop, press “Send hello”. The panel closes and one bright envelope goes along the laptop's cable, through the gateway, and along the pilot computer's cable. Any tap skips it.
 
 | | What it says |
 | --- | --- |

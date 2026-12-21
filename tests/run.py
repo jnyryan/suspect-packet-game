@@ -963,8 +963,12 @@ def cables(browser):
         for part in ('It carries messages.', 'That is the power cable. It brings electricity'):
             assert part in flat(g.text('#log')), f'"{part}" cannot be read, {g.name}'
         assert 'link light' not in g.text('#log') and 'Not connected' in g.text('#status'), f'one end of a cable lights nothing, {g.name}'
-        assert g.pg.is_hidden('#send') and g.pg.is_visible('#box')
-        g.press('#box')
+        assert g.pg.is_hidden('#send') and g.pg.is_visible('#back'), 'nothing here plugs in the other end'
+        g.press('#back')
+        g.wait(300)
+        assert g.mode() == 'play' and not g.state()['ports'].get('laptop'), f'back on the shuttle, the other end loose, {g.name}'
+        g.shot('loose')
+        g.use('box')
         g.wait(450)
         tall = lambda: g.pg.evaluate("(r => [r.top, r.height])(document.querySelector('#panel').getBoundingClientRect())")
         before = tall()
@@ -980,6 +984,7 @@ def cables(browser):
         assert tall() == before, f'the box panel jumped, {g.name}'
         for part in ('link light', 'one small network', 'on board'):
             assert part in flat(g.text('#log')), f'"{part}" cannot be read, {g.name}'
+        assert not g.pg.locator('#send').count(), f'the hello is sent from the laptop, not from here, {g.name}'
         assert g.pg.evaluate('(p => p.scrollHeight <= p.clientHeight + 1)(document.querySelector("#panel"))') or z == 'phone', f'it all fits, {g.name}'
         g.done()
 
@@ -990,6 +995,8 @@ WELCOME = ['Tech workstation', 'Put it down', 'Ethernet cable', 'link light', 'p
 def welcome(browser):
     """First Hello on the shuttle, to the win card: the first time and again, five sizes, touch or keys alone, either cable first, with and without motion."""
     cables(browser)
+    for _ in share([1]):
+        older(browser)
     for size, mode, touch, first, still, skip in share([
             ('tablet', 'first', True, 'net', False, False), ('tablet', 'again', True, 'power', False, True),
             ('laptop', 'first', False, 'power', False, True), ('laptop', 'again', False, 'net', False, False),
@@ -1072,10 +1079,16 @@ def welcome(browser):
         g.wait(600)
         g.shot('7-both-cables')
         assert 'Not connected' in g.text('#status') and ('other end' in g.text('#log'))
-        assert not g.state()['tasks']['cables'], 'the Ethernet cable is only half in'
-        go('#box')
-        g.wait(450)
-        g.shot('8-box')
+        assert g.state()['tasks']['cables'] and not g.state()['tasks']['gate'], 'the Ethernet cable is only half in'
+        assert g.pg.is_visible('#back') and g.pg.is_hidden('#send')
+        go('#back')
+        g.wait(500)
+        g.shot('8-loose')
+        assert g.mode() == 'play' and not g.pg.locator('.ports').count(), 'nothing jumps to the gateway'
+        todo = g.text('#list').split('\n')
+        assert len(todo) == 4 and 'loose end into the gateway' in todo[-1], todo
+        assert 'still loose' in g.text('#feed'), 'Spool says what to do'
+        inside(g, 'box', touch)
         assert 'Find an empty socket' in g.text('#log') or 'Any empty socket' in g.text('#log')
         if touch:
             g.press('[data-port=wan]')
@@ -1092,8 +1105,15 @@ def welcome(browser):
         g.wait(600)
         g.shot('9-lit')
         assert 'link light' in g.text('#log') and 'one small network' in g.text('#log')
-        assert g.state()['tasks']['cables'] and len(g.text('#list').split('\n')) == 4
+        assert g.state()['tasks']['gate'] and len(g.text('#list').split('\n')) == 5
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
+        assert not g.pg.locator('#send').count(), 'no hello from the gateway'
+        go('#back')
+        g.wait(500)
+        assert g.mode() == 'play' and 'go back to your laptop' in g.text('#feed').replace('Now ', '').lower()
+        g.shot('9-connected')
+        inside(g, 'desk', touch)
+        assert 'ready to go' in g.text()
         go('#send')
         g.wait(300)
         assert g.mode() == 'watch' and 'Loud and clear' not in g.text('#feed'), 'the hello is still on its way'
@@ -1127,6 +1147,25 @@ def welcome(browser):
         assert g.state()['mission'] == 'orders' and g.saved()['slots'][0]['mission'] == 'orders'
         assert 'No new jobs' in g.text()
         g.done()
+
+
+def older(browser):
+    """A First Hello saved part way through by an older copy of the page, which had no step for the gateway, still finishes."""
+    g = Game(browser, 'older', 1024, 768, True, mission='welcome')
+    g.pg.evaluate("""Object.assign(suspectPacket.state, {carry: '', plugs: {power: 1, net: 1}, tried: 1, tasks: {aboard: true, desk: true, cables: false, hello: false}});
+      delete suspectPacket.state.ports.laptop""")
+    g.resume()
+    todo = g.text('#list').split('\n')
+    assert len(todo) == 4 and 'loose end into the gateway' in todo[-1], todo
+    inside(g, 'box', True)
+    g.press('[data-port=lan2]')
+    g.wait(450)
+    g.press('#back')
+    g.wait(450)
+    inside(g, 'desk', True)
+    g.press('#send')
+    g.pg.wait_for_selector('.medals', timeout=15000)
+    g.done()
 
 
 def quiet(browser):
@@ -1165,28 +1204,56 @@ def quiet(browser):
             g.pg.keyboard.down(key)
             g.pg.wait_for_function(f'suspectPacket.state.{to}', timeout=15000)
             g.pg.keyboard.up(key)
-        # put the laptop down, then walk off half way: the table must pick up where it was
+        # put the laptop down, then walk off half way, in either order: the table and the gateway must pick up where they were
+        first, second = ('power', 'net') if mode == 'first' else ('net', 'power')
         inside(g, 'desk', True)
         g.pg.wait_for_selector('.lap')
         g.wait(450)
-        for s in ['#send', '#look', '[data-plug=power]', '[data-hole=power]', '#x']:
-            g.press(s)
+        for k in ['#send', '#look', f'[data-plug={first}]', f'[data-hole={first}]', '#x']:
+            g.press(k)
             g.wait(450)
         g.shot('half-way')
         assert g.mode() == 'play'
-        inside(g, 'desk', True)
-        assert 'Round socket' not in g.text() and 'Square socket' in g.text() and 'Not connected' in g.text()
-        assert g.text('.wires').count('Plugged in') == 1
-        for s in ['[data-plug=net]', '[data-hole=net]', '#x']:
-            g.press(s)  # closed before the other end is in
-        g.wait(450)
-        inside(g, 'desk', True)
-        assert g.pg.locator('.ports').count() == 1, 'the table goes straight to the box, the one thing left to do'
-        g.press('#x')
-        g.resume()  # loaded again with the cable half in
-        inside(g, 'desk', True)
+        if first == 'power':
+            inside(g, 'desk', True)
+            assert 'Round socket' not in g.text() and 'Square socket' in g.text() and 'Not connected' in g.text()
+            assert g.text('.wires').count('Plugged in') == 1
+            for k in ['[data-plug=net]', '[data-hole=net]', '#x']:
+                g.press(k)  # closed with the other end still loose
+            g.wait(450)
+            g.resume()  # loaded again with the cable half in
+            inside(g, 'desk', True)
+            assert 'other end of your cable is loose' in g.text() and not g.pg.locator('.ports, #send').count(), 'no way from here to the gateway'
+            g.shot('loose')
+            g.press('#back')
+            g.wait(450)
+            inside(g, 'box', True)
+            g.press('#x')  # shut before it is plugged in
+            g.wait(450)
+        else:  # the gateway before the battery
+            g.use('box')
+            assert g.pg.locator('.ports').count() == 1
+            g.press('#x')
+            g.wait(450)
+        t = g.pg.evaluate('suspectPacket.things.box')
+        g.put(t['x'], t['y'] + 40)
+        g.wait(400)
+        assert g.text('#use') == 'Plug in the cable'
+        inside(g, 'box', True)
         g.press('[data-port=lan3]')
         g.wait(450)
+        assert not g.pg.locator('#send').count()
+        g.press('#back')
+        g.wait(450)
+        assert g.mode() == 'play' and g.text('#use') != 'Plug in the cable'
+        g.resume()  # loaded again with both ends in
+        inside(g, 'desk', True)
+        if first == 'net':  # the battery was never plugged in
+            assert g.pg.is_disabled('#send')
+            g.press('[data-plug=power]')
+            g.press('[data-hole=power]')
+            g.wait(450)
+            assert not g.pg.is_disabled('#send') and g.pg.is_hidden('#back')
         for _ in range(3):  # three quick taps on Send hello send one hello
             g.pg.evaluate("document.querySelector('#send')?.click()")
         g.pg.wait_for_selector('.medals', timeout=15000)
