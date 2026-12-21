@@ -116,11 +116,10 @@ function boxTrip(from, to) {
   if (!lit[side(to)]) return { path: [...a, [BOX.x, PORT_Y - 14]], ok: false }; // the box has nowhere to send it
   return { path: [...a, ...rev(way(to))], ok: true };
 }
-/* WAN beside the arrow, at x. While the little door is shut it goes on a plate in the middle of the door, at mid */
-function wanLabel(g, x, mid, y, size) {
-  const shut = S?.door === 'shut';
-  if (shut) R(g, mid - size * 1.5, y - size * 0.75, size * 3, size * 1.5, size / 3, '#e6ece2', size / 6);
-  T(g, 'WAN', shut ? mid : x, y, size, '#0f5f86');
+/* WAN over its socket, at x. While the little door is shut it goes on a plate in the middle of the door */
+function wanLabel(g, x, y, size) {
+  if (S?.door === 'shut') R(g, x - size * 1.5, y - size * 0.75, size * 3, size * 1.5, size / 3, '#e6ece2', size / 6);
+  T(g, 'WAN', x, y, size, '#0f5f86');
 }
 /* the small metal door over the WAN end of the box: S.door is 'shut', 'open' (hanging down) or missing */
 function wanDoor(g) {
@@ -148,7 +147,6 @@ Object.assign(GEAR, {
     P(g, 'M-56 -84V-118M56 -84V-118', null, 8); // aerials
     R(g, -74, -88, 148, 54, 10, '#e6ece2');
     P(g, 'M-64 -80H-48M-6 -80H20', null, 3, '#fff');
-    outMark(g, 61, -77, 4.5);
     P(g, 'M24 -82V-40', null, 2.5, '#0c121066');
     for (const k of [...LANS, 'wan']) {
       const x = PORTS[k] - BOX.x;
@@ -157,7 +155,7 @@ Object.assign(GEAR, {
     }
     wanDoor(g);
     T(g, 'LAN', -27, -78, 12, '#a85d00'); // printed on it, as on a real one
-    wanLabel(g, 40, 50, -77, 12); // after the door, so that it can always be read
+    wanLabel(g, 50, -77, 12); // after the door, so that it can always be read
     if (o.face) face(g, 0, -62, t, o.face);
   },
   /* the tech workstation: a desk with drawers and a lamp, and the laptop on it unless the player is holding it */
@@ -749,17 +747,6 @@ function wallBox(g) {
   lamp(g, x, y - 18, live && boxLinks().lit.line, t, 0.8);
   T(g, 'To the depot', x + 92, y - 40, 18, '#dff1fa');
 }
-/* a small world with an arrow: the socket for the way outside, told apart by shape */
-function outMark(g, x, y, r) {
-  C(g, x - r * 0.6, y, r, null, 2, '#0f5f86');
-  P(
-    g,
-    `M${x + r * 0.7} ${y}h${r * 1.4}m${-r * 0.5} ${-r * 0.5}l${r * 0.5} ${r * 0.5}l${-r * 0.5} ${r * 0.5}`,
-    null,
-    2.2,
-    '#0f5f86',
-  );
-}
 Object.assign(PLACES, {
   shuttle: {
     mail: 200, // how fast a message travels here (px a second): slow enough to follow along each cable
@@ -816,14 +803,12 @@ Object.assign(PLACES, {
 function closeBox(g, w, s, y) {
   R(g, w * 0.03, y - 70 * s, w * 0.94, 118 * s, 18 * s, '#e6ece2', 4);
   P(g, `M${w * 0.07} ${y - 56 * s}H${w * 0.27}M${w * 0.43} ${y - 56 * s}H${w * 0.6}`, null, 4, '#fff');
-  outMark(g, portAt('wan') * w, y - 54 * s, 9 * Math.min(s, 1.3));
   P(g, `M${w * 0.7} ${y - 62 * s}V${y + 40 * s}`, null, 3, '#0c121066');
 }
 /* LAN over the four sockets for on board, WAN over the one for outside, as they are printed on a real one. Drawn last, over the door */
 function closeLabels(g, w, s, y) {
   T(g, 'LAN', portAt('lan1') * w + (portAt('lan4') - portAt('lan1')) * w * 0.5, y - 56 * s, 17 * s, '#a85d00');
-  const x = portAt('wan') * w;
-  wanLabel(g, x - 26 * s, x, y - 54 * s, 17 * s);
+  wanLabel(g, portAt('wan') * w, y - 54 * s, 17 * s);
 }
 function closeSocket(g, x, y, s) {
   g.save();

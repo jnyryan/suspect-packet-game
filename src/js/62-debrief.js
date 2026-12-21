@@ -146,11 +146,8 @@ function bank() {
   if (S.won) return;
   const p = me(),
     old = record(p, S.mission),
-    badges = medals(),
-    gain = 50 + 50 * badges.filter(([won]) => won).length,
-    rec = !old.best || S.time < old.best,
-    best = rec ? Math.round(S.time) : old.best;
-  S.won = { badges, gain, rec, best, time: S.time, was: rank(p.xp), plays: old.plays + 1 };
+    best = !old.best || S.time < old.best ? Math.round(S.time) : old.best;
+  S.won = { best, plays: old.plays + 1 };
   credit(S);
   paintChat(); // too late for a hint
 }
@@ -159,16 +156,8 @@ function bank() {
 function credit({ mission, won }) {
   const p = me();
   if (!won || record(p, mission).plays >= won.plays) return;
-  p.xp += won.gain;
   p.done[mission] = { best: won.best, plays: won.plays };
   keep();
-}
-/* the badges for this game, as [won, label, picture]: one for the mission, and one for each thing done well */
-function medals() {
-  const all = [[true, mission().card().badge, 'tick']];
-  if (mission().debrief) all.push([!S.wrong, 'Clean call', 'plus']);
-  if (mission().hints) all.push([!S.hints, 'No hints', 'up']);
-  return all;
 }
 /* the mission is won: pan to each repaired thing in turn, then the win card */
 function finish(...ids) {
@@ -204,21 +193,13 @@ function finish(...ids) {
   });
   setTimeout(win, still ? 100 : ids.length * 2100);
 }
-/* how a badge looks on the win card */
-const BADGE_ART = {
-  tick: 'M19 30l8 8 14-17',
-  plus: 'M30 18v22M19 29h22',
-  up: 'M18 34l12-12 12 12M18 43l12-12 12 12',
-};
-const badge = ([won, label, art]) =>
-  `<div class="${won ? '' : 'off'}"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4l22 8v18c0 13-9 22-22 27C17 52 8 43 8 30V12z" fill="${won ? '#f5a92f' : '#2a3530'}" stroke="${won ? '#ffe3ae' : '#566459'}" stroke-width="3"/><path d="${BADGE_ART[art]}" fill="none" stroke="${won ? '#1a1405' : '#566459'}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>${won ? label : 'Missed: ' + label.toLowerCase()}</div>`;
+/* the mission's badge, as the win card shows it */
+const badge = (label) =>
+  `<div><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4l22 8v18c0 13-9 22-22 27C17 52 8 43 8 30V12z" fill="#f5a92f" stroke="#ffe3ae" stroke-width="3"/><path d="M19 30l8 8 14-17" fill="none" stroke="#1a1405" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>${label}</div>`;
 function win() {
   S.phase = 'won';
   const p = me(),
-    { badges, gain, was } = S.won,
     card = mission().card(),
-    r = rank(p.xp),
-    nx = RANKS[r + 1],
     built = STORY.filter((id) => MISSIONS[id]),
     at = built.indexOf(S.mission), // not there if it is an extra one, which has no next
     last_ = at === built.length - 1, // the last one: after it comes whatever has been missed, if anything has
@@ -227,9 +208,15 @@ function win() {
     last = card.last || (hacked() ? 'you win this one. see you next time.' : '');
   sfx.win();
   show(
-    `<h2>Mission complete, ${esc(p.name)}</h2><div class="medals">${badges.map(badge).join('')}</div><div class="row" style="justify-content:space-between"><b>${RANKS[r][1]}${r > was ? ' (promoted)' : ''}</b><span>+${gain} XP${nx ? `, ${nx[0] - p.xp} to ${nx[1]}` : ''}</span></div><div class="xp"><i style="width:${nx ? Math.round((100 * (p.xp - RANKS[r][0])) / (nx[0] - RANKS[r][0])) : 100}%"></i></div>${brainRow()}<p class="tip">${card.learned}</p>${card.own ? `<p><b>Own up:</b> ${card.own}</p>` : ''}${more(...(card.more || []))}${card.home ? `<p><b>Field mission:</b> ${card.home}</p>` : ''}${last ? (hacked() || card.by === 'null' ? nq(last) : unknown(last)) : ''}${done ? `<p class="tip">That is all ${STORY.length} missions done. The whole fleet is running.</p>` : ''}<div class="row">${done ? btn('home', 'Back to base', 1) + btn('ok', 'Play again') : btn('ok', next ? 'Next mission' : mission().debrief ? 'Next case' : 'Play again', 1) + btn('home', 'Back to base')}${READ()}</div>`,
+    `<h2>Mission complete, ${esc(p.name)}</h2><div class="medals">${badge(card.badge)}</div>${brainRow()}<p class="tip">${card.learned}</p>${card.own ? `<p><b>Own up:</b> ${card.own}</p>` : ''}${more(...(card.more || []))}${card.home ? `<p><b>Field mission:</b> ${card.home}</p>` : ''}${last ? (hacked() || card.by === 'null' ? nq(last) : unknown(last)) : ''}${done ? `<p class="tip">That is all ${STORY.length} missions done. The whole fleet is running.</p>` : ''}<div class="row">${done ? btn('home', 'Back to base', 1) + btn('ok', 'Play again') : btn('home', 'Back to base') + btn('ok', next ? 'Next mission' : mission().debrief ? 'Next case' : 'Play again', 1)}${READ()}</div>`,
     { close: false },
   );
+  // the way on goes at the far right, after anything show() has put in the row
+  if (!done) {
+    const ok = $('#ok');
+    ok.classList.add('onward');
+    ok.parentNode.append(ok);
+  }
   $('#ok').onclick = () => {
     if (next) {
       p.mission = next; // so the title screen offers it next time too
