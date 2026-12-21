@@ -3757,7 +3757,7 @@ def bodies(browser):
     for still in [False, True]:
         g = Game(browser, 'bodies', page=page, start=None, still=still)
         names, gears, carried = g.pg.evaluate('[inside.BODIES, inside.GEARS, Object.keys(inside.CARRY)]')
-        assert names == ['Two legs', 'Rover', 'Strider', 'Toolbox'] and len(g.pg.evaluate('inside.BODY')) == len(names), 'only add on the end'
+        assert names == ['Patch', 'Rover', 'Strider', 'Toolbox'] and len(g.pg.evaluate('inside.BODY')) == len(names), 'only add on the end'
         seen = set()
         for body, gear, carry in itertools.product(range(len(names)), range(len(gears)), ['', *carried]):
             what = {'body': body, 'gear': gear, 'carry': carry}

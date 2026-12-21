@@ -8,7 +8,7 @@ const COLORS = [
   ['Ice', '#b9d3dc'],
 ];
 const GEARS = ['Fin', 'Antennas', 'Dome', 'Ears', 'Mic'];
-const BODIES = ['Two legs', 'Rover', 'Strider', 'Toolbox']; // drawn by 21-squad.js and 23-bodies.js
+const BODIES = ['Patch', 'Rover', 'Strider', 'Toolbox']; // drawn by 21-squad.js and 23-bodies.js
 /* The save: up to four players, each with a name, a look, and a best time and play count for each mission (`done`).
    `xp` is from when the game had points. It is kept as a save had it, and is never shown or added to.
    Older saves always had exactly two players, made up front, and are still read. docs/levels.md, “Keeping old saves” */
