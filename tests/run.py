@@ -812,7 +812,7 @@ SPY = """(() => {
 
 def words(g, mission, *musts):
     """Nothing read so far may use a word that a later mission teaches. `musts` were certainly on the screen: if one is missing, so is the check."""
-    seen = g.pg.evaluate('[...seen]')
+    seen = [s for s in g.pg.evaluate('[...seen]') if s not in PRINTED]
     bad = {m.group(): s for s in seen if 'Spare gateways' not in s for m in later(mission).finditer(s)}  # the shelf in the bay names boxes on purpose, so that they are in the child's world before they are taught
     assert not bad, f'{mission} uses words it has not taught: {bad}'
     text = '\n'.join(seen)
@@ -821,6 +821,9 @@ def words(g, mission, *musts):
     for must in musts:
         assert must in text, f'the word check missed {must}, so it cannot be trusted'
     assert 'undefined' not in text
+
+
+PRINTED = {'LAN', 'WAN'}  # printed on the gateway, as on a real one, before the words are explained. A sentence with them still fails
 
 
 SIZES = {'laptop': (1280, 720), 'tablet': (1024, 768), 'upright': (820, 1180), 'pane': (665, 800), 'phone': (390, 780)}
@@ -1303,7 +1306,7 @@ def orders(browser):
         assert s['ports'] == {'pilot': 'lan4', 'cargo': 'lan1', 'laptop': 'lan2'} and s['door'] == 'open'
         assert areas(g) == [], 'no ? in the first two missions'
         assert len(g.text('#list').split('\n')) == 1
-        assert not any(re.search(r'\b(LAN|WAN)\b', t) for t in g.pg.evaluate('[...seen]')), 'LAN and WAN wait for Two Boxes'
+        assert not any(re.search(r'\b(LAN|WAN)\b', t) for t in g.pg.evaluate('[...seen]') if t not in PRINTED), 'LAN and WAN wait for Two Boxes'
         inside(g, 'desk', touch)
         assert 'Message the depot' in g.text() and 'Fix List: empty' in g.text()
         tap = (lambda s: g.press(s)) if touch else (lambda s: (g.pg.focus(s), kb.press('Enter')))
@@ -1429,7 +1432,7 @@ def unplugged(browser):
         g.wait(600)
         s = g.state()
         assert s['ports'] == {'pilot': 'lan4', 'cargo': 'lan1', 'laptop': 'lan2', 'line': 'wan'} and s['bb'] == 1 and not s['hangar']
-        assert not any(re.search(r'\b(LAN|WAN)\b', t) for t in g.pg.evaluate('[...seen]')), 'LAN and WAN wait for Two Boxes'
+        assert not any(re.search(r'\b(LAN|WAN)\b', t) for t in g.pg.evaluate('[...seen]') if t not in PRINTED), 'LAN and WAN wait for Two Boxes'
         tap = (lambda s: g.press(s)) if touch else (lambda s: (g.pg.focus(s), kb.press('Enter')))
 
         def message(to, says):
