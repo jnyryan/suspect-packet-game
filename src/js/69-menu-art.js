@@ -34,7 +34,7 @@ const fewStars = (g, w, h, n) => {
 /* each ship, drawn to fit a box: [where its middle is, and how big it is] on the map. 37-ship-roofs.js draws them, with their roofs on, in
    the outlines of the ships you walk round */
 const HULLS = [
-  { mid: [2890, 1040], size: [720, 540], k: 0.64, f: shuttleRoof },
+  { mid: [3010, 1075], size: [960, 610], k: 0.74, f: shuttleRoof },
   { mid: [CX + 1030, 560], size: [1340, 760], k: 0.84, f: cargoRoof },
   { mid: [800, 620], size: [2960, 1800], k: 1, f: (g) => (starCruiser(g), cruiserHole(g)) },
 ]; // k makes each smaller than its box, so that each ship looks bigger than the last

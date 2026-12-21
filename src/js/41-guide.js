@@ -101,7 +101,7 @@ function guide() {
     way = null; // there already, and offer() says what to do
     return;
   }
-  const s = STUFF[id],
+  const s = id.x ? id : STUFF[id], // a mission may point at a place with nothing to use there, such as a doorway
     boxes = ['#job', '#chat', '#use'].map((q) => $(q).getBoundingClientRect()).filter((b) => b.width),
     bare = (x, y, m) =>
       x > m &&
@@ -120,7 +120,7 @@ function guide() {
       P(g, ARROW, '#f5a92f', 3, '#ffe3ae');
       g.restore();
     },
-    [gx, gy] = toScreen(s.x, s.y - TALL[id] - 62);
+    [gx, gy] = toScreen(s.x, s.y - (TALL[id] || 0) - 62);
   if (bare(gx, gy, 24)) {
     way = null;
     put(gx, gy, Math.PI / 2, Math.max(0.8, sc));

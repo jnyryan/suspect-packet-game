@@ -528,7 +528,7 @@
     place: 'shuttle',
     night: 0.1,
     judge: 'spool',
-    places: { spool: [3006, 1160] },
+    places: { spool: [3186, 1222] },
     get hacked() {
       return !!S?.sick?.length;
     },
@@ -537,8 +537,8 @@
         sick = again ? mix(COMPUTERS.slice()).slice(0, 1 + rnd(2)) : ['pilot', 'cargo'],
         homes = { pilot: 'lan4', laptop: 'lan2', cargo: 'lan1', line: 'wan' };
       return {
-        x: 2790,
-        y: 1150,
+        x: 2820, // clear of the door
+        y: 1165,
         c: { ...healthy(), culprit: [...sick], first: [...sick] },
         sick: [...sick],
         updated: [],

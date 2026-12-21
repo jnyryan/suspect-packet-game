@@ -1,6 +1,7 @@
 /* ---------- mission: First Hello. On the shuttle: put the laptop on the table, plug it into the box, send Spool a hello ---------- */
 {
   const CABLES = ['power', 'net'],
+    DOORWAY = { x: 2650, y: 1122 }, // the airlock, for the arrow while he is outside
     joined = () => boxLinks().lit.laptop, // both ends of the Ethernet cable are in
     allIn = () => CABLES.every((k) => S.plugs[k]) && joined();
 
@@ -482,21 +483,21 @@
     dock: true, // parked on Earth, with the broadband cable in
     things: BAY.things, // and the door is open, on a workshop to wander round
     night: 0.1,
-    places: { spool: [3006, 1160] },
+    places: { spool: [3186, 1222] },
     state: () => ({
-      x: 2790, // just inside the door, and out of reach of everything
-      y: 1150,
+      x: 2532, // outside on the hangar floor, by the side door, which is open for him
+      y: 1140,
       dir: 1,
       carry: 'laptop',
       plugs: { power: 0, net: 0 },
       ports: { pilot: 'lan4', cargo: 'lan1', line: 'wan' },
       door: 'shut', // over the WAN end of the box: that is for No New Jobs
       charge: 9,
-      tasks: { desk: false, cables: false, hello: false },
+      tasks: { aboard: false, desk: false, cables: false, hello: false },
     }),
     open() {
       show(
-        `${head(`Welcome aboard, ${esc(me().name)}`)}<p class="tip">“It’s me, Spool, your old friend! I look after the cables here. Put your laptop on the tech workstation, plug it in, and send me a hello!”</p><ul class="clues">${CONTROLS}</ul>${OK('Let’s go')}`,
+        `${head(`Welcome aboard, ${esc(me().name)}`)}<p class="tip">“It’s me, Spool, your old friend! I look after the cables here. The door is open, so come in. Put your laptop on the tech workstation, plug it in, and send me a hello!”</p><ul class="clues">${CONTROLS}</ul>${OK('Let’s go')}`,
         { play: 1 },
       );
       botIcon($('#pic'), 'spool');
@@ -504,11 +505,12 @@
       $('#ok').onclick = shut;
     },
     todo: () => [
+      [S.tasks.aboard || S.tasks.desk, 'Go in through the open door of the shuttle'],
       [S.tasks.desk, 'Put your laptop on the tech workstation'],
       [S.tasks.cables, 'Plug in two cables'],
       [S.tasks.hello, 'Send Spool a hello'],
     ],
-    guide: () => 'desk',
+    guide: () => (S.x < CABIN.x ? DOORWAY : 'desk'), // in by the side door first
     label: (id) => id === 'desk' && 'Tech workstation',
     action: (id) =>
       ({
@@ -552,6 +554,7 @@
       return true;
     },
     step(dt) {
+      if (S.x > CABIN.x + 40) taskDone('aboard');
       if (!S.carry) return;
       S.idle = moving ? 0 : (S.idle || 0) + dt;
       if (S.idle > 8 && !S.told) {

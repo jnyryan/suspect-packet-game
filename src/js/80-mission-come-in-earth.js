@@ -188,10 +188,10 @@
     dock: true,
     things: BAY.things,
     night: 0.1,
-    places: { spool: [3006, 1160] },
+    places: { spool: [3186, 1222] },
     state: () => ({
-      x: 2972, // by the laptop's table
-      y: 1150,
+      x: 3110, // by the laptop's table
+      y: 1220,
       dir: -1,
       plugs: { power: 1, net: 1 },
       ports: { pilot: 'lan4', cargo: 'lan1', laptop: 'lan2' }, // and the line from outside is on the floor

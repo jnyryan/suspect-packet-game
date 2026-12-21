@@ -267,14 +267,14 @@ Everybody here is a robot, and that includes Patch. None of them is ever the cul
 
 ### The shuttle
 
-Agreed as design 7, and built. It is the room the old shuttle had, with one box in place of two.
+Agreed as design 7, and built. It has one box in place of the old shuttle's two, and is half as long again and a quarter wider than the room that shuttle had, so there is space to walk round everything.
 
 | What | Where (game units) |
 | --- | --- |
-| Cargo computer | (2764, 1000), on the back wall at the left |
-| **The gateway** (`box`) | (2925, 1000), on the back wall in the middle |
-| The helm, a console with the pilot computer built into it (`pilot`) | (3088, 1096), standing in the nose, facing the cockpit window. Nobody can walk through it |
-| The tech workstation, a desk with drawers and a lamp for Patch's laptop (`desk`) | (2898, 1158), against the front wall, below the gateway. Nobody can walk through it |
+| Cargo computer | (2800, 1000), on the back wall at the left |
+| **The gateway** (`box`) | (3060, 1000), on the back wall in the middle |
+| The helm, a console with the pilot computer built into it (`pilot`) | (3328, 1131), standing in the nose, facing the cockpit window. Nobody can walk through it |
+| The tech workstation, a desk with drawers and a lamp for Patch's laptop (`desk`) | (3033, 1228), against the front wall, below the gateway. Nobody can walk through it |
 | Door to the airlock | At the left, shut |
 | Cockpit window | At the right |
 | Dish on the roof, and Earth outside | Top right |
@@ -283,7 +283,7 @@ Agreed as design 7, and built. It is the room the old shuttle had, with one box 
 - **Which socket is whose.** LAN 1 is the cargo computer, LAN 4 is the pilot computer at the helm, and LAN 2 and 3 are free. The tech workstation is straight below the two free ones, so the laptop's cable can go into either and not cross another.
 - **The line outside** goes from that socket up through the roof. In the hangar, in the first two missions, it is a broadband cable to a post on the hangar floor, marked “To the depot”. Anywhere else it goes to the dish, and a dashed beam runs from the dish to Earth while the line is in.
 - **Everything is drawn from what is plugged in.** Pull a cable and its light goes out at both ends. The beam goes out when the line is loose. In First Hello, No New Jobs and Explore the shuttle is parked in **the hangar** at the repair depot, on Earth. The hangar is big, and the camera follows Patch round it. The shuttle stands at the bottom middle, in a parking place marked by small blue lights set in the floor, which light up one after another, with BAY 4 in a blue box inside them. REPAIR DEPOT is painted on the floor to the left. Behind the shuttle, by its engines, stands a big refuelling rig: three tanks joined by pipes, a pump with blinking lights and a red valve nobody dares touch, and a hose to the shuttle. Nobody can walk through it, and Patch can walk all the way round it. He leaves the shuttle by its airlock: a short room outside the hull with a door at each end. Each door slides open as he comes near it and shuts once he is past, so on the way out the inner door opens first and then the outer one. Everything else stands along the back wall: cable reels, a workbench with a rubber duck, a tool board, a parts bin, Spool's kettle, four racks, a battery rack, and a lost and found crate with a water bottle covered in stickers, a cracked tablet and a sign that says ‘Whose is this?’. The racks hold boxes (gateways, modems, routers, a hub and a switch, which is the one place those words are named before they are taught, so that they are in the child's world), cables, power, and odd things, among them the Ark of the Covenant, labelled DO NOT OPEN. Each rack is one thing to look at, with a short list of what is on it. On the right the big hangar door is shut. None of it is needed to finish a mission, and each answers with a line from Spool.
-- **The same zoom as every ship.** On a laptop or a tablet the whole room fits on the screen, so the camera does not move.
+- **The same zoom as every ship.** The room is too long for some screens, such as a tablet, so the camera follows Patch along it.
 
 ### The cargo ship
 
@@ -677,8 +677,8 @@ Welcome Aboard used to be on the big ship, with Juno at the helm and Vega to ask
 
 **Setting the scene**
 
-- Patch starts just inside the door at the left, facing right, carrying the laptop. Nothing is in reach.
-- Spool is on the right, between the tech workstation and the helm, out of reach from the start. Pip is with Patch. The tech workstation below the gateway is empty, and its label is “Tech workstation”.
+- Patch starts outside, on the hangar floor by the side door, facing right, carrying the laptop. Nothing is in reach. The first line of the to-do list is “Go in through the open door of the shuttle”, the arrow points at the door until Patch is inside, and walking in ticks it.
+- Spool is inside, between the tech workstation and the helm. Pip is with Patch. The tech workstation below the gateway is empty, and its label is “Tech workstation”.
 - The pilot computer and the cargo computer are plugged in and lit. The WAN end of the gateway is behind its small metal door. Poke it: “That is a job for another day.”
 - Outside, the broadband cable runs from a post on the hangar floor into the shuttle, and nobody mentions it.
 
@@ -687,7 +687,7 @@ Welcome Aboard used to be on the big ship, with Juno at the helm and Vega to ask
 | | What it says |
 | --- | --- |
 | Heading | Welcome aboard, {name} |
-| Spool | “It’s me, Spool, your old friend! I look after the cables here. Put your laptop on the tech workstation, plug it in, and send me a hello!” |
+| Spool | “It’s me, Spool, your old friend! I look after the cables here. The door is open, so come in. Put your laptop on the tech workstation, plug it in, and send me a hello!” |
 | Below | How to move, how to inspect |
 | Button | Let’s go |
 
