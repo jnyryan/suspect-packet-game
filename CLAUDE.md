@@ -115,7 +115,7 @@ The rest is optional. Leave it out and the ship behaves as if nothing is wrong:
 | `hints()` | What "Ask Pip" says, in order. Needs clues. `helpful()` decides how many a player gets: two, one from The Way Out on and none in Lights Out. It is the same for everybody |
 | `debrief` | See below |
 
-Call `finish('tv')` with whatever was repaired to win. It calls `bank()`, which saves the play count and XP for that mission (and a best time that nothing shows or reads any more) at once, before the win card, in case the page is loaded again. If there is something to watch or read between the last thing the player does and `finish()`, call `bank()` yourself as soon as nothing is left to do. It counts once, however often it is called (`S.won`). `credit()` puts it in the save, and `start()` calls that too, in case the page loaded again has a save without the win. The win card offers the next mission in file order. `card().last` is the last line on the card. It comes from Null if the mission is `hacked` or the card has `by: 'null'` (Null only watching, with no alert), and from “unknown” if not.
+Call `finish('tv')` with whatever was repaired to win. It calls `bank()`, which saves the play count for that mission (and a best time that nothing shows or reads any more) at once, before the win card, in case the page is loaded again. If there is something to watch or read between the last thing the player does and `finish()`, call `bank()` yourself as soon as nothing is left to do. It counts once, however often it is called (`S.won`). `credit()` puts it in the save, and `start()` calls that too, in case the page loaded again has a save without the win. The win card offers the next mission in file order. `card().last` is the last line on the card. It comes from Null if the mission is `hacked` or the card has `by: 'null'` (Null only watching, with no alert), and from “unknown” if not.
 
 ### A debrief
 
@@ -139,7 +139,7 @@ Call `finish('tv')` with whatever was repaired to win. It calls `bank()`, which 
 - **After the last mission** in `STORY` there is no next one in order: the win card offers the first mission not yet cleared, and when there is none it says all are done, with Back to base as the main button. Continue says “All 18 done”.
 - **Cleared** means `record(player, id).plays > 0`. **Next** (`nextUp()`) is the first built mission, in the order of `STORY`, that is not cleared, or the last built one if all are. Nothing is locked. A word is learned if any cleared mission has it.
 - **Word-gating exception:** My words, the mission names and the ship names may use words before a mission teaches them. So may one line, under the name on the start page: “Fix the ships. Learn how the internet works.” The `title` check knows it word for word. All other menu text keeps plain words, and none may say what is wrong: the `title` check looks for both.
-- **Saves** (10-saves.js): `save.slots` holds one to four players, and `me()` is the one playing, or `guest` (Patch, never kept) when there is none, for Explore. `keep()` also writes a spare copy (`SPARE_KEY`). An older copy of the page, left open in another tab, writes its two players over the save: on the next load `mend()` puts back the saves it did not know about. An old save's players that nobody used (`unused()`) are left out. A save from before may say `mode: 'recruit'` or `'operator'`: `tidy()` drops it, and everything else stays. Never take XP away: some of it was earned under older rules.
+- **Saves** (10-saves.js): `save.slots` holds one to four players, and `me()` is the one playing, or `guest` (Patch, never kept) when there is none, for Explore. `keep()` also writes a spare copy (`SPARE_KEY`). An older copy of the page, left open in another tab, writes its two players over the save: on the next load `mend()` puts back the saves it did not know about. An old save's players that nobody used (`unused()`) are left out. A save from before may say `mode: 'recruit'` or `'operator'`: `tidy()` drops it, and everything else stays. A player's `xp` is from when the game had points: keep it as a save has it, and never show it, add to it or take it away.
 
 ### Pieces the missions share
 
@@ -194,6 +194,7 @@ Call `finish('tv')` with whatever was repaired to win. It calls `bank()`, which 
 
 - Teach things that are true. If the game simplifies something, say so on the win card: `own` for the main thing in one short line, and `more` for the rest.
 - Plain words first, then the real term. Text on the screen stays short, one or two sentences at a time, and it has to be enough to finish on. Longer detail goes under Tell me more.
+- Nothing is scored. No points, ranks or badges for doing well: a mission is done or it is not. The win card has the mission's own badge and the count of brain bonuses.
 - One game for everybody. Nothing on the screen asks how good the player is, or says Recruit or Operator.
 - A bit of edge, never nasty. Null is cheeky, in lower case. Nobody gets hurt, and players defend and fix, never attack.
 - The culprit is always a device or setting, never a crew member.

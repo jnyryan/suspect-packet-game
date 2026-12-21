@@ -191,7 +191,7 @@ There is one version of every mission. Everybody reads the short words, and the 
 - **Tell me more.** Where there is something more to say, the panel has a quiet button that opens the detail under it. It is always optional, there is at most one to a panel, and it is shut again the next time. Nothing that is needed to finish a mission, or to work out the answer, is ever hidden in it. The words in it obey rule 1 as well.
 - **The first time, and after.** The first time through is the simple version. Extra suspects and extra false leads only come when a cleared mission is played again. Each mission below says which, with the words “when it is played again”.
 - **Tap or type.** The terminal takes commands from its buttons and from the keyboard, always. So does the Wi-Fi password in No Strings.
-- **Hints.** Anybody can ask Pip. They fade as the table below says, and it costs a badge, not progress.
+- **Hints.** Anybody can ask Pip. They fade as the table below says, and asking costs nothing.
 
 In the mission tables, **What it says** is what everybody reads, and **Tell me more** is what opens under the button. Win cards have both, and the “Own up” line is always on the card, where nobody has to look for it.
 
@@ -202,10 +202,10 @@ In the mission tables, **What it says** is what everybody reads, and **Tell me m
 | Missions | To-do list | Suspects | Clues needed | False leads | Hints | Getting it wrong |
 | --- | --- | --- | --- | --- | --- | --- |
 | First Hello to No Strings | One step at a time, with an arrow to the next place | None | None | None | Not needed, the steps tell you | Told why, try again, costs nothing |
-| Plug It In to Nobody Asked | Every task, and which room it is in | 3 | 1 | 1 | 2 | Costs a badge, not progress |
+| Plug It In to Nobody Asked | Every task, and which room it is in | 3 | 1 | 1 | 2 | Told why, try again, costs nothing |
 | House Numbers to Stolen Address | Every task, no rooms | 4 or 5 | 2 | 2 or 3 | 2 | Same |
 | The Way Out to Full Bars, No Internet | What to find out, not how | 5 or 6 | 2 | 2 or 3 | 1 | Same |
-| Clean Sweep | What to do, not the order | 4 | 2 for each computer | 2 | 1 | A wrong call costs a badge. Cleaning in the wrong order costs nothing: Null comes back, and you try again |
+| Clean Sweep | What to do, not the order | 4 | 2 for each computer | 2 | 1 | A wrong call costs nothing, and nor does cleaning in the wrong order: Null comes back, and you try again |
 | Lights Out | One line | All of them | 2 for each fault | 2 | None | Same as The Way Out |
 
 That is the first time through. When a mission is played again it has one more false lead, and in some of them one more suspect, with the same number of hints.
@@ -407,7 +407,7 @@ The journey is the menu. It is the same page for a new game and for one in progr
 
 **In the code:** a done circle keeps its number and has a tick in its corner. Coming soon is written before the line, and Explore stays. Back to base from a mission opens the ship page on that mission, or on the next one if it was just won. The arrow keys go from one circle to the next, on to the next ship, and up to the ships.
 
-**What moves or goes.** The long “What you will learn” text, the “How help works here” text and the shelf of unfound words go. Rank and XP stay on the win card. There is no time on the win card and no timer: this is not a speed test.
+**What moves or goes.** The long “What you will learn” text, the “How help works here” text and the shelf of unfound words go. There is no score of any kind: no XP, no rank and no badge for doing well. The win card has the mission’s own badge and the count of brain bonuses. There is no time on the win card and no timer: this is not a speed test.
 
 **One short line for each mission.** These are on the ship page before a child has learned anything, so they keep to plain words and do not say what is wrong. That is why a few differ from the design pictures.
 
@@ -441,7 +441,7 @@ Children have saves from the game as it is today. None may be lost.
 - **The key in the browser's storage stays `suspect-packet-null-v1`.** So do the mission ids.
 - **Today a save file always has exactly two players in `slots`**, whether or not anybody has used them, and anything else is thrown away when it loads. The new code must take one to four, and must still read the old two.
 - **An old player nobody has used is not a save.** One with no XP, nothing cleared and the name it came with (“Operator 1” or “Operator 2”) is left out, so a child who has never played still gets a first visit. Keep any other, with its name, look and XP as they were.
-- **A save from when there were two modes** has `mode` in it, `recruit` or `operator`. It means nothing now. It is left out the next time the save is written, and everything else in it stays, including XP that only an Operator could earn.
+- **A save from when there were two modes** has `mode` in it, `recruit` or `operator`. It means nothing now. It is left out the next time the save is written, and everything else in it stays. That includes `xp`, from when the game had points, which is never shown or added to.
 - **Cleared stays cleared.** Progress is kept by id, so it follows a mission to its new ship. Somebody who had finished the first four levels of the old game finds First Hello and the first three on the cargo ship ticked, and No New Jobs is next.
 - **The count of words can go down by one or two**, because “internet” and “access point” are taught in different missions now. That is fine. Cleared missions must not go down.
 - **An older copy of the page cannot read the new saves.** If one is left open in another tab, it could write over them. Before step 5 goes live, try it: open the old page, then the new one, then use the old one again.
@@ -1117,7 +1117,7 @@ The ticking is a crate of alarm clocks. Crumb, after the win: “I KNEW it was c
 1. **Opening panel,** with “Remind me”: network, Ethernet cable, link light, router.
 2. **Look.** The cargo computer has power but no link light. Its cable, under a magnifying glass: “No cuts, no kinks. Looks fine.” Its socket on the router is clean, with its light off. Looking proves nothing, and that is the point. This step can be skipped.
 3. **Test.** Spool's test bench, in the cargo bay. Three slots: device, cable, socket. Each holds the old part, marked “?”, or a spare marked “✓”. Swap parts, then press **Plug it in** and watch the link light.
-4. **Prove it.** One clue to Beacon. A wrong call costs a badge, not progress. A clue that proves nothing costs nothing: “It looks fine? Then why did you pick it? Show me a test.”
+4. **Prove it.** One clue to Beacon. A wrong call costs nothing. A clue that proves nothing costs nothing: “It looks fine? Then why did you pick it? Show me a test.”
 5. **Mend it.** The same three slots. Only the broken part stays changed.
 
 | Parts changed | Light | What Spool says | Clue saved |

@@ -206,7 +206,7 @@
       mine = S;
     sprung();
     show(
-      `${head(cap(NAME[k]))}<p class="big" role="status">${first || last ? 'Looking for viruses…' : 'Looking, with the new list…'}</p><div class="xp" id="bar"><i style="width:0"></i></div>`,
+      `${head(cap(NAME[k]))}<p class="big" role="status">${first || last ? 'Looking for viruses…' : 'Looking, with the new list…'}</p><div class="looking" id="bar"><i style="width:0"></i></div>`,
       { close: false },
     );
     picture(k);

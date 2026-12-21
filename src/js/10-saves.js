@@ -8,15 +8,8 @@ const COLORS = [
   ['Ice', '#b9d3dc'],
 ];
 const GEARS = ['Fin', 'Antennas', 'Dome', 'Ears', 'Mic'];
-const RANKS = [
-  [0, 'Rookie'],
-  [300, 'Scout'],
-  [700, 'Specialist'],
-  [1200, 'Agent'],
-  [2000, 'Squad lead'],
-  [3000, 'Ghost'],
-];
-/* The save: up to four players, each with a name, a look, XP, and a best time and play count for each mission (`done`).
+/* The save: up to four players, each with a name, a look, and a best time and play count for each mission (`done`).
+   `xp` is from when the game had points. It is kept as a save had it, and is never shown or added to.
    Older saves always had exactly two players, made up front, and are still read. docs/levels.md, “Keeping old saves” */
 const KEY = 'suspect-packet-null-v1', // never changes
   SPARE_KEY = 'suspect-packet-null-v1-spare', // a copy, in case an older copy of the page, still open in another tab, writes over KEY
@@ -116,8 +109,3 @@ const newName = () => {
 };
 const me = () => save.slots[save.slot] || guest,
   record = (slot, id) => slot.done[id] || { best: 0, plays: 0 }; // one player's best time and play count on one mission
-const rank = (xp) => {
-  let i = 0;
-  while (i < RANKS.length - 1 && xp >= RANKS[i + 1][0]) i++;
-  return i;
-};

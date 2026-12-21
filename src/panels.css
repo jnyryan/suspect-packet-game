@@ -63,6 +63,9 @@
   gap: 10px;
   align-items: center;
 }
+.row .onward {
+  margin-left: auto;
+}
 .facts {
   display: grid;
   grid-template-columns: minmax(0, auto) minmax(0, 1fr);
@@ -501,17 +504,14 @@ button[data-more].tight .disc {
   display: block;
   margin: 0 auto 4px;
 }
-.medals .off {
-  color: var(--quiet);
-}
-.xp {
+.looking {
   height: 16px;
   border-radius: 8px;
   background: var(--deep);
   border: 2px solid var(--line);
   overflow: hidden;
 }
-.xp i {
+.looking i {
   display: block;
   height: 100%;
   background: var(--amber);
