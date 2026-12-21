@@ -1415,11 +1415,7 @@ def walk(g, legs):
     """Hold down one arrow key after another, each until the player is past a line."""
     for key, to in legs:
         g.pg.keyboard.down(key)
-        try:
-            g.pg.wait_for_function(f'suspectPacket.state.{to}', timeout=15000)
-        except Exception:
-            print('STUCK', key, to, g.mode(), g.state()['x'], g.state()['y'])
-            raise
+        g.pg.wait_for_function(f'suspectPacket.state.{to}', timeout=15000)
         g.pg.keyboard.up(key)
 
 
