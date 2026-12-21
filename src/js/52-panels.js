@@ -22,7 +22,7 @@ function show(html, o = {}) {
   if (canClose) $('#x').onclick = shut;
   const r = panel.querySelector('[data-read]');
   if (r) r.onclick = read;
-  if ($('#more')) moreButton();
+  if ($('#more')) moreButton(r);
   const w = panel.querySelector('[data-remind]');
   if (w)
     w.onclick = () => {
@@ -110,8 +110,9 @@ function floatUp(from) {
   document.body.append(f);
   setTimeout(() => f.remove(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 2400 : 1700);
 }
-/* show() puts the bar in just above the text it opens, which is just above the panel's last row */
-function moreButton() {
+/* show() puts the bar in just above the text it opens, which is just above the panel's last row. On a short window there is no
+   room for a bar of its own, so it goes into that row beside Close, small and with no teaser, as the old button did */
+function moreButton(before) {
   const text = $('#more'),
     key = bonusKey(text.textContent),
     first = text.querySelector('p').textContent.split(/(?<=[.!?])\s/)[0],
@@ -143,7 +144,18 @@ function moreButton() {
     }
     for (const e of [b, text]) e.scrollIntoView({ block: 'nearest' }); // the text last: it matters more
   };
-  text.before(b);
+  if (matchMedia('(max-height: 820px)').matches) {
+    let row = panel.querySelectorAll('.row');
+    row = row[row.length - 1];
+    if (!row) {
+      row = document.createElement('div');
+      row.className = 'row';
+      panel.append(row);
+    }
+    b.classList.add('tight');
+    text.classList.add('tight');
+    row.insertBefore(b, before && before.parentNode === row ? before : null);
+  } else text.before(b);
 }
 const btn = (id, s, go) => `<button id="${id}"${go ? ' class="go"' : ''}>${s}</button>`;
 /* The words a mission relies on, one line each, behind a button on its opening panel. mission().remind says which */
