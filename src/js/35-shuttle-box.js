@@ -27,6 +27,9 @@ function boxLinks() {
    view of the sky, so in the hangar it works only once the big door is open (S.hangar) */
 const lineDead = () => !!S && (S.line === 'dish' ? docked() && !S.hangar : S.bb === 0);
 const SAT = [3940, 742]; // the satellite, in the sky past the open hangar door
+/* the two ends of the dashed link, at the dish and at Earth or the satellite. It is drawn between them, and messages go along it */
+const BEAM = () => [DISH[0] + 8, DISH[1] - 8],
+  BEAM_FAR = () => (docked() ? [SAT[0] - 6, SAT[1] + 20] : [EARTH[0] - 18, EARTH[1] + 16]);
 /* In the three missions on Earth, and in Explore, the shuttle is parked in a hangar at the repair depot, and the line from outside is a
    broadband cable from a post on the hangar floor into the shuttle's roof, until Unplugged changes it over. Anywhere else the line comes by the dish */
 const docked = () => !!S && (!!mission().dock || (!!mission().free && S.where === 'shuttle')); // in First Hello, No New Jobs, Unplugged and Explore
@@ -104,9 +107,9 @@ function boxTrip(from, to) {
       k !== 'earth'
         ? lead(k)
         : !docked()
-          ? [EARTH, ...lead('line')]
+          ? [BEAM_FAR(), BEAM(), ...lead('line')]
           : S?.line === 'dish'
-            ? [SAT, ...lead('line')] // up from the dish to the satellite, and from there down to the depot
+            ? [BEAM_FAR(), BEAM(), ...lead('line')] // up from the dish to the satellite, and from there down to the depot
             : lead('line'), // from the device to the box
     a = way(from);
   if (!lit[side(from)]) return { path: [a[0], [a[0][0], a[0][1] - 1]], ok: false }; // it cannot even leave
@@ -699,7 +702,7 @@ function depotHall(g) {
     if (S?.line === 'dish' && boxLinks().lit.line) {
       g.setLineDash([9, 10]);
       g.lineDashOffset = still ? 0 : -t * 40;
-      P(g, `M${DISH[0] + 8} ${DISH[1] - 8}L${sx - 6} ${sy + 20}`, null, 3.5, '#5cc8f2cc');
+      P(g, `M${BEAM()}L${BEAM_FAR()}`, null, 3.5, '#5cc8f2cc');
       g.setLineDash([]);
     }
   }
@@ -799,7 +802,7 @@ Object.assign(PLACES, {
       if (boxLinks().lit.line) {
         g.setLineDash([9, 10]);
         g.lineDashOffset = still ? 0 : -t * 40;
-        P(g, `M${DISH[0] + 8} ${DISH[1] - 8}L${x - 18} ${y + 16}`, null, 3.5, '#5cc8f2cc');
+        P(g, `M${BEAM()}L${BEAM_FAR()}`, null, 3.5, '#5cc8f2cc');
         g.setLineDash([]);
       }
       globe(g, x, y, 25);
