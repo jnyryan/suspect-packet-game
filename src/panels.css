@@ -32,6 +32,73 @@
 #panel.wide {
   width: min(880px, 100%);
 }
+/* the menu in play: one narrow column, with room between everything */
+#panel.pause {
+  width: min(400px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#panel.pause > * {
+  flex: none;
+  margin-top: 0;
+}
+#panel.pause h2 {
+  padding-right: 54px;
+  min-height: 36px;
+}
+.pause h3 {
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 600;
+}
+.pause .two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+/* a setting is a switch, not an amber button, so that only Keep playing looks like the thing to press */
+.pause button.set {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.pause button.set[aria-pressed='true'] {
+  background: #2a3530;
+  border-color: var(--line);
+  color: var(--ink);
+}
+.pause button.set:hover {
+  border-color: var(--amber);
+}
+.pause .set i {
+  flex: none;
+  position: relative;
+  width: 46px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--line);
+}
+.pause .set i::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.pause .set[aria-pressed='true'] i {
+  background: var(--amber);
+}
+.pause .set[aria-pressed='true'] i::after {
+  left: 23px;
+}
 .top {
   display: flex;
   gap: 18px;

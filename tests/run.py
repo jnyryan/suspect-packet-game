@@ -743,6 +743,9 @@ def missions(browser):
             assert 'Null' not in g.text('#feed'), 'Null stays out of a mission with no culprit'
             g.press('#bMenu')
             g.press('#re')
+            assert 'lose your place' in g.text() and g.mode() == 'panel', 'starting again asks first'
+            g.wait(450)
+            g.press('#yes')
             g.press('#ok')
             assert g.state()['mission'] == 'loose', 'starting again keeps the mission'
 

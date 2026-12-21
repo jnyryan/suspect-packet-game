@@ -387,19 +387,37 @@ function enter() {
   fit();
   here.paint?.();
 }
-function menu() {
-  const tg = (id, s, on) => `<button id="${id}" aria-pressed="${on}">${s}: ${on ? 'on' : 'off'}</button>`;
+/* The Menu button, in play: keep playing on top, then the settings as switches, then the two ways out of the mission */
+function menu(on = 'ok') {
+  const tg = (id, s, v) =>
+    `<button id="${id}" class="set" aria-pressed="${v}">${s}: ${v ? 'on' : 'off'}<i></i></button>`;
   show(
-    `<h2>Menu</h2><div class="row">${btn('ok', 'Keep playing', 1)}${btn('re', mission().debrief ? 'New case' : 'Start again')}${btn('home', 'Back to base')}</div><div class="row">${tg('sound', 'Sound', save.sound)}${tg('read', 'Read aloud button', save.read)}</div>`,
+    `<h2>Paused</h2>${btn('ok', 'Keep playing', 1)}<h3>Settings</h3>${tg('sound', 'Sound', save.sound)}${tg('read', 'Read aloud button', save.read)}<h3 class="leave">${mission().free ? 'Leave' : 'Leave this mission'}</h3><div class="two">${btn('re', mission().debrief ? 'New case' : 'Start again')}${btn('home', 'Back to base')}</div>`,
   );
+  panel.className = 'pause';
   $('#ok').onclick = shut;
   for (const k of ['sound', 'read'])
     $('#' + k).onclick = () => {
       save[k] = !save[k];
       keep();
       list();
-      menu();
+      menu(k); // the keyboard stays on the switch just pressed
     };
-  $('#re').onclick = () => begin(S.mission);
+  $('#re').onclick = startAgain;
   $('#home').onclick = home;
+  choices('.pause button:not(#x)');
+  keysFor('#' + on);
+}
+/* starting again throws away what has been done, so it asks first */
+function startAgain() {
+  const fresh = mission().debrief ? 'Start a new case' : 'Start again';
+  sprung();
+  show(
+    `<h2>${fresh}?</h2><p>You will lose your place.</p><div class="two">${btn('ok', 'Keep playing', 1)}${btn('yes', fresh)}</div>`,
+  );
+  panel.className = 'pause';
+  $('#ok').onclick = shut;
+  $('#yes').onclick = () => begin(S.mission);
+  choices('.pause button:not(#x)');
+  keysFor('#ok');
 }

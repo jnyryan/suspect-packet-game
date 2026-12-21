@@ -12,7 +12,11 @@ const CX = 3400,
   RHUE = { cargo: '#d8a13a', helm: '#8fb35a', autopilot: '#e08fb0', wan: '#5cc8f2' },
   RLAN = { cargo: 'LAN 1', helm: 'LAN 2', autopilot: 'LAN 3', wan: 'WAN' },
   CDISH = [CX + 1386, 268],
-  CEARTH = [CX + 1590, 96];
+  CEARTH = [CX + 1590, 96],
+  CBEAM = [
+    [CEARTH[0] - 38, CEARTH[1] + 16], // the two ends of the dashed link to Earth. It is drawn between them, and messages go along it
+    [CDISH[0] + 18, CDISH[1] - 64],
+  ];
 /* every cable, from the device to its socket on the router. They nest inside each other and never cross */
 const CWIRE = {
     cargo: [
@@ -58,7 +62,7 @@ function cargoLinks() {
    `from` can also be a list of points, such as the radio leg from the tablet to the router's aerials */
 function cargoTrip(from, to) {
   const on = cargoLinks(),
-    way = (k) => (k === 'earth' ? [CEARTH, ...rev(CLINE), ...CWIRE.wan] : CWIRE[k]), // from the device to the router
+    way = (k) => (k === 'earth' ? [...CBEAM, ...rev(CLINE), ...CWIRE.wan] : CWIRE[k]), // from the device to the router
     a = Array.isArray(from) ? from : way(from),
     there = a[a.length - 1];
   if (!Array.isArray(from) && !on[from]) return { path: [a[0], [a[0][0], a[0][1] - 1]], ok: false }; // it cannot even leave
@@ -377,7 +381,7 @@ Object.assign(PLACES, {
       if (on.line) {
         g.setLineDash([9, 10]);
         g.lineDashOffset = still ? 0 : -t * 40;
-        P(g, `M${CDISH[0] + 18} ${CDISH[1] - 64}L${x - 38} ${y + 16}`, null, 4, '#5cc8f2cc');
+        P(g, `M${CBEAM[1]}L${CBEAM[0]}`, null, 4, '#5cc8f2cc');
         g.setLineDash([]);
       }
       globe(g, x, y, 40);
