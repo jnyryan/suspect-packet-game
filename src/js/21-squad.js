@@ -11,6 +11,8 @@ const DARK = '#1d2623',
   STEEL = '#8b9a92';
 /* Patch, the player: a robot who repairs networks */
 function operator(g, o) {
+  const other = BODY[o.body]?.draw;
+  if (other) return other(g, o);
   const t = o.t || 0,
     c = o.color,
     mv = o.move ? 1 : 0,

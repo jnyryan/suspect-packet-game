@@ -513,7 +513,7 @@ function draw() {
         y: S.y,
         f() {
           g.translate(S.x, S.y);
-          operator(g, { t, color: COLORS[me().color][1], gear: me().gear, dir: 1 });
+          operator(g, { t, ...looks(me()), dir: 1 });
         },
       });
   } else if (S && mode !== 'title')
@@ -523,7 +523,7 @@ function draw() {
         f() {
           g.translate(S.x, S.y);
           g.scale(SMALL, SMALL);
-          operator(g, { t, color: COLORS[me().color][1], gear: me().gear, dir, move: moving, carry: S.carry });
+          operator(g, { t, ...looks(me()), dir, move: moving, carry: S.carry });
         },
       },
       {

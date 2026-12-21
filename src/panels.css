@@ -633,6 +633,11 @@ h1 {
   padding: 6px 12px;
   font-size: 16px;
 }
+@media (max-width: 420px) {
+  .who2 .row button:not(.sw) {
+    padding-inline: 7px; /* four bodies on one row of a phone */
+  }
+}
 @media (max-width: 620px) {
   #panel {
     padding: 20px 14px 16px;

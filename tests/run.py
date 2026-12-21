@@ -3753,6 +3753,68 @@ def route_fits(g, w):
         assert a[1] + a[3] <= b[1] + 4 or b[1] + b[3] <= a[1] + 4 or a[2] + a[4] <= b[2] + 4 or b[2] + b[4] <= a[2] + 4, (a[0], b[0], 'overlap')
 
 
+def bodies(browser):
+    """Patch's bodies on Name and look: every one draws with every head, carrying each thing, stands still with reduced motion, and
+    is kept for that player alone. A save from before there was a choice stays as it was, with two legs."""
+    page = Path(tempfile.mkdtemp()) / 'index.html'
+    page.write_text(PAGE.read_text().replace(SPOT, 'window.inside = { operator, BODIES, BODY, GEARS, CARRY };' + SPOT))
+    # each picture of him, and how far its ink reaches from his feet: [left, top, right]
+    draw = """(o) => {
+      const c = document.createElement('canvas'), g = c.getContext('2d');
+      c.width = c.height = 400;
+      g.translate(200, 300);
+      inside.operator(g, { color: '#3f7fd6', dir: 1, t: 0.2, ...o });
+      const d = g.getImageData(0, 0, 400, 400).data, box = [400, 400, 0];
+      for (let i = 3; i < d.length; i += 4)
+        if (d[i] > 40) {
+          const x = (i >> 2) % 400, y = (i >> 2) / 400 | 0;
+          box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x);
+        }
+      return { pic: c.toDataURL(), box: [box[0] - 200, box[1] - 300, box[2] - 200] };
+    }"""
+    for still in [False, True]:
+        g = Game(browser, 'bodies', page=page, start=None, still=still)
+        names, gears, carried = g.pg.evaluate('[inside.BODIES, inside.GEARS, Object.keys(inside.CARRY)]')
+        assert names == ['Patch', 'Rover', 'Strider', 'Toolbox'] and len(g.pg.evaluate('inside.BODY')) == len(names), 'only add on the end'
+        seen = set()
+        for body, gear, carry in itertools.product(range(len(names)), range(len(gears)), ['', *carried]):
+            what = {'body': body, 'gear': gear, 'carry': carry}
+            a, b = [g.pg.evaluate(draw, {**what, 'move': 1, 't': t}) for t in (0.2, 0.45)]
+            left, top, right = a['box']
+            assert -70 < left < -20 and -160 < top < -100 and 20 < right < 70, (what, a['box'])
+            if still:
+                assert a['box'] == b['box'] and (a['pic'] == b['pic'] or gear == 1), (what, 'only the antenna lamps may blink')
+            else:
+                assert a['pic'] != b['pic'], (what, 'he walks')
+            seen.add(a['pic'])
+        assert len(seen) == len(names) * len(gears) * (1 + len(carried)), 'no two looks are the same'
+
+    ana, bo = player('Ana', ['welcome']), player('Bo', color=1, gear=1)
+    g.load(put_save(0, ana, bo))
+    for p in (ana, bo):
+        del p['mode']  # which the game takes off every old save
+    g.press('#cont')
+    g.press('[data-slot="0"]')
+    g.press('#who')
+    assert g.pg.get_attribute('[data-b="0"]', 'aria-pressed') == 'true', 'an old save has two legs'
+    g.press('#done')
+    assert g.saved()['slots'] == [ana, bo], 'and nothing is added to it'
+    for i, name in enumerate(names):
+        g.press('#who')
+        g.press(f'[data-b="{i}"]')
+        assert g.text(f'[data-b="{i}"]') == name and g.pg.evaluate('document.activeElement.dataset.b') == str(i)
+        g.shot(f'look-{i}')
+        g.press('#done')
+        assert g.saved()['slots'] == [{**ana, 'body': i}, bo], 'kept for this player, and nobody else'
+    g.load(put_save(0, {**ana, 'body': 2}, {**bo, 'body': 9}))
+    g.press('#cont')
+    g.press('[data-slot="1"]')
+    g.press('#who')
+    g.press('#done')
+    assert g.saved()['slots'] == [{**ana, 'body': 2}, bo], 'a body there is no such thing as is two legs'
+    g.done()
+
+
 def title(browser):
     """The start page and the ship page: the route through every mission and each one's line, Continue, My words and the word cards,
     Back in one place, the name and the look,
@@ -6204,7 +6266,7 @@ def adding(browser):
         g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, unplugged, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, wins, missions, adding, wording, title, explore, ships, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, blackout, detail)}
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, unplugged, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, wins, missions, adding, wording, title, explore, ships, bodies, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, blackout, detail)}
 CUT = {'detail': 3, 'wins': 4, 'numbers': 6, 'tickets': 6, 'wayout': 7, 'stowaway': 7, 'fullbars': 8, 'sweep': 7, 'blackout': 7, 'sorting': 5, 'noisy': 4, 'firewall': 8, 'playthrough': 2, 'orders': 5, 'unplugged': 4, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2, 'adding': 3}  # how many parts to play side by side
 
 

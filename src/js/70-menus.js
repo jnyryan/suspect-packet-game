@@ -420,7 +420,7 @@ function wordPage(word) {
   choices('#say, #again');
   keysFor(window.speechSynthesis ? '#say' : '#again');
 }
-/* the player: their head and their colour */
+/* the player: their body, head and colour */
 function heroPic(g, w, h, p) {
   const q = g.createLinearGradient(0, 0, 0, h);
   q.addColorStop(0, '#16201d');
@@ -431,15 +431,15 @@ function heroPic(g, w, h, p) {
   C(g, w * 0.5, h * 1.02, w * 0.5, '#2a3530', 4, INK, h * 0.16);
   g.translate(w * 0.52, h * 0.93);
   g.scale(s, s);
-  operator(g, { t: 0.2, color: COLORS[p.color][1], gear: p.gear, dir: 1 });
+  operator(g, { t: 0.2, ...looks(p), dir: 1 });
   g.translate(-52, -96);
   drone(g, { t: 0.02, color: COLORS[p.color][1], dir: 1 });
 }
-/* ---- the name, the head and the colour, from the ship page ---- */
+/* ---- the name, the body, the head and the colour, from the ship page ---- */
 function lookPage() {
   const p = me();
   page(
-    `<div id="set" class="sheet"><h2>Name and look</h2><div class="who2"><canvas id="hero" aria-hidden="true"></canvas><div><label for="nm">Name</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(p.name)}"><div class="lbl">Head</div><div class="row">${GEARS.map((s, i) => `<button data-t="${i}" aria-pressed="${i === p.gear}">${s}</button>`).join('')}</div><div class="lbl">Colour</div><div class="row">${COLORS.map((c, i) => `<button class="sw" data-c="${i}" aria-label="${c[0]}" aria-pressed="${i === p.color}" style="background:${c[1]}"></button>`).join('')}</div></div></div><div class="row">${btn('done', 'Done', 1)}</div></div>`,
+    `<div id="set" class="sheet"><h2>Name and look</h2><div class="who2"><canvas id="hero" aria-hidden="true"></canvas><div><label for="nm">Name</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(p.name)}"><div class="lbl">Body</div><div class="row">${BODIES.map((s, i) => `<button data-b="${i}" aria-pressed="${i === (p.body || 0)}">${s}</button>`).join('')}</div><div class="lbl">Head</div><div class="row">${GEARS.map((s, i) => `<button data-t="${i}" aria-pressed="${i === p.gear}">${s}</button>`).join('')}</div><div class="lbl">Colour</div><div class="row">${COLORS.map((c, i) => `<button class="sw" data-c="${i}" aria-label="${c[0]}" aria-pressed="${i === p.color}" style="background:${c[1]}"></button>`).join('')}</div></div></div><div class="row">${btn('done', 'Done', 1)}</div></div>`,
     null,
     () => leave(),
   );
@@ -449,16 +449,16 @@ function lookPage() {
     p.name = $('#nm').value.trim() || p.name;
     keep();
   };
-  panel.querySelectorAll('[data-t], [data-c]').forEach(
+  panel.querySelectorAll('[data-b], [data-t], [data-c]').forEach(
     (b) =>
       (b.onclick = () => {
         name();
-        if (b.dataset.t) p.gear = +b.dataset.t;
-        else p.color = +b.dataset.c;
+        const [k, i] = Object.entries(b.dataset)[0];
+        p[{ b: 'body', t: 'gear', c: 'color' }[k]] = +i;
         sfx.tap();
         keep();
         lookPage();
-        const q = $(`#set [data-${b.dataset.t ? 't' : 'c'}="${b.dataset.t || b.dataset.c}"]`);
+        const q = $(`#set [data-${k}="${i}"]`);
         if (q) q.focus({ preventScroll: true });
       }),
   );

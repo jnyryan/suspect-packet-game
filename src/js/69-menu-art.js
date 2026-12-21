@@ -129,7 +129,7 @@ function hangar(g, w, h, p, feet, top, title) {
   g.translate(mx, feet);
   g.scale(big, big);
   C(g, 0, 2, 50, '#0006', 0, INK, 11);
-  operator(g, { t, color: col, gear: p.gear, dir: 1 });
+  operator(g, { t, ...looks(p), dir: 1 });
   g.restore();
   g.save();
   g.translate(mx + 66 * big, feet - 118 * big + (still ? 0 : Math.sin(t * 2) * 5));

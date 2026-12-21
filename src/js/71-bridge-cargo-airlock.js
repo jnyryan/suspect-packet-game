@@ -336,8 +336,8 @@ function floatDraw() {
   g.scale(F.s, F.s);
   const c = COLORS[me().color][1];
   if (F.who === 'me') {
-    g.translate(0, 55);
-    operator(g, { t: t * 2, color: c, gear: me().gear, dir: 1, move: 1 });
+    g.translate(0, bodyOf(me()).float);
+    operator(g, { t: t * 2, ...looks(me()), dir: 1, move: 1 });
   } else {
     g.scale(1.6, 1.6);
     drone(g, { t, color: c, dir: 1 });

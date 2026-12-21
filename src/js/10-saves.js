@@ -8,6 +8,7 @@ const COLORS = [
   ['Ice', '#b9d3dc'],
 ];
 const GEARS = ['Fin', 'Antennas', 'Dome', 'Ears', 'Mic'];
+const BODIES = ['Patch', 'Rover', 'Strider', 'Toolbox']; // drawn by 21-squad.js and 23-bodies.js
 /* The save: up to four players, each with a name, a look, and a best time and play count for each mission (`done`).
    `xp` is from when the game had points. It is kept as a save had it, and is never shown or added to.
    Older saves always had exactly two players, made up front, and are still read. docs/levels.md, “Keeping old saves” */
@@ -30,6 +31,7 @@ function tidy(s) {
   s.name = String(s.name ?? 'Patch');
   s.color = COLORS[s.color] ? s.color : 0;
   s.gear = GEARS[s.gear] ? s.gear : 0;
+  if (!BODIES[s.body]) delete s.body; // saves from before there was a choice have none: two legs
   delete s.mode; // the game had two modes once, and players saved one
   s.xp = +s.xp || 0;
   if (s.found) s.found = Array.isArray(s.found) ? s.found.filter((k) => typeof k === 'string') : []; // the brain bonuses found
@@ -107,5 +109,7 @@ const newName = () => {
   while (save.slots.some((s) => s.name.toLowerCase() === (n > 1 ? 'patch ' + n : 'patch'))) n++;
   return n > 1 ? 'Patch ' + n : 'Patch';
 };
+/* what operator() needs to draw a player's Patch */
+const looks = (p) => ({ color: COLORS[p.color][1], gear: p.gear, body: p.body });
 const me = () => save.slots[save.slot] || guest,
   record = (slot, id) => slot.done[id] || { best: 0, plays: 0 }; // one player's best time and play count on one mission

@@ -35,7 +35,7 @@ function scene(star, mood) {
       g.restore();
       x += gap;
     };
-    put(() => operator(g, { t: 0.2, color: COLORS[me().color][1], gear: me().gear, dir: 1 }));
+    put(() => operator(g, { t: 0.2, ...looks(me()), dir: 1 }));
     shown.forEach((k) => put(() => crew(g, k, 1)));
     if (star) {
       x += gap * 0.25;

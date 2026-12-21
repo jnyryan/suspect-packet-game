@@ -57,9 +57,10 @@ function paintChat() {
           g.translate(0, 2);
           drone(g, { t: 0.02, color: COLORS[me().color][1] });
         } else {
-          g.translate(0, 118);
-          g.scale(1.35, 1.35);
-          operator(g, { t: 0.2, color: COLORS[me().color][1], gear: me().gear, dir: 1 });
+          const [x, y, s] = bodyOf(me()).face;
+          g.translate(2 - x * s, 3 - y * s); // the head, in the middle
+          g.scale(s, s);
+          operator(g, { t: 0.2, ...looks(me()), dir: 1 });
         }
       });
   }
