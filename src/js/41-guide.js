@@ -6,6 +6,7 @@ const fingers = matchMedia('(hover: none)');
 /* what a thing is, in a few words, under its button: nobody should have to know already */
 const WHATIS = {
   plates: 'All the cables meet here',
+  doorbtn: 'Opens the big hangar door',
   mini: 'More sockets for the rec deck',
   router: 'The way in and out of the ship',
   modem: 'Talks to Earth',

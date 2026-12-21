@@ -291,6 +291,7 @@ function pill(s, x, y, hot, sub) {
 }
 const TALL = {
   tv: 126,
+  doorbtn: 150,
   console: 80,
   laptop: 112,
   fridge: 152,

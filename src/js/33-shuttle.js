@@ -53,8 +53,9 @@ function shuttleHull(g) {
 }
 /* ---------- inside the shuttle. 35-shuttle-box.js has its box, its table and its cables. The cabin itself and its two computers are here ---------- */
 const CABIN = { x: 2680, y: 900, w: 720, h: 350, f: '#66736b', wall: '#3f4b45' },
-  DISH = [3152, 846],
-  EARTH = [3251, 776];
+  DISH = [3340, 822], // the middle of the dish's bowl. It is drawn as the mission goes, by shuttleDish() in 35-shuttle-box.js
+  LINE_X = 3152, // where the line from outside comes in through the roof
+  EARTH = [3225, 768];
 /* a link light: it shines when it is on, so it does not rely on colour */
 function lamp(g, x, y, on, t, s = 1) {
   if (on) {
@@ -193,10 +194,6 @@ function cabinShell(g) {
   hazard(g, 2683, 1059, 14, 126);
   R(g, 2664, 1065, 26, 114, 5, '#8b9a92', 5); // the door, shut
   P(g, 'M2677 1079V1165', null, 4);
-  // the dish on the roof
-  R(g, DISH[0] - 20, 862, 40, 16, 4, '#4c5952');
-  P(g, `M${DISH[0]} 866V846`, null, 8);
-  P(g, `M${DISH[0] - 24} 828Q${DISH[0] - 10} 868 ${DISH[0] + 28} 856Q${DISH[0] + 8} 828 ${DISH[0] - 24} 828Z`, STEEL);
 }
 let cabin = null; // the parts that never change, painted once
 function paintCabin() {

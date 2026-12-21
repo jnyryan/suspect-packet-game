@@ -14,7 +14,7 @@ The game and [levels.md](levels.md) now tell this story. That work was [the new 
 - **The depot is on Earth**, and the shuttle starts parked in a hangar there, in Bay 4. The shuttle missions happen in the hangar, and that is where Patch gets his orders.
 - **In the hangar the shuttle's line outside is a broadband cable**, from a post on the floor into the shuttle's roof, like the one that comes into a home.
 - **“Come In, Earth” becomes “No New Jobs”**, because the shuttle is on Earth.
-- **The shuttle gets a third mission, Unplugged: changing from broadband to satellite.** It cannot fly with a cable plugged into it. Patch walks out into the hangar, unplugs it at the post, and changes the shuttle over to its dish. The depot goes quiet when the cable comes out, and answers again by satellite once the big hangar door is open and the dish can see the sky.
+- **The shuttle gets a third mission, Unplugged: changing from broadband to satellite.** It cannot fly with a cable plugged into it. Patch walks out into the hangar and unplugs it at the post, and the gateway changes over to the dish by itself. The depot goes quiet when the cable comes out, and answers again by satellite once Patch has pressed the button for the big hangar door and the dish can see the sky.
 - **The three ships.** The shuttle is the depot's repair van. The cargo ship makes deliveries, and on this trip it is taking five killbots to the Star Cruiser. The Star Cruiser is a patrol ship that helps ships in trouble, a bit like a lifeboat. It has no guns.
 - **The killbots are the true heroes of the Star Cruiser.** They do its heavy lifting and its rescue work, and are very polite about it, whatever their name sounds like.
 - **Null** is the villain: an unknown hacker who sabotages things, hacks them and releases viruses. So a mystery can be in the network, or it can be something physical. In this game the physical ones are bad luck.
@@ -25,7 +25,7 @@ The game and [levels.md](levels.md) now tell this story. That work was [the new 
 
 ## The story
 
-**The shuttle (First Hello, No New Jobs and Unplugged).** The shuttle is parked in a hangar at the repair depot, on Earth, with a broadband cable plugged into it. Patch comes aboard, where his old friend Spool is waiting, and sets up a laptop. No orders arrive from the depot, because the line outside is loose. With that fixed, the Fix List loads, with Beacon's call for help from the cargo ship on it. Then Patch unplugs the cable, changes over to satellite, and the shuttle takes off.
+**The shuttle (First Hello, No New Jobs and Unplugged).** The shuttle is parked in a hangar at the repair depot, on Earth, with a broadband cable plugged into it. Patch comes aboard, where his old friend Spool is waiting, and sets up a laptop. No orders arrive from the depot, because the line outside is loose. With that fixed, the Fix List loads, with Beacon's call for help from the cargo ship on it. Then Patch unplugs the cable, the gateway changes over to satellite, Patch opens the hangar door, and the shuttle takes off.
 
 **The cargo ship (Two Boxes to Autopilot Offline).** The shuttle docks, and the two networks are joined. Null's virus is already on the cargo ship, and nobody knows how it got there. It copies itself across to the shuttle. In Autopilot Offline it has changed a setting on the autopilot, and Null says hello. Patch puts it right and they fly to the Star Cruiser.
 

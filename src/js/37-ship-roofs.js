@@ -83,7 +83,7 @@ function shuttleRoof(g) {
     for (const x of [2740, 2804, 2868]) roofWindow(f, x, 1054, 42, 42);
     envelope(f, 3058, 1075, 3.2, '#f5a92f');
     R(f, 2654, 1025, 18, 100, 4, '#f5a92f');
-    roofDish(f, 3152, 915, 0.85);
+    roofDish(f, 3260, 915, 0.85);
   });
 }
 /* the cargo ship: its hold is full of containers */
