@@ -167,9 +167,9 @@ Object.assign(GEAR, {
       P(g, 'M-34 -50C-44 -30 -60 -32 -62 -14', null, 3, '#6a756c');
       R(g, -68, -16, 12, 14, 3, STEEL, 3);
     }
-    if (S?.plugs && (!S.plugs.net || !ports().laptop)) {
-      // the Ethernet cable lies loose: in the laptop at one end, or at neither
-      const d = S.plugs.net ? 'M4 -52C16 -30 40 -34 44 -8' : 'M24 -44C30 -24 46 -26 48 -6';
+    if (S?.plugs && !S.plugs.net) {
+      // the Ethernet cable lies loose, in neither yet. Once it is in the laptop, looseEnd() draws it, across the floor
+      const d = 'M24 -44C30 -24 46 -26 48 -6';
       P(g, d, null, 7);
       P(g, d, null, 3, LEAD_HUE.laptop);
       R(g, 41, -12, 13, 13, 1, '#dfe9dd', 3);
@@ -182,6 +182,22 @@ Object.assign(GEAR, {
   },
 });
 GEAR.box.fit = [130, 62];
+/* in First Hello, the laptop's cable once it is in at the laptop and not at the gateway: it runs out across the floor, away from
+   the desk so that the player standing there does not hide it, and its plug lies well short of the gateway, with a ring round it */
+function looseEnd(g) {
+  const { x, y } = DESK,
+    end = x - 205, // far enough to the side that the prompt over the desk does not cover it on a phone
+    d = `M${x - 24} ${y - 56}C${x - 110} ${y - 50} ${x - 100} 1128 ${x - 155} 1128S${end} 1122 ${end} 1094`;
+  P(g, d, null, 10);
+  P(g, d, null, 5, LEAD_HUE.laptop);
+  const beat = still ? 0.8 : 0.55 + 0.35 * Math.sin(t * 4);
+  C(g, end, 1080, 27, null, 4, `rgba(255,196,92,${beat})`);
+  g.save();
+  g.translate(end, 1094);
+  R(g, -11, -26, 22, 28, 3, '#dfe9dd', 3.5);
+  for (let i = 0; i < 4; i++) P(g, `M${-6 + i * 4} -23V-15`, null, 2, '#c98a1c');
+  g.restore();
+}
 /* every cable on the wall, over the computers and under the player */
 function leads(g) {
   const line = (c, col) => {
@@ -208,6 +224,7 @@ function leads(g) {
   for (const k of ['pilot', 'cargo', 'laptop'])
     if (p[k] && (k !== 'laptop' || S?.carry !== 'laptop')) line(lead(k), LEAD_HUE[k]);
     else if (S?.homes) loose(LOOSE[k], k);
+    else if (k === 'laptop' && S?.plugs?.net && S.carry !== 'laptop') looseEnd(g);
   if (p.line) line(lead('line'), LEAD_HUE.line);
   else loose(looseLine(), 'line');
 }
