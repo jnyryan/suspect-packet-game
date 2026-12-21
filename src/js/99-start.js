@@ -40,6 +40,9 @@ window.suspectPacket = {
   get hint() {
     return hint;
   },
+  get mail() {
+    return mail && { from: mail.path[0], rise: mail.pop * mail.size }; // for the checks: where the last message started
+  },
   get near() {
     return near;
   },
