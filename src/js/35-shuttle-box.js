@@ -24,27 +24,32 @@ function boxLinks() {
 }
 /* S.bb is 0 once the broadband cable has been pulled out at the post, and S.line is 'dish' once the gateway has been changed over
    to the dish on the roof, as in Unplugged. With the cable pulled out and no dish, nothing comes in from outside. The dish needs a clear
-   view of the sky, so in the hangar it works only once the big door is open (S.hangar) */
-const lineDead = () => !!S && (S.line === 'dish' ? docked() && !S.hangar : S.bb === 0);
+   view of the sky, so in the hangar it works only once the big door is open (S.hangar) and it has found the satellite (S.seek is gone) */
+const lineDead = () => !!S && (S.line === 'dish' ? docked() && (!S.hangar || !!S.seek) : S.bb === 0);
 const SAT = [3940, 742]; // the satellite, in the sky past the open hangar door
+/* which way the dish points: up at the satellite from the hangar, and back at Earth anywhere else */
+const AIM = () => (docked() ? -0.6 : -2.65);
 /* the two ends of the dashed link, at the dish and at Earth or the satellite. It is drawn between them, and messages go along it */
-const BEAM = () => [DISH[0] + 8, DISH[1] - 8],
+const BEAM = () => [DISH[0] + 36 * Math.cos(AIM()), DISH[1] + 36 * Math.sin(AIM())],
   BEAM_FAR = () => (docked() ? [SAT[0] - 6, SAT[1] + 20] : [EARTH[0] - 18, EARTH[1] + 16]);
 /* In the three missions on Earth, and in Explore, the shuttle is parked in a hangar at the repair depot, and the line from outside is a
    broadband cable from a post on the hangar floor into the shuttle's roof, until Unplugged changes it over. Anywhere else the line comes by the dish */
 const docked = () => !!S && (!!mission().dock || (!!mission().free && S.where === 'shuttle')); // in First Hello, No New Jobs, Unplugged and Explore
-const WALLBOX = [DISH[0], 792]; // the post on the hangar floor where the broadband cable starts
+const WALLBOX = [LINE_X, 792]; // the post on the hangar floor where the broadband cable starts
 /* the line from outside, as far as the foot of its drop into the cabin */
 const drop = () =>
   !docked() || S?.line === 'dish'
-    ? [DISH]
+    ? [
+        [DISH[0] - 8, 866], // from the foot of the dish, along the roof
+        [LINE_X, 866],
+      ]
     : S?.bb === 0
       ? [
-          [DISH[0] + 70, 872],
-          [DISH[0] + 30, 866],
-          [DISH[0], 884],
+          [LINE_X + 70, 872],
+          [LINE_X + 30, 866],
+          [LINE_X, 884],
         ] // pulled out at the post: its end lies on the roof
-      : [WALLBOX, [DISH[0], 858], [DISH[0], 884]];
+      : [WALLBOX, [LINE_X, 858], [LINE_X, 884]];
 /* what each socket is called. The one over the way out is shut away in First Hello */
 const socketName = (k) =>
   k !== 'wan' ? 'Socket ' + k.slice(3) : S.door === 'shut' ? 'Closed socket' : 'Outside socket';
@@ -74,10 +79,10 @@ function lead(k, port = ports()[k]) {
     ];
   // the line from outside comes down from the dish
   return port === 'wan'
-    ? [...drop(), [DISH[0], PORT_Y], [x, PORT_Y]]
-    : [...drop(), [DISH[0], 900], [x, 900], [x, PORT_Y]];
+    ? [...drop(), [LINE_X, PORT_Y], [x, PORT_Y]]
+    : [...drop(), [LINE_X, 900], [x, 900], [x, PORT_Y]];
 }
-const looseLine = () => [...drop(), [DISH[0], 990], [DISH[0] - 5, 1024], [DISH[0] - 15, 1040]]; // fallen out: its plug on the floor
+const looseLine = () => [...drop(), [LINE_X, 990], [LINE_X - 5, 1024], [LINE_X - 15, 1040]]; // fallen out: its plug on the floor
 /* S.homes says which socket each cable belongs in, in a mission where every one of them can be pulled out and put back. A cable that
    is out then lies on the floor by its own computer. cablePanel() is the close-up for that */
 const LOOSE = {
@@ -303,6 +308,7 @@ const BAY = {
     // behind the shuttle, by its engines: the refuelling rig, which nobody can walk through
     fuel: { name: 'refuelling rig', x: 2316, y: 1056, hw: 140, kind: 'spot', solid: true },
     hatch: { name: 'hangar door', x: 3712, y: 1095, hw: 24, kind: 'spot', flat: 1 }, // in place of the shuttle's own door
+    doorbtn: { name: 'door button', x: 3650, y: 1000, hw: 42, kind: 'spot', flat: 1 },
   }),
   said: {
     workbench: [
@@ -331,6 +337,7 @@ const BAY = {
       'Do not touch the red valve. Nobody remembers what it does, and everybody is too scared to find out.',
     ],
     hatch: ['That is the big hangar door. We are not going out today.'],
+    doorbtn: ['That big button opens the hangar door. We are not going out today.'],
   },
   act: (id) => ({ hatch: 'Look at the door' })[id] || ((BAY.said[id] || RACKS[id]) && 'Have a look'),
   use(id) {
@@ -349,14 +356,33 @@ const BAY = {
     show(`${head(cap(STUFF[id].name))}<p class="tip">“${line}”</p>${more(extra)}${OK()}`);
     gearPic(
       id,
-      { workbench: 0.7, pegboard: 0.7, bin: 1, kettle: 1.1, fuel: 0.32 }[id] || 0.9,
-      { workbench: 50, pegboard: 60, bin: 40, kettle: 40, fuel: 66 }[id] || 50,
+      { workbench: 0.7, pegboard: 0.7, bin: 1, kettle: 1.1, fuel: 0.32, doorbtn: 0.55 }[id] || 0.9,
+      { workbench: 50, pegboard: 60, bin: 40, kettle: 40, fuel: 66, doorbtn: 46 }[id] || 50,
     );
     $('#ok').onclick = shut;
     return true;
   },
 };
 Object.assign(GEAR, {
+  /* a big red push button on a striped stand, under a sign with an arrow up. It sinks and turns green once the door is open. While
+     a mission is waiting for it (S.press), rings go out from it */
+  doorbtn(g, t) {
+    const open = !!S?.hangar;
+    if (S?.press && !open) {
+      const q = still ? 0.5 : (t * 0.9) % 1;
+      C(g, 0, -80, 46 + q * 30, null, 5, `rgba(255,196,92,${1 - q * 0.8})`);
+    }
+    R(g, -30, -58, 60, 58, 6, '#4c5952', 5);
+    hazard(g, -26, -30, 52, 16);
+    R(g, -40, -70, 80, 16, 6, '#f5a92f', 4);
+    const up = open ? 6 : 26;
+    P(g, `M-30 -70C-30 ${-70 - up * 1.5} 30 ${-70 - up * 1.5} 30 -70Z`, open ? '#5dff92' : '#e8432a', 5);
+    if (open) P(g, 'M-10 -77L-3 -71L11 -85', null, 5);
+    else P(g, 'M-16 -88Q-10 -96 0 -97', null, 4, '#fff9');
+    R(g, -36, -150, 72, 36, 7, '#2b3531', 4);
+    P(g, 'M-22 -124V-140M-30 -133L-22 -142L-14 -133', null, 4.5, '#ffd257');
+    T(g, 'DOOR', 11, -132, 17, '#fff6e0');
+  },
   workbench(g) {
     R(g, -58, -92, 116, 40, 3, '#3c4742', 4);
     P(g, 'M-44 -84V-62M-30 -84L-30 -66M-14 -84V-60M2 -84V-70', null, 4, '#a4b0a8');
@@ -697,12 +723,6 @@ function depotHall(g) {
     R(g, sx + 10, sy - 8, 24, 16, 2, '#2f74b5', 3);
     R(g, sx - 10, sy - 11, 20, 22, 3, '#e6ece2', 3);
     P(g, `M${sx} ${sy + 11}l-6 9`, null, 2.5);
-    if (S?.line === 'dish' && boxLinks().lit.line) {
-      g.setLineDash([9, 10]);
-      g.lineDashOffset = still ? 0 : -t * 40;
-      P(g, `M${BEAM()}L${BEAM_FAR()}`, null, 3.5, '#5cc8f2cc');
-      g.setLineDash([]);
-    }
   }
   R(g, x1, y0, 40, 380, 0, '#2b3531', 0);
   R(g, x1, 1410, 40, y1 - 1406, 0, '#2b3531', 0);
@@ -738,6 +758,50 @@ function airlock(g) {
   door(2606);
   door(2700);
   C(g, 2640, 1059, 5, lockOpen[2606] > 0.5 || lockOpen[2700] > 0.5 ? '#8ff0a0' : '#ff9c86', 2); // a light over it: green when a door is open
+}
+/* the dashed link between the dish and what it talks to */
+function beam(g) {
+  g.setLineDash([9, 10]);
+  g.lineDashOffset = still ? 0 : -t * 40;
+  P(g, `M${BEAM()}L${BEAM_FAR()}`, null, 3.5, '#5cc8f2cc');
+  g.setLineDash([]);
+}
+/* The dish on the roof: a bowl on a short mast, with its horn held out in front. While the line is the dish's and it cannot connect,
+   it swings from side to side, looking, with a cross beside it. With the hangar door shut, its waves stop at the door, with another */
+function shuttleDish(g) {
+  const [x, y] = DISH,
+    looking = docked() && S?.line === 'dish' && !boxLinks().lit.line;
+  if (looking && !S.hangar) {
+    const [bx, by] = BEAM(),
+      end = 3722;
+    for (let q = bx + 24 + (still ? 20 : (t * 90) % 76); q < end - 20; q += 76) ripple(g, q, by, 0, 1.1, '#9bebff');
+    cross(g, end, by, 24);
+  }
+  R(g, x - 24, 862, 48, 16, 4, '#4c5952', 4); // its foot, bolted to the roof
+  P(g, `M${x} 866V${y}`, null, 13);
+  P(g, `M${x} 866V${y}`, null, 7, STEEL);
+  g.save();
+  g.translate(x, y);
+  g.rotate(AIM() + (looking && !still ? Math.sin(t * 1.7) * 0.4 : 0));
+  P(g, 'M0 -44C-34 -34 -34 34 0 44Z', '#8b9a92', 5); // the back of the bowl
+  g.beginPath();
+  g.ellipse(0, 0, 14, 44, 0, 0, 7);
+  g.fillStyle = '#e6ece2';
+  g.fill();
+  g.lineWidth = 5;
+  g.strokeStyle = INK;
+  g.stroke();
+  P(g, 'M-3 -38L36 0L-3 38M-8 0H36', null, 4); // three arms, out to the horn
+  C(g, 38, 0, 8, '#f5a92f', 4);
+  g.restore();
+  C(g, x, y, 5, '#4c5952', 3);
+  if (looking) cross(g, x + 52, y - 36, 17);
+}
+/* a cross in a ring: it did not get through */
+function cross(g, x, y, r) {
+  C(g, x, y, r, '#fff6e0', 4);
+  const k = r * 0.45;
+  P(g, `M${x - k} ${y - k}L${x + k} ${y + k}M${x + k} ${y - k}L${x - k} ${y + k}`, null, r * 0.3, '#d93f22');
 }
 function wallBox(g) {
   const [x, y] = WALLBOX;
@@ -783,15 +847,13 @@ Object.assign(PLACES, {
       g.drawImage(cabin, ...cabin.box);
       if (docked()) {
         airlock(g);
-        return wallBox(g);
+        wallBox(g);
+        if (S?.line === 'dish' && boxLinks().lit.line) beam(g);
+        return shuttleDish(g);
       }
       const [x, y] = EARTH;
-      if (boxLinks().lit.line) {
-        g.setLineDash([9, 10]);
-        g.lineDashOffset = still ? 0 : -t * 40;
-        P(g, `M${BEAM()}L${BEAM_FAR()}`, null, 3.5, '#5cc8f2cc');
-        g.setLineDash([]);
-      }
+      if (boxLinks().lit.line) beam(g);
+      shuttleDish(g);
       globe(g, x, y, 25);
       if (taught('earth')) T(g, 'Earth', x, y + 42, 19, '#dff1fa');
     },

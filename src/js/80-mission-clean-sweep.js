@@ -420,7 +420,7 @@
   }
   function greet() {
     const mine = S,
-      path = [...lead('laptop'), ...rev(lead('line')), [DISH[0] - 60, DISH[1] - 112]],
+      path = [...lead('laptop'), ...rev(lead('line')), BEAM(), BEAM_FAR()], // out by the dish, to Earth
       then = (f, ms) => setTimeout(() => S === mine && f(), still ? 400 : ms);
     follow(
       path,

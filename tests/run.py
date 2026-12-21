@@ -1211,7 +1211,7 @@ def quiet(browser):
             g.pg.wait_for_function(f'suspectPacket.state.{to}', timeout=15000)
             g.pg.keyboard.up(key)
         g.shot('bay')
-        for t in ['hatch', 'fuel', 'rack1', 'rack2', 'rack3', 'rack4', 'charger', 'lost', 'reels', 'workbench', 'pegboard', 'bin', 'kettle']:
+        for t in ['hatch', 'doorbtn', 'fuel', 'rack1', 'rack2', 'rack3', 'rack4', 'charger', 'lost', 'reels', 'workbench', 'pegboard', 'bin', 'kettle']:
             g.use(t)
             assert g.mode() == 'panel', t
             g.wait(450)
@@ -1408,14 +1408,18 @@ def orders(browser):
         g.done()
 
 
-UNPLUGGED = ['Your laptop', 'Message the depot', 'broadband post', 'The dish’s cable', 'by satellite', 'Mission complete']
+UNPLUGGED = ['Your laptop', 'Message the depot', 'broadband post', 'changed to the dish', 'by satellite', 'Mission complete']
 
 
 def walk(g, legs):
     """Hold down one arrow key after another, each until the player is past a line."""
     for key, to in legs:
         g.pg.keyboard.down(key)
-        g.pg.wait_for_function(f'suspectPacket.state.{to}', timeout=15000)
+        try:
+            g.pg.wait_for_function(f'suspectPacket.state.{to}', timeout=15000)
+        except Exception:
+            print('STUCK', key, to, g.mode(), g.state()['x'], g.state()['y'])
+            raise
         g.pg.keyboard.up(key)
 
 
@@ -1425,7 +1429,8 @@ BACK_IN = [('ArrowLeft', 'x < 2580'), ('ArrowDown', 'y > 1111'), ('ArrowRight', 
 
 def unplugged(browser):
     """Unplugged: the depot answers by broadband, goes quiet once the cable is out while messages on board still arrive, and answers again
-    by satellite, but only once the dish can see the sky. By touch and by keys, the first time and again, and loaded again half way."""
+    by satellite. The gateway changes to the dish by itself, with nothing to plug in, but the dish cannot connect until the button by the
+    door is pressed. By touch and by keys, the first time and again, loaded again half way, and from a save made before the button."""
     cases = [('laptop', 'first', False, False), ('tablet', 'first', True, True), ('phone', 'again', True, False), ('upright', 'again', False, True)]
     for size, mode, touch, still in share(cases):
         g = Game(browser, f'unplugged-{size}-{mode}', *SIZES[size], touch, mode, start=False, still=still, spy=SPY)
@@ -1464,7 +1469,19 @@ def unplugged(browser):
                 walk(g, legs)
                 kb.press('e')
                 g.wait(450)
-            assert g.mode() == 'panel' or thing == 'hatch', thing
+            assert g.mode() == 'panel' or thing == 'doorbtn', thing
+
+        def watched():  # something to watch: nothing can be pressed until it is over
+            g.pg.wait_for_function("suspectPacket.mode === 'play'", timeout=20000)
+
+        def old_save(done):  # as it was saved while the dish's cable was plugged in by hand, then loaded again
+            g.pg.evaluate(f"""(() => {{ const S = suspectPacket.state;
+                S.tasks = {{ hello: true, unplug: true, test: true, dish: {done}, door: false, sat: false, go: false }};
+                S.line = {"'dish'" if done == 'true' else 'undefined'}; S.ports.line = {"'wan'" if done == 'true' else 'null'}; }})()""")
+            g.resume()
+            s = g.state()
+            assert 'dish' not in s['tasks'] and s['line'] == 'dish' and s['ports']['line'] == 'wan', s
+            assert 'Press the button' in g.text('#job')
 
         message('earth', 'down the broadband cable')
         assert g.state()['tasks']['hello']
@@ -1483,31 +1500,36 @@ def unplugged(browser):
         message('cargo', 'still works')
         message('earth', 'Nothing can get out')
         assert g.state()['tasks']['test']
-        g.shot('4-quiet')
+        assert g.state()['line'] == 'dish' and g.state()['ports']['line'] == 'wan', 'the dish takes over by itself'
+        g.shot('4-trying')
+        watched()
+        assert 'cannot see the sky' in g.text('#chat') or 'cannot see the sky' in g.pg.evaluate('suspectPacket.state.chat.map((m) => m.text).join()')
         inside(g, 'box', touch)
-        assert 'Where does it go?' in g.text() and g.state()['line'] == 'dish' and not g.state()['ports']['line']
-        how = 'finger' if touch and size in ('tablet', 'phone') else 'taps' if touch else 'keys' if size == 'laptop' else 'mouse'
-        to_port(g, how, 'lan3')
-        g.wait(300)
-        assert 'nothing happens' in g.text('#log')
-        to_port(g, how, 'wan')
-        g.wait(400)
-        assert g.state()['ports']['line'] == 'wan' and 'still off' in g.text('#log') and g.state()['tasks']['dish']
-        g.shot('5-dish')
-        tap('#ok')
-        g.wait(300)
+        assert 'changed to the dish by itself' in g.text() and 'Dish: ✕ Light off' in g.text()
+        g.shot('5-gateway')
+        g.close()
         message('earth', 'Nothing can get out')  # the dish cannot see the sky through the hangar roof
         if still:
-            g.resume()  # loaded again with the dish in and the door shut
+            g.resume()  # loaded again with the door shut
             assert g.state()['line'] == 'dish' and g.state()['ports']['line'] == 'wan' and not g.state()['hangar']
+        if size == 'phone':
+            old_save('false')
+            old_save('true')
         if touch:
-            g.use('hatch')
+            g.use('doorbtn')
         else:
-            walk(g, [('ArrowUp', 'y < 1150'), ('ArrowLeft', 'x < 2580'), ('ArrowUp', 'y < 800'), ('ArrowRight', 'x > 3680'), ('ArrowDown', 'y > 1115')])
+            walk(g, [('ArrowUp', 'y < 1150'), ('ArrowLeft', 'x < 2580'), ('ArrowUp', 'y < 800'), ('ArrowRight', 'x > 3640'), ('ArrowDown', 'y > 1030')])
             kb.press('e')
-        g.wait(1500 if not still else 400)
-        assert g.state()['hangar'] and g.state()['tasks']['door']
+        g.wait(200)
+        assert g.mode() == 'watch' and g.state()['hangar'] and g.state()['seek'] and g.state()['tasks']['door']
+        if mode == 'again':
+            g.resume()  # loaded again while the door rolls up: the dish is watched finding the satellite all the same
+            assert g.mode() == 'watch' and g.state()['seek']
+        g.wait(600)
         g.shot('6-door')
+        watched()
+        assert not g.state().get('seek')
+        g.shot('6-connected')
         if touch:
             g.put(3110, 1220)
             g.wait(700)  # the camera catches up
@@ -1527,7 +1549,7 @@ def unplugged(browser):
         g.shot('7-win')
         won = g.text()
         assert 'Off the cable' in won and 'satellite' in won and 'broadband' in won and 'Own up' in won and 'sky' in g.more()
-        words(g, 'unplugged', *(UNPLUGGED[-2:] if still else UNPLUGGED))  # what was read before the page was loaded again is not in the list
+        words(g, 'unplugged', *(UNPLUGGED[-2:] if still or mode == 'again' else UNPLUGGED))  # what was read before the page was loaded again is not in the list
         assert g.saved()['slots'][0]['done']['unplugged']['plays'] == (2 if mode == 'again' else 1)
         g.press('#ok')
         g.wait(300)
