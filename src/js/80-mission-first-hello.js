@@ -483,7 +483,7 @@
     dock: true, // parked on Earth, with the broadband cable in
     things: BAY.things, // and the door is open, on a workshop to wander round
     night: 0.1,
-    places: { spool: [3186, 1222] },
+    places: { spool: [3220, 1222] },
     state: () => ({
       x: 2532, // outside on the hangar floor, by the side door, which is open for him
       y: 1140,

@@ -188,7 +188,7 @@
     dock: true,
     things: BAY.things,
     night: 0.1,
-    places: { spool: [3186, 1222] },
+    places: { spool: [3220, 1222] },
     state: () => ({
       x: 3110, // by the laptop's table
       y: 1220,

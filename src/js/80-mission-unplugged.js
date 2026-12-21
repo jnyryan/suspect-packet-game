@@ -214,7 +214,7 @@
       bbpost: { name: 'broadband post', x: WALLBOX[0], y: WALLBOX[1] - 16, hw: 22, kind: 'spot', flat: 1, ay: 20 },
     }),
     night: 0.1,
-    places: { spool: [3186, 1222] },
+    places: { spool: [3220, 1222] },
     state: () => ({
       x: 3110, // by the tech workstation
       y: 1220,

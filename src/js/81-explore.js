@@ -6,7 +6,7 @@
         name: 'the shuttle',
         at: { x: 2820, y: 1165, dir: 1 },
         host: 'spool',
-        places: { spool: [3186, 1222] },
+        places: { spool: [3220, 1222] },
       },
       cargo: {
         name: 'the cargo ship',

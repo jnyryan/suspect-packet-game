@@ -889,7 +889,7 @@ def inside(g, thing, touch, panel=True):
         seen = lambda at: g.pg.evaluate('([x, y]) => document.elementFromPoint(x, y)?.id === "view"', at)
         for _ in range(6):
             at = g.pg.evaluate(f'suspectPacket.toScreen({x}, {y - 40})')
-            if seen(at):
+            if seen(at) or g.mode() != 'play':  # in sight, or a panel is still open over it
                 break
             px = g.state()['x']
             step = px + max(-200, min(200, x - px))
@@ -1197,7 +1197,7 @@ def quiet(browser):
         assert g.cleared('welcome')
         g.pick('stolen')
         g.start()
-        assert g.pg.evaluate('suspectPacket.things.spool.x') != 3186, 'the crew go back to their places'
+        assert g.pg.evaluate('suspectPacket.things.spool.x') != 3220, 'the crew go back to their places'
         g.done()
 
 

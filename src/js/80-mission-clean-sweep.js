@@ -528,7 +528,7 @@
     place: 'shuttle',
     night: 0.1,
     judge: 'spool',
-    places: { spool: [3186, 1222] },
+    places: { spool: [3220, 1222] },
     get hacked() {
       return !!S?.sick?.length;
     },
