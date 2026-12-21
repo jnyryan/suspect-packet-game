@@ -582,7 +582,7 @@
           );
         } else later(back, still ? 500 : 1100);
       },
-      { speed: 900, radio, stuck: !ok, lift: to === 'earth' && ok ? 0 : 66 },
+      { radio, stuck: !ok, lift: to === 'earth' && ok ? 0 : 66 },
     );
   }
 

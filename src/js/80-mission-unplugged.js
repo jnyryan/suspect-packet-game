@@ -78,7 +78,7 @@
           still ? 500 : 1000,
         );
       },
-      { speed: sky ? 190 : 290, size: 1.15, stuck: !ok, lift: to === 'earth' && ok ? 0 : 66 },
+      { ...(sky ? { speed: here.mail * 0.75 } : {}), size: 1.15, stuck: !ok, lift: to === 'earth' && ok ? 0 : 66 },
     );
   }
 
