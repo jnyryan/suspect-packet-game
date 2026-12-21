@@ -1,7 +1,8 @@
 /* ---------- the menus: the start page, New game, Who is playing, and the ship page. docs/levels.md, “The menus” ----------
    Each is a page of its own that fills the screen. `mode` stays 'title' on all of them, and S is null */
-const fleet = { pick: null, words: false }; // the ship page: the mission picked (its id), and My words open
+const fleet = { pick: null }; // the ship page: the mission picked (its id)
 let menuArt = null, // draws the picture of the page on show, every frame
+  menuBack = null, // what Back does on the page on show: nothing on the start page
   touring = 'ship'; // the place Explore walks round: 'shuttle', 'cargo' or 'ship'
 /* Every mission, built or not, ship by ship. `g` is its ship, in SHIPS, and `n` its number there, from 1. An extra mission, which is in none
    of the lists, has 0 for a number and goes last */
@@ -49,14 +50,23 @@ function home() {
   fleet.pick = MISSIONS[id]?.free ? nextUp(me(), planRows(), shipAt(touring))?.id : won ? null : id;
   shipPage();
 }
-/* one page of the menus, filling the screen */
-function page(html, draw = null) {
-  show(html, { close: false });
+/* one page of the menus, filling the screen. With `back` it has a Back button, the same one in the same place on every page, and Escape
+   presses it too */
+function page(html, draw = null, back = null) {
+  show((back ? '<button id="leave" class="back">‹ Back</button>' : '') + html, { close: false });
   panel.classList.add('menu');
+  panel.classList.toggle('sub', !!back);
   shade.classList.add('menu');
   menuArt = draw;
+  menuBack = back;
+  if (back) $('#leave').onclick = back;
   sprung(); // a double tap must not also press whatever is in the same place on the next page
 }
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.repeat || !menuBack || mode !== 'title' || !panel.classList.contains('menu')) return;
+  e.preventDefault();
+  menuBack();
+});
 (function loop() {
   const cv = mode === 'title' && menuArt && panel.querySelector('canvas.scene');
   if (cv && cv.clientWidth) redraw(cv, menuArt);
@@ -78,7 +88,6 @@ function lettering(el) {
 }
 /* ---- the start page: the hangar, the squad, and three buttons ---- */
 function startPage() {
-  fleet.words = false;
   const n = save.slots.length,
     p = me(),
     go = n && nextUp(p);
@@ -116,7 +125,9 @@ function whoPage(full) {
         (s, i) =>
           `<li><button class="save" data-slot="${i}"><canvas aria-hidden="true"></canvas><b>${esc(s.name)}</b><span>${doneOf(s, rows)} of ${STORY.length} done</span></button>${full ? `<button class="del" data-del="${i}" aria-label="Delete the game of ${esc(s.name)}">Delete</button>` : ''}</li>`,
       )
-      .join('')}</ul><div class="row">${btn('leave', 'Back')}</div></div>`,
+      .join('')}</ul></div>`,
+    null,
+    startPage,
   );
   saveFaces();
   panel.querySelectorAll('[data-slot]').forEach(
@@ -129,7 +140,6 @@ function whoPage(full) {
       }),
   );
   panel.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => dropPage(+b.dataset.del)));
-  $('#leave').onclick = startPage;
   keysFor('[data-slot]');
   choices('[data-slot], [data-del]');
 }
@@ -139,6 +149,8 @@ function dropPage(i) {
     n = doneOf(s);
   page(
     `<div id="dropping" class="sheet"><h2>Delete the game of ${esc(s.name)}?</h2><div class="who3" data-slot="${i}"><canvas aria-hidden="true"></canvas><p>${esc(s.name)} has done ${n} of ${STORY.length} missions.<br><b>This cannot be undone.</b></p></div><div class="row">${btn('keep', 'Keep it', 1)}<button id="bin" class="bad">Delete it</button></div></div>`,
+    null,
+    () => whoPage(true),
   );
   saveFaces();
   $('#keep').onclick = () => whoPage(true);
@@ -153,7 +165,9 @@ function dropPage(i) {
 function newPage() {
   if (save.slots.length >= MOST) return whoPage(true);
   page(
-    `<div id="newgame" class="sheet"><h2>New game</h2><label for="nm">Name</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(newName())}"><div class="row">${btn('leave', 'Back')}${btn('begin', 'Start', 1)}</div></div>`,
+    `<div id="newgame" class="sheet"><h2>New game</h2><label for="nm">Name</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(newName())}"><div class="row">${btn('begin', 'Start', 1)}</div></div>`,
+    null,
+    startPage,
   );
   let made = false;
   $('#begin').onclick = () => {
@@ -164,7 +178,6 @@ function newPage() {
     shipPage();
   };
   $('#nm').onkeydown = (e) => e.key === 'Enter' && $('#begin').click();
-  $('#leave').onclick = startPage;
   keysFor('#begin');
 }
 /* ---- Explore from the start page: pick a ship ---- */
@@ -172,7 +185,9 @@ function tourPage() {
   page(
     `<div id="tours" class="sheet"><h2>Explore</h2><p>Pick a ship and walk round it. Nothing is broken.</p><div class="tours">${SHIPS.map(
       ({ name, place }) => `<button data-tour="${place}"><canvas aria-hidden="true"></canvas><b>${name}</b></button>`,
-    ).join('')}</div><div class="row">${btn('leave', 'Back')}</div></div>`,
+    ).join('')}</div></div>`,
+    null,
+    startPage,
   );
   panel.querySelectorAll('[data-tour] canvas').forEach((cv, i) =>
     icon(cv, (g, w, h) => {
@@ -183,7 +198,6 @@ function tourPage() {
     }),
   );
   panel.querySelectorAll('[data-tour]').forEach((b) => (b.onclick = () => tour(b.dataset.tour)));
-  $('#leave').onclick = startPage;
   keysFor('[data-tour]');
   choices('[data-tour]');
 }
@@ -191,7 +205,17 @@ function tour(place) {
   touring = place;
   begin('explore');
 }
-/* ---- the ship page: three ships from Earth, the missions of one, and Play ---- */
+/* ---- the ship page: three ships from Earth, one route through every mission under them, and Play ---- */
+/* a mission's symbol: its ship's colour and shape, with its number on that ship (+ for an extra one), or a tick */
+const symbol = (r, tick) => `<span class="sym" aria-hidden="true">${tick ? '✓' : r.n || '+'}</span>`,
+  called = (r) => `${SHIPS[r.g].name} ${r.n ? 'mission ' + r.n : 'extra mission'}`;
+/* where the missions of one ship go: in a row, up and down like a path. More than six make two rows, the second running back again, so
+   that the route never jumps */
+function routeSpot(i, many) {
+  const wide = many > 6 ? Math.ceil(many / 2) : many,
+    row = i < wide ? 1 : 2;
+  return { wide, row, col: row === 1 ? i + 1 : 2 * wide - i, up: many <= 6 && i % 2 };
+}
 function shipPage() {
   const p = me(),
     rows = planRows(),
@@ -201,41 +225,48 @@ function shipPage() {
     all = rows.filter((r) => r.n && r.built).every((r) => cleared(p, r)),
     st = (r) => (cleared(p, r) ? 'done' : !r.built ? 'soon' : r === go && !all ? 'next' : 'open'),
     say = { done: ', done', next: ', next', soon: ', coming soon', open: '' },
-    known = [...new Set(rows.filter((r) => cleared(p, r)).flatMap((r) => r.words))];
+    words = wordList(p, rows);
   fleet.pick = sel.id;
+  const node = (r, i, many) => {
+    const at = routeSpot(i, many);
+    return `<button class="node ${st(r)}${at.up ? ' up' : ''}" style="grid-area:${at.row}/${at.col}" data-pick="${r.id}"${r.built ? ` data-mission="${r.id}"` : ''} data-n="${r.n || '+'}" tabindex="${r === sel ? 0 : -1}" aria-pressed="${r === sel}" aria-label="${called(r)}: ${esc(r.name)}${say[st(r)]}">${symbol(r, st(r) === 'done')}</button>`;
+  };
   page(
-    `<div id="fleet"><header class="fbar"><button id="leave">Back</button><button id="who" aria-label="${esc(p.name)}: change name or look"><canvas aria-hidden="true"></canvas><b>${esc(p.name)}</b></button><span class="cnt">${doneOf(p, rows)} of ${STORY.length} done</span><span class="gap"></span><button id="words">My words</button></header>` +
+    `<div id="fleet"><header class="fbar"><button id="who" aria-label="Change ${esc(p.name)}’s name and look"><canvas aria-hidden="true"></canvas><span><b>${esc(p.name)}</b><small>Change look</small></span></button><span class="cnt">${doneOf(p, rows)} of ${STORY.length} done</span><span class="gap"></span><button id="words">My words · ${words.filter((w) => w.got).length} of ${words.length}</button></header>` +
       `<div class="sky"><canvas class="scene" aria-hidden="true"></canvas><div class="ships">${SHIPS.map(
-        ({ name }, i) => {
-          const list = rows.filter((r) => r.g === i && r.n);
-          return `<button class="ship" data-ship="${i}" aria-pressed="${i === sel.g}" aria-label="${name}: ${list.filter((r) => cleared(p, r)).length} of ${list.length} done"><span class="art"></span><span class="nm">${name}</span><span class="sq" aria-hidden="true">${list.map((r) => `<i class="${st(r)}"></i>`).join('')}</span></button>`;
+        ({ name, place }, i) => {
+          const list = rows.filter((r) => r.g === i),
+            mine = list.filter((r) => r.n),
+            on = i === sel.g ? ' sel' : '';
+          return (
+            (on ? `<div class="box" data-place="${place}" style="grid-column:${i + 1}"></div>` : '') +
+            `<button class="ship${on}" data-ship="${i}" data-place="${place}" style="grid-column:${i + 1}" aria-pressed="${!!on}" aria-label="${name}: ${mine.filter((r) => cleared(p, r)).length} of ${mine.length} done"><span class="art"></span><span class="nm">${name}</span></button>` +
+            `<div class="route${on}" role="group" aria-label="Missions on the ${name}" data-place="${place}" style="grid-column:${i + 1};--wide:${routeSpot(0, list.length).wide}">${list.map((r, n) => node(r, n, list.length)).join('')}</div>`
+          );
         },
       ).join('')}</div></div>` +
-      `<div class="dock"><div class="nodes" role="group" aria-label="Missions on the ${SHIPS[sel.g].name}">${rows
-        .filter((r) => r.g === sel.g)
-        .map(
-          (r) =>
-            `<button class="node ${st(r)}" data-pick="${r.id}"${r.built ? ` data-mission="${r.id}"` : ''} aria-pressed="${r === sel}" aria-label="${r.n ? 'Mission ' + r.n : 'Extra mission'}: ${esc(r.name)}${say[st(r)]}">${r.n || '+'}${st(r) === 'done' ? '<i aria-hidden="true">✓</i>' : ''}</button>`,
-        )
-        .join(
-          '',
-        )}</div><div class="pick"><div class="say"><h2>${esc(sel.name)}</h2><p>${sel.built ? '' : '<b class="soon">Coming soon.</b> '}${sel.line}</p></div><div class="acts"><button id="tour">Explore</button>${sel.built ? `<button id="play" class="go">${cleared(p, sel) ? 'Play again' : 'Play'}</button>` : ''}</div></div></div>` +
-      (fleet.words
-        ? `<div class="wbox" role="dialog" aria-modal="true" aria-labelledby="wh"><h2 id="wh">My words</h2>${known.length ? `<ul class="chips">${known.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '<p>None yet. Play a mission to find some.</p>'}${btn('wshut', 'Close', 1)}</div>`
-        : '') +
-      '</div>',
+      `<div class="dock"><div class="pick"><span class="mark" data-place="${SHIPS[sel.g].place}" role="img" aria-label="${called(sel)}">${symbol(sel)}</span><div class="say"><h2>${esc(sel.name)}</h2><p>${sel.built ? '' : '<b class="soon">Coming soon.</b> '}${sel.line}</p></div><div class="acts"><button id="tour">Explore</button>${sel.built ? `<button id="play" class="go">${cleared(p, sel) ? 'Play again' : 'Play'}</button>` : ''}</div></div></div></div>`,
     (g, w, h) => {
-      const c = g.canvas.getBoundingClientRect();
+      const c = g.canvas.getBoundingClientRect(),
+        place = (a) => {
+          const r = a.getBoundingClientRect();
+          return [r.left - c.left, r.top - c.top, r.width, r.height];
+        };
       fleetSky(
         g,
         w,
         h,
-        [...panel.querySelectorAll('.ship .art')].map((a) => {
-          const r = a.getBoundingClientRect();
-          return [r.left - c.left, r.top - c.top, r.width, r.height];
-        }),
+        [...panel.querySelectorAll('.ship .art')].map(place),
+        // the route joins the missions in the order they are played: on a narrow screen, those of the one ship shown
+        rows
+          .filter((r) => r.n)
+          .map((r) => panel.querySelector(`.node[data-pick="${r.id}"]`))
+          .filter((b) => b.offsetParent)
+          .map(place)
+          .map(([x, y, bw, bh]) => [x + bw / 2, y + bh / 2]),
       );
     },
+    startPage,
   );
   icon($('#who canvas'), (g, w, h) => heroPic(g, w, h, p));
   const again = (focus) => {
@@ -285,23 +316,109 @@ function shipPage() {
       }
     };
   });
-  $('#leave').onclick = startPage;
   $('#who').onclick = lookPage;
   $('#words').onclick = () => {
-    fleet.words = true;
     sfx.tap();
-    again('#wshut');
+    wordsPage();
   };
-  if (fleet.words) {
-    $('#wshut').onclick = () => {
-      fleet.words = false;
-      again('#words');
-    };
-    panel.onkeydown = (e) => e.key === 'Escape' && $('#wshut').click();
-  }
   $('#tour').onclick = () => tour(SHIPS[sel.g].place);
   if ($('#play')) $('#play').onclick = () => begin(sel.id);
-  keysFor(fleet.words ? '#wshut' : sel.built ? '#play' : `[data-pick="${sel.id}"]`);
+  keysFor(sel.built ? '#play' : `[data-pick="${sel.id}"]`);
+}
+/* ---- My words: every word the missions teach, as a cloud. A word from a cleared mission is bright and opens its card ---- */
+/* which entry in WORDS says what each word means */
+const CARDS = {
+  network: 'network',
+  message: 'message',
+  cable: 'cable',
+  gateway: 'gateway',
+  broadband: 'broadband',
+  internet: 'internet',
+  satellite: 'satellite',
+  modem: 'modem',
+  router: 'router',
+  'ISP router': 'isp',
+  LAN: 'lan',
+  WAN: 'wan',
+  'Wi-Fi': 'wifi',
+  signal: 'signal',
+  'swap test': 'swap',
+  hardware: 'hardware',
+  setting: 'setting',
+  switch: 'switch',
+  hub: 'hub',
+  interference: 'interference',
+  'access point': 'ap',
+  firewall: 'firewall',
+  virus: 'virus',
+  'IP address': 'address',
+  packet: 'packet',
+  terminal: 'terminal',
+  ping: 'ping',
+  lease: 'lease',
+  'MAC address': 'mac',
+  'IP conflict': 'conflict',
+  'default gateway': 'gate',
+  'strong password': 'password',
+  'guest Wi-Fi': 'guest',
+  'internet provider': 'provider',
+  hop: 'hop',
+  'virus scan': 'scan',
+  update: 'update',
+};
+const scramble = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 1009, 7);
+/* every word in the missions with a number, mixed up the same way every time. `got` is the cleared mission that taught it, if any */
+function wordList(p, rows = planRows()) {
+  const mine = rows.filter((r) => r.n);
+  return [...new Set(mine.flatMap((r) => r.words))]
+    .sort((a, b) => scramble(a) - scramble(b))
+    .map((word) => ({ word, got: mine.find((r) => cleared(p, r) && r.words.includes(word)) }));
+}
+function wordsPage(last) {
+  const words = wordList(me()),
+    got = words.filter((w) => w.got).length;
+  page(
+    `<div id="mywords"><p class="tally"><span>You have <b>${got}</b> of ${words.length} words. ${got ? 'Tap a bright one.' : 'Play a mission to find some.'}</span></p><h2>My words</h2><ul class="cloud">${words
+      .map(({ word, got }) => {
+        const size = `style="--s:${[22, 24, 28, 30, 34][scramble(word) % 5] + (got ? 8 : 0)}"`;
+        return got
+          ? `<li ${size}><button data-word="${esc(word)}"><span aria-hidden="true">✓ </span>${esc(word)}</button></li>`
+          : SECRET.has(word)
+            ? `<li ${size} class="secret"><span aria-hidden="true">?</span><span class="sr">a secret word, still to find</span></li>`
+            : `<li ${size}><span>${esc(word)}<span class="sr">, still to learn</span></span></li>`;
+      })
+      .join('')}</ul></div>`,
+    null,
+    () => {
+      shipPage();
+      panel.querySelector('#words').focus({ preventScroll: true });
+    },
+  );
+  panel.querySelectorAll('[data-word]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        sfx.tap();
+        wordPage(b.dataset.word);
+      }),
+  );
+  keysFor(last ? `[data-word="${last}"]` : got ? '[data-word]' : '#leave');
+  choices('[data-word]');
+}
+/* one word: what it means, where it was learned, and that mission again */
+function wordPage(word) {
+  const from = wordList(me()).find((w) => w.word === word).got,
+    [title, means] = WORDS[CARDS[word]] || [word, ''];
+  page(
+    `<div id="card" class="sheet"><h2>${esc(title)}</h2><p class="means">${means}</p><p class="from">You learned this in ${esc(from.name)}.</p><div class="row">${window.speechSynthesis ? '<button id="say" class="go" data-read>Read it to me</button>' : ''}<button id="again">Play ${esc(from.name)} again</button></div></div>`,
+    null,
+    () => wordsPage(word),
+  );
+  $('#again').onclick = () => {
+    fleet.pick = from.id;
+    begin(from.id);
+  };
+  choices('#say, #again');
+  keysFor(window.speechSynthesis ? '#say' : '#again');
 }
 /* the player: their head and their colour */
 function heroPic(g, w, h, p) {
@@ -323,6 +440,8 @@ function lookPage() {
   const p = me();
   page(
     `<div id="set" class="sheet"><h2>Name and look</h2><div class="who2"><canvas id="hero" aria-hidden="true"></canvas><div><label for="nm">Name</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(p.name)}"><div class="lbl">Head</div><div class="row">${GEARS.map((s, i) => `<button data-t="${i}" aria-pressed="${i === p.gear}">${s}</button>`).join('')}</div><div class="lbl">Colour</div><div class="row">${COLORS.map((c, i) => `<button class="sw" data-c="${i}" aria-label="${c[0]}" aria-pressed="${i === p.color}" style="background:${c[1]}"></button>`).join('')}</div></div></div><div class="row">${btn('done', 'Done', 1)}</div></div>`,
+    null,
+    () => leave(),
   );
   icon($('#hero'), (g, w, h) => heroPic(g, w, h, p));
   tapped = sprang = -Infinity;
@@ -345,11 +464,12 @@ function lookPage() {
   );
   $('#nm').onchange = name;
   $('#nm').onkeydown = (e) => e.key === 'Enter' && $('#done').click();
-  $('#done').onclick = () => {
+  const leave = () => {
     name();
     shipPage();
     keysFor('#who');
   };
+  $('#done').onclick = leave;
   keysFor('#done');
 }
 function begin(id) {

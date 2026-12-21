@@ -48,9 +48,10 @@ function hullIn(g, i, x, y, w, h, fill) {
   k.f(g);
   g.restore();
 }
-/* The ship page's sky: Earth low on the left, and a dashed path from it through the three ships. `boxes` are where the three
-   ships go, in the canvas's own pixels: the buttons over them decide that */
-function fleetSky(g, w, h, boxes) {
+/* The ship page's sky: Earth low on the left, a dashed path from it through the three ships, and the dotted route through the
+   missions. `boxes` are where the three ships go and `route` the middle of each mission, in the canvas's own pixels: the buttons over
+   them decide that */
+function fleetSky(g, w, h, boxes, route) {
   g.fillStyle = '#0a0f10';
   g.fillRect(0, 0, w, h);
   fewStars(g, w, h, Math.round((w * h) / 6000));
@@ -69,6 +70,14 @@ function fleetSky(g, w, h, boxes) {
   g.setLineDash([]);
   bigEarth(g, ex, ey, r);
   boxes.forEach((b, i) => hullIn(g, i, ...b));
+  g.setLineDash([3, 12]);
+  g.lineCap = g.lineJoin = 'round';
+  g.beginPath();
+  route.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+  g.lineWidth = 5;
+  g.strokeStyle = '#a9b6a8';
+  g.stroke();
+  g.setLineDash([]);
 }
 /* The start page: a hangar with a big window on to the stars and Earth, the squad in a row, and the player in the middle with Pip.
    `feet` is how far down the floor is, `top` how far down the title ends, and `title` how wide its words are and where they start: the
