@@ -158,7 +158,7 @@
           still ? 500 : 1000,
         );
       },
-      { speed: 290, size: 1.15, stuck: !ok, lift: to === 'earth' && ok ? 0 : 66 },
+      { size: 1.15, stuck: !ok, lift: to === 'earth' && ok ? 0 : 66 },
     );
   }
 

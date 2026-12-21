@@ -82,7 +82,7 @@
           still ? 500 : 1000,
         );
       },
-      { speed: 290, size: 1.15, stuck: !ok, lift: to === 'earth' && ok ? 0 : 66 },
+      { size: 1.15, stuck: !ok, lift: to === 'earth' && ok ? 0 : 66 },
     );
   }
 
@@ -142,7 +142,7 @@
           still ? 400 : 900,
         );
       },
-      { speed: 300, size: 1.2 },
+      { size: 1.2 },
     );
   }
   /* the Fix List, loaded at last: the depot's jobs, with the one for this shuttle at the top */

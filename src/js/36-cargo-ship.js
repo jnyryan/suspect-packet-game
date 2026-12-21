@@ -311,6 +311,7 @@ function paintHold() {
 }
 Object.assign(PLACES, {
   cargo: {
+    mail: 240, // as in the shuttle, a little faster as the cables are longer
     rooms: CARGO_ROOMS,
     walls: { Cockpit: 0, 'Cargo bay': 1, Airlock: 2 }, // steel walls between each room and the router
     radio: CARGO_RADIO,

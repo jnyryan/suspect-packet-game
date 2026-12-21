@@ -165,7 +165,8 @@ function packet(g, x, y, s, n, hue) {
 /* One message along `path` (points, as in CABLE) with the camera behind it, then landed(). A tap or a key skips to the end.
    With reduced motion the whole route is shown at once, standing still. Options: `speed`, `size`, `stuck` if it does not arrive,
    `lift`, how far over the last point to show that it did, `radio`, how many legs at the start go through the air, and `tail`,
-   how many at the end. `hue` and `mark` are the envelope's colour and what is written on it. `n` is the address
+   how many at the end. `speed` is for this message alone: without it the place's own (`mail` in PLACES, slow where children have to follow it
+   along the cable) or MAIL_SPEED, on the big ship. `hue` and `mark` are the envelope's colour and what is written on it. `n` is the address
    on the front: then it goes as three packets, one behind the other, and not as an envelope */
 const MAIL_SPEED = 680,
   MAIL_WAIT = 0.9,
@@ -176,7 +177,7 @@ function follow(path, landed, o = {}) {
   near = null;
   useBtn();
   packs = [];
-  mail = { speed: MAIL_SPEED, size: 1.75, lift: 60, ...o, path, landed, len: span(path), d: 0, at: t, bend: 0 };
+  mail = { speed: here.mail || MAIL_SPEED, size: 1.75, lift: 60, ...o, path, landed, len: span(path), d: 0, at: t, bend: 0 };
   mail.wait = still ? 1 : MAIL_WAIT;
   focus = { x: path[0][0], y: path[0][1] - 40 };
   tone(660, 0.12, 0.1, 'triangle', 0.1, 990);

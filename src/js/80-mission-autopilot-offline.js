@@ -154,7 +154,7 @@
           helmPanel(o.heard ? 'It got there. So the helm and the router both work.' : 'It never got there.');
         }, 1000);
       },
-      { radio: o.radio, tail: o.tail, stuck: !o.heard, speed: 300, size: 1.15, lift: 66 },
+      { radio: o.radio, tail: o.tail, stuck: !o.heard, size: 1.15, lift: 66 },
     );
   }
   function goPress() {
@@ -180,7 +180,7 @@
           } else say('beacon', 'Still nothing.');
         }, 1400);
       },
-      { radio: o.radio, tail: o.tail, stuck: !o.heard, speed: 300, size: 1.15, lift: 66 },
+      { radio: o.radio, tail: o.tail, stuck: !o.heard, size: 1.15, lift: 66 },
     );
   }
 

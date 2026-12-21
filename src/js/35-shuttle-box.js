@@ -734,6 +734,7 @@ function outMark(g, x, y, r) {
 }
 Object.assign(PLACES, {
   shuttle: {
+    mail: 200, // how fast a message travels here (px a second): slow enough to follow along each cable
     crew: ['spool'],
     floor: () => [[2712, 1022, 3374, 1236], ...(docked() ? [...HANGAR_FLOOR, [2600, 1069, 2716, 1175]] : [])], // and the hangar, when docked
     blocks: [
