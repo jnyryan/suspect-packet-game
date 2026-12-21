@@ -177,7 +177,19 @@ function follow(path, landed, o = {}) {
   near = null;
   useBtn();
   packs = [];
-  mail = { speed: here.mail || MAIL_SPEED, size: 1.75, lift: 60, ...o, path, landed, len: span(path), d: 0, at: t, bend: 0 };
+  mail = {
+    speed: here.mail || MAIL_SPEED,
+    pop: here.pop ?? 115,
+    size: 1.75,
+    lift: 60,
+    ...o,
+    path,
+    landed,
+    len: span(path),
+    d: 0,
+    at: t,
+    bend: 0,
+  };
   mail.wait = still ? 1 : MAIL_WAIT;
   focus = { x: path[0][0], y: path[0][1] - 40 };
   tone(660, 0.12, 0.1, 'triangle', 0.1, 990);
@@ -260,10 +272,11 @@ function mailDraw(L) {
   // it pops up over where it starts, then drops in and sets off
   const up = still ? 0 : Math.max(0, Math.min(1, m.wait * 4)),
     [x, y0] = along(m.path, end),
-    y = y0 - (flat ? (m.stuck ? 8 : m.lift) : up * 115 * m.size),
+    y = y0 - (flat ? (m.stuck ? 8 : m.lift) : up * m.pop * m.size),
     s = flat ? m.size : still ? m.size * 2 : Math.min(1, (MAIL_WAIT - m.wait) * 5) * m.size;
   L.push({
-    y: !flat && (m.wait > 0 || (onShip() && y < -106)) ? y : 1e4, // on top of everything, except inside the thing it starts from and the switch
+    // on top of everything, except inside the thing it starts from and the switch. A low pop-up stays on top: whoever sent it is in front
+    y: !flat && ((m.wait > 0 && here.pop === undefined) || (onShip() && y < -106)) ? y : 1e4,
     f() {
       if (!still) {
         g.globalCompositeOperation = 'lighter';

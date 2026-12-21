@@ -1118,6 +1118,9 @@ def welcome(browser):
         g.wait(300)
         assert g.mode() == 'watch' and 'Loud and clear' not in g.text('#feed'), 'the hello is still on its way'
         g.shot('10-on-its-way')
+        m = g.pg.evaluate('suspectPacket.mail')
+        # the sockets are 954 down the floor: the envelope must not pop up anywhere near them
+        assert m['from'][1] - m['rise'] > 1100, f'the hello seems to come out of the gateway, {g.name}: {m}'
         if skip:
             g.wait(300)  # not the press that sent it
             g.pg.touchscreen.tap(SIZES[size][0] / 2, SIZES[size][1] / 2) if touch else kb.press('x')
