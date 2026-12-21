@@ -12,5 +12,4 @@ const rnd = (n) => Math.floor(Math.random() * n),
     return a;
   };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';'),
-  cap = (s) => s[0].toUpperCase() + s.slice(1),
-  mmss = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  cap = (s) => s[0].toUpperCase() + s.slice(1);

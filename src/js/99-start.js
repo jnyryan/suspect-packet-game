@@ -46,6 +46,9 @@ window.suspectPacket = {
   get alert() {
     return !!S && hacked() && !S.fixed; // the red alert is on
   },
+  get found() {
+    return me().found; // the brain bonuses the player has found
+  },
   get cruise() {
     return cruise; // how far the Star Cruiser has come into view ahead of the cargo ship
   },

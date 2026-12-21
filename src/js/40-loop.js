@@ -19,7 +19,6 @@ let t = 0,
   crumbDir = 1,
   night = 0.32,
   pet = { x: 600, y: 640 },
-  sec = -1,
   chatH = 0,
   air = [],
   lit = {};
@@ -30,10 +29,6 @@ function step(dt) {
   t += dt;
   if (S && S.phase === 'play' && !S.fixed && (mode === 'play' || mode === 'panel') && S.go) {
     S.time += dt;
-    if (save.timer && Math.floor(S.time) !== sec) {
-      sec = Math.floor(S.time);
-      $('#clock').textContent = mmss(S.time);
-    }
     if (out()) S.dark += dt;
   }
   nextPack -= dt;
