@@ -597,8 +597,16 @@ MENDS = {'welcome': ['pilot'], 'orders': ['box'], 'unplugged': ['box'], 'boxes':
 def won_by_now(g, mission, plays=1):
     """The win is in the save before there is a win card: in a mission with something to watch or read first."""
     done = g.saved()['slots'][0]['done'].get(mission)
-    assert g.pg.is_hidden('#ask'), 'too late for a hint, which would cost a badge already won'
+    assert g.pg.is_hidden('#ask'), 'too late for a hint'
     assert done and done['plays'] == plays and not g.pg.locator('.medals').count(), f'{mission} is won, and not kept yet: {done}'
+
+
+def unscored(g):
+    """A win card with its mission's badge and nothing that scores: no points, rank, bar or extra badge."""
+    assert g.pg.locator('.medals > div').count() == 1, g.text()
+    home, on = (g.pg.locator(s).bounding_box() for s in ('#home', '#ok'))
+    assert g.text('#ok') == 'Back to base' or home['x'] < on['x'] or home['y'] < on['y'], 'Back to base on the left, the way on on the right'
+    assert not re.search(r'\bXP\b|Rookie|Scout|Specialist|Squad lead|promoted|[Cc]lean call|No hints|Missed:', g.text()), g.text()
 
 
 def wins(browser):
@@ -612,8 +620,6 @@ def wins(browser):
         assert set(g.pg.evaluate('Object.keys(inside.MISSIONS).filter((id) => !inside.MISSIONS[id].free)')) == set(MENDS), 'a new mission goes in MENDS'
         ana, bo = player('Ana', ['welcome']), player('Bo', [mission], mode=was)
         g.load(put_save(0, ana, bo))
-        gain = g.pg.evaluate(f'100 + 50 * (!!inside.MISSIONS.{mission}.debrief + !!inside.MISSIONS.{mission}.hints)')
-
         def begin(seconds):
             g.press('#cont')
             g.press('[data-slot="1"]')
@@ -633,7 +639,7 @@ def wins(browser):
             s = s or g.saved()
             assert all({k: v for k, v in p.items() if k != 'mode'} == {k: v for k, v in q.items() if k != 'mode'} for p, q in [(s['slots'][0], ana)]), (case, 'somebody else was playing')
             me = s['slots'][1]
-            assert me['done'] == {mission: {'best': best, 'plays': plays}} and me['xp'] == 100 + gain * (plays - 1), (case, plays, me)
+            assert me['done'] == {mission: {'best': best, 'plays': plays}} and me['xp'] == 100, (case, plays, me)
 
         begin(200)
         reload()
@@ -646,7 +652,8 @@ def wins(browser):
         begin(400)
         kept(3, 200, mend(2))  # even if it is told twice
         g.pg.wait_for_selector('.medals', timeout=9000)
-        assert f'+{gain} XP' in g.text() and 'Your best is' not in g.text() and not re.search(r'Time \d', g.text()), (case, g.text())
+        unscored(g)
+        assert 'Your best is' not in g.text() and not re.search(r'Time \d', g.text()), (case, g.text())
         kept(3, 200)
         reload()
         kept(3, 200)
@@ -670,7 +677,7 @@ def wins(browser):
         reload()
         kept(6, 100)
         # and when the save does not have the win that the game handed over remembers: it is put there, and once
-        without = put_save(1, ana, {**bo, 'done': {mission: {'best': 100, 'plays': 5}}, 'xp': 100 + gain * 4})
+        without = put_save(1, ana, {**bo, 'done': {mission: {'best': 100, 'plays': 5}}, 'xp': 100})
         for fixed in ['true', 'false']:  # with the mended thing on show, or with something still to watch or read
             g.pg.evaluate(without)
             at['S']['fixed'] = fixed == 'true'
@@ -748,9 +755,9 @@ def missions(browser):
         g.pg.wait_for_selector('.medals', timeout=9000)
         g.shot('win')
         assert g.text('#ok') == 'Play again', 'the last mission has no next one'
-        assert 'Cable connected' in g.text() and 'Missed' not in g.text() and 'null' not in g.text().lower()
+        assert 'Cable connected' in g.text() and 'null' not in g.text().lower()
         me = g.saved()['slots'][0]
-        assert list(me['done']) == ['loose'] and me['done']['loose']['plays'] == 1 and me['xp'] == 100
+        assert list(me['done']) == ['loose'] and me['done']['loose']['plays'] == 1 and me['xp'] == 0
 
         g.press('#home')
         assert g.text('.pick h2') == 'First Hello', 'after a win, the ship page opens on the next mission'
@@ -1141,7 +1148,7 @@ def welcome(browser):
         g.wait(200)
         g.shot('12-win')
         won = g.text()
-        assert 'First hello' in won and 'Missed' not in won and 'network' in won and 'on board' in won and 'Own up' in won and 'does not prove' in g.more()
+        assert 'First hello' in won and 'network' in won and 'on board' in won and 'Own up' in won and 'does not prove' in g.more()
         words(g, 'welcome', *WELCOME)
         me, s = g.saved()['slots'][0], g.state()
         assert me['done']['welcome']['plays'] == 1 and me['mission'] == 'welcome'
@@ -1390,7 +1397,7 @@ def orders(browser):
         g.wait(200)
         g.shot('10-win')
         won = g.text()
-        assert 'Line open' in won and 'Missed' not in won and 'internet' in won and 'broadband' in won and 'Own up' in won and 'fail separately' in g.more()
+        assert 'Line open' in won and 'internet' in won and 'broadband' in won and 'Own up' in won and 'fail separately' in g.more()
         words(g, 'orders', *(COME_IN[-2:] if impatient else COME_IN))  # what was read before the page was loaded again is not in the list
         me = g.saved()['slots'][0]
         assert me['done']['orders']['plays'] == (2 if replay is True else 1)
@@ -1778,12 +1785,12 @@ def boxes(browser):
         g.wait(200)
         g.shot('win')
         won = g.text()
-        assert 'Two boxes' in won and 'Missed' not in won and 'modem' in won and 'Own up' in won and 'look at the modem' in g.more()
+        assert 'Two boxes' in won and 'modem' in won and 'Own up' in won and 'look at the modem' in g.more()
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
         words(g, 'boxes', 'Helm', 'Earth', 'This is the modem', 'Local Area Network', 'Wide Area Network', 'What will still arrive', 'find out', 'Where do you look first', 'Mission complete', 'LAN 3',
               'Box 2', 'translator', 'You called it' if guess == 'right' else 'Most people are')
         me, s = g.saved()['slots'][0], g.state()
-        assert me['done']['boxes']['plays'] == 1 and me['xp'] == 100
+        assert me['done']['boxes']['plays'] == 1 and me['xp'] == 0
         print(f"     boxes {size} {mode}: {s['time']:.0f} s on the clock")
         assert g.text('#ok') == 'Next mission'
         if touch:
@@ -2177,11 +2184,11 @@ def strings(browser):
         g.wait(200)
         g.shot('27-win')
         won, s = g.text(), g.state()
-        assert 'No strings' in won and 'Missed' not in won and 'Own up' in won and 'Field mission' in won and s['wrong'] == 0
+        assert 'No strings' in won and 'Own up' in won and 'Field mission' in won and s['wrong'] == 0
         assert 'even to reach the next room' in won and 'in a straight line' in g.more()
         words(g, 'strings', 'Beacon', 'Router', 'Modem', 'Cargo Ship', 'Signal check', 'Roll call', 'Strong', 'Crumb', 'Wi-Fi is not the internet', 'Mission complete')
         me = g.saved()['slots'][0]
-        assert me['done']['strings']['plays'] == 1 and me['xp'] == 100
+        assert me['done']['strings']['plays'] == 1 and me['xp'] == 0
         print(f"     strings {size} {mode}: {s['time']:.0f} s on the clock")
         assert g.text('#ok') == 'Next mission'
         g.press('#ok') if touch else (g.pg.focus('#ok'), kb.press('Enter'))
@@ -2697,13 +2704,13 @@ def plug(browser):
         g.wait(200)
         g.shot('12-win')
         won, s = g.text(), g.state()
-        assert 'Fault found' in won and ('Missed: clean call' in won) == wrong and 'No hints' in won and 'Own up' in won and 'Field mission' in won
+        assert 'Fault found' in won and 'Own up' in won and 'Field mission' in won
         assert 'carry the spares' in g.more() and 'unknown\nnice cable.' in won
         assert s['c']['culprit'] == 'cable' and not s['off'] and s['phase'] == 'won' and 'I KNEW it was clocks' in g.text('#feed')
         words(g, 'plug', 'Spool', 'Cargo computer', 'swap test', 'hardware', 'Plug it in', 'Link light on', 'Computer’s cable', 'computer’s socket', 'Crumb', 'Not plugged in', 'nice cable.')
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
         me = g.saved()['slots'][0]
-        assert me['done']['plug']['plays'] == 1 and me['xp'] == 200 - 50 * wrong
+        assert me['done']['plug']['plays'] == 1 and me['xp'] == 0
         print(f"     plug {size} {mode} {how}: {s['time']:.0f} s on the clock")
         assert g.text('#ok') == 'Next mission'
         g.press('#ok') if touch else (g.pg.focus('#ok'), kb.press('Enter'))
@@ -3010,7 +3017,7 @@ def swaps(browser):
         assert g.mode() == 'watch' and g.state()['fixed']
         g.pg.wait_for_selector('.medals', timeout=12000)
         words(g, 'plug', 'Done', 'nice cable.')
-        assert 'Missed: clean call' in g.text() and 'Missed: no hints' in g.text() and 'nice cable.' in g.text()
+        assert 'nice cable.' in g.text()
         g.shot('5-win')
         won = g.state().get('won')
         press('#home')
@@ -3251,14 +3258,14 @@ def autopilot(browser):
         g.wait(200)
         g.shot('12-win')
         won, s = g.text(), g.state()
-        assert 'Back on course' in won and ('Missed: clean call' in won) == wrong and 'No hints' in won and 'Own up' in won
+        assert 'Back on course' in won and 'Own up' in won
         assert 'the wrong Wi-Fi' in won and 'settings' in g.more() and 'Field mission' in won
         assert 'fine. fly. i will find something else to press.' in won and 'unknown' not in won
         assert s['phase'] == 'won' and s['flying'] and s['tasks']['fly']
         words(g, 'autopilot', 'not_null', 'Waiting', 'setting', 'Commander Juno', 'Autopilot’s setting', 'Four bars')
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
         me = g.saved()['slots'][0]
-        assert me['done']['autopilot']['plays'] == 1 and me['xp'] == 200 - 50 * wrong, me['xp']
+        assert me['done']['autopilot']['plays'] == 1 and me['xp'] == 0, me['xp']
         print(f"     autopilot {size} {mode} {how}: {s['time']:.0f} s on the clock")
         assert g.text('#ok') == 'Next mission'
         g.press('#ok') if touch else (g.pg.focus('#ok'), kb.press('Enter'))
@@ -4115,7 +4122,7 @@ def sorting(browser):
         g.wait(200)
         g.shot('11-win')
         won = g.text()
-        assert 'Rec deck sorted' in won and 'Missed: clean call' in won and 'hub' in won and 'Own up' in won and 'Field mission' in won
+        assert 'Rec deck sorted' in won and 'hub' in won and 'Own up' in won and 'Field mission' in won
         assert 'so that is what a switch does. good to know.' in won and 'unknown' not in won and g.pg.locator('#panel .nq').count() == 1
         assert not g.pg.evaluate('suspectPacket.alert'), 'Null only watches'
         words(g, 'sorting', 'Small switch', 'Main switch', 'Why a switch?', 'What do they share?', 'Rec deck sorted')
@@ -4254,7 +4261,7 @@ def noisy(browser):
         g.shot('07-win')
         won, s = g.text(), g.state()
         assert s['apAt'] == 'cargo' and g.pg.evaluate('suspectPacket.things.ap.x') == 1110
-        assert 'Signal clear' in won and 'Missed: clean call' in won and 'access point' in won and 'Own up' in won
+        assert 'Signal clear' in won and 'access point' in won and 'Own up' in won
         assert 'GHz' in g.more() and 'GHz' not in won and ('mmm. popcorn.' if name == 'microwave' else 'aww. it snores.') in won and 'unknown' not in won
         assert not g.pg.evaluate('suspectPacket.alert'), 'Null only watches'
         words(g, 'noisy', 'Wi-Fi access point', 'Noise', 'Signal clear', 'Where should the access point go?', 'Killbots')
@@ -4483,7 +4490,7 @@ def numbers(browser):
         g.wait(200)
         g.shot('11-win')
         won = g.text()
-        assert g.state()['map'] == a and 'Right address' in won and 'Missed: clean call' in won and 'Own up' in won and 'Field mission' in won
+        assert g.state()['map'] == a and 'Right address' in won and 'Own up' in won and 'Field mission' in won
         assert 'two numbers, swapped.' in won and 'ignore ping' in g.more()
         words(g, 'numbers', 'Right address')
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
@@ -4708,7 +4715,7 @@ def firewall(browser):
         g.wait(300)
         g.shot('14-win')
         won = g.text()
-        assert 'Doorkeeper' in won and 'Missed: clean call' in won and 'Own up' in won and 'shame about the timing' in won and 'worm' in g.more()
+        assert 'Doorkeeper' in won and 'Own up' in won and 'shame about the timing' in won and 'worm' in g.more()
         assert g.saved()['slots'][0]['done']['firewall']['plays'] == (2 if case else 1)
         read('Doorkeeper', 'probably bad luck')
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
@@ -4859,7 +4866,7 @@ def tickets(browser):
         g.wait(200)
         g.shot('14-win')
         won = g.text()
-        assert 'Next, please' in won and 'Missed: clean call' in won and 'Own up' in won and 'forever is a nice long time' in won and '169.254' in g.more()
+        assert 'Next, please' in won and 'Own up' in won and 'forever is a nice long time' in won and '169.254' in g.more()
         words(g, 'tickets', 'How long should a ticket last?', 'Next, please')
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
         assert g.saved()['slots'][0]['done']['tickets']['plays'] == (2 if case else 1)
@@ -5071,7 +5078,7 @@ def wayout(browser):
         g.wait(200)
         g.shot('12-win')
         won = g.text()
-        assert 'Way finder' in won and 'Missed: clean call' in won and 'Own up' in won and 'all it takes' in won and 'count as on board' in g.more()
+        assert 'Way finder' in won and 'Own up' in won and 'all it takes' in won and 'count as on board' in g.more()
         words(g, 'wayout', 'Way finder')
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
         assert g.saved()['slots'][0]['done']['wayout']['plays'] == (2 if case else 1)
@@ -5263,7 +5270,7 @@ def stowaway(browser):
         g.wait(200)
         g.shot('12-win')
         won = g.text()
-        assert 'Door keeper' in won and 'Missed: clean call' in won and 'Own up' in won and f'{c["weak"]} was a terrible password' in won and 'long beats clever' in g.more()
+        assert 'Door keeper' in won and 'Own up' in won and f'{c["weak"]} was a terrible password' in won and 'long beats clever' in g.more()
         assert 'did not work' in g.text('#feed') if not g.pg.is_hidden('#feed') else True
         words(g, 'stowaway', 'Door keeper')
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
@@ -5478,7 +5485,7 @@ def fullbars(browser):
         g.wait(200)
         g.shot('12-win')
         won = g.text()
-        assert 'Pathfinder' in won and 'Missed: clean call' in won and 'Own up' in won and ('see? sometimes things just break' in won) == (f == 'relay') and 'traceroute' in g.more()
+        assert 'Pathfinder' in won and 'Own up' in won and ('see? sometimes things just break' in won) == (f == 'relay') and 'traceroute' in g.more()
         words(g, 'fullbars', 'Pathfinder')
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
         assert g.saved()['slots'][0]['done']['fullbars']['plays'] == (2 if case else 1)
@@ -5772,7 +5779,7 @@ def sweep(browser):
         g.wait(200)
         g.shot('21-win')
         won = g.text()
-        assert 'Spotless' in won and 'Missed: clean call' in won and 'Own up' in won and 'too tidy' in won and 'wipe the whole computer' in g.more()
+        assert 'Spotless' in won and 'Own up' in won and 'too tidy' in won and 'wipe the whole computer' in g.more()
         words(g, 'sweep', 'Spotless')
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
         g.done()
@@ -6013,7 +6020,7 @@ def blackout(browser):
         g.wait(200)
         g.shot('20-win')
         won = g.text()
-        assert 'Lights on' in won and 'Missed: clean call' in won and 'No hints' not in won and 'Own up' in won and 'who taught you?' in won
+        assert 'Lights on' in won and 'Own up' in won and 'who taught you?' in won
         assert 'by hand' in g.more() and 'Sit in it.' in g.text('#feed')
         words(g, 'lights', 'Lights on')
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
