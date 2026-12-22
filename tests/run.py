@@ -241,7 +241,7 @@ def playthrough(browser):
         assert g.pg.locator('.intel.ask').count() == 1 and 'Show me' in g.text('#log')
         g.shot('intel-nudged')
         g.wait(450)
-        g.pg.focus('#back')  # the arrow keys wrap round from the last button to the first piece
+        g.pg.focus('#acc')  # the arrow keys wrap round from the last button (the go button now is) to the first piece
         g.pg.keyboard.press('ArrowDown')  # the arrow keys reach the first piece, and Space picks it
         first = g.pg.evaluate("document.querySelector('[data-c]').dataset.c")
         assert g.pg.evaluate("document.activeElement.dataset.c") == first, 'the first piece is reached first'
