@@ -637,16 +637,15 @@
     }),
     open() {
       const t = tale();
-      show(
-        `${head(t.head)}<p class="tip">“${
-          t.open
-            ? t.open
-            : `Spool here. The ${name()} says “Not connected”. ${t.why} One part is broken. Help me find out which.`
-        }”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> look at all three parts, then try them on my test bench. What you find out is saved in Intel.</li></ul>${START('Let’s go')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), 'spool');
-      $('#ok').onclick = shut;
+      opening({
+        speaker: 'spool',
+        say: `Spool here. ${t.why}`,
+        name: t.head,
+        problem: `The ${name()} says “Not connected”, and one part is broken.`,
+        mission: 'Look at all three parts, then try them on my test bench.',
+        extra: '<li>What you find out is saved in Intel.</li>',
+        ok: 'Let’s go',
+      });
     },
     todo() {
       const n = (S.seen[dev()] ? 1 : 0) + (S.seen.cable ? 1 : 0);

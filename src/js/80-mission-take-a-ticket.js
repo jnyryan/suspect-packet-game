@@ -228,12 +228,14 @@
     }),
     places: { latch: [1055, 1445] },
     open() {
-      show(
-        `${head('No number')}<p class="tip">“We have an inspector on board. Their tablet is on the Wi-Fi, but it says “no address”. It cannot send a thing. Sort it out!”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> find out why, then bring Juno two pieces of proof.</li></ul>${START('Let’s go')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), 'juno');
-      $('#ok').onclick = shut;
+      opening({
+        name: 'No number',
+        speaker: 'juno',
+        say: 'We have an inspector on board. Their tablet is on the Wi-Fi.',
+        problem: 'Their tablet says “no address”, so it cannot send a thing.',
+        mission: 'Find out why, then bring Juno two pieces of proof.',
+        ok: 'Let’s go',
+      });
     },
     todo: () => [
       [!!S.seen.itab, 'Look at the inspector’s tablet'],

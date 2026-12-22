@@ -259,12 +259,15 @@
       tasks: { hello: false, unplug: false, test: false, door: false, sat: false, go: false },
     }),
     open() {
-      show(
-        `${head('Unplugged')}<p class="tip">“Beacon is waiting for us. But a shuttle cannot fly with a cable plugged into it.”</p><p class="tip">“How will we keep in touch with the depot?”</p>${OK('Let’s find out')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), 'spool');
-      $('#ok').onclick = shut;
+      opening({
+        name: 'Unplugged',
+        speaker: 'spool',
+        say: 'Beacon is waiting for us.',
+        problem: 'A shuttle cannot fly with a cable plugged into it.',
+        mission: 'Find another way to keep in touch with the depot.',
+        controls: false,
+        ok: 'Let’s find out',
+      });
     },
     todo: () => [
       [S.tasks.hello, 'Send the depot a message'],

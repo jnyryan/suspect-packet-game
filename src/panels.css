@@ -133,6 +133,88 @@
 .row .onward {
   margin-left: auto;
 }
+/* Read aloud sits first, on the left, with the main button pushed to the right */
+.row > [data-read]:first-child ~ .go {
+  margin-left: auto;
+}
+button.read {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ico {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* the opening card: the tag over the name, and the problem and the mission as two boxed lines */
+.ttl {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.tag {
+  font:
+    700 13px/1 'Chakra Petch',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #1a1405;
+  background: var(--amber);
+  border-radius: 5px;
+  padding: 4px 8px;
+}
+.brief {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.brief li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+.brief li > span {
+  display: block;
+}
+.brief b {
+  display: block;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.brief .ico {
+  width: 30px;
+  height: 30px;
+  margin-top: 2px;
+}
+.brief .problem {
+  border-color: var(--amber);
+}
+.brief .problem .ico {
+  color: var(--amber);
+  fill: #f5a92f33;
+}
+.brief .goal {
+  border-color: var(--ok);
+}
+.brief .goal .ico {
+  color: var(--ok);
+}
+.brief .goal .dot {
+  fill: currentColor;
+}
 .facts {
   display: grid;
   grid-template-columns: minmax(0, auto) minmax(0, 1fr);
@@ -722,6 +804,14 @@ h1 {
   }
   .top {
     gap: 12px;
+  }
+  .brief li {
+    padding: 8px 10px;
+    gap: 10px;
+  }
+  .brief .ico {
+    width: 26px;
+    height: 26px;
   }
   .pkt .num {
     font-size: 24px;

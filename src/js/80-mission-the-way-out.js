@@ -264,12 +264,14 @@
       if (S.won && !S.fixed) send(); // the page was loaded again while the last message was on its way
     },
     open() {
-      show(
-        `${head('No way to Earth')}<p class="tip">“${cap(The(who()))} can talk to everybody on board. But it cannot reach Earth, and everything else can. Find out why!”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> bring Juno two pieces of proof. From now on, how you find them is up to you.</li></ul>${START('Let’s go')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), 'juno');
-      $('#ok').onclick = shut;
+      opening({
+        name: 'No way to Earth',
+        speaker: 'juno',
+        say: 'Everything else on board can reach Earth.',
+        problem: `${cap(The(who()))} can talk to everybody on board, but it cannot reach Earth.`,
+        mission: 'Find out why, then bring Juno two pieces of proof. How you find them is up to you.',
+        ok: 'Let’s go',
+      });
     },
     todo: () => [
       [S.tasks.reach, `Find out what ${The(who())} can reach, and what it cannot`],
