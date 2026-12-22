@@ -426,12 +426,14 @@
       crumb: [CX + 980, 545], // where he stood in No Strings
     },
     open() {
-      show(
-        `${head('Ready to go')}<p class="tip">“I’m Beacon. Five killbots, all packed. The Star Cruiser is waiting. Press Go at the helm!”</p><ul class="clues">${CONTROLS}</ul>${START('Let’s fly')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), 'beacon');
-      $('#ok').onclick = shut;
+      opening({
+        name: 'Ready to go',
+        speaker: 'beacon',
+        say: 'I’m Beacon. Five killbots, all packed. The Star Cruiser is waiting.',
+        problem: 'The cargo ship will not fly itself.',
+        mission: 'Press Go at the helm, then find out why it does not fly.',
+        ok: 'Let’s fly',
+      });
     },
     todo: () => [
       [S.tasks.go, 'Press Go at the helm, in the cockpit'],

@@ -234,12 +234,14 @@
       if (!S.sent || (S.cured?.length && !S.fixed)) send();
     },
     open() {
-      show(
-        `${head('Wrong screen')}<p class="tip">“I am sending the star map to ${The(S.c.a)}. It keeps going somewhere else. Watch!”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> find out why, then bring Juno two pieces of proof.</li></ul>${START('Send it')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), 'juno');
-      $('#ok').onclick = shut;
+      opening({
+        name: 'Wrong screen',
+        speaker: 'juno',
+        say: `I am sending the star map to ${The(S.c.a)}. Watch!`,
+        problem: 'The star map keeps going to the wrong place.',
+        mission: 'Find out why, then bring Juno two pieces of proof.',
+        ok: 'Send it',
+      });
     },
     todo: () => [
       [S.seen[S.c.a] && S.seen[S.c.b], `Look at ${The(S.c.a)} and ${The(S.c.b)}`],

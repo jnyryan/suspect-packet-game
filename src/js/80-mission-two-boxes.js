@@ -355,12 +355,15 @@
       tasks: { look: false, send: false, modem: false, router: false, calls: false },
     }),
     open() {
-      show(
-        `${head('All aboard')}<p class="tip">“I’m Beacon. You came! We have been stuck here for two days. Can you check our network? Spool is beside the two boxes.”</p>${OK('Let’s test it')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), 'beacon');
-      $('#ok').onclick = shut;
+      opening({
+        name: 'All aboard',
+        speaker: 'beacon',
+        say: 'I’m Beacon. You came! We have been stuck here for two days.',
+        problem: 'The cargo ship has been stuck for two days.',
+        mission: 'Check the network, starting at the two boxes. Spool is beside them.',
+        controls: false,
+        ok: 'Let’s test it',
+      });
     },
     todo: () => [
       [S.tasks.look, 'Look at the two boxes'],

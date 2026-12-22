@@ -435,12 +435,15 @@
     places: { latch: [1290, -10], spool: [2900, 1060] },
     silent: () => [target(), 'wan'],
     open() {
-      show(
-        `${head('Where is Spool?')}<p class="tip">“I’m Juno. Spool is out on the shuttle, and I need my ${ASKS[S.c.ask].thing} back. Send a message and ask!”</p><ul class="clues">${CONTROLS}<li><b>The tablet:</b> press T, or tap the meter under the to-do list.</li></ul>${START('Let’s ask')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), 'juno');
-      $('#ok').onclick = shut;
+      opening({
+        name: 'Where is Spool?',
+        speaker: 'juno',
+        say: `I’m Juno. I need my ${ASKS[S.c.ask].thing} back.`,
+        problem: 'Spool has it, and Spool is far away on the shuttle.',
+        mission: 'Send Spool a message and ask for it.',
+        extra: '<li><b>The tablet:</b> press T, or tap the meter under the to-do list.</li>',
+        ok: 'Let’s ask',
+      });
     },
     todo: () => [
       [S.tasks.ask, 'Send Spool a message, with the tablet'],

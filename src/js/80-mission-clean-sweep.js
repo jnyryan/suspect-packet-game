@@ -555,12 +555,15 @@
       };
     },
     open() {
-      show(
-        `${head('Time to tidy up')}<p class="tip">“${esc(me().name)}! Spool here. Null’s <b>virus</b> is on our shuttle. Let’s get it off!”</p><ul class="clues">${CONTROLS}<li><b>A virus</b> is a program that copies itself from one computer to another.</li></ul>${START('Let’s clean')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), 'spool');
-      $('#ok').onclick = shut;
+      opening({
+        name: 'Time to tidy up',
+        speaker: 'spool',
+        say: `${esc(me().name)}! Spool here. Null’s <b>virus</b> is on our shuttle.`,
+        problem: 'Null’s virus is on our shuttle.',
+        mission: 'Get it off, and put everything back as it was.',
+        extra: '<li><b>A virus</b> is a program that copies itself from one computer to another.</li>',
+        ok: 'Let’s clean',
+      });
     },
     todo: () => [
       [S.tasks.old, 'Run the scan that is already here'],
