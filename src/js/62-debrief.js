@@ -80,7 +80,7 @@ function evidence(d, msg) {
     n = clueCount(),
     want = `Pick ${PIECES[n]}`;
   show(
-    `<canvas id="scene" class="scene"></canvas><h2>You named the ${nm(d)}. Back it up.</h2><p class="tip${msg ? ' bad' : ''}" id="log">${msg || `“Bold call. Show me ${PIECES[n]}.”`}</p><div class="clues intel">${S.clues.map((c) => `<button data-c="${c}" aria-pressed="false">${clueText(c)}</button>`).join('')}</div><div class="row">${btn('acc', want, 1)}${btn('back', 'Change my call')}${READ()}</div>`,
+    `<canvas id="scene" class="scene"></canvas><h2>You named the ${nm(d)}. Back it up.</h2><div class="tip" id="log" aria-live="polite">${msg ? judged(false, msg, 'Not enough yet.', false) : `“Bold call. Show me ${PIECES[n]}.”`}</div><div class="clues intel">${S.clues.map((c) => `<button data-c="${c}" aria-pressed="false">${clueText(c)}</button>`).join('')}</div><div class="row">${btn('acc', want, 1)}${btn('back', 'Change my call')}${READ()}</div>`,
     { wide: 1 },
   );
   scene(d, 'cross');
@@ -113,7 +113,7 @@ function verdict(d, p) {
     sprung(); // a double tap on the button before it must not skip what this panel says
     sfx.no();
     show(
-      `<canvas id="scene" class="scene"></canvas><h2>Wrong call. It wasn’t the ${nm(d)}.</h2><p class="tip bad">“${m.alibi(d)}”</p>${hacked() ? nq(pick(['wrong one. awkward.', 'lol. are you even looking?', 'so close. well, not really.'])) : ''}<div class="row">${btn('ok', 'Try again', 1)}${btn('look', 'Gather more intel')}${READ()}</div>`,
+      `<canvas id="scene" class="scene"></canvas><h2>Wrong call. It wasn’t the ${nm(d)}.</h2><div class="tip" aria-live="polite">${judged(false, `“${m.alibi(d)}”`, 'Not the ' + nm(d) + '.', 'Try again, or gather more intel.')}</div>${hacked() ? nq(pick(['wrong one. awkward.', 'lol. are you even looking?', 'so close. well, not really.'])) : ''}<div class="row">${btn('ok', 'Try again', 1)}${btn('look', 'Gather more intel')}${READ()}</div>`,
       { wide: 1, close: false },
     );
     scene(d, 'cross');
@@ -134,7 +134,7 @@ function verdict(d, p) {
   sprung();
   sfx.win();
   show(
-    `<canvas id="scene" class="scene"></canvas><h2>Confirmed: the ${nm(d)}</h2><p class="tip">${m.solved(d)}</p>${more(m.more?.(d))}${hacked() ? nq('fine. but you still have to fix it.') : ''}<div class="row">${btn('ok', 'Fix it', 1)}${READ()}</div>`,
+    `<canvas id="scene" class="scene"></canvas><h2>Confirmed: the ${nm(d)}</h2><div class="tip">${judged(true, m.solved(d), 'That is the one.')}</div>${more(m.more?.(d))}${hacked() ? nq('fine. but you still have to fix it.') : ''}<div class="row">${btn('ok', 'Fix it', 1)}${READ()}</div>`,
     { wide: 1, close: false },
   );
   scene(d, hacked() ? 'null' : 'broken');

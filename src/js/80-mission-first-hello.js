@@ -167,7 +167,7 @@
       ['hole', 'power'],
     ];
     show(
-      `<h2 style="padding-right:54px">Two plugs, two sockets</h2><div class="status" id="status"></div><div class="wires"><canvas aria-hidden="true"></canvas>${cards.map(([a, k]) => `<button data-${a}="${k}" aria-pressed="false"><span></span></button>`).join('')}</div><div class="tip words"><div id="log" aria-live="polite"></div><div class="most" aria-hidden="true">${[true, false].map((on) => words(CABLES, on)).reduce((a, b) => (b.length > a.length ? b : a))}</div></div><div class="row">${btn('back', 'Back to the shuttle', 1)}${btn('send', 'Send hello', 1)}${READ()}</div>`,
+      `<h2 style="padding-right:54px">Two plugs, two sockets</h2><div class="status" id="status"></div><div class="wires"><canvas aria-hidden="true"></canvas>${cards.map(([a, k]) => `<button data-${a}="${k}" aria-pressed="false"><span></span></button>`).join('')}</div><div class="tip words"><div id="log" aria-live="polite"></div><div class="most" aria-hidden="true">${[...[true, false].map((on) => words(CABLES, on)), judged(false, 'Look at the shapes.', 'That does not fit.')].reduce((a, b) => (b.length > a.length ? b : a))}</div></div><div class="row">${btn('back', 'Back to the shuttle', 1)}${btn('send', 'Send hello', 1)}${READ()}</div>`,
       { wide: 1 },
     );
     const at = (a, k) => panel.querySelector(`[data-${a}="${k}"]`),
@@ -184,10 +184,10 @@
         b.setAttribute('aria-pressed', part[a] === k);
         b.setAttribute('aria-disabled', !!inn);
         b.className = inn ? 'in' : '';
+        flag(b, bump && since[a === 'hole' ? 'which' : 'plug'] === k ? false : a === 'hole' && inn ? true : undefined);
         b.querySelector('span').textContent = label(a, k);
       }
-      log.innerHTML =
-        (bump && `<p>${bump}</p>`) || words(order, lit) || `<p>Drag each plug across to the socket it fits.</p>`;
+      log.innerHTML = bump || words(order, lit) || `<p>Drag each plug across to the socket it fits.</p>`;
       $('#send').disabled = !allIn();
       $('#back').hidden = !plugged() || lit;
       $('#send').hidden = !$('#back').hidden;
@@ -207,7 +207,7 @@
           since.which = hole;
           since.plug = plug;
           tone(95, 0.16, still || dropped ? 0.03 : 0.2, 'sine', 0.3, 60); // a soft thud
-          bump = 'That does not fit. Look at the shapes.';
+          bump = judged(false, 'Look at the shapes.', 'That does not fit.');
         }
       }
       paint();
@@ -437,11 +437,11 @@
       title: 'The gateway',
       cable: 'laptop',
       ask: 'This is the gateway. Every cable on board ends here. Find an empty socket.',
-      most: [`${LIGHT()}</p><p>${ABOARD()}`],
+      most: ['That is a job for another day.'],
       refuse: (k) => k === 'wan' && 'That is a job for another day.',
       said() {
         taskDone('gate');
-        return { text: `${LIGHT()}</p><p>${ABOARD()}`, end: true };
+        return { text: `${LIGHT()} ${ABOARD()}`, end: true };
       },
       done: () => btn('back', 'Back to the shuttle', 1), // the hello is sent from the laptop, over there
       wire() {

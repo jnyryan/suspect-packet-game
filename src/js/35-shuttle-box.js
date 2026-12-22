@@ -897,11 +897,13 @@ function closeSocket(g, x, y, s) {
 /* ---------- a close-up of the box, to plug one cable in ----------
    Drag the plug to a socket, or tap a socket, or move between them with the arrow keys and press Enter. o.cable says whose cable it
    is (S.ports gets its socket), o.title and o.ask go at the top, o.said(port) gives the words for where it went and whether that is
-   the end of it, o.refuse(port) any words for a socket it may not go in, o.most lists every one of those (the panel is as tall as the longest from the start), and o.done(row) fills the
+   the end of it, o.refuse(port) any words for a socket it may not go in, o.most lists every one of those (the panel is as tall as the longest from the start; a said() that is wrong, `bad: true`, is listed as it is, and gets the cross like a refusal),, and o.done(row) fills the
    row of buttons under it once it is in the right place. A socket that is in use is refused */
 function socketPanel(o) {
   const since = { lit: -9, moved: -9 };
   let words = o.ask,
+    verdict = '', // '' for plain words, or the cross or tick that goes with them
+    bad = null, // the socket that was wrong
     done = false,
     drag = null, // { id, x, y, moved }
     dropped = -Infinity;
@@ -916,7 +918,7 @@ function socketPanel(o) {
       )
       .join(
         '',
-      )}<button data-plug><span>The plug</span></button></div><div class="tip words"><div id="log" aria-live="polite"></div><div class="most" aria-hidden="true">${[o.ask, ...o.most].map((s) => `<p>${s}</p>`).join('')}</div></div><div class="row" id="end" style="visibility:hidden">${o.done()}${READ()}</div>`,
+      )}<button data-plug><span>The plug</span></button></div><div class="tip words"><div id="log" aria-live="polite"></div><div class="most" aria-hidden="true"><p>${o.ask}</p>${[...o.most, 'That one is in use. Find an empty one.'].map((s) => judged(false, s)).join('')}${judged(true, 'Click! The light is on.')}</div></div><div class="row" id="end" style="visibility:hidden">${o.done()}${READ()}</div>`,
     { wide: 1 },
   );
   const box = panel.querySelector('.ports'),
@@ -929,27 +931,25 @@ function socketPanel(o) {
       const b = at(k),
         mine = ports()[o.cable] === k;
       b.className = mine ? 'in' : who[k] ? 'used' : '';
+      flag(b, k === bad ? false : done && mine ? true : undefined);
       b.setAttribute('aria-pressed', mine);
       b.disabled = done;
       b.querySelector('span').textContent = socketName(k) + (mine ? ', plugged in' : who[k] ? ', in use' : '');
     }
-    log.innerHTML = `<p>${words}</p>`;
+    log.innerHTML = verdict ? verdict : `<p>${words}</p>`;
   }
   function put(k) {
     if (done) return;
     const was = ports()[o.cable];
     if (was === k) return;
     const no = o.refuse?.(k);
-    if (no) {
-      tone(95, 0.16, 0, 'sine', 0.3, 60);
-      words = no;
-      return paint();
-    }
-    if (boxLinks().at[k]) {
+    if (no || boxLinks().at[k]) {
       tone(95, 0.16, 0, 'sine', 0.3, 60); // a soft thud
-      words = 'That one is in use. Find an empty one.';
+      bad = k;
+      verdict = judged(false, no || 'That one is in use. Find an empty one.');
       return paint();
     }
+    bad = null;
     S.ports[o.cable] = k;
     since.moved = t;
     tone(1900, 0.03, 0, 'square', 0.07);
@@ -960,6 +960,7 @@ function socketPanel(o) {
       [880, 1319].forEach((f, i) => tone(f, 0.6, 0.2 + i * 0.12, 'triangle', 0.13));
     }
     words = r.text;
+    verdict = r.end ? judged(true, r.text) : r.bad ? ((bad = k), judged(false, r.text)) : '';
     if (r.end) {
       done = true;
       const row = $('#end');
@@ -986,6 +987,7 @@ function socketPanel(o) {
   plug.onclick = () => {
     if (performance.now() - dropped < 150 || done) return;
     words = o.ask + ' Then tap the socket.';
+    verdict = '';
     sfx.key();
     paint();
   };
@@ -1117,7 +1119,7 @@ function cablePanel(o) {
         (k) =>
           `<button data-lead="${k}" style="left:${portAt(S.homes[k]) * 100 - 8}%"><b>${short[k]}</b><i></i></button>`,
       )
-      .join('')}</div><p class="tip" id="log" aria-live="polite"></p><div class="row" id="end"></div>`,
+      .join('')}</div><div class="tip" id="log" aria-live="polite"></div><div class="row" id="end"></div>`,
     { wide: 1 },
   );
   const log = $('#log'),
@@ -1131,7 +1133,7 @@ function cablePanel(o) {
       );
       at(k).querySelector('i').textContent = ports()[k] ? 'in' : 'out';
     }
-    log.innerHTML = words || o.words();
+    log.innerHTML = words || `<p>${o.words()}</p>`;
     const row = $('#end'),
       was = document.activeElement?.id;
     row.innerHTML = o.row() + READ();
@@ -1142,10 +1144,12 @@ function cablePanel(o) {
   }
   for (const k of all)
     at(k).onclick = () => {
+      for (const c of all) flag(at(c));
       const no = !ports()[k] && o.refuse?.(k);
       if (no) {
         tone(95, 0.16, 0, 'sine', 0.3, 60);
-        return paint(no);
+        flag(at(k), false);
+        return paint(judged(false, no, 'Not yet.', false));
       }
       S.ports[k] = ports()[k] ? null : S.homes[k];
       tone(ports()[k] ? 1900 : 700, 0.03, 0, 'square', 0.07);

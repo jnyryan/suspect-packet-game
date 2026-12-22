@@ -42,7 +42,7 @@ function board() {
   const body = () => {
     const done = i >= q.length;
     show(
-      `<h2 style="padding-right:54px">Switch</h2><div class="pkt"><span>${done ? 'All packets cleared' : `Packet ${i + 1} of ${q.length}, going to`}</span><span class="num">${done ? `Best streak ${best}` : ip(q[i])}</span></div><div class="cards four">${IDS.map((d) => `<button data-d="${d}" class="${hit.includes(d) ? cls : ''}"><canvas></canvas>${cap(DEV[d].name)}<span class="num">${hit.includes(d) && cls === 'clash' ? 'Mine!' : S.again ? '?' : '.' + c.addr[d]}</span></button>`).join('')}</div><p class="tip ${cls === 'clash' ? 'bad' : cls === 'hit' ? 'ok' : ''}" id="log" aria-live="polite">${msg}${run > 1 && !done ? ` Streak ${run}.` : ''}</p><div class="row">${done ? btn('ok', 'Done<kbd>E</kbd>', 1) : S.again ? btn('nb', 'Check intel') : ''}${READ()}</div>`,
+      `<h2 style="padding-right:54px">Switch</h2><div class="pkt"><span>${done ? 'All packets cleared' : `Packet ${i + 1} of ${q.length}, going to`}</span><span class="num">${done ? `Best streak ${best}` : ip(q[i])}</span></div><div class="cards four">${IDS.map((d) => `<button data-d="${d}" class="${hit.includes(d) ? cls : ''}"><canvas></canvas>${cap(DEV[d].name)}<span class="num">${hit.includes(d) && cls === 'clash' ? 'Mine!' : S.again ? '?' : '.' + c.addr[d]}</span></button>`).join('')}</div><div class="tip ${cls === 'clash' ? 'bad' : ''}" id="log" aria-live="polite">${msg}${run > 1 && !done ? ` Streak ${run}.` : ''}</div><div class="row">${done ? btn('ok', 'Done<kbd>E</kbd>', 1) : S.again ? btn('nb', 'Check intel') : ''}${READ()}</div>`,
       { wide: 1 },
     );
     panel.querySelectorAll('[data-d]').forEach((b) => {
@@ -63,7 +63,7 @@ function board() {
             hit = [d];
             cls = 'hit';
             tone(420 + run * 60, 0.09, 0, 'square', 0.05);
-            msg = 'Delivered.';
+            msg = judged(true, 'Sent down the right cable.', 'Delivered.');
           }
           i++;
           if (i >= q.length) {
@@ -75,7 +75,7 @@ function board() {
           hit = [];
           cls = '';
           sfx.no();
-          msg = `Wrong device. ${cap(The(d))} does not use .${q[i]}.`;
+          msg = judged(false, `${cap(The(d))} does not use .${q[i]}.`, 'Wrong device.', 'Pick another.');
         }
         body();
       };

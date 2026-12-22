@@ -76,10 +76,10 @@
   function order(note, bad, on) {
     const want = WAY[S.way];
     show(
-      `<h2 style="padding-right:54px">The way to Earth</h2><p class="tip${bad ? ' bad' : ''}" id="log" aria-live="polite">${
+      `<h2 style="padding-right:54px">The way to Earth</h2><div class="tip" id="log" aria-live="polite">${
         note ||
         `What does a message from the tablet go through, on its way to Earth? Press them in order. ${S.way === 1 ? NEXT.ap : ''}`
-      }</p><ol class="hops">${WAY.slice(0, S.way)
+      }</div><ol class="hops">${WAY.slice(0, S.way)
         .map((k) => `<li><b>${PART[k]}</b></li>`)
         .join('')}</ol><div class="picks spots">${S.c.shown
         .filter((k) => !WAY.slice(0, S.way).includes(k))
@@ -87,6 +87,7 @@
         .join('')}</div><div class="row">${btn('ok', 'Close<kbd>E</kbd>')}${READ()}</div>`,
     );
     $('#ok').onclick = shut;
+    if (bad && on) flag(panel.querySelector(`[data-hop="${on}"]`), false);
     choices('[data-hop], #ok');
     keysFor(on && $(`[data-hop="${on}"]`) ? `[data-hop="${on}"]` : undefined);
     panel.querySelectorAll('[data-hop]').forEach(
@@ -96,11 +97,11 @@
           sprung(); // the buttons are about to move, so a second tap must not press another one
           if (k !== want) {
             sfx.no();
-            return order(`Not yet. ${NEXT[want]}`, true, k);
+            return order(judged(false, NEXT[want]), true, k);
           }
           S.way++;
           sfx.key();
-          if (S.way < WAY.length) return order(`Yes! ${NEXT[WAY[S.way]]}`);
+          if (S.way < WAY.length) return order(judged(true, NEXT[WAY[S.way]], 'Yes!'));
           taskDone('order');
           journey();
         }),
@@ -260,10 +261,11 @@
   }
   function report(picked = [], note, bad) {
     show(
-      `<h2>Tell the provider</h2><p class="tip${bad ? ' bad' : ''}" id="log" aria-live="polite">${
-        note ||
-        'You cannot mend this one. The line belongs to our <b>internet provider</b>. Which three facts help them find the fault?'
-      }</p><div class="clues intel">${S.c.facts.map((k) => `<button data-fact="${k}" aria-pressed="${picked.includes(k)}">${FACTS[k][0]}</button>`).join('')}</div><div class="row">${btn('send', 'Pick three', 1)}${READ()}</div>`,
+      `<h2>Tell the provider</h2><div class="tip" id="log" aria-live="polite">${
+        note
+          ? judged(false, note, 'Not that one.', 'Pick again.')
+          : 'You cannot mend this one. The line belongs to our <b>internet provider</b>. Which three facts help them find the fault?'
+      }</div><div class="clues intel">${S.c.facts.map((k) => `<button data-fact="${k}" aria-pressed="${picked.includes(k)}">${FACTS[k][0]}</button>`).join('')}</div><div class="row">${btn('send', 'Pick three', 1)}${READ()}</div>`,
       { wide: 1, close: false },
     );
     const send = $('#send'),
@@ -342,7 +344,7 @@
       { n: 'Film', speed: 900 },
     );
   }
-  function repair(note) {
+  function repair(note, on) {
     const k = fault(),
       what = k === 'mytab' ? 'the tablet' : `the ${STUFF[k].name}`,
       right = REPAIR[k][0],
@@ -353,10 +355,11 @@
         call: 'Nobody outside can mend this. It is right here on board.',
       };
     show(
-      `${head(`How do we mend ${what}?`)}<p class="tip${note ? ' bad' : ''}" id="log" aria-live="polite">${note || 'You know which part it is. What does it need?'}</p><div class="picks">${opts.map((o) => `<button data-mend="${o}">${WAYS[o]}</button>`).join('')}</div>${READ() ? `<div class="row">${READ()}</div>` : ''}`,
+      `${head(`How do we mend ${what}?`)}<div class="tip" id="log" aria-live="polite">${note ? judged(false, note) : 'You know which part it is. What does it need?'}</div><div class="picks">${opts.map((o) => `<button data-mend="${o}">${WAYS[o]}</button>`).join('')}</div>${READ() ? `<div class="row">${READ()}</div>` : ''}`,
       { close: false },
     );
     gearPic(k, 0.85, 46);
+    if (note && on) flag(panel.querySelector(`[data-mend="${on}"]`), false);
     choices('[data-mend]');
     keysFor();
     panel.querySelectorAll('[data-mend]').forEach(
@@ -365,7 +368,7 @@
           const o = b.dataset.mend;
           if (o !== right) {
             sfx.no();
-            return repair(why[o]);
+            return repair(why[o], o);
           }
           cured();
           bank();

@@ -154,7 +154,7 @@
     sprung();
     const paint = (note, bad) => {
       show(
-        `${head('Put the list right')}<p class="tip${bad ? ' bad' : ''}" id="log" aria-live="polite">${note}</p><div class="picks">${byNumber()
+        `${head('Put the list right')}<div class="tip" id="log" aria-live="polite">${bad ? judged(false, note, 'Not that pair.') : note}</div><div class="picks">${byNumber()
           .map(
             (d) =>
               `<button data-line="${d}" aria-pressed="${d === one}"><b class="num">.${S.labels[d]}</b> ${cap(name(d))}</button>`,
