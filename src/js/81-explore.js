@@ -75,12 +75,19 @@
       return false;
     },
     open() {
-      show(
-        `${head(this.name)}<p>Nothing is broken and nobody is in a hurry. Go anywhere and try everything.</p><ul class="clues">${CONTROLS}${S.where === 'ship' ? '<li><b>Follow a cable:</b> stand next to a device and its cable lights up. A little wave sign means it is on the Wi-Fi.</li>' : ''}</ul>${OK('Look round')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), where().host);
-      $('#ok').onclick = shut;
+      opening({
+        speaker: where().host,
+        tag: 'Explore',
+        say: 'Go anywhere and try everything.',
+        name: this.name,
+        problem: 'Nothing is broken, and nobody is in a hurry.',
+        mission: 'Walk round and look at everything.',
+        extra:
+          S.where === 'ship'
+            ? '<li><b>Follow a cable:</b> stand next to a device and its cable lights up. A little wave sign means it is on the Wi-Fi.</li>'
+            : '',
+        ok: 'Look round',
+      });
     },
     todo() {
       const all = sights(),

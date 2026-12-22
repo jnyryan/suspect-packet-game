@@ -314,8 +314,6 @@ const INTRO_ART = (() => {
 })();
 
 /* ---- the page ---- */
-const introIcon = (on) =>
-  `<svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/>${on ? '<path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/>' : '<path d="M15.5 9l5 6m0-6l-5 6"/>'}</svg>`;
 const introWhere = (e) => INTRO.reduce((n, s, i) => (e >= s.at ? i : n), 0);
 function introSay(i) {
   if (!intro.speak || !window.speechSynthesis) return;
@@ -359,7 +357,7 @@ function introShow(i) {
 function introPage(then) {
   Object.assign(intro, { t0: performance.now(), step: 0, shown: -1, done: false, then });
   page(
-    `<div id="intro"><div class="stage"><canvas class="scene" aria-hidden="true"></canvas></div><p id="cap" class="cap" aria-live="polite"></p><div class="dots" aria-hidden="true">${INTRO.map(() => '<i></i>').join('')}</div>${still ? '<p id="step" class="stepno"></p>' : ''}<div class="bar">${window.speechSynthesis ? `<button id="aloud" aria-pressed="${intro.speak}">${introIcon(intro.speak)}Read aloud</button>` : ''}<span class="gap"></span>${still ? '<button id="next">Next</button>' : ''}<button id="skip">Skip</button></div></div>`,
+    `<div id="intro"><div class="stage"><canvas class="scene" aria-hidden="true"></canvas></div><p id="cap" class="cap" aria-live="polite"></p><div class="dots" aria-hidden="true">${INTRO.map(() => '<i></i>').join('')}</div>${still ? '<p id="step" class="stepno"></p>' : ''}<div class="bar">${window.speechSynthesis ? `<button id="aloud" class="read" aria-pressed="${intro.speak}">${SPEAKER}<span>Read aloud</span></button>` : ''}<span class="gap"></span>${still ? '<button id="next">Next</button>' : ''}<button id="skip">Skip</button></div></div>`,
     (g, w, h) => {
       const e = still
           ? INTRO[intro.step].at + INTRO[intro.step].rest
@@ -385,7 +383,6 @@ function introPage(then) {
     $('#aloud').onclick = () => {
       intro.speak = !intro.speak;
       $('#aloud').setAttribute('aria-pressed', intro.speak);
-      $('#aloud').innerHTML = introIcon(intro.speak) + 'Read aloud';
       if (intro.speak) introSay(intro.shown);
       else hush();
     };

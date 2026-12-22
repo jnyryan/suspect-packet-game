@@ -172,6 +172,32 @@ What each step has to watch for:
 - Clean Sweep is played on the shuttle but is listed with the Star Cruiser missions, so that the last missions are all on the last ship. `SHIPS` picks its circle and `place` picks where it happens.
 - Lights Out has to work for a child who never played Clean Sweep.
 
+## The opening card
+
+Every mission opens on the same card, made by `opening()` in 52-panels.js: the speaker's picture, a small “Mission” tag over the name (“Explore” in Explore), what the speaker says, then two boxed lines: **The problem** (a warning icon: what is in the way, as a plain fact) and **Your mission** (a target icon: what to do). The how-to-move help comes next where a mission has it, and then the buttons: Read aloud on the left, and the go button, with its key hint, on the right. The “Opening panel” paragraphs under each mission below are the speaker's words, which stay in the speaker's voice (a little shorter now, where the two lines say the same thing); the two lines are the ones in this table. In a mystery the problem is only what happens, never why, and nothing before Nobody Asked may hint at the virus.
+
+| Mission | The problem | Your mission |
+| --- | --- | --- |
+| First Hello | Your laptop is not joined to the shuttle yet. | Plug your laptop in at the tech workstation and send Spool a hello. |
+| No New Jobs | Nothing has come in on the Fix List at all. | Find out if the fault is on our side or theirs. |
+| Unplugged | A shuttle cannot fly with a cable plugged into it. | Find another way to keep in touch with the depot. |
+| Two Boxes | The cargo ship has been stuck for two days. | Check the network, starting at the two boxes. Spool is beside them. |
+| No Strings | The killbots have no cables. | Get a tablet and check that all five killbots are awake. |
+| Plug It In | The broken thing says “Not connected”, and one part is broken. | Look at all three parts, then try them on my test bench. |
+| Autopilot Offline | The cargo ship will not fly itself. | Press Go at the helm, then find out why it does not fly. |
+| The Sorting Room | The whole rec deck just went quiet. Every other room is fine. | Help Spool first, then find out what the quiet things share. Bring me one piece of proof. |
+| Noisy Neighbours | The killbots keep freezing. | Test the Wi-Fi, then bring Juno one piece of proof. |
+| Nobody Asked | Spool has it, and Spool is far away on the shuttle. | Send Spool a message and ask for it. |
+| House Numbers | The star map keeps going to the wrong place. | Find out why, then bring Juno two pieces of proof. |
+| Take a Ticket | Their tablet says “no address”, so it cannot send a thing. | Find out why, then bring Juno two pieces of proof. |
+| Stolen Address | Two devices keep dropping out. | Use the terminal and the switch, then call the debrief. |
+| The Way Out | The device can talk to everybody on board, but it cannot reach Earth. | Find out why, then bring Juno two pieces of proof. |
+| Stowaway | Somebody is on my ship. | Find them, then bring Juno two pieces of proof. |
+| Full Bars, No Internet | Nothing from Earth will load, even with full bars. | Find out where it stops on the way, then bring Juno two pieces of proof. |
+| Clean Sweep | Null’s virus is on our shuttle. | Get it off, and put everything back as it was. |
+| Lights Out | The lights are out, and the field laptop that could fetch the update is dead. | Find everything that is wrong, with two pieces of proof for each. There are no hints this time. |
+| Explore | Nothing is broken, and nobody is in a hurry. | Walk round and look at everything. |
+
 ## Rules for every mission
 
 1. **Teach it before you use it.** No mission shows a networking word that it, or an earlier mission, has not taught. The [word table](#every-networking-word-and-where-it-is-taught) is the list to check against. Two places are let off: the “My words” list and the names of the missions.

@@ -62,7 +62,7 @@ function debrief() {
   const all = typeof m.suspects === 'function' ? m.suspects() : m.suspects;
   hacked() ? sfx.alarm() : sfx.clue();
   show(
-    `<canvas id="scene" class="scene"></canvas><h2>${m.ask}</h2><p>${m.problem()} Make your call.</p><div class="cards${{ 3: ' three', 4: ' four', 6: ' six' }[all.length] || ''}">${all.map((d) => `<button data-s="${d}"><canvas></canvas>${cap(nm(d))}</button>`).join('')}</div><div class="row">${btn('ok', 'Not sure yet')}${READ()}</div>`,
+    `<canvas id="scene" class="scene"></canvas><h2>${m.ask}</h2><p>${m.problem()} Make your call.</p><div class="cards${{ 3: ' three', 4: ' four', 6: ' six' }[all.length] || ''}">${all.map((d) => `<button data-s="${d}"><canvas></canvas>${cap(nm(d))}</button>`).join('')}</div><div class="row">${READ()}${btn('ok', 'Not sure yet')}</div>`,
     { wide: 1 },
   );
   scene();
@@ -81,7 +81,7 @@ function evidence(d, msg) {
     n = clueCount(),
     want = `Pick ${PIECES[n]}`;
   show(
-    `<canvas id="scene" class="scene"></canvas><h2>You named the ${nm(d)}. Back it up.</h2><div class="tip" id="log" aria-live="polite">${msg ? judged(false, msg, 'Not enough yet.', false) : `“Bold call. Show me ${PIECES[n]}.”`}</div><div class="intel-hint" id="hint" aria-live="polite">${HINT[n]}</div><div class="clues intel waiting">${S.clues.map((c) => `<button data-c="${c}" aria-pressed="false"><i class="tickbox" aria-hidden="true"></i><span>${clueText(c)}</span><span class="sr"> Not picked.</span></button>`).join('')}</div><div class="row">${btn('acc', want, 1)}${btn('back', 'Change my call')}${READ()}</div>`,
+    `<canvas id="scene" class="scene"></canvas><h2>You named the ${nm(d)}. Back it up.</h2><div class="tip" id="log" aria-live="polite">${msg ? judged(false, msg, 'Not enough yet.', false) : `“Bold call. Show me ${PIECES[n]}.”`}</div><div class="intel-hint" id="hint" aria-live="polite">${HINT[n]}</div><div class="clues intel waiting">${S.clues.map((c) => `<button data-c="${c}" aria-pressed="false"><i class="tickbox" aria-hidden="true"></i><span>${clueText(c)}</span><span class="sr"> Not picked.</span></button>`).join('')}</div><div class="row">${READ()}${btn('back', 'Change my call')}${btn('acc', want, 1)}</div>`,
     { wide: 1 },
   );
   scene(d, 'cross');
@@ -138,7 +138,7 @@ function verdict(d, p) {
     sprung(); // a double tap on the button before it must not skip what this panel says
     sfx.no();
     show(
-      `<canvas id="scene" class="scene"></canvas><h2>Wrong call. It wasn’t the ${nm(d)}.</h2><div class="tip" aria-live="polite">${judged(false, `“${m.alibi(d)}”`, 'Not the ' + nm(d) + '.', 'Try again, or gather more intel.')}</div>${hacked() ? nq(pick(['wrong one. awkward.', 'lol. are you even looking?', 'so close. well, not really.'])) : ''}<div class="row">${btn('ok', 'Try again', 1)}${btn('look', 'Gather more intel')}${READ()}</div>`,
+      `<canvas id="scene" class="scene"></canvas><h2>Wrong call. It wasn’t the ${nm(d)}.</h2><div class="tip" aria-live="polite">${judged(false, `“${m.alibi(d)}”`, 'Not the ' + nm(d) + '.', 'Try again, or gather more intel.')}</div>${hacked() ? nq(pick(['wrong one. awkward.', 'lol. are you even looking?', 'so close. well, not really.'])) : ''}<div class="row">${READ()}${btn('look', 'Gather more intel')}${btn('ok', 'Try again', 1)}</div>`,
       { wide: 1, close: false },
     );
     scene(d, 'cross');
@@ -159,7 +159,7 @@ function verdict(d, p) {
   sprung();
   sfx.win();
   show(
-    `<canvas id="scene" class="scene"></canvas><h2>Confirmed: the ${nm(d)}</h2><div class="tip">${judged(true, m.solved(d), 'That is the one.')}</div>${more(m.more?.(d))}${hacked() ? nq('fine. but you still have to fix it.') : ''}<div class="row">${btn('ok', 'Fix it', 1)}${READ()}</div>`,
+    `<canvas id="scene" class="scene"></canvas><h2>Confirmed: the ${nm(d)}</h2><div class="tip">${judged(true, m.solved(d), 'That is the one.')}</div>${more(m.more?.(d))}${hacked() ? nq('fine. but you still have to fix it.') : ''}<div class="row">${READ()}${btn('ok', 'Fix it', 1)}</div>`,
     { wide: 1, close: false },
   );
   scene(d, hacked() ? 'null' : 'broken');
@@ -233,7 +233,7 @@ function win() {
     last = card.last || (hacked() ? 'you win this one. see you next time.' : '');
   sfx.win();
   show(
-    `<h2>Mission complete, ${esc(p.name)}</h2><div class="medals">${badge(card.badge)}</div>${brainRow()}<p class="tip">${card.learned}</p>${card.own ? `<p><b>Own up:</b> ${card.own}</p>` : ''}${more(...(card.more || []))}${card.home ? `<p><b>Field mission:</b> ${card.home}</p>` : ''}${last ? (hacked() || card.by === 'null' ? nq(last) : unknown(last)) : ''}${done ? `<p class="tip">That is all ${STORY.length} missions done. The whole fleet is running.</p>` : ''}<div class="row">${done ? btn('home', 'Back to base', 1) + btn('ok', 'Play again') : btn('home', 'Back to base') + btn('ok', next ? 'Next mission' : mission().debrief ? 'Next case' : 'Play again', 1)}${READ()}</div>`,
+    `<h2>Mission complete, ${esc(p.name)}</h2><div class="medals">${badge(card.badge)}</div>${brainRow()}<p class="tip">${card.learned}</p>${card.own ? `<p><b>Own up:</b> ${card.own}</p>` : ''}${more(...(card.more || []))}${card.home ? `<p><b>Field mission:</b> ${card.home}</p>` : ''}${last ? (hacked() || card.by === 'null' ? nq(last) : unknown(last)) : ''}${done ? `<p class="tip">That is all ${STORY.length} missions done. The whole fleet is running.</p>` : ''}<div class="row">${READ()}${done ? btn('ok', 'Play again') + btn('home', 'Back to base', 1) : btn('home', 'Back to base') + btn('ok', next ? 'Next mission' : mission().debrief ? 'Next case' : 'Play again', 1)}</div>`,
     { close: false },
   );
   // the way on goes at the far right, after anything show() has put in the row
