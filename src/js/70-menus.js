@@ -92,7 +92,7 @@ function startPage() {
     p = me(),
     go = n && nextUp(p);
   page(
-    `<div id="start"><canvas class="scene" aria-hidden="true"></canvas><h1>Suspect Packet<span>Fix the ships. <b>Learn how the internet works.</b></span></h1><div class="acts">${btn('new', 'New game', !n)}${n ? `<button id="cont" class="go">Continue<small>${n > 1 ? 'Who is playing?' : doneOf(p) === STORY.length ? `All ${STORY.length} done` : `${SHIPS[go.g].name}: ${esc(go.name)}`}</small></button>` : ''}<button id="explore">Explore</button><button id="story">Watch the story</button></div></div>`,
+    `<div id="start"><canvas class="scene" aria-hidden="true"></canvas><h1>Suspect Packet<span>Fix the ships. <b>Learn how the internet works.</b></span></h1><div class="acts">${btn('new', 'New game', !n)}${n ? `<button id="cont" class="go">Continue<small>${n > 1 ? 'Who is playing?' : doneOf(p) === STORY.length ? `All ${STORY.length} done` : `${SHIPS[go.g].name}: ${esc(go.name)}`}</small></button>` : ''}<button id="explore">Explore</button><button id="story"><svg class="play" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M3 1.5v13l11-6.5z" fill="currentColor"/></svg>Play intro</button></div></div>`,
     (g, w, h) => {
       const name = panel.querySelector('#start h1'),
         top = name?.getBoundingClientRect().bottom || 0,

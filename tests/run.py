@@ -188,16 +188,37 @@ class Game:
         assert not self.errors, self.errors
 
 
-INTRO_LINES = ['This is Patch.', 'He fixes things with his old friend Spool.', 'Ships talk to each other along cables.', 'A shuttle, a cargo ship, a big cruiser.',
-               'Meet Null. A hacker, far away, who likes to break things.', 'Fix the ships. Learn how the internet works. Stop Null.']
-INTRO_AT = [0, 5, 10, 16, 21, 26]
+INTRO_LINES = ['I am Patch. I fix things with my old friend Spool.', 'We will learn how cables carry messages.',
+               'And what the boxes do: the router, the modem and the gateway.', 'We will fly three ships, and fix what goes wrong.',
+               'Watch out for Null: a hacker, far away, who likes to break things.', 'Fix the ships. Learn how the internet works. Defend them from Null.']
+INTRO_AT = [0, 5, 10, 15.5, 21, 26]
 # watches what is drawn as text, and what is said aloud
 INTRO_SPY = """(() => { window.drawn = new Set(); window.said = [];
   const f = CanvasRenderingContext2D.prototype.fillText;
   CanvasRenderingContext2D.prototype.fillText = function (s, ...a) { window.drawn.add(String(s)); return f.call(this, s, ...a); };
   try { speechSynthesis.speak = (u) => window.said.push(u.text); speechSynthesis.cancel = () => {}; } catch (e) {}
 })()"""
-INTRO_TOLD = re.compile(r'virus|firewall|worm|setting|router|modem|gateway|wi-?fi|packet|address', re.I)
+INTRO_TOLD = re.compile(r'virus|firewall|worm|setting|wi-?fi|packet|address', re.I)
+INTRO_NAMES = re.compile(r'\b(router|modem|gateway)\b')  # one line, the third, names the boxes that the player will learn about
+# goes through the whole intro a twentieth of a second at a time, on a clock of its own, and gives how much the picture changed at each step
+INTRO_FILM = """(async () => {
+  const cv = document.querySelector('canvas.scene'), small = document.createElement('canvas'), t0 = suspectPacket.intro.t0, steps = [];
+  small.width = 48; small.height = 30;
+  const g = small.getContext('2d', { willReadFrequently: true }), frame = () => new Promise(requestAnimationFrame);
+  let was = null, size = '', at = 1000;
+  performance.now = () => t0 + at;
+  for (; at <= 30000; at += 50) {
+    await frame();
+    g.drawImage(cv, 0, 0, 48, 30);
+    const now = g.getImageData(0, 0, 48, 30).data;
+    if (was) steps.push([at / 1000, now.reduce((n, v, i) => n + Math.abs(v - was[i]), 0) / now.length]);
+    was = now;
+    size = size || cv.clientHeight;
+    if (cv.clientHeight !== size) steps.push([at / 1000, 999]);  // the words must not make the picture bigger or smaller
+  }
+  delete performance.now;
+  return steps.sort((a, b) => b[1] - a[1]);
+})()"""
 
 
 def intro_at(g, seconds):
@@ -206,11 +227,11 @@ def intro_at(g, seconds):
 
 
 def intro(browser):
-    """The intro: it plays once for each player after Begin, says who Patch and Null are in six scenes, is skippable by tap, Enter, Space and
+    """The intro: it plays once for each player after Begin, is six lines over one picture that never cuts or jumps, is skippable by tap, Enter, Space and
     Escape, is saved as seen, can be watched again from the start page, and with reduced motion is six pictures to step through."""
     for name, w, h, touch in share([('laptop', 1280, 720, False), ('phone', 390, 780, True), ('tablet', 1024, 768, True)]):
         g = Game(browser, 'intro-' + name, w, h, touch, start=None, spy=INTRO_SPY)
-        assert g.pg.locator('#story').count() == 1 and g.text('#story') == 'Watch the story'
+        assert g.pg.locator('#story').count() == 1 and g.text('#story') == 'Play intro'
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight'), 'the start page fits'
         g.press('#new')
         g.press('#begin')
@@ -228,9 +249,16 @@ def intro(browser):
             if i == 4:
                 assert 'hello, patch. lights out?' in g.pg.evaluate('[...drawn]'), 'Null’s cheeky line, in lower case'
             g.shot(f'{i + 1}')
-            assert not INTRO_TOLD.search(line) and not later('welcome').search(line.replace('internet', '')), line
+            names = INTRO_NAMES.findall(line)
+            assert names == (['router', 'modem', 'gateway'] if i == 2 else []), line
+            assert not INTRO_TOLD.search(line) and not later('welcome').search(INTRO_NAMES.sub('', line).replace('internet', '')), line
         assert len(pics) == 6, 'six different pictures'
-        assert 'virus' not in g.text().lower() and 'firewall' not in g.text().lower()
+        assert not INTRO_TOLD.search(g.text() + ' '.join(g.pg.evaluate('[...drawn]')))
+        # one long shot: from one moment to the next the picture only ever moves a little
+        # (its fastest sweep scores 18, and the cuts it once had 50)
+        if name != 'tablet':
+            film = g.pg.evaluate(INTRO_FILM)
+            assert film[0][1] < 26, film[:5]
         # the buttons: Read aloud on the left, Skip on the right, always on the screen
         box = lambda s: g.pg.evaluate(f"(() => {{ const r = document.querySelector('{s}').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }})()")
         sk, ar = box('#skip'), box('#aloud')
@@ -290,7 +318,7 @@ def intro(browser):
     g.press('#cont')
     g.press('[data-slot="1"]')
     assert g.pg.locator('#fleet').count() == 1, 'and then it is seen'
-    # Watch the story, from the start page: back to the start page after it, and nothing changes in the save
+    # Play intro, from the start page: back to the start page after it, and nothing changes in the save
     g.press('#leave')
     before = g.saved()
     g.press('#story')
@@ -316,6 +344,7 @@ def intro(browser):
         for i, line in enumerate(INTRO_LINES):
             g.wait(150)
             assert g.text('#cap') == line and g.text('#step') == f'{i + 1} of 6', (i, g.text('#cap'))
+            assert g.pg.evaluate("(() => { const c = document.querySelector('canvas.scene'); return Math.abs(c.width / c.height - c.clientWidth / c.clientHeight); })()") < 0.02, 'drawn at the size it is shown'
             before = g.pg.evaluate("document.querySelector('canvas.scene').toDataURL()")
             g.wait(300)
             assert g.pg.evaluate("document.querySelector('canvas.scene').toDataURL()") == before, 'a still picture stands still'

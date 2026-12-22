@@ -561,16 +561,20 @@ This also makes Lights Out simpler to build. The network stays on because it has
 
 ### The intro
 
-About 30 seconds, drawn on the page, with a caption for every line and no sound unless the player asks (Read aloud). It plays once for each player, after Begin on New game, and again from Watch the story on the start page. Skip is always there, and becomes “Let’s go” at the end. With reduced motion it is the six pictures, stepped through. It is the first place that says who Null is, so the game never has to keep Null a surprise: what stays unknown is **who** Null is, and the virus until the end of Nobody Asked.
+About 30 seconds, drawn on the page, with a caption for every line and no sound unless the player asks (Read aloud). It plays once for each player, after Begin on New game, and again from Play intro on the start page. Skip is always there, and becomes “Let’s go” at the end. With reduced motion it is six still pictures, stepped through. It is the first place that says who Null is, so the game never has to keep Null a surprise: what stays unknown is **who** Null is, and the virus until the end of Nobody Asked.
 
-| Scene | Seconds | Caption | Picture |
+Patch tells it himself, as “I”, and says what the player is going to learn. It is **one long shot with no cuts**: one place, with the workshop at one end, the boxes at the other and the sky over the roof. The camera follows Patch, then one message all the way up to the ships, then Null's line all the way down again. Everything speeds up and slows down gently, and nothing pops in or out while it is on the screen.
+
+| Line | Seconds | Caption | Picture |
 | --- | --- | --- | --- |
-| 1 | 0 to 5 | This is Patch. | Patch, as the player made him, rolls into the depot |
-| 2 | 5 to 10 | He fixes things with his old friend Spool. | Spool waves from the workshop, and Patch waves back |
-| 3 | 10 to 16 | Ships talk to each other along cables. | A glowing message runs along a cable from a laptop to a box |
-| 4 | 16 to 21 | A shuttle, a cargo ship, a big cruiser. | The three ships glide past, in the order they are played |
-| 5 | 21 to 26 | Meet Null. A hacker, far away, who likes to break things. | A masked shape far off sends “hello, patch. lights out?”, the lights flicker and the link goes dark |
-| 6 | 26 to 30 | Fix the ships. Learn how the internet works. Stop Null. | Patch holds up a spanner and the link lights up |
+| 1 | 0 to 5 | I am Patch. I fix things with my old friend Spool. | Patch, as the player made him, rolls into the depot. He and Spool wave to each other |
+| 2 | 5 to 10 | We will learn how cables carry messages. | Patch goes along to a laptop, and a glowing message sets off from it along a cable |
+| 3 | 10 to 15.5 | And what the boxes do: the router, the modem and the gateway. | The message goes through the router and the modem, each with its name. A line is drawn round the two: “Gateway: both in one box” |
+| 4 | 15.5 to 21 | We will fly three ships, and fix what goes wrong. | The message goes into a socket in the wall and up the cable behind it, seen as if by X-ray, to the dish on the roof, and from ship to ship, in the order they are played |
+| 5 | 21 to 26 | Watch out for Null: a hacker, far away, who likes to break things. | Far off, a mask sends “hello, patch. lights out?”. The camera follows it down to the depot, where the lights dim and the link goes dark, with a cross |
+| 6 | 26 to 30 | Fix the ships. Learn how the internet works. Defend them from Null. | Patch holds up a spanner, the light runs back along the cables, the cross turns into a tick, and Spool waves |
+
+The third line names the router, the modem and the gateway before a mission teaches them, on purpose: it says what is to come. After 30 seconds the story is over, and the last picture waits with messages still going by.
 
 It says nothing about a virus or a firewall. Null is cheeky, and nothing in it is frightening.
 
