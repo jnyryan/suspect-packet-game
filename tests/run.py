@@ -937,6 +937,55 @@ def inside(g, thing, touch, panel=True):
     g.wait(450)
 
 
+def verdicts(browser):
+    """A wrong move shows a cross, the reason and a nudge to go again, in the same place and without the panel changing size; a right one shows a
+    tick. Under reduced motion nothing shakes. The shapes are there as well as the colours, and the words are in a live region."""
+    for how, still in share([('taps', False), ('taps', True)]):
+        g = Game(browser, f'verdicts-{"still" if still else "moving"}', *SIZES['phone'], True, 'again', start=False, still=still, spy=SPY)
+        g.pick('orders')
+        g.press('#play')
+        g.wait(300)
+        g.press('#ok')
+        g.wait(600)
+        inside(g, 'desk', True)
+        g.press('[data-to=cargo]')
+        g.wait(300)
+        g.pg.wait_for_selector('#log', timeout=15000)
+        g.pg.wait_for_function("document.querySelector('#panel')?.innerText.includes('It arrived')", timeout=15000)
+        g.wait(450)
+        g.press('[data-to=earth]')
+        g.wait(300)
+        g.pg.wait_for_selector('.chart', timeout=20000)
+        g.wait(450)
+        g.press('#ok')
+        g.wait(450)
+        g.press('[data-pick="1"]')
+        g.wait(300)
+        if g.mode() == 'panel':
+            g.close()
+        inside(g, 'box', True)
+        g.close()
+        inside(g, 'spool', True)
+        g.press('#q')
+        g.close()
+        inside(g, 'box', True)
+        assert g.pg.get_attribute('#log', 'aria-live') == 'polite', 'screen readers hear the verdict'
+        tall = g.pg.evaluate("document.querySelector('#panel').getBoundingClientRect().height")
+        g.press('[data-port=lan3]')
+        g.wait(300)
+        assert g.pg.query_selector('#log .judged.no svg.mk') and 'Not that one' in g.text('#log') and 'Try again' in g.text('#log')
+        assert g.pg.query_selector('[data-port=lan3].flag-no'), 'the cross is on the socket'
+        assert g.pg.evaluate("getComputedStyle(document.querySelector('[data-port=lan3]'), '::after').content") == '"✕"'
+        g.shot('0-cross')
+        assert g.pg.evaluate("getComputedStyle(document.querySelector('#log .judged')).animationName") == ('none' if still else 'judge')
+        assert g.pg.evaluate("document.querySelector('#panel').getBoundingClientRect().height") == tall, 'the panel stays the same height'
+        g.press('[data-port=wan]')
+        g.wait(400)
+        assert g.pg.query_selector('#log .judged.yes svg.mk') and g.pg.query_selector('[data-port=wan].flag-yes') and not g.pg.query_selector('.flag-no')
+        assert g.pg.evaluate("document.querySelector('#panel').getBoundingClientRect().height") == tall
+        g.shot('1-ticked')
+
+
 def cables(browser):
     """However fast the plugs go in, and whether they are dragged or tapped, the panel stays the same height, the link light waits for the
     box, and the box explains it."""
@@ -1367,6 +1416,7 @@ def orders(browser):
             to_port(g, how, 'lan3')
             g.wait(300)
             assert g.state()['ports']['line'] == 'lan3' and 'nothing happens' in g.text('#log')
+            assert g.pg.query_selector('#log .judged.no .mk') and 'Try again' in g.text('#log') and g.pg.query_selector('[data-port=lan3].flag-no'), 'a cross, the reason and a nudge'
             g.shot('6-wrong')
             if impatient:  # shut with the line in the wrong socket: it stays where it was put
                 g.press('#x')
@@ -1374,10 +1424,11 @@ def orders(browser):
                 assert g.state()['ports']['line'] == 'lan3'
                 inside(g, 'box', touch)
         to_port(g, how, 'lan1')
-        assert 'in use' in g.text('#log')
+        assert 'in use' in g.text('#log') and g.pg.query_selector('#log .judged.no') and g.pg.query_selector('[data-port=lan1].flag-no'), 'a cross on the socket in use'
         to_port(g, how, 'wan')
         g.wait(400)
         assert g.state()['ports']['line'] == 'wan' and 'Click' in g.text('#log') and g.state()['tasks']['plug']
+        assert g.pg.query_selector('#log .judged.yes .mk') and g.pg.query_selector('[data-port=wan].flag-yes') and not g.pg.query_selector('.flag-no'), 'a tick, and the crosses are gone'
         g.shot('7-plugged')
         tap('#ok')
         if impatient:
@@ -4184,7 +4235,7 @@ def sorting(browser):
         for weak in ['share', 'mini', 'loud'] if 'share' in g.state()['clues'] else ['mini', 'loud']:
             hit(f'[data-c="{weak}"]', 150)
             hit('#acc', 150)
-            assert 'Back it up' in g.text() and g.pg.locator('#log.bad').count(), weak
+            assert 'Back it up' in g.text() and g.pg.locator('#log.bad, #log .judged.no').count(), weak
         hit('[data-c="proof"]', 150)
         hit('#acc', 150)
         g.wait(450)
@@ -4316,7 +4367,7 @@ def noisy(browser):
         for weak in ['bars', 'on', 'ap']:
             hit(f'[data-c="{weak}"]', 150)
             hit('#acc', 150)
-            assert 'Back it up' in g.text() and g.pg.locator('#log.bad').count(), weak
+            assert 'Back it up' in g.text() and g.pg.locator('#log.bad, #log .judged.no').count(), weak
         hit('[data-c="proof"]', 150)
         hit('#acc', 150)
         g.wait(450)
@@ -4544,7 +4595,7 @@ def numbers(browser):
                 hit(f'[data-c="{c}"]', 150)
             if weak:
                 hit('#acc', 150)
-                assert why in g.text('#log') and g.pg.locator('#log.bad').count(), (weak, g.text('#log'))
+                assert why in g.text('#log') and g.pg.locator('#log.bad, #log .judged.no').count(), (weak, g.text('#log'))
         for c in ['list', proof]:
             hit(f'[data-c="{c}"]', 150)
         g.shot('08-evidence')
@@ -4726,7 +4777,7 @@ def firewall(browser):
         for weak, why in [('dev', 'did not ask for it'), ('wait', 'nobody asked for it'), ('modem', 'passes on everything'), ('latch', 'So did Spool')] + [('ledger', 'did its job')] * harder:
             hit(f'[data-c="{weak}"]', 150)
             hit('#acc', 150)
-            assert why in g.text('#log') and g.pg.locator('#log.bad').count(), (weak, g.text('#log'))
+            assert why in g.text('#log') and g.pg.locator('#log.bad, #log .judged.no').count(), (weak, g.text('#log'))
             if weak != 'latch':
                 assert g.text('#log').rstrip('”').endswith('?')
             hit(f'[data-c="{weak}"]', 150)
@@ -4907,7 +4958,7 @@ def tickets(browser):
             for x in weak:
                 hit(f'[data-c="{x}"]', 150)
             hit('#acc', 150)
-            assert why in g.text('#log') and g.pg.locator('#log.bad').count(), (weak, g.text('#log'))
+            assert why in g.text('#log') and g.pg.locator('#log.bad, #log .judged.no').count(), (weak, g.text('#log'))
         for x in (['router', 'scan'] if case else ['book', 'scan']):
             hit(f'[data-c="{x}"]', 150)
         g.shot('09-evidence')
@@ -5131,7 +5182,7 @@ def wayout(browser):
             hit('#ok')
         for k, (weak, why) in enumerate([(['odd', 'ledger'], 'What goes wrong'), (['reach', 'post'], 'show me why'), (['crumb', 'modem'], 'another pair')]):
             accuse(g, hit, 'gate' if not k else None, *weak)
-            assert why in g.text('#log') and g.pg.locator('#log.bad').count(), (weak, g.text('#log'))
+            assert why in g.text('#log') and g.pg.locator('#log.bad, #log .judged.no').count(), (weak, g.text('#log'))
         accuse(g, hit, None, 'post' if case else 'reach', 'odd')
         assert 'Confirmed' in g.text() and 'default gateway' in g.text() and f'.{was}' in g.text()
         assert {'vega': 'went to Vega', 'device': 'went there', 'nobody': 'nowhere to go'}[kind] in g.text()
@@ -5144,7 +5195,7 @@ def wayout(browser):
         for n in ns:
             if n != 1:
                 hit(f'[data-gate="{n}"]')
-                assert g.pg.locator('#log.bad').count() and g.state()['gate'] == was, n
+                assert g.pg.locator('#log.bad, #log .judged.no').count() and g.state()['gate'] == was, n
                 assert 'what it says now' in g.text('#log') if n == was else 'not know' in g.text('#log') or 'itself' in g.text('#log') or 'Nobody has' in g.text('#log'), g.text('#log')
         fitting(g, '#log')
         g.shot('10-fix')
@@ -5310,7 +5361,7 @@ def stowaway(browser):
             hit('#ok')
         for k, (weak, why) in enumerate([(['log', 'kb3'], 'guessed it. Who?'), (['list', 'where'], 'How did it get in'), (['itab', 'fridge'], 'another pair')]):
             accuse(g, hit, 'pass' if not k else None, *weak)
-            assert why in g.text('#log') and g.pg.locator('#log.bad').count(), (weak, g.text('#log'))
+            assert why in g.text('#log') and g.pg.locator('#log.bad, #log .judged.no').count(), (weak, g.text('#log'))
         accuse(g, hit, None, 'scan' if case else 'list', 'log')
         assert 'Confirmed' in g.text() and c['weak'] in g.text() and machine in g.text()
         g.shot('08-solved')
@@ -5324,7 +5375,7 @@ def stowaway(browser):
         for name, i in names.items():
             if name != strong:
                 hit(f'[data-pass="{i}"]')
-                assert g.pg.locator('#log.bad').count() and g.state()['pass'] == c['weak'], name
+                assert g.pg.locator('#log.bad, #log .judged.no').count() and g.state()['pass'] == c['weak'], name
         fitting(g, '#log')
         hit(f'[data-pass="{names[strong]}"]')
         assert g.state()['pass'] == strong and 'join again' in g.text('#log')
@@ -5333,7 +5384,7 @@ def stowaway(browser):
         for k, (net, why) in enumerate([('ship', 'Vega and Juno'), ('guest', 'only needs Earth'), ('ship', 'everything on board'), ('guest', 'do not know what'), ('ship', 'check on the ship')]):
             assert f'{k + 1} of 5' in g.text('.joiner')
             hit(f'[data-net={"guest" if net == "ship" else "ship"}]')
-            assert why in g.text('#log') and g.pg.locator('#log.bad').count() and len(g.state()['sorted']) == k, g.text('#log')
+            assert why in g.text('#log') and g.pg.locator('#log.bad, #log .judged.no').count() and len(g.state()['sorted']) == k, g.text('#log')
             if k == 2:
                 g.shot('10-two')
                 fitting(g, '#log', '[data-net=guest]')
@@ -5429,11 +5480,11 @@ def fullbars(browser):
             wrong = WAY[WAY.index(k) + 1:]
             if wrong:
                 hit(f'[data-hop={wrong[-1]}]')
-                assert 'Not yet' in g.text('#log') and g.state()['way'] == WAY.index(k)
+                assert 'Not that one' in g.text('#log') and g.state()['way'] == WAY.index(k)
             if k == 'modem' and size in ('upright', 'phone'):
                 g.wait(450)
                 shut()
-                reload('Not yet')
+                reload('Not that one')
                 tablet()
             fitting(g, '#log')
             hit(f'[data-hop={k}]')
@@ -5520,7 +5571,7 @@ def fullbars(browser):
             hit('#ok')
         for k, (weak, why) in enumerate([(['light', 'cycle'], 'how far a message gets'), (['near', 'order'], 'What did you see'), (['bars', 'order'], 'our own radio')]):
             accuse(g, hit, f if not k else None, *weak)
-            assert why in g.text('#log') and g.pg.locator('#log.bad').count(), (weak, g.text('#log'))
+            assert why in g.text('#log') and g.pg.locator('#log.bad, #log .judged.no').count(), (weak, g.text('#log'))
         accuse(g, hit, None, 'near', 'light')
         assert 'Confirmed' in g.text() and 'Nobody did this' in g.text() and 'but you still have to fix it' not in g.text()
         g.shot('08-solved')
@@ -5534,7 +5585,7 @@ def fullbars(browser):
             assert g.text('#send') == 'Send it'
             for k in range(3):
                 hit('#send')
-                assert g.pg.locator('#log.bad').count() and g.pg.locator('[data-fact][aria-pressed=true]').count() == 2 and g.pg.is_disabled('#send')
+                assert g.pg.locator('#log.bad, #log .judged.no').count() and g.pg.locator('[data-fact][aria-pressed=true]').count() == 2 and g.pg.is_disabled('#send')
                 fitting(g, '#log')
                 hit(f'[data-fact={["router", "light", "time"][k]}]', 100)
             g.shot('09-report')
@@ -5545,7 +5596,7 @@ def fullbars(browser):
             for k in g.pg.eval_on_selector_all('[data-mend]', 'bs => bs.map((b) => b.dataset.mend)'):
                 if k != right:
                     hit(f'[data-mend={k}]')
-                    assert g.pg.locator('#log.bad').count() and not g.state().get('won'), k
+                    assert g.pg.locator('#log.bad, #log .judged.no').count() and not g.state().get('won'), k
             g.shot('09-repair')
             fitting(g)
             hit(f'[data-mend={right}]')
@@ -5711,7 +5762,7 @@ def sweep(browser):
             hit('#ok')
         for i, (weak, why) in enumerate([(['old', f'own:{sick[0]}:yes'], 'not on its list'), (['gate', f'own:{sick[0]}:yes'], 'not the gateway'), (['blink', f'own:{sick[0]}:yes'], 'not a test')]):
             accuse(g, hit, None if i else sick[0], *weak)
-            assert why in g.text('#log') and g.pg.locator('#log.bad').count()
+            assert why in g.text('#log') and g.pg.locator('#log.bad, #log .judged.no').count()
         if len(sick) > 1:
             accuse(g, hit, None, f'own:{sick[0]}:yes', f'new:{sick[1]}:yes')
             assert f'not about the {name(sick[0])}' in g.text('#log')
@@ -5984,11 +6035,11 @@ def blackout(browser):
             fitting(g)
             hit('#ok')
         accuse(g, hit, setting, *proof)  # the right one, too soon
-        assert g.pg.locator('#log.bad').count() and not g.state().get('proved'), 'the second cannot be proved yet'
+        assert g.pg.locator('#log.bad, #log .judged.no').count() and not g.state().get('proved'), 'the second cannot be proved yet'
         hit('#back')
         accuse(g, hit, touch, proof[0], 'boot' if touch != 'ap' else 'near') if touch != 'ap' else None
         if touch != 'ap':
-            assert g.pg.locator('#log.bad').count()
+            assert g.pg.locator('#log.bad, #log .judged.no').count()
         accuse(g, hit, None if touch != 'ap' else touch, *proof)
         assert 'Confirmed' in g.text() and 'still have to fix it' not in g.text(), 'the first one is bad luck'
         g.shot('07-solved')
@@ -5999,7 +6050,7 @@ def blackout(browser):
         for k in g.pg.eval_on_selector_all('[data-try]', 'bs => bs.map((b) => b.dataset.try)'):
             if k != right:
                 hit(f'[data-try={k}]')
-                assert g.pg.locator('#log.bad').count() and g.state()['c']['culprit'] == [touch, setting] and not g.state().get('cured'), k
+                assert g.pg.locator('#log.bad, #log .judged.no').count() and g.state()['c']['culprit'] == [touch, setting] and not g.state().get('cured'), k
         fitting(g)
         g.shot('08-repair')
         hit(f'[data-try={right}]')
@@ -6067,7 +6118,7 @@ def blackout(browser):
         for k in g.pg.eval_on_selector_all('[data-try]', 'bs => bs.map((b) => b.dataset.try)'):
             if k != right:
                 hit(f'[data-try="{k}"]')
-                assert g.pg.locator('#log.bad').count() and len(g.state()['cured']) == 1, k
+                assert g.pg.locator('#log.bad, #log .judged.no').count() and len(g.state()['cured']) == 1, k
         fitting(g)
         g.shot('13-repair')
         hit(f'[data-try="{right}"]')
@@ -6266,7 +6317,7 @@ def adding(browser):
         g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, unplugged, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, doors, network, keyboard, prompts, saves, wins, missions, adding, wording, title, explore, ships, bodies, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, blackout, detail)}
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, unplugged, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, verdicts, doors, network, keyboard, prompts, saves, wins, missions, adding, wording, title, explore, ships, bodies, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, blackout, detail)}
 CUT = {'detail': 3, 'wins': 4, 'numbers': 6, 'tickets': 6, 'wayout': 7, 'stowaway': 7, 'fullbars': 8, 'sweep': 7, 'blackout': 7, 'sorting': 5, 'noisy': 4, 'firewall': 8, 'playthrough': 2, 'orders': 5, 'unplugged': 4, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2, 'adding': 3}  # how many parts to play side by side
 
 

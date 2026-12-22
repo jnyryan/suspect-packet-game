@@ -115,7 +115,7 @@
               text: 'Click! The light is on. The depot can hear us.',
               end: true,
             }
-          : { text: WRONG },
+          : { text: WRONG, bad: true },
       done: () => btn('ok', 'Close<kbd>E</kbd>', 1),
       wire() {
         taskDone('plug');

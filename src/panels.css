@@ -2476,3 +2476,89 @@ button.bad {
     height: 150px;
   }
 }
+/* a move that was wrong or right: a cross or tick in a round badge, a short word and the reason */
+.judged {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  text-align: left;
+}
+.judged .mk {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -1px;
+  fill: currentColor;
+  fill-opacity: 0.18;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.judged .mk path {
+  fill: none;
+  stroke-width: 3;
+}
+.judged.no {
+  color: #ff9c86;
+  animation: judge 0.35s ease-out;
+}
+.judged.yes {
+  color: #8ff0a0;
+  animation: judge 0.35s ease-out;
+}
+.judged span {
+  color: var(--ink, #eef4ee);
+}
+.judged b {
+  color: inherit;
+}
+@keyframes judge {
+  0% {
+    opacity: 0.2;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.flag-yes,
+.flag-no {
+  position: relative;
+}
+.flag-yes::after,
+.flag-no::after {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font:
+    700 17px/1 'Chakra Petch',
+    sans-serif;
+  color: #0b1110;
+  border: 2px solid #0b1110;
+  pointer-events: none;
+}
+.flag-no::after {
+  content: '✕';
+  background: #ff9c86;
+}
+.flag-yes::after {
+  content: '✓';
+  background: #8ff0a0;
+}
+.flag-no {
+  animation: judge 0.35s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .judged.no,
+  .judged.yes,
+  .flag-no {
+    animation: none;
+  }
+}

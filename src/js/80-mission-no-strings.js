@@ -111,7 +111,7 @@
   /* Tap the words or type them. One at a time: with a keyboard on the screen there is no room for both */
   function passPanel(typing) {
     const line = 'The password is three words: otter, rocket, jam.',
-      wrong = 'Not quite. Otter, then rocket, then jam.',
+      wrong = judged(false, 'Otter, then rocket, then jam.', 'Not quite.'),
       start = typing ? 'Type the three words in order.' : 'Tap the three words in order.';
     sprung();
     show(
@@ -123,7 +123,7 @@
             )
               .map((w) => `<button data-word="${w}" aria-pressed="false">${w}</button>`)
               .join('')}</div>`
-      }<div class="tip words"><div id="no" aria-live="polite"><p>${start}</p></div>${[start, wrong].map((s) => `<div class="most" aria-hidden="true"><p>${s}</p></div>`).join('')}</div><div class="row">${btn('other', typing ? 'Tap the words' : 'Type it instead')}${READ()}</div>`,
+      }<div class="tip words"><div id="no" aria-live="polite"><p>${start}</p></div>${[`<p>${start}</p>`, wrong].map((s) => `<div class="most" aria-hidden="true">${s}</div>`).join('')}</div><div class="row">${btn('other', typing ? 'Tap the words' : 'Type it instead')}${READ()}</div>`,
       { top: 1 }, // a keyboard on the screen covers the bottom half
     );
     faces();
@@ -132,7 +132,7 @@
       passPanel(!typing);
     };
     const no = () => {
-      $('#no').innerHTML = `<p>${wrong}</p>`;
+      $('#no').innerHTML = wrong;
       bring('#no');
       tone(95, 0.16, 0, 'sine', 0.3, 60);
     };
@@ -385,7 +385,10 @@
     show(
       `<h2 style="padding-right:54px">Cable or Wi-Fi?</h2><p>A cable is steady, but it ties you to one spot. Wi-Fi lets you roam, but it fades. What suits each one?</p><div class="pairs">${all.map((k) => `<div data-dev="${k}" role="group" aria-label="${DEVICES[k].name}"><canvas aria-hidden="true"></canvas><b>${DEVICES[k].name}</b><button data-join="${k}:cable">Cable</button><button data-join="${k}:wifi">Wi-Fi</button></div>`).join('')}</div><div class="tip words"><div id="log" aria-live="polite"><p>Pick one for each.</p></div>${all
         .flatMap((k) => [DEVICES[k].cable, DEVICES[k].wifi])
-        .map((s) => `<div class="most" aria-hidden="true"><p>${s}</p></div>`)
+        .map(
+          (s) =>
+            `<div class="most" aria-hidden="true">${judged(false, s, 'Not a good fit.', 'Try the other one.')}</div>`,
+        )
         .join('')}</div><div class="row">${btn('next', 'Done', 1)}${READ()}</div>`,
       { wide: 1 },
     );
@@ -417,13 +420,18 @@
         const [k, how] = b.dataset.join.split(':');
         if (S.picks[k]) return;
         pick[k] = how;
-        $('#log').innerHTML = `<p>${DEVICES[k][how]}</p>`;
+        const good = how === DEVICES[k].best;
+        $('#log').innerHTML = good
+          ? judged(true, DEVICES[k][how], 'Good fit.')
+          : judged(false, DEVICES[k][how], 'Not a good fit.', 'Try the other one.');
         bring('#log');
-        if (how === DEVICES[k].best) {
+        if (good) {
           S.picks[k] = 1;
           [523, 784].forEach((f, i) => tone(f, 0.25, i * 0.1, 'triangle', 0.12));
         } else tone(95, 0.16, 0, 'sine', 0.3, 60);
         paint();
+        panel.querySelectorAll('[data-join]').forEach((e) => flag(e));
+        flag(b, good);
         if (all.every((d) => S.picks[d])) {
           taskDone('choose');
           bring('#next');

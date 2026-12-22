@@ -78,6 +78,19 @@ function read() {
     speechSynthesis.speak(u);
   } catch (e) {}
 }
+/* The one way to say a move was wrong or right. A round cross or tick (a shape, so never colour alone), a short word, the reason, and for a
+   wrong move a kind nudge to go again. Put it where the panel already has words, in an aria-live place, so a screen reader hears it, and
+   give any hidden copy of the longest words the same markup so that the panel never changes height. `head` replaces "Not that one." or "Done." */
+const judged = (ok, words, head, again = 'Try again.') =>
+  `<div class="judged ${ok ? 'yes' : 'no'}"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="${ok ? 'M6.5 12.5l4 4 7-8.5' : 'M7.5 7.5l9 9M16.5 7.5l-9 9'}"/></svg><span><b>${head ?? (ok ? 'Done.' : 'Not that one.')}</b> ${words}${ok || !again ? '' : ' ' + again}</span></div>`;
+/* the same cross or tick on the thing itself, as a badge that stays until the next move. Gone with flag(el) */
+const flag = (el, ok) => {
+  if (!el) return;
+  el.classList.remove('flag-yes', 'flag-no');
+  if (ok === undefined) return;
+  void el.offsetWidth; // so that the little shake starts again
+  el.classList.add(ok ? 'flag-yes' : 'flag-no');
+};
 /* Tell me more (shown as the Brain bonus bar): a button that opens the detail under it, for whoever wants it. Never needed to finish a mission, never more than one to a
    panel, and no word in it that has not been taught yet. Each argument is a paragraph, or nothing. With none of them there is no button */
 const more = (...all) => {

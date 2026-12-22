@@ -306,7 +306,7 @@
         }),
       ); // the panel is as tall as the longest of them, so it never jumps
     show(
-      `<h2 style="padding-right:54px">${fixing ? `Fix the ${name()}` : 'Test bench'}</h2><div class="status"><span id="light"></span><span id="many"></span></div><div class="bench"><canvas aria-hidden="true"></canvas>${SLOTS.map((k) => `<button data-swap="${k}"></button>`).join('')}</div><div class="says"><canvas id="pic"></canvas><div class="tip words"><div id="log" aria-live="polite"></div>${every.map((s) => quote(s, 'class="most" aria-hidden="true"')).join('')}</div></div><div class="row">${btn('plug', 'Plug it in')}${btn('ok', '')}${READ()}</div>`,
+      `<h2 style="padding-right:54px">${fixing ? `Fix the ${name()}` : 'Test bench'}</h2><div class="status"><span id="light"></span><span id="many"></span></div><div class="bench"><canvas aria-hidden="true"></canvas>${SLOTS.map((k) => `<button data-swap="${k}"></button>`).join('')}</div><div class="says"><canvas id="pic"></canvas><div class="tip words"><div id="log" aria-live="polite"></div>${every.map((s) => quote(s, 'class="most" aria-hidden="true"')).join('')}<div class="most" aria-hidden="true">${judged(false, 'That does not go there. The device goes on the left.', 'Not there.')}</div></div></div><div class="row">${btn('plug', 'Plug it in')}${btn('ok', '')}${READ()}</div>`,
       { wide: 1, close: !fixing },
     );
     botIcon($('#pic'), 'spool');
@@ -435,7 +435,11 @@
         if (now === d.up) return; // let go where it came from: it goes back
         if (!now || col(d.x) === k) return swap(k);
         tone(95, 0.16, 0, 'sine', 0.3, 60); // a soft thud
-        log.innerHTML = `<p>“That does not go there. The ${{ device: 'device goes on the left', cable: 'cable goes in the middle', socket: 'socket goes on the right' }[k]}.”</p>`;
+        log.innerHTML = judged(
+          false,
+          `That does not go there. The ${{ device: 'device goes on the left', cable: 'cable goes in the middle', socket: 'socket goes on the right' }[k]}.`,
+          'Not there.',
+        );
       };
       b.onpointercancel = () => (drag = null);
     }
