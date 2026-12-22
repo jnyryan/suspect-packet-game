@@ -229,7 +229,30 @@ def playthrough(browser):
         g.close()
         g.use('table')
         g.shot('debrief')
-        for s in ['[data-s=router]', '[data-c=router]', '[data-c=scan]', '#acc']:
+        g.press('[data-s=router]')
+        # the intel is plainly something to pick, whatever the number of pieces: a button with a picked state
+        assert 'Tap ' in g.text('#hint') and g.pg.get_attribute('[data-c=router]', 'aria-pressed') == 'false'
+        assert g.pg.locator('[data-c=router] .tickbox').count() == 1 and 'Not picked' in g.text('[data-c=router]')
+        assert g.pg.get_attribute('#acc', 'aria-disabled') == 'true' and not g.pg.evaluate("document.querySelector('#acc').disabled"), 'responds, not dead'
+        g.shot('intel-fresh')
+        h = g.pg.evaluate("document.querySelector('#panel').getBoundingClientRect().height")
+        g.pg.click('#acc', force=True)  # pressed too early: nudges the intel and says what to do
+        assert 'Pick' in g.text('#hint') and 'first' in g.text('#hint') and g.pg.locator('#hint .judged.no').count() == 1
+        assert g.pg.locator('.intel.ask').count() == 1 and 'Show me' in g.text('#log')
+        g.shot('intel-nudged')
+        g.wait(450)
+        g.pg.focus('#back')  # the arrow keys wrap round from the last button to the first piece
+        g.pg.keyboard.press('ArrowDown')  # the arrow keys reach the first piece, and Space picks it
+        first = g.pg.evaluate("document.querySelector('[data-c]').dataset.c")
+        assert g.pg.evaluate("document.activeElement.dataset.c") == first, 'the first piece is reached first'
+        g.pg.keyboard.press('Space')
+        assert g.pg.get_attribute(f'[data-c="{first}"]', 'aria-pressed') == 'true', 'Space picks it'
+        assert 'Picked' in g.pg.text_content(f'[data-c="{first}"]')
+        assert abs(g.pg.evaluate("document.querySelector('#panel').getBoundingClientRect().height") - h) < 2, 'no height jump'
+        g.shot('intel-picked')
+        g.pg.keyboard.press('Space')  # again puts it back
+        assert g.pg.get_attribute(f'[data-c="{first}"]', 'aria-pressed') == 'false'
+        for s in ['[data-c=router]', '[data-c=scan]', '#acc']:
             g.press(s)
         assert 'wasn' in g.text()
         g.wait(450)
@@ -3650,7 +3673,7 @@ def culprits(browser):
             press(f'[data-s={d}]')
             assert 'Show me two pieces of intel' in g.text()
             press('[data-c="tv-a"]')
-            assert g.pg.is_disabled('#acc')
+            assert g.pg.get_attribute('#acc', 'aria-disabled') == 'true'
             press('[data-c="kettle-a"]', '#acc')
             assert 'not both about it' in g.text('#log')
             press(f'[data-c="{d}-a"]', f'[data-c="{d}-b"]', '#acc')
