@@ -59,7 +59,13 @@ function shut() {
   if (f) f();
   cv.focus({ preventScroll: true });
 }
-const READ = () => (save.read && window.speechSynthesis ? '<button data-read>Read aloud</button>' : '');
+const SPEAKER =
+  '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none"/></svg>';
+/* Read aloud: a speaker and the word. On a panel's last row it goes first, on the left, and the main button is on the right */
+const READ = () =>
+  save.read && window.speechSynthesis
+    ? `<button data-read class="read">${SPEAKER}<span>Read aloud</span></button>`
+    : '';
 function hush() {
   try {
     window.speechSynthesis && speechSynthesis.cancel();
@@ -223,12 +229,35 @@ const WORDS = {
 };
 /* OK() for an opening panel, with that button beside it */
 const START = (s) =>
-  `<div class="row">${btn('ok', s + '<kbd>E</kbd>', 1)}<button data-remind aria-expanded="false" aria-controls="words">Remind me</button>${READ()}</div><dl class="facts" id="words" hidden>${mission()
+  `<div class="row">${READ()}<button data-remind aria-expanded="false" aria-controls="words">Remind me</button>${btn('ok', s + '<kbd>E</kbd>', 1)}</div><dl class="facts" id="words" hidden>${mission()
     .remind.map((k) => fact(...WORDS[k]))
     .join('')}</dl>`;
 const SAVED = (id) => (S.clues.includes(id) ? '<p class="saved">Saved to Intel</p>' : ''),
-  OK = (s) => `<div class="row">${btn('ok', (s || 'Close') + '<kbd>E</kbd>', 1)}${READ()}</div>`,
+  OK = (s) => `<div class="row">${READ()}${btn('ok', (s || 'Close') + '<kbd>E</kbd>', 1)}</div>`,
   head = (s) => `<div class="top"><canvas id="pic"></canvas><h2>${s}</h2></div>`;
+/* The opening card every mission shows, the same shape each time: who is speaking and what they say, then two boxed lines, the
+   problem (what is in the way) and the mission (what to do), then the how-to-move help and the buttons. A mission only gives its words:
+   { speaker: whose picture, say: a line or a list of lines (HTML, with no quote marks), problem, mission, ok: the button's words,
+     tag: what to call it above the name (Mission), name: its title, extra: more list items under the how-to-move help (controls: false leaves that out), more: the Tell me more }.
+   Each line has an icon as well as its label, so that neither colour nor position is all there is. The buttons are Read aloud on the left and
+   the go button on the right, and the order on the screen is the order for a screen reader. It returns nothing: a mission that needs
+   something else to happen on go sets $('#ok').onclick after it, and a plain one just shuts the panel */
+const WARN =
+    '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v5M12 17.6v.4"/></svg>',
+  TARGET =
+    '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle class="dot" cx="12" cy="12" r="1.6"/></svg>';
+function opening(o) {
+  const name = o.name ?? mission().name,
+    says = [].concat(o.say || []).map((t) => `<p class="tip">“${t}”</p>`),
+    list = (o.controls === false ? '' : CONTROLS) + (o.extra ?? '');
+  show(
+    `<div class="top"><canvas id="pic"></canvas><div class="ttl"><span class="tag">${o.tag || 'Mission'}</span><h2>${name}</h2></div></div>${says.join('')}<ul class="brief"><li class="problem">${WARN}<span><b>The problem</b> ${o.problem}</span></li><li class="goal">${TARGET}<span><b>Your mission</b> ${o.mission}</span></li></ul>${list ? `<ul class="clues">${list}</ul>` : ''}${more(o.more)}${mission().remind ? START(o.ok) : OK(o.ok)}`,
+    { play: 1 },
+  );
+  botIcon($('#pic'), o.speaker);
+  $('#ok').onclick = shut;
+  keysFor('#ok'); // so that Enter goes too, as E and Space do
+}
 /* `detail` goes under Tell me more */
 function talk(id, line, note, detail) {
   if (!S.chat.some((m) => m.text === line)) msg(id, line);

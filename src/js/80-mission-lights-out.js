@@ -720,11 +720,15 @@
       lines.forEach((s, i) => T(g, s, x + 164, y - 96 - h / 2 + 27 + i * 30, 21, S.cleared ? '#c9ffd6' : '#ffb3cd'));
     },
     open() {
-      show(
-        `${head('Who turned out the lights?')}<p class="tip">“Null’s <b>virus</b> is in the computer that runs the lights, and it will not let go. Earth has an <b>update</b> that throws it out. Only the field laptop can fetch it, and the laptop is dead.”</p><ul class="clues">${CONTROLS}<li><b>A virus</b> is a program that copies itself from one computer to another.</li><li><b>Solve it:</b> bring Juno two pieces of proof for each thing that is wrong. There are no hints this time.</li></ul>${START('Torch on')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), 'juno');
+      opening({
+        name: 'Who turned out the lights?',
+        speaker: 'juno',
+        say: 'Null’s <b>virus</b> is in the computer that runs the lights, and it will not let go. Earth has an <b>update</b> that throws it out.',
+        problem: 'The lights are out, and the field laptop that could fetch the update is dead.',
+        mission: 'Find everything that is wrong, with two pieces of proof for each. There are no hints this time.',
+        extra: '<li><b>A virus</b> is a program that copies itself from one computer to another.</li>',
+        ok: 'Torch on',
+      });
       $('#ok').onclick = () => {
         after = () => taunt('one of these is mine. guess which.');
         shut();

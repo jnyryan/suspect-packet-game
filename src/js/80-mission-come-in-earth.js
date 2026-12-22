@@ -202,12 +202,19 @@
       tasks: { send: false, look: false, plug: false, read: false },
     }),
     open() {
-      show(
-        `${head('No new jobs')}<p class="tip">“Our jobs come from the repair depot, on the <b>Fix List</b>.”</p><p class="tip">“Today it is empty. Nothing has come in at all. Is it us, or is it them?”</p>${more(HELPDESK)}${OK('Let’s find out')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), 'spool');
-      $('#ok').onclick = shut;
+      opening({
+        name: 'No new jobs',
+        speaker: 'spool',
+        say: [
+          'Our jobs come from the repair depot, on the <b>Fix List</b>.',
+          'Today it is empty. Is it us, or is it them?',
+        ],
+        problem: 'Nothing has come in on the Fix List at all.',
+        mission: 'Find out if the fault is on our side or theirs.',
+        controls: false,
+        more: HELPDESK,
+        ok: 'Let’s find out',
+      });
     },
     todo: () => [
       [S.tasks.send, 'Send two messages from your laptop'],

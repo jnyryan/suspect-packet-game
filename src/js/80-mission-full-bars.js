@@ -441,12 +441,15 @@
         });
     },
     open() {
-      show(
-        `${head('No film!')}<p class="tip">“It is nearly film night. Your tablet has full bars, and nothing from Earth will load! It must stop somewhere on the way. Find out where!”</p><ul class="clues">${CONTROLS}<li><b>The tablet:</b> press T or tap the meter.</li><li><b>Solve it:</b> bring Juno two pieces of proof.</li></ul>${START('Let’s go')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), 'beacon');
-      $('#ok').onclick = shut;
+      opening({
+        name: 'No film!',
+        speaker: 'beacon',
+        say: 'It is nearly film night. Your tablet has full bars, and nothing from Earth will load!',
+        problem: 'Nothing from Earth will load, even with full bars.',
+        mission: 'Find out where it stops on the way, then bring Juno two pieces of proof.',
+        extra: '<li><b>The tablet:</b> press T or tap the meter.</li>',
+        ok: 'Let’s go',
+      });
     },
     todo: () => [
       [S.tasks.order, 'Work out the way from the tablet to Earth'],

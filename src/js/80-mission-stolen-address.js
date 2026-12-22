@@ -62,13 +62,15 @@
     }),
     open() {
       sfx.alarm();
-      show(
-        `${head('Network under attack')}<p class="tip">“${CRY[S.c.victim]} This is Null’s work. Find out what was changed.”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> use the terminal and the switch, then call the debrief. Everything you find is saved in the Intel chat for you.</li></ul>${START('Move out')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), 'juno');
+      opening({
+        speaker: 'juno',
+        say: `${CRY[S.c.victim]} This is Null’s work. Find out what was changed.`,
+        name: 'Network under attack',
+        problem: 'Two devices keep dropping out.',
+        mission: 'Use the terminal and the switch, then call the debrief. What you find is saved in Intel.',
+        ok: 'Move out',
+      });
       after = () => taunt('knock knock. i borrowed an address. good luck finding it :)');
-      $('#ok').onclick = shut;
     },
     todo() {
       const n = IDS.filter((d) => S.seen[d]).length;

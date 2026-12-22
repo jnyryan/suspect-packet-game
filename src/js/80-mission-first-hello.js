@@ -501,13 +501,15 @@
       tasks: { aboard: false, desk: false, cables: false, gate: false, hello: false },
     }),
     open() {
-      show(
-        `${head(`Welcome aboard, ${esc(me().name)}`)}<p class="tip">“It’s me, Spool, your old friend! I look after the cables here. The door is open, so come in. Put your laptop on the tech workstation, plug it in, and send me a hello!”</p><ul class="clues">${CONTROLS}</ul>${OK('Let’s go')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), 'spool');
+      opening({
+        speaker: 'spool',
+        say: 'It’s me, Spool, your old friend! I look after the cables here. The door is open, so come in.',
+        name: `Welcome aboard, ${esc(me().name)}`,
+        problem: 'Your laptop is not joined to the shuttle yet.',
+        mission: 'Plug your laptop in at the tech workstation and send Spool a hello.',
+        ok: 'Let’s go',
+      });
       after = () => msg('pip', 'I’m Pip, your drone. Anything people tell you is kept here, in Intel.');
-      $('#ok').onclick = shut;
     },
     todo: () => [
       [S.tasks.aboard || S.tasks.desk, 'Go in through the open door of the shuttle'],

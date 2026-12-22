@@ -616,12 +616,15 @@
       tasks: { tablet: false, join: false, walk: false, roll: false, choose: false, test: false, plug: false },
     }),
     open() {
-      show(
-        `${head('Roll call')}<p class="tip">“I’m Beacon. I need to know all five killbots are awake. They have no cables! Come and get a tablet.”</p>${OK('On my way')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), 'beacon');
-      $('#ok').onclick = shut;
+      opening({
+        name: 'Roll call',
+        speaker: 'beacon',
+        say: 'I’m Beacon. I need to know all five killbots are awake. Come and get a tablet.',
+        problem: 'The killbots have no cables.',
+        mission: 'Get a tablet and check that all five killbots are awake.',
+        controls: false,
+        ok: 'On my way',
+      });
     },
     todo: () => [
       [S.tasks.tablet, 'Get the tablet from Beacon'],

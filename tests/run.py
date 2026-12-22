@@ -229,7 +229,30 @@ def playthrough(browser):
         g.close()
         g.use('table')
         g.shot('debrief')
-        for s in ['[data-s=router]', '[data-c=router]', '[data-c=scan]', '#acc']:
+        g.press('[data-s=router]')
+        # the intel is plainly something to pick, whatever the number of pieces: a button with a picked state
+        assert 'Tap ' in g.text('#hint') and g.pg.get_attribute('[data-c=router]', 'aria-pressed') == 'false'
+        assert g.pg.locator('[data-c=router] .tickbox').count() == 1 and 'Not picked' in g.text('[data-c=router]')
+        assert g.pg.get_attribute('#acc', 'aria-disabled') == 'true' and not g.pg.evaluate("document.querySelector('#acc').disabled"), 'responds, not dead'
+        g.shot('intel-fresh')
+        h = g.pg.evaluate("document.querySelector('#panel').getBoundingClientRect().height")
+        g.pg.click('#acc', force=True)  # pressed too early: nudges the intel and says what to do
+        assert 'Pick' in g.text('#hint') and 'first' in g.text('#hint') and g.pg.locator('#hint .judged.no').count() == 1
+        assert g.pg.locator('.intel.ask').count() == 1 and 'Show me' in g.text('#log')
+        g.shot('intel-nudged')
+        g.wait(450)
+        g.pg.focus('#acc')  # the arrow keys wrap round from the last button (the go button now is) to the first piece
+        g.pg.keyboard.press('ArrowDown')  # the arrow keys reach the first piece, and Space picks it
+        first = g.pg.evaluate("document.querySelector('[data-c]').dataset.c")
+        assert g.pg.evaluate("document.activeElement.dataset.c") == first, 'the first piece is reached first'
+        g.pg.keyboard.press('Space')
+        assert g.pg.get_attribute(f'[data-c="{first}"]', 'aria-pressed') == 'true', 'Space picks it'
+        assert 'Picked' in g.pg.text_content(f'[data-c="{first}"]')
+        assert abs(g.pg.evaluate("document.querySelector('#panel').getBoundingClientRect().height") - h) < 2, 'no height jump'
+        g.shot('intel-picked')
+        g.pg.keyboard.press('Space')  # again puts it back
+        assert g.pg.get_attribute(f'[data-c="{first}"]', 'aria-pressed') == 'false'
+        for s in ['[data-c=router]', '[data-c=scan]', '#acc']:
             g.press(s)
         assert 'wasn' in g.text()
         g.wait(450)
@@ -3650,7 +3673,7 @@ def culprits(browser):
             press(f'[data-s={d}]')
             assert 'Show me two pieces of intel' in g.text()
             press('[data-c="tv-a"]')
-            assert g.pg.is_disabled('#acc')
+            assert g.pg.get_attribute('#acc', 'aria-disabled') == 'true'
             press('[data-c="kettle-a"]', '#acc')
             assert 'not both about it' in g.text('#log')
             press(f'[data-c="{d}-a"]', f'[data-c="{d}-b"]', '#acc')
@@ -6273,6 +6296,70 @@ def detail(browser):
             g.done()
 
 
+def opening(browser):
+    """The card every mission opens with: the tag, the name, two boxed lines (the problem, then the mission), the buttons with Read aloud on the
+    left and the go button on the right, in that order on the screen and in the page. Read aloud reads it, E and Enter both go, and on a phone it
+    stays inside the screen."""
+    spy = SPY + """;window.said = []; Object.defineProperty(window, 'speechSynthesis', { value: { cancel() {}, speak: (u) => said.push(u.text) } });"""
+    cases = [(m, size) for m in [*STORY, 'tour'] for size in (('laptop', 1280, 720, False), ('phone', 390, 780, True))]
+    for mission, (name, w, h, touch) in share(cases):
+        g = Game(browser, f'opening-{mission}-{name}', w, h, touch, start=False, spy=spy)
+        s = g.saved()
+        s['read'] = True
+        g.load(f"localStorage.setItem('{KEY}', {json.dumps(json.dumps(s))})")
+        g.ready()
+        if mission == 'tour':
+            g.press('[data-ship="1"]')
+            g.press('#tour')
+        else:
+            g.pick(mission)
+            g.press('#play')
+        g.wait(450)
+        assert g.mode() == 'panel', mission
+        pg = g.pg
+        lines = pg.locator('#panel .brief li')
+        assert lines.count() == 2, (mission, 'two boxed lines')
+        assert [lines.nth(i).locator('b').text_content() for i in range(2)] == ['The problem', 'Your mission'], mission
+        for i in range(2):  # an icon as well as the words, and something said after the label
+            assert lines.nth(i).locator('svg.ico').count() == 1 and len(lines.nth(i).locator('span').inner_text().split()) > 4, (mission, i)
+        want = 'Explore' if mission == 'tour' else 'Mission'
+        assert pg.inner_text('#panel .tag').strip().lower() == want.lower() and pg.locator('#panel .tag + h2').count() == 1, mission
+        # the page order is the screen order: picture and name, what is said, the lines, then the buttons
+        order = pg.evaluate("""[...document.querySelectorAll('#panel .ttl, #panel .tip, #panel .brief, #panel .row')].map(e => { const r = e.getBoundingClientRect(); return [e.className, r.top]; })""")
+        tops = [t for _, t in order]
+        assert tops == sorted(tops) and order[0][0] == 'ttl' and 'row' in [c for c, _ in order][-2:] and any(c == 'brief' for c, _ in order), (mission, order)
+        assert [c for c, _ in order].index('brief') > [c for c, _ in order].index('ttl'), mission
+        row = pg.evaluate("""[...document.querySelectorAll('#panel .row:has(#ok) > button')].map(b => [b.id || Object.keys(b.dataset)[0], b.getBoundingClientRect().left])""")
+        row = [r for r in row if r[0] != 'more']  # on a short screen the Brain bonus bar moves in beside the buttons
+        names = [n for n, _ in row]
+        assert names and names[0] == 'read' and names[-1] == 'ok', (mission, names)
+        lefts = [x for _, x in row]
+        mid = pg.locator('#panel').bounding_box()
+        if name == 'laptop':  # the go button is on the right of the panel, and Read aloud is on its left
+            assert lefts == sorted(lefts) and lefts[-1] > mid['x'] + mid['width'] / 2 > lefts[0], (mission, row)
+        # the same on the page, for a screen reader: Read aloud comes first, the go button last
+        assert pg.evaluate("(r => r.find(b => !b.matches('[data-more]')).matches('[data-read]') && r.at(-1).id === 'ok')([...document.querySelector('#panel .row:has(#ok)').children])"), mission
+        assert pg.evaluate('document.activeElement.id') == 'ok', (mission, 'the keyboard starts on the go button')
+        assert pg.locator('[data-read] svg').count() == 1 and g.text('[data-read]').strip() == 'Read aloud', mission
+        g.press('[data-read]')
+        said = pg.evaluate('said.at(-1)')
+        assert 'the problem' in said.lower() and 'your mission' in said.lower(), (mission, said)
+        box = pg.locator('#panel').bounding_box()
+        assert box['y'] >= 0 and box['y'] + box['height'] <= h + 1 and box['x'] >= 0 and box['x'] + box['width'] <= w + 1, (mission, box)
+        assert not pg.evaluate('document.querySelector("#panel").scrollWidth > document.querySelector("#panel").clientWidth + 1'), mission
+        pg.evaluate('document.querySelector("#panel").scrollTop = 0')
+        g.shot('card')
+        pg.focus('#ok')
+        # E and Enter both go
+        pg.keyboard.press('e' if STORY.index(mission if mission != 'tour' else STORY[0]) % 2 else 'Enter')
+        try:
+            pg.wait_for_function("suspectPacket.mode !== 'panel'", timeout=3000)
+        except Exception:
+            pass
+        assert g.mode() in ('play', 'watch') and pg.locator('#shade').is_hidden(), (mission, 'the card goes', pg.evaluate('document.activeElement.outerHTML.slice(0, 60)'), g.errors)
+        g.done()
+
+
 def adding(browser):
     """A made-up mission in the middle moves nothing: the others keep their ids, the words they may use, their hints and the order they are
     played in, and an old save keeps all it had. Only the numbers after it on its own ship go up by one."""
@@ -6331,8 +6418,8 @@ def adding(browser):
         g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, unplugged, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, verdicts, doors, network, keyboard, prompts, saves, wins, missions, adding, wording, title, explore, ships, bodies, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, blackout, detail)}
-CUT = {'detail': 3, 'wins': 4, 'numbers': 6, 'tickets': 6, 'wayout': 7, 'stowaway': 7, 'fullbars': 8, 'sweep': 7, 'blackout': 7, 'sorting': 5, 'noisy': 4, 'firewall': 8, 'playthrough': 2, 'orders': 5, 'unplugged': 4, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2, 'adding': 3}  # how many parts to play side by side
+CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, unplugged, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, verdicts, doors, network, keyboard, prompts, saves, wins, missions, adding, wording, title, explore, ships, bodies, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, blackout, detail, opening)}
+CUT = {'opening': 4, 'detail': 3, 'wins': 4, 'numbers': 6, 'tickets': 6, 'wayout': 7, 'stowaway': 7, 'fullbars': 8, 'sweep': 7, 'blackout': 7, 'sorting': 5, 'noisy': 4, 'firewall': 8, 'playthrough': 2, 'orders': 5, 'unplugged': 4, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2, 'adding': 3}  # how many parts to play side by side
 
 
 def play(job):

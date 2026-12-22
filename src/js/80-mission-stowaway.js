@@ -431,12 +431,15 @@
       });
     },
     open() {
-      show(
-        `${head('One too many')}<p class="tip">“The Wi-Fi is slow tonight. And the access point says there are 11 radios on it. I count 10! Somebody is on my ship. Find them!”</p><ul class="clues">${CONTROLS}<li><b>The tablet:</b> press T or tap the meter.</li><li><b>Solve it:</b> bring Juno two pieces of proof.</li></ul>${START('Let’s go')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), 'latch');
-      $('#ok').onclick = shut;
+      opening({
+        name: 'One too many',
+        speaker: 'latch',
+        say: 'The Wi-Fi is slow tonight. And the access point says there are 11 radios on it. I count 10!',
+        problem: 'Somebody is on my ship.',
+        mission: 'Find them, then bring Juno two pieces of proof.',
+        extra: '<li><b>The tablet:</b> press T or tap the meter.</li>',
+        ok: 'Let’s go',
+      });
     },
     todo: () => [
       [S.tasks.list, 'Find out who is on the Wi-Fi, and should not be'],

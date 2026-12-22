@@ -337,12 +337,15 @@
       if (now() >= 3) down.bots = t + 0.3; // frozen
     },
     open() {
-      show(
-        `${head('Film night')}<p class="tip">“It is film night. Every so often the killbots freeze, and Pip drops to the floor. Then they are fine again. Find out why!”</p><ul class="clues">${CONTROLS}<li><b>The tablet:</b> press T or tap the meter. It shows the signal, and now the noise too.</li><li><b>Solve it:</b> test the Wi-Fi, then bring Juno one piece of proof.</li></ul>${START('Let’s go')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), 'beacon');
-      $('#ok').onclick = shut;
+      opening({
+        name: 'Film night',
+        speaker: 'beacon',
+        say: 'It is film night. Every so often the killbots freeze, and Pip drops to the floor. Then they are fine again.',
+        problem: 'The killbots keep freezing.',
+        mission: 'Test the Wi-Fi, then bring Juno one piece of proof.',
+        extra: '<li><b>The tablet:</b> press T or tap the meter. It shows the signal, and now the noise too.</li>',
+        ok: 'Let’s go',
+      });
     },
     todo: () => [
       [!!S.seen.ap, 'Look at the access point in the mess'],

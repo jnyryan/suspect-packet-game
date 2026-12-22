@@ -411,12 +411,14 @@
     }),
     places: { latch: [690, 345], spool: [800, -40] },
     open() {
-      show(
-        `${head('Welcome aboard')}<p class="tip">“Welcome to the Star Cruiser, ${esc(me().name)}. It is games night, and the whole rec deck just went quiet. Every other room is fine.”</p><ul class="clues">${CONTROLS}<li><b>Solve it:</b> help Spool first, then find out what the quiet things share. Bring me one piece of proof.</li></ul>${START('Let’s go')}`,
-        { play: 1 },
-      );
-      botIcon($('#pic'), 'juno');
-      $('#ok').onclick = shut;
+      opening({
+        speaker: 'juno',
+        say: `Welcome to the Star Cruiser, ${esc(me().name)}. It is games night.`,
+        name: 'Welcome aboard',
+        problem: 'The whole rec deck just went quiet. Every other room is fine.',
+        mission: 'Help Spool first, then find out what the quiet things share. Bring me one piece of proof.',
+        ok: 'Let’s go',
+      });
     },
     todo: () => [
       [S.tasks.why, 'Help Spool in the server bay'],
