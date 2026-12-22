@@ -9,15 +9,19 @@ function led(g, x, y, w, h, col, tilt = 0) {
 }
 const DARK = '#1d2623',
   STEEL = '#8b9a92';
-/* Patch, the player: a robot who repairs networks */
+/* Patch, the player: a robot who repairs networks. `move` is how fast he goes, from 0 to 1. `wave`, only for the intro, is his front arm
+   held up: [how far up, 0 to 1, and which way it sways, -1 to 1], with `tool` to draw something in that hand */
 function operator(g, o) {
   const other = BODY[o.body]?.draw;
   if (other) return other(g, o);
   const t = o.t || 0,
     c = o.color,
-    mv = o.move ? 1 : 0,
-    s = mv && !still ? Math.sin(t * 12) * 8 : 0,
-    b = mv && !still ? Math.abs(Math.cos(t * 12)) * -2.5 : still ? 0 : Math.sin(t * 2) * 0.8;
+    mv = Number(o.move) || 0,
+    s = still ? 0 : Math.sin(t * 12) * 8 * mv,
+    b = still ? 0 : Math.abs(Math.cos(t * 12)) * -2.5 * mv + Math.sin(t * 2) * 0.8 * (1 - mv),
+    [up, sway] = o.wave || [0, 0],
+    hx = 29 + s * 0.4 + (11 + sway * 6) * up, // his front hand
+    hy = -40 - 64 * up;
   C(g, 0, 1, 28, '#0006', 0, INK, 8);
   g.save();
   if (o.dir < 0) g.scale(-1, 1);
@@ -41,11 +45,19 @@ function operator(g, o) {
     P(g, 'M-17 -58L-29 -32M21 -58L43 -32', null, 12);
     P(g, 'M-17 -58L-29 -32M21 -58L43 -32', null, 6, c);
   } else {
-    P(g, `M20 -60L${29 + s * 0.4} -40`, null, 12);
-    P(g, `M20 -60L${29 + s * 0.4} -40`, null, 6, c);
+    P(g, `M20 -60L${hx} ${hy}`, null, 12);
+    P(g, `M20 -60L${hx} ${hy}`, null, 6, c);
   }
   C(g, 19, -62, 9, c, 3.5);
-  if (!o.carry) C(g, 29 + s * 0.4, -38, 5.5, DARK, 3);
+  if (!o.carry) {
+    if (o.tool) {
+      g.save();
+      g.translate(hx, hy);
+      o.tool(g);
+      g.restore();
+    }
+    C(g, hx, hy + 2, 5.5, DARK, 3);
+  }
   const k = o.gear || 0;
   if (k === 2) {
     P(g, 'M-25 -66Q-31 -112 2 -116Q30 -110 24 -66Z', c, 4); // a metal dome: a seam over the top, and a bolt on each side

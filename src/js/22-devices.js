@@ -447,7 +447,8 @@ function redraw(cv, fn) {
     w = cv.clientWidth,
     h = cv.clientHeight,
     g = cv.getContext('2d');
-  if (cv.width !== Math.round(w * d)) {
+  // a new width, or a new height by more than rounding: words under a picture can make it taller or shorter
+  if (cv.width !== Math.round(w * d) || Math.abs(cv.height - h * d) > 2) {
     cv.width = Math.round(w * d);
     cv.height = Math.round(h * d);
   }

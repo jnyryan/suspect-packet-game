@@ -2733,7 +2733,8 @@ button.bad {
   font:
     700 clamp(24px, 4.4vw, 40px) / 1.2 'Chakra Petch',
     sans-serif;
-  min-height: 3.7em;
+  min-height: calc(3.6em + 14px); /* three lines, so that the picture never changes size when the words do */
+  text-wrap: balance;
   display: flex;
   align-items: center;
   justify-content: center;
