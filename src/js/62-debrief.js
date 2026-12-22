@@ -2,7 +2,8 @@
 const nm = (d) => mission().debrief.names?.[d] || STUFF[d].name, // a suspect need not be a thing on the ship, as long as GEAR can draw it
   culprits = () => [S.c.culprit].flat().filter((d) => !S.cured?.includes(d)), // what is still to be found. There can be more than one
   clueCount = () => mission().debrief.clues || 2, // how many it takes to prove it
-  PIECES = ['', 'one piece of intel', 'two pieces of intel'];
+  PIECES = ['', 'one piece of intel', 'two pieces of intel'],
+  HINT = ['', 'Tap the intel you will use as proof.', 'Tap two pieces of intel to use as proof.'];
 /* the fault that was proved is fixed. Says whether there is another one to find, in which case the mission carries on */
 function cured() {
   S.cured = [...(S.cured || []), S.proved];
@@ -80,13 +81,14 @@ function evidence(d, msg) {
     n = clueCount(),
     want = `Pick ${PIECES[n]}`;
   show(
-    `<canvas id="scene" class="scene"></canvas><h2>You named the ${nm(d)}. Back it up.</h2><div class="tip" id="log" aria-live="polite">${msg ? judged(false, msg, 'Not enough yet.', false) : `“Bold call. Show me ${PIECES[n]}.”`}</div><div class="clues intel">${S.clues.map((c) => `<button data-c="${c}" aria-pressed="false">${clueText(c)}</button>`).join('')}</div><div class="row">${READ()}${btn('back', 'Change my call')}${btn('acc', want, 1)}</div>`,
+    `<canvas id="scene" class="scene"></canvas><h2>You named the ${nm(d)}. Back it up.</h2><div class="tip" id="log" aria-live="polite">${msg ? judged(false, msg, 'Not enough yet.', false) : `“Bold call. Show me ${PIECES[n]}.”`}</div><div class="intel-hint" id="hint" aria-live="polite">${HINT[n]}</div><div class="clues intel waiting">${S.clues.map((c) => `<button data-c="${c}" aria-pressed="false"><i class="tickbox" aria-hidden="true"></i><span>${clueText(c)}</span><span class="sr"> Not picked.</span></button>`).join('')}</div><div class="row">${READ()}${btn('back', 'Change my call')}${btn('acc', want, 1)}</div>`,
     { wide: 1 },
   );
   scene(d, 'cross');
   choices('[data-c], #acc, #back');
-  const a = $('#acc');
-  a.disabled = true;
+  const a = $('#acc'),
+    box = panel.querySelector('.intel');
+  a.setAttribute('aria-disabled', 'true'); // not disabled: pressing it early says what to do
   $('#back').onclick = debrief;
   panel.querySelectorAll('[data-c]').forEach(
     (b) =>
@@ -98,13 +100,36 @@ function evidence(d, msg) {
           p.push(c);
           if (p.length > n) p.shift();
         }
-        panel.querySelectorAll('[data-c]').forEach((e) => e.setAttribute('aria-pressed', p.includes(e.dataset.c)));
-        a.disabled = p.length < n;
+        panel.querySelectorAll('[data-c]').forEach((e) => {
+          const on = p.includes(e.dataset.c);
+          e.setAttribute('aria-pressed', on);
+          e.lastElementChild.textContent = on ? ' Picked.' : ' Not picked.';
+        });
+        box.classList.remove('ask');
+        box.classList.toggle('waiting', !p.length);
+        $('#hint').innerHTML = HINT[n];
+        a.setAttribute('aria-disabled', p.length < n);
         a.textContent = p.length < n ? want : 'Lock in the ' + nm(d);
         sfx.key();
       }),
   );
-  a.onclick = () => verdict(d, p);
+  a.onclick = () => {
+    if (p.length < n) {
+      // too early: show where to tap, and say so, rather than do nothing
+      $('#hint').innerHTML = judged(
+        false,
+        HINT[n],
+        'Pick ' + (n > 1 ? 'your intel' : 'a piece of intel') + ' first.',
+        false,
+      );
+      box.classList.remove('waiting', 'ask');
+      void box.offsetWidth;
+      box.classList.add('ask');
+      sfx.no();
+      return;
+    }
+    verdict(d, p);
+  };
 }
 function verdict(d, p) {
   const m = mission().debrief;

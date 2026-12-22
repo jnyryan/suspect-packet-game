@@ -122,6 +122,7 @@ Call `finish('tv')` with whatever was repaired to win. It calls `bank()`, which 
 `ask`, `need()` (what is still to do), `problem()`, and then, for the suspect `d`: `alibi(d)` (a wrong call), `weak(clues, d)` (why they are not proof, or empty), `solved(d)` and `fix(d)`. `more(d)`, if there is one, is the Tell me more under `solved(d)`.
 
 - `clues` is how many it takes: 1, or 2 if left out.
+- The intel step (`evidence()`) shows each piece as a button with a round tick-box at its left, `aria-pressed` and a hidden “Picked.” or “Not picked.”, under a line that says to tap it (`#hint`, which keeps its height). With nothing picked the first piece pulses (not with reduced motion). The lock-in button is `aria-disabled`, not `disabled`, until enough are picked: pressed early, it pulses the pieces and puts a `judged()` “Pick a piece of intel first.” in `#hint`. In a check, press it with `force=True`.
 - `suspects` is a list, or a function that gives one. A suspect is an id that `GEAR` can draw with a face (`o.face`). If it is not in `STUFF`, put what to call it in `names`.
 - `S.c.culprit` can be a list, for more than one fault. When `fix(d)` has mended one, call `cured()`. It says whether there is another to find: if so, shut the panel and the mission carries on. If not, call `finish()`.
 - If the page is loaded again between the proof and the fix, the ops table goes straight back to `fix(d)`.
