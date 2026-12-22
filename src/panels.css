@@ -542,6 +542,63 @@ button[data-more].tight .disc {
   color: #1a1405;
   border-color: var(--amber);
 }
+.intel-hint {
+  min-height: 30px;
+  margin: 10px 0 8px;
+  font:
+    600 16px/1.3 Barlow,
+    sans-serif;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+}
+.intel button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.tickbox {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+}
+.intel button[aria-pressed='true'] .tickbox {
+  background: #1a1405;
+  border-color: #1a1405;
+}
+.intel button[aria-pressed='true'] .tickbox::after {
+  content: '✓';
+  color: var(--amber);
+  font:
+    700 15px/1 'Chakra Petch',
+    sans-serif;
+}
+.intel.waiting button:first-child,
+.intel.ask button[aria-pressed='false'] {
+  animation: askpulse 1.2s ease-in-out 3;
+}
+@keyframes askpulse {
+  50% {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 4px rgba(240, 176, 64, 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intel.waiting button:first-child,
+  .intel.ask button[aria-pressed='false'] {
+    animation: none;
+  }
+}
+.intel ~ .row [aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
 .scene {
   display: block;
   width: 100%;
