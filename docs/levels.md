@@ -570,7 +570,7 @@ Patch tells it himself, as “I”, and says what the player is going to learn. 
 | 1 | 0 to 5 | I am Patch. I fix things with my old friend Spool. | Patch, as the player made him, rolls into the depot. He and Spool wave to each other |
 | 2 | 5 to 10 | We will learn how cables carry messages. | Patch goes along to a laptop, and a glowing message sets off from it along a cable |
 | 3 | 10 to 15.5 | And what the boxes do: the router, the modem and the gateway. | The message goes through the router and the modem, each with its name. A line is drawn round the two: “Gateway: both in one box” |
-| 4 | 15.5 to 21 | We will fly three ships, and fix what goes wrong. | The message goes up the cable to the dish on the roof, and from ship to ship, in the order they are played |
+| 4 | 15.5 to 21 | We will fly three ships, and fix what goes wrong. | The message goes into a socket in the wall and up the cable behind it, seen as if by X-ray, to the dish on the roof, and from ship to ship, in the order they are played |
 | 5 | 21 to 26 | Watch out for Null: a hacker, far away, who likes to break things. | Far off, a mask sends “hello, patch. lights out?”. The camera follows it down to the depot, where the lights dim and the link goes dark, with a cross |
 | 6 | 26 to 30 | Fix the ships. Learn how the internet works. Defend them from Null. | Patch holds up a spanner, the light runs back along the cables, the cross turns into a tick, and Spool waves |
 

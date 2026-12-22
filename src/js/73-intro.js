@@ -55,7 +55,7 @@ const INTRO_ART = (() => {
     LAPTOP = 600,
     ROUTER = 1050,
     MODEM = 1262,
-    UP = 1385, // where the cable goes up the wall, and the dish it goes to
+    UP = 1385, // where the socket in the wall is, and the dish above it that the cable goes up to, behind the wall
     HOME = 905, // where Patch stands at the end
     NULL = [2100, -1060],
     clamp = (x) => Math.max(0, Math.min(1, x)),
@@ -102,7 +102,7 @@ const INTRO_ART = (() => {
       [25.3, 1006],
     ],
     CAM_Y = [
-      [14, 280],
+      [14.1, 280],
       [17, -530],
       [19.8, -722],
       [20.3, -724],
@@ -125,10 +125,10 @@ const INTRO_ART = (() => {
       [10.9, 2],
       [11.7, 3],
       [12.4, 3.5],
-      [14, 3.5],
-      [14.6, 4],
-      [15.2, 5],
-      [16.1, 6],
+      [13.5, 3.5],
+      [13.8, 4],
+      [14.3, 5],
+      [15.9, 6],
       [17.4, 7],
       [18.8, 8],
       [20.1, 9],
@@ -164,7 +164,8 @@ const INTRO_ART = (() => {
     CABLES = [
       hang([LAPTOP + 50, FLOOR - 62], [ROUTER - 74, JACK], 90),
       hang([ROUTER + 74, JACK], [MODEM - 48, JACK], 30),
-      [...hang([MODEM + 48, JACK], [UP, JACK - 24], 26), [UP, 60], [UP, ROOF - 30]],
+      hang([MODEM + 48, JACK], [UP, JACK - 24], 26), // into the socket in the wall
+      hang([UP, JACK - 24], [UP, ROOF - 30], 0), // and up behind the wall: see inWall()
     ];
   const along = (pts, k) => {
     const f = clamp(k) * (pts.length - 1),
@@ -182,7 +183,7 @@ const INTRO_ART = (() => {
     if (leg === 1) return line([ROUTER - 74, JACK], [ROUTER + 74, JACK]);
     if (leg === 2) return along(CABLES[1], k);
     if (leg === 3) return line([MODEM - 48, JACK], [MODEM + 48, JACK]);
-    if (leg === 4) return along(CABLES[2].slice(0, 31), k);
+    if (leg === 4) return along(CABLES[2], k);
     if (leg === 5) return line([UP, JACK - 24], horn);
     return line(leg === 6 ? horn : berth(leg - 7, n), berth(leg - 6, n));
   };
@@ -308,12 +309,34 @@ const INTRO_ART = (() => {
     }
     g.restore();
   };
+  /* the way the cable goes behind the wall, as if by X-ray: the wall is see-through there, with its beams showing and a dashed edge */
+  const inWall = (g) => {
+    const l = UP - 27,
+      top = ROOF + 34,
+      h = JACK - 24 - top + 34;
+    R(g, l, top, 54, h, 12, '#0d2430', 0);
+    for (let y = top + 34; y < top + h - 50; y += 74) R(g, l, y, 54, 9, 0, '#2c5266', 0);
+    P(g, `M${l + 9} ${top + 8}V${top + h - 8}M${l + 45} ${top + 8}V${top + h - 8}`, null, 2, '#2c5266');
+    g.save();
+    g.setLineDash([9, 8]);
+    R(g, l, top, 54, h, 12, null, 3, '#9bdcf5');
+    g.restore();
+  };
+  /* the socket on the wall, over the end of the cable, with the plug in it */
+  const socketPlate = (g) => {
+    const y = JACK - 24;
+    R(g, UP - 21, y - 25, 42, 50, 6, '#e6ece2', 4);
+    for (const d of [-18, 18]) C(g, UP, y + d, 2.2, STEEL, 0);
+    R(g, UP - 11, y - 10, 22, 20, 3, '#1b2a23', 3);
+    R(g, UP - 7, y - 5, 14, 13, 2, '#5cc8f2', 2.5);
+  };
   /* what stands in the depot, the cables between, and how alive they are. `on` is 1 while all is well */
   const gear = (g, e, n, view) => {
     if (view.r < LAPTOP - 120) return;
     const off = span(e, ...BREAK),
-      mend = clamp((e - MEND[0]) / (MEND[1] - MEND[0])) * 3, // the light runs back along the three cables
+      mend = clamp((e - MEND[0]) / (MEND[1] - MEND[0])) * CABLES.length, // the light runs back along the cables, one after another
       on = (i) => Math.max(1 - off, ease(mend - i));
+    inWall(g);
     CABLES.forEach((pts, i) => {
       stroke(g, pts, 15, INK);
       stroke(g, pts, 7, '#46534f');
@@ -330,6 +353,7 @@ const INTRO_ART = (() => {
         stroke(g, part, 7, '#5cc8f2');
       }
     });
+    socketPlate(g);
     g.save();
     g.translate(LAPTOP, FLOOR);
     g.scale(1.25, 1.25);
