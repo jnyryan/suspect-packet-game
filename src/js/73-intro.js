@@ -18,18 +18,31 @@ const INTRO = [
 const INTRO_LEN = 30; // after this the story is over, and the last picture waits for the button with its lights still going
 const intro = { t0: 0, step: 0, shown: -1, speak: false, done: false, then: null };
 
-/* a held spanner, for the end: drawn from Patch's hands, in the same place as a carried laptop */
+/* a spanner, standing up, held at 0, 0: open jaws at the top, a ring at the bottom, and a groove down the handle. `glow` goes from 0 to 1 */
+function spanner(g, glow) {
+  if (glow > 0) {
+    const q = g.createRadialGradient(0, -56, 8, 0, -56, 46);
+    q.addColorStop(0, `rgba(255,223,138,${0.7 * glow})`);
+    q.addColorStop(1, 'rgba(255,223,138,0)');
+    C(g, 0, -56, 46, q, 0);
+  }
+  const d = 'M-5.5 -37C-21 -43 -23 -62 -13 -73L-7 -70V-58L0 -53L7 -58V-70L13 -73C23 -62 21 -43 5.5 -37L4.5 11H-4.5Z';
+  C(g, 0, 19, 11, '#cdd8d0', 4);
+  P(g, d, '#cdd8d0', 4);
+  C(g, 0, 19, 9, '#cdd8d0', 0); // no line where the handle meets the ring
+  C(g, 0, 19, 4.5, DARK, 2.5);
+  P(g, 'M0 -30V4', null, 3, '#8b9a92');
+  P(g, 'M-14 -56Q-14 -48 -7 -43', null, 2.5, '#fff');
+}
+/* the one glow, in the seconds of the intro: it comes as the link lights up, and fades */
+const spannerGlow = (t) => (still || t < 27 || t > 29.4 ? 0 : Math.sin(((t - 27) / 2.4) * Math.PI));
+/* and carried in both hands, by the bodies that have no arm to hold up */
 CARRY.spanner = (g, t) => {
-  const glow = still ? 0.5 : 0.5 + Math.sin(t * 6) * 0.3;
   g.save();
-  g.translate(4, -2); // a little smaller, so that it stays inside what a carried thing may fill
-  g.scale(0.8, 0.8);
-  g.translate(-4, 2);
-  C(g, 38, -50, 26, `rgba(255,223,138,${0.25 * glow})`, 0);
-  P(g, 'M4 -2L34 -46', null, 14);
-  P(g, 'M4 -2L34 -46', null, 8, '#cdd8d0');
-  P(g, 'M26 -58Q26 -72 36 -70L33 -62L39 -56L47 -58Q52 -48 42 -40Q34 -38 28 -46Z', '#cdd8d0', 4);
-  C(g, 6, 1, 6, DARK, 3);
+  g.translate(2, -2);
+  g.rotate(0.7);
+  g.scale(0.72, 0.72);
+  spanner(g, spannerGlow(t));
   g.restore();
 };
 
@@ -362,7 +375,7 @@ const INTRO_ART = (() => {
       move: pace,
       carry: other && tool > 0 ? 'spanner' : null,
       wave: up > 0 ? [up, still ? 0.4 : hi * Math.sin(n * 8)] : null,
-      tool: tool > 0 && ((g) => (g.scale(tool, tool), g.rotate(-0.35), CARRY.spanner(g, n))),
+      tool: tool > 0 && ((g) => (g.scale(tool * 0.85, tool * 0.85), g.rotate(0.22), spanner(g, spannerGlow(n)))),
     });
     g.restore();
   };
