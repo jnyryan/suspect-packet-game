@@ -1,6 +1,6 @@
 /* ---------- mission: Unplugged (id `unplugged`). The last mission on Earth. The shuttle cannot fly with the broadband cable plugged into it,
    so Patch unplugs it at the post in the hangar. The depot goes quiet, and messages on board still arrive. The gateway changes over to
-   the dish on the roof by itself, but the dish cannot see the sky. He presses the button by the hangar door, the dish finds the
+   the dish on the roof by itself the moment it is out, but the dish cannot see the sky. He presses the button by the hangar door, the dish finds the
    satellite, and the depot answers again. Then they take off.
    lineDead() and boxTrip() in 35-shuttle-box.js work out every message from S.bb, S.line, S.hangar and S.seek ---------- */
 {
@@ -15,7 +15,9 @@
     cargo: (ok) => (ok ? 'It arrived! Everything on board still works.' : 'It stopped at the gateway.'),
     earth: (ok) =>
       !ok
-        ? 'It stopped at the gateway. Nothing can get out.'
+        ? S.line === 'dish'
+          ? 'It reached the dish, and stopped at the shut door. Nothing can get out.'
+          : 'It stopped at the gateway. Nothing can get out.'
         : S.line === 'dish'
           ? 'It arrived, by satellite! It went all the way up into space and back down.'
           : 'It arrived! The depot can hear us, down the broadband cable.',
@@ -32,7 +34,7 @@
         sat: 'Send one to the depot again.',
       }[k0];
     show(
-      `<h2 style="padding-right:54px">Your laptop</h2><div class="status"><span class="${boxLinks().lit.laptop ? 'yes">✓ Connected' : 'not">✕ Not connected'}</span><span>Outside: ${S.line === 'dish' ? (boxLinks().lit.line ? '✓ dish' : '✕ dish, not connected') : S.bb === 0 ? 'nothing' : 'broadband'}</span></div><div class="cards two">${card('cargo', 'Message the cargo computer')}${card('earth', 'Message the depot')}</div><p class="tip" id="log">${
+      `<h2 style="padding-right:54px">Your laptop</h2><div class="status"><span class="${boxLinks().lit.laptop ? 'yes">✓ Connected' : 'not">✕ Not connected'}</span><span>Outside: ${S.line === 'dish' ? (skyShut() ? '✓ dish chosen, cannot see the sky yet' : '✓ dish') : S.bb === 0 ? 'nothing' : 'broadband'}</span></div><div class="cards two">${card('cargo', 'Message the cargo computer')}${card('earth', 'Message the depot')}</div><p class="tip" id="log">${
         just ? RESULT[just](S.rows[just]) : ask || 'Send a message, and watch where it goes.'
       }</p>${just === 'earth' && S.rows.earth && S.line === 'dish' ? more('Satellite is slower than broadband. The satellite is about 36,000 km up, so even at the speed of light a message and its answer take about half a second.') : ''}${OK()}`,
     );
@@ -52,7 +54,7 @@
     $('#ok').onclick = shut;
   }
   function send(to) {
-    const { path, ok } = boxTrip('laptop', to),
+    const { path, ok, tail } = boxTrip('laptop', to),
       game = S,
       before = stage(),
       sky = to === 'earth' && ok && S.line === 'dish';
@@ -66,7 +68,6 @@
         const k = stage();
         if (k === 'hello' && to === 'earth' && ok) taskDone('hello');
         if (k === 'test' && 'cargo' in S.rows && 'earth' in S.rows) {
-          takeOver();
           taskDone('test');
         }
         if (k === 'sat' && sky) taskDone('sat');
@@ -78,10 +79,15 @@
             after = {
               hello: () => say('spool', 'The depot can hear us.', 'But we cannot fly with a cable plugged in!'),
               unplug: () => say('spool', 'Go and unplug it at the post.'),
-              // the first time, it is watched trying
+              // the message itself went up to the dish and stopped at the shut door
               door:
                 before === 'test'
-                  ? tryDish
+                  ? () =>
+                      say(
+                        'spool',
+                        'The gateway is trying the dish.',
+                        'It cannot see the sky. Press the big door button!',
+                      )
                   : () => say('spool', 'The dish cannot see the sky.', 'Press the big door button!'),
               go: () => say('spool', 'We can hear the depot again.', 'Let’s go! Take off from the helm.'),
             }[stage()];
@@ -89,7 +95,13 @@
           still ? 500 : 1000,
         );
       },
-      { ...(sky ? { speed: here.mail * 0.75 } : {}), size: 1.15, stuck: !ok, lift: to === 'earth' && ok ? 0 : 66 },
+      {
+        ...(sky ? { speed: here.mail * 0.75 } : {}),
+        ...(tail ? { tail } : {}),
+        size: 1.15,
+        stuck: !ok,
+        lift: to === 'earth' && ok ? 0 : 66,
+      },
     );
   }
 
@@ -117,6 +129,7 @@
     if (!can) return;
     $('#pull').onclick = () => {
       S.bb = 0;
+      takeOver(); // the gateway changes over to the dish by itself, the moment the broadband cable is out
       S.rows = {};
       tone(700, 0.05, 0, 'square', 0.08);
       taskDone('unplug');
@@ -133,14 +146,14 @@
       lans = ['pilot', 'cargo', 'laptop'].filter((k) => lit[k]).length,
       tip =
         S.line === 'dish'
-          ? lit.line
-            ? 'The gateway is using the dish, and its light is on.'
-            : 'The gateway changed to the dish by itself. The dish cannot see the sky, so the light is off.'
+          ? skyShut()
+            ? 'The gateway changed to the dish by itself, and its light is on. The dish cannot see the sky yet, so nothing gets out.'
+            : 'The gateway is using the dish, and its light is on.'
           : S.bb === 0
             ? 'The broadband cable is still in the outside socket, but it goes nowhere now.'
             : 'The broadband cable is in the outside socket.';
     show(
-      `${head('The gateway')}<dl class="facts"><dt>On board</dt><dd>${['pilot', 'cargo', 'laptop'].map((k) => light(lit[k])).join('')}${lans} of 3 lights on</dd><dt>Outside</dt><dd>${light(lit.line)}${S.line === 'dish' ? 'Dish: ' : ''}${lit.line ? 'Light on' : '✕ Light off'}</dd></dl><p class="tip">${tip}</p>${OK()}`,
+      `${head('The gateway')}<dl class="facts"><dt>On board</dt><dd>${['pilot', 'cargo', 'laptop'].map((k) => light(lit[k])).join('')}${lans} of 3 lights on</dd><dt>Outside</dt><dd>${light(lit.line)}${S.line === 'dish' ? 'Dish chosen: ' : ''}${lit.line ? 'Light on' : '✕ Light off'}</dd></dl><p class="tip">${tip}</p>${OK()}`,
     );
     gearPic('box', 0.62, 58);
     keysFor('#ok');
@@ -150,29 +163,6 @@
     S.line = 'dish';
     S.ports.line = 'wan';
   }
-  /* the dish tries, and what it sends stops at the shut door: the camera follows, from the dish to the door and its button */
-  function tryDish() {
-    const game = S,
-      [x, y] = BEAM();
-    follow(
-      [
-        [x, y],
-        [3722, y],
-      ],
-      () =>
-        setTimeout(
-          () => {
-            if (S !== game) return;
-            settle();
-            mode = 'play';
-            say('spool', 'The gateway is trying the dish.', 'It cannot see the sky. Press the big door button!');
-          },
-          still ? 500 : 900,
-        ),
-      { radio: 1, stuck: true, lift: 0, size: 1.15 },
-    );
-  }
-
   /* ---- the hangar door: it rolls up, the dish finds the satellite, and only then does the outside light come on (S.seek) ---- */
   function openDoor() {
     S.hangar = S.seek = 1;
@@ -187,24 +177,20 @@
     near = null;
     useBtn();
     focus = { x: 3520, y: 940 }; // the dish and the door, both
+    // the dish swings and sends waves up, looking for the satellite (drawn by shuttleDish()). No message is on the line
     then(
-      () =>
-        follow(
-          [BEAM(), BEAM_FAR()],
+      () => {
+        delete S.seek;
+        then(
           () => {
-            delete S.seek;
-            then(
-              () => {
-                settle();
-                mode = 'play';
-                say('spool', 'Connected! The dish can see the satellite.', 'Try the depot again.');
-              },
-              still ? 600 : 1100,
-            );
+            settle();
+            mode = 'play';
+            say('spool', 'Connected! The dish can see the satellite.', 'Try the depot again.');
           },
-          { radio: 1, lift: 0, size: 1.15 },
-        ),
-      still ? 500 : 1800,
+          still ? 600 : 1100,
+        );
+      },
+      still ? 1500 : 4200,
     );
   }
 
@@ -339,6 +325,7 @@
         if (S.tasks.test) takeOver();
         list();
       }
+      if (S.bb === 0 && S.line !== 'dish') takeOver(); // a save from when the changeover waited for the two messages
       S.press = stage() === 'door'; // rings go out from the button
       if (S.seek && seeking !== S) findSky();
       if (S.leaving && leaving !== S) takeOff();

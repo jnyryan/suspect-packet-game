@@ -18,15 +18,19 @@ function boxLinks() {
   for (const k in p)
     lit[k] =
       !!p[k] &&
-      (k === 'line' ? p[k] === 'wan' && !lineDead() : p[k] !== 'wan') &&
+      (k === 'line' ? p[k] === 'wan' && !lineOff() : p[k] !== 'wan') &&
       (k !== 'laptop' || !S?.plugs || !!S.plugs.net);
   return { at, lit };
 }
 /* S.bb is 0 once the broadband cable has been pulled out at the post, and S.line is 'dish' once the gateway has been changed over
    to the dish on the roof, as in Unplugged. With the cable pulled out and no dish, nothing comes in from outside. The dish needs a clear
-   view of the sky, so in the hangar it works only once the big door is open (S.hangar) and it has found the satellite (S.seek is gone) */
-const lineDead = () => !!S && (S.line === 'dish' ? docked() && (!S.hangar || !!S.seek) : S.bb === 0);
-const SAT = [3940, 742]; // the satellite, in the sky past the open hangar door
+   view of the sky, so in the hangar it works only once the big door is open (S.hangar) and it has found the satellite (S.seek is gone).
+   lineOff() is whether nothing is plugged in from outside: the outside light is off. With the dish chosen the light is on, even while the
+   dish cannot see the sky (skyShut()): that stops a message at the dish, not at the gateway */
+const lineOff = () => !!S && S.line !== 'dish' && S.bb === 0;
+const skyShut = () => !!S && S.line === 'dish' && docked() && (!S.hangar || !!S.seek);
+const SKY_STOP = 3722, // where the dish's waves stop: the shut hangar door
+  SAT = [3940, 742]; // the satellite, in the sky past the open hangar door
 /* which way the dish points: up at the satellite from the hangar, and back at Earth anywhere else */
 const AIM = () => (docked() ? -0.6 : -2.65);
 /* the two ends of the dashed link, at the dish and at Earth or the satellite. It is drawn between them, and messages go along it */
@@ -119,6 +123,8 @@ function boxTrip(from, to) {
     a = way(from);
   if (!lit[side(from)]) return { path: [a[0], [a[0][0], a[0][1] - 1]], ok: false }; // it cannot even leave
   if (!lit[side(to)]) return { path: [...a, [BOX.x, PORT_Y - 14]], ok: false }; // the box has nowhere to send it
+  if (skyShut() && (from === 'earth' || to === 'earth'))
+    return { path: [...a, ...rev(lead('line')), BEAM(), [SKY_STOP, BEAM()[1]]], ok: false, tail: 1 }; // up to the dish, and out to the shut door
   return { path: [...a, ...rev(way(to))], ok: true };
 }
 /* WAN over its socket, at x. While the little door is shut it goes on a plate in the middle of the door */
@@ -762,27 +768,36 @@ function airlock(g) {
 /* the dashed link between the dish and what it talks to */
 function beam(g) {
   g.setLineDash([9, 10]);
-  g.lineDashOffset = still ? 0 : -t * 40;
+  g.lineDashOffset = still || docked() ? 0 : -t * 40; // in the hangar it stands still: nothing is on it
   P(g, `M${BEAM()}L${BEAM_FAR()}`, null, 3.5, '#5cc8f2cc');
   g.setLineDash([]);
 }
-/* The dish on the roof: a bowl on a short mast, with its horn held out in front. While the line is the dish's and it cannot connect,
-   it swings from side to side, looking, with a cross beside it. With the hangar door shut, its waves stop at the door, with another */
+/* The dish on the roof: a bowl on a short mast, with its horn held out in front. While the line is the dish's and it cannot see the sky,
+   it swings from side to side, looking. With the hangar door shut, its waves stop at the door, with a cross. With the door open, waves
+   go up to find the satellite. Once found, the dashed link just stands there, ready: no message is on it until one is sent */
 function shuttleDish(g) {
   const [x, y] = DISH,
-    looking = docked() && S?.line === 'dish' && !boxLinks().lit.line;
-  if (looking && !S.hangar) {
+    shut = skyShut() && !S.hangar, // the door is shut
+    finding = skyShut() && !!S.hangar; // the door is open and the dish is finding the satellite
+  if (shut) {
+    const [bx, by] = BEAM();
+    for (let q = bx + 24 + (still ? 20 : (t * 90) % 76); q < SKY_STOP - 20; q += 76)
+      ripple(g, q, by, 0, 1.1, '#9bebff');
+    cross(g, SKY_STOP, by, 24);
+  } else if (finding) {
     const [bx, by] = BEAM(),
-      end = 3722;
-    for (let q = bx + 24 + (still ? 20 : (t * 90) % 76); q < end - 20; q += 76) ripple(g, q, by, 0, 1.1, '#9bebff');
-    cross(g, end, by, 24);
+      [ex, ey] = BEAM_FAR();
+    for (let i = 0; i < 4; i++) {
+      const f = still ? (i + 0.5) / 4 : (((t * 0.5 + i / 4) % 1) + 1) % 1;
+      ripple(g, bx + (ex - bx) * f, by + (ey - by) * f, Math.atan2(ey - by, ex - bx), 1.1 * (0.6 + f * 0.5), '#9bebff');
+    }
   }
   R(g, x - 24, 862, 48, 16, 4, '#4c5952', 4); // its foot, bolted to the roof
   P(g, `M${x} 866V${y}`, null, 13);
   P(g, `M${x} 866V${y}`, null, 7, STEEL);
   g.save();
   g.translate(x, y);
-  g.rotate(AIM() + (looking && !still ? Math.sin(t * 1.7) * 0.4 : 0));
+  g.rotate(AIM() + (skyShut() && !still ? Math.sin(t * 1.7) * 0.4 : 0));
   P(g, 'M0 -44C-34 -34 -34 34 0 44Z', '#8b9a92', 5); // the back of the bowl
   g.beginPath();
   g.ellipse(0, 0, 14, 44, 0, 0, 7);
@@ -795,7 +810,6 @@ function shuttleDish(g) {
   C(g, 38, 0, 8, '#f5a92f', 4);
   g.restore();
   C(g, x, y, 5, '#4c5952', 3);
-  if (looking) cross(g, x + 52, y - 36, 17);
 }
 /* a cross in a ring: it did not get through */
 function cross(g, x, y, r) {
@@ -848,7 +862,7 @@ Object.assign(PLACES, {
       if (docked()) {
         airlock(g);
         wallBox(g);
-        if (S?.line === 'dish' && boxLinks().lit.line) beam(g);
+        if (S?.line === 'dish' && !skyShut()) beam(g);
         return shuttleDish(g);
       }
       const [x, y] = EARTH;
