@@ -453,7 +453,7 @@ function cargoUse(id) {
     show(`${head('Airlock')}<p class="tip">Sealed. The shuttle is right outside.</p>${OK()}`);
     gearPic('seal', 0.95, 44);
   } else if (id === 'autopilot') {
-    if (taught('null')) return false; // a mission about it says what it is set to
+    if (taught('autopilot')) return false; // a mission about it says what it is set to
     show(`${head('Autopilot')}<p class="tip">Asleep. That is a job for another day.</p>${OK()}`);
     gearPic('autopilot', 0.8, 48);
   } else if (id === 'cchair') {

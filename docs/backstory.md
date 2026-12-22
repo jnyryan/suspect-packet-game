@@ -19,7 +19,7 @@ The game and [levels.md](levels.md) now tell this story. That work was [the new 
 - **The killbots are the true heroes of the Star Cruiser.** They do its heavy lifting and its rescue work, and are very polite about it, whatever their name sounds like.
 - **Null** is the villain: an unknown hacker who sabotages things, hacks them and releases viruses. So a mystery can be in the network, or it can be something physical. In this game the physical ones are bad luck.
 - **Null is always far away.** The network is the only way in, which is why Null needs viruses, and why firewalls and passwords matter. The player only ever meets Null through messages. The game never needs to say that Null is not on board.
-- **Who Null is stays a mystery**, in this game and in every later one. No line hints at an answer.
+- **Who Null is stays a mystery**, in this game and in every later one. No line hints at an answer. That Null exists, and is a hacker, is no secret: the intro says so before the first mission.
 - **Null's virus could one day get into a machine that moves**, such as a cleaning robot, and break physical things from far away. That is saved for a later game, as its twist. In this game every physical fault is bad luck, and nothing hints that Null could do more.
 - **There are more games to come**, each a new battle of wits between Patch and Null. This story should leave room for them.
 

@@ -2709,3 +2709,78 @@ button.bad {
     animation: none;
   }
 }
+/* the intro: a picture with one line under it, and Read aloud on the left, Skip on the right */
+#intro {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  position: relative;
+  padding: 0 0 12px;
+}
+#intro .stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+#intro .cap {
+  margin: 0;
+  padding: 10px 18px 4px;
+  text-align: center;
+  font:
+    700 clamp(24px, 4.4vw, 40px) / 1.2 'Chakra Petch',
+    sans-serif;
+  min-height: 3.7em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#intro .dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 4px 0 8px;
+}
+#intro .dots i {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--quiet);
+  border-radius: 50%;
+}
+#intro .dots i.now {
+  background: #f5a92f;
+  border-color: #f5a92f;
+  border-radius: 3px;
+  transform: rotate(45deg) scale(1.2);
+}
+#intro .stepno {
+  margin: 0;
+  text-align: center;
+  color: var(--quiet);
+  font-size: 18px;
+}
+#intro .bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+}
+#intro .bar .gap {
+  flex: 1;
+}
+#intro .bar button {
+  min-height: 56px;
+  min-width: 120px;
+  font-size: 22px;
+  padding: 0 20px;
+}
+#intro #aloud[aria-pressed='true']::after {
+  content: '✓';
+  font-weight: 700;
+}
+@media (max-width: 480px) {
+  #intro .bar button {
+    min-width: 0;
+    font-size: 19px;
+    padding: 0 14px;
+  }
+}

@@ -44,7 +44,6 @@ const TAUGHT = {
   table: 'plug', // where debriefs happen
   hardware: 'plug',
   swap: 'plug',
-  null: 'autopilot',
   setting: 'autopilot', // the word
   firewall: 'firewall',
   virus: 'firewall', // what Null lets loose

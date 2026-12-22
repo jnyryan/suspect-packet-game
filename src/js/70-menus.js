@@ -92,7 +92,7 @@ function startPage() {
     p = me(),
     go = n && nextUp(p);
   page(
-    `<div id="start"><canvas class="scene" aria-hidden="true"></canvas><h1>Suspect Packet<span>Fix the ships. <b>Learn how the internet works.</b></span></h1><div class="acts">${btn('new', 'New game', !n)}${n ? `<button id="cont" class="go">Continue<small>${n > 1 ? 'Who is playing?' : doneOf(p) === STORY.length ? `All ${STORY.length} done` : `${SHIPS[go.g].name}: ${esc(go.name)}`}</small></button>` : ''}<button id="explore">Explore</button></div></div>`,
+    `<div id="start"><canvas class="scene" aria-hidden="true"></canvas><h1>Suspect Packet<span>Fix the ships. <b>Learn how the internet works.</b></span></h1><div class="acts">${btn('new', 'New game', !n)}${n ? `<button id="cont" class="go">Continue<small>${n > 1 ? 'Who is playing?' : doneOf(p) === STORY.length ? `All ${STORY.length} done` : `${SHIPS[go.g].name}: ${esc(go.name)}`}</small></button>` : ''}<button id="explore">Explore</button><button id="story">Watch the story</button></div></div>`,
     (g, w, h) => {
       const name = panel.querySelector('#start h1'),
         top = name?.getBoundingClientRect().bottom || 0,
@@ -102,12 +102,13 @@ function startPage() {
   );
   $('#new').onclick = newPage;
   $('#explore').onclick = tourPage;
+  $('#story').onclick = () => introPage(startPage);
   if (n)
     $('#cont').onclick = () => {
       if (n > 1) return whoPage();
       save.slot = 0;
       fleet.pick = null;
-      shipPage();
+      toShips();
     };
   keysFor(n ? '#cont' : '#new');
 }
@@ -136,7 +137,7 @@ function whoPage(full) {
         save.slot = +b.dataset.slot;
         keep();
         fleet.pick = null;
-        shipPage();
+        toShips();
       }),
   );
   panel.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => dropPage(+b.dataset.del)));
@@ -175,7 +176,7 @@ function newPage() {
     made = true;
     addSave($('#nm').value.trim() || newName());
     fleet.pick = null;
-    shipPage();
+    toShips();
   };
   $('#nm').onkeydown = (e) => e.key === 'Enter' && $('#begin').click();
   keysFor('#begin');

@@ -528,7 +528,7 @@ It also teaches that most faults are not attacks, so you check the cable first. 
 | First Hello to Two Boxes, Unplugged too | Nothing | Nothing |
 | No Strings | It is in the docking radio on the cargo ship's nose, and uses it to send out a Wi-Fi | A network called `not_null` in the Wi-Fi list. Nobody explains it |
 | Plug It In | Watches | After the win, one message from “unknown”: “nice cable.” |
-| Autopilot Offline | **First named.** Sets the autopilot to listen to `not_null` | “going somewhere?” Then, once the player has found it: “hi. i’m null. i changed one setting. took me four seconds.” |
+| Autopilot Offline | Sets the autopilot to listen to `not_null`. The player met Null in the intro | “going somewhere?”, signed Null. Then, once the player has found it: “hi. i’m null. i changed one setting. took me four seconds.” |
 | The Sorting Room | Listens, from the shuttle | After the win: “so that is what a switch does. good to know.” |
 | Noisy Neighbours | Listens, from the shuttle | After the win: “mmm. popcorn.” |
 | Nobody Asked | Comes in from outside, behind an answer. **Crew find out what it is** | “the door was open. so i said hello.” Then, when the door is shut: “nice door. i am already inside.” |
@@ -543,7 +543,7 @@ It also teaches that most faults are not attacks, so you check the cable first. 
 
 - **In The Sorting Room and Noisy Neighbours** there is no red alert, because Null did nothing. The last line of the win card is signed Null.
 - Two threads run underneath for anyone who notices. In Noisy Neighbours the crew make the Wi-Fi password easy for film night, and in Stowaway that turns out to be Null's second way in. Visitors from the same film night used up the tickets in Take a Ticket.
-- Null writes in lower case, is cheeky, and is never nasty to the player. The game's full name is “Suspect Packet: Null Signal”, so the name is no secret. Inside the missions, the name and the mask first appear in Autopilot Offline, apart from the network name in No Strings.
+- Null writes in lower case, is cheeky, and is never nasty to the player. The game's full name is “Suspect Packet: Null Signal”, so the name is no secret. The name and the mask are in [the intro](#the-intro), before the first mission. Inside the missions they first appear in Autopilot Offline, apart from the network name in No Strings.
 - Null is “it”. Nothing about it is frightening: nobody loses anything they cannot get back, and cleaning off its virus is tidying up, not a fight.
 
 ### The lights
@@ -557,6 +557,23 @@ Null turns off the power in Stolen Address and the lights in Lights Out. It can 
 
 This also makes Lights Out simpler to build. The network stays on because it has power, so nothing needs batteries.
 
+<a id="the-intro"></a>
+
+### The intro
+
+About 30 seconds, drawn on the page, with a caption for every line and no sound unless the player asks (Read aloud). It plays once for each player, after Begin on New game, and again from Watch the story on the start page. Skip is always there, and becomes “Let’s go” at the end. With reduced motion it is the six pictures, stepped through. It is the first place that says who Null is, so the game never has to keep Null a surprise: what stays unknown is **who** Null is, and the virus until the end of Nobody Asked.
+
+| Scene | Seconds | Caption | Picture |
+| --- | --- | --- | --- |
+| 1 | 0 to 5 | This is Patch. | Patch, as the player made him, rolls into the depot |
+| 2 | 5 to 10 | He fixes things with his old friend Spool. | Spool waves from the workshop, and Patch waves back |
+| 3 | 10 to 16 | Ships talk to each other along cables. | A glowing message runs along a cable from a laptop to a box |
+| 4 | 16 to 21 | A shuttle, a cargo ship, a big cruiser. | The three ships glide past, in the order they are played |
+| 5 | 21 to 26 | Meet Null. A hacker, far away, who likes to break things. | A masked shape far off sends “hello, patch. lights out?”, the lights flicker and the link goes dark |
+| 6 | 26 to 30 | Fix the ships. Learn how the internet works. Stop Null. | Patch holds up a spanner and the link lights up |
+
+It says nothing about a virus or a firewall. Null is cheeky, and nothing in it is frightening.
+
 <a id="who-is-null"></a>
 
 ### Who is Null?
@@ -567,7 +584,7 @@ When a player asks Vega “Who is Null?”, the answer depends on the mission:
 
 | Mission | Vega says |
 | --- | --- |
-| From Autopilot Offline until the end of Nobody Asked | “A hacker: it gets into computers that are not its own. Who is it? Unknown.” |
+| Until the end of Nobody Asked | “A hacker: it gets into computers that are not its own. Who is it? Unknown.” |
 | From the end of Nobody Asked | “A hacker, far away. It sends out a virus: a program that copies itself from one computer to another. Who is it? Unknown.” Under Tell me more: “The virus crosses networks by itself, so its proper name is a worm.” |
 
 Nobody asks how the virus got on to the cargo ship, and nobody says.
@@ -637,7 +654,7 @@ Nobody asks how the virus got on to the cargo ship, and nobody says.
 
 Vega answers on the Star Cruiser with exactly this.
 
-**Words that trip people up.** “Reply” waits for House Numbers, so until then say “answer”, above all in Nobody Asked. “Scan” on its own waits for Clean Sweep: the command in Take a Ticket is always “`arp-scan`”. Null is a “hacker”, a word that waits for Autopilot Offline, but not a “somebody”: say “Null”, “it”, or “has been changed”. Null is not “a virus”: say “Null’s virus”, or “the virus”. Say “device” or “part” where you might say “hardware” before Plug It In. “Setting” waits for Autopilot Offline. The name of the mission “Plug It In” is fine, and so is “packet” in the name of the game.
+**Words that trip people up.** “Reply” waits for House Numbers, so until then say “answer”, above all in Nobody Asked. “Scan” on its own waits for Clean Sweep: the command in Take a Ticket is always “`arp-scan`”. Null is a “hacker”, a word the intro brings in, but not a “somebody”: say “Null”, “it”, or “has been changed”. Null is not “a virus”: say “Null’s virus”, or “the virus”. Say “device” or “part” where you might say “hardware” before Plug It In. “Setting” waits for Autopilot Offline. The name of the mission “Plug It In” is fine, and so is “packet” in the name of the game.
 
 ### What Stolen Address still has to fix
 
