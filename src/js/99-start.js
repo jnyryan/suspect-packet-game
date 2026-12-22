@@ -31,6 +31,9 @@ try {
   window.claude?.hot?.snapshot(() => ({ S, slot: save.slot }));
 } catch (e) {}
 window.suspectPacket = {
+  get intro() {
+    return intro;
+  },
   get state() {
     return S;
   },

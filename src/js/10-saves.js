@@ -34,6 +34,7 @@ function tidy(s) {
   if (!BODIES[s.body]) delete s.body; // saves from before there was a choice have none: two legs
   delete s.mode; // the game had two modes once, and players saved one
   s.xp = +s.xp || 0;
+  if (s.intro !== undefined) s.intro = s.intro ? 1 : 0; // 0: the intro has not been seen yet. No field: it has
   if (s.found) s.found = Array.isArray(s.found) ? s.found.filter((k) => typeof k === 'string') : []; // the brain bonuses found
   return s;
 }
@@ -93,7 +94,8 @@ const keep = () => {
 function addSave(name) {
   const untaken = (n, k) =>
     [...Array(n).keys()].find((i) => !save.slots.some((s) => s[k] === i)) ?? save.slots.length % n;
-  save.slots.push(blank(name, untaken(COLORS.length, 'color'), untaken(GEARS.length, 'gear')));
+  // intro: 0 is “not seen yet”. A save from before the intro has no such field, and counts as seen
+  save.slots.push({ ...blank(name, untaken(COLORS.length, 'color'), untaken(GEARS.length, 'gear')), intro: 0 });
   save.slot = save.slots.length - 1;
   keep();
 }

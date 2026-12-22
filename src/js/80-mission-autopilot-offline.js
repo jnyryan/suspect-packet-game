@@ -171,9 +171,9 @@
           if (!S.tasks.go) {
             taskDone('go');
             sfx.alarm();
-            msg('null', 'going somewhere?', 0, 1); // nobody knows who yet
+            msg('null', 'going somewhere?'); // the player met Null in the intro
             sfx.glitch();
-            say('beacon', 'Who is that?');
+            say('beacon', 'That is Null.');
           } else if (S.swapped && !S.clues.includes('cable')) {
             learn('cable');
             say('spool', 'New cable, and still nothing.', 'So it is not the cable.');

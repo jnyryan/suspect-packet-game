@@ -64,7 +64,7 @@ class Game:
     but still the first case, so that a check knows the answer. `replay()` plays it again from the menu, with a case dealt at random."""
     last = None
     # these open another page of the menus, and a tap is ignored for 400 ms after that, so a check waits a little after them
-    TURNS = ('#home', '#leave', '#cont', '#new', '#begin', '#bin', '#keep', '#who', '#done', '#explore', '#words', '[data-word', '[data-slot', '[data-del', '[data-tour')
+    TURNS = ('#home', '#leave', '#cont', '#new', '#begin', '#bin', '#keep', '#who', '#done', '#explore', '#words', '[data-word', '[data-slot', '[data-del', '[data-tour', '#skip', '#story')
 
     def __init__(self, browser, name, w=1280, h=760, touch=False, mode='first', random_case=False, page=PAGE, start=True,
                  mission='stolen', still=False, spy=None):
@@ -105,6 +105,8 @@ class Game:
         else:
             self.press('#new')
             self.press('#begin')
+            if self.pg.locator('#intro').count():  # a new game starts with the intro
+                self.press('#skip')
 
     def ship_of(self, mission):
         """On a narrow screen the ship page shows one ship's route at a time: show the one with this mission."""
@@ -184,6 +186,148 @@ class Game:
 
     def done(self):
         assert not self.errors, self.errors
+
+
+INTRO_LINES = ['This is Patch.', 'He fixes things with his old friend Spool.', 'Ships talk to each other along cables.', 'A shuttle, a cargo ship, a big cruiser.',
+               'Meet Null. A hacker, far away, who likes to break things.', 'Fix the ships. Learn how the internet works. Stop Null.']
+INTRO_AT = [0, 5, 10, 16, 21, 26]
+# watches what is drawn as text, and what is said aloud
+INTRO_SPY = """(() => { window.drawn = new Set(); window.said = [];
+  const f = CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText = function (s, ...a) { window.drawn.add(String(s)); return f.call(this, s, ...a); };
+  try { speechSynthesis.speak = (u) => window.said.push(u.text); speechSynthesis.cancel = () => {}; } catch (e) {}
+})()"""
+INTRO_TOLD = re.compile(r'virus|firewall|worm|setting|router|modem|gateway|wi-?fi|packet|address', re.I)
+
+
+def intro_at(g, seconds):
+    g.pg.evaluate(f'suspectPacket.intro.t0 = performance.now() - {seconds * 1000}')
+    g.wait(120)
+
+
+def intro(browser):
+    """The intro: it plays once for each player after Begin, says who Patch and Null are in six scenes, is skippable by tap, Enter, Space and
+    Escape, is saved as seen, can be watched again from the start page, and with reduced motion is six pictures to step through."""
+    for name, w, h, touch in share([('laptop', 1280, 720, False), ('phone', 390, 780, True), ('tablet', 1024, 768, True)]):
+        g = Game(browser, 'intro-' + name, w, h, touch, start=None, spy=INTRO_SPY)
+        assert g.pg.locator('#story').count() == 1 and g.text('#story') == 'Watch the story'
+        assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight'), 'the start page fits'
+        g.press('#new')
+        g.press('#begin')
+        assert g.pg.locator('#intro').count() == 1 and g.pg.locator('#leave').count() == 0, 'one Skip, and no Back'
+        assert g.saved()['slots'][0]['intro'] == 0, 'not seen until it is left'
+        assert g.mode() == 'title' and g.pg.locator('#skip').count() == 1 and g.text('#skip') == 'Skip'
+        # six scenes, each with its line, and the button changes at the end. Each picture is different
+        pics, seen_said = set(), ''
+        for i, (at, line) in enumerate(zip(INTRO_AT, INTRO_LINES)):
+            intro_at(g, at + 4.5 if i else 4.5)
+            assert g.text('#cap') == line, (i, g.text('#cap'))
+            assert g.text('#skip') == ('Let’s go' if i == 5 else 'Skip'), i
+            assert g.pg.evaluate("document.querySelector('#skip').classList.contains('go')") == (i == 5)
+            pics.add(g.pg.evaluate("document.querySelector('canvas.scene').toDataURL().length + ':' + document.querySelector('canvas.scene').toDataURL().slice(-400)"))
+            if i == 4:
+                assert 'hello, patch. lights out?' in g.pg.evaluate('[...drawn]'), 'Null’s cheeky line, in lower case'
+            g.shot(f'{i + 1}')
+            assert not INTRO_TOLD.search(line) and not later('welcome').search(line.replace('internet', '')), line
+        assert len(pics) == 6, 'six different pictures'
+        assert 'virus' not in g.text().lower() and 'firewall' not in g.text().lower()
+        # the buttons: Read aloud on the left, Skip on the right, always on the screen
+        box = lambda s: g.pg.evaluate(f"(() => {{ const r = document.querySelector('{s}').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }})()")
+        sk, ar = box('#skip'), box('#aloud')
+        assert ar[2] < sk[0] and sk[2] <= w and sk[3] <= h and ar[0] >= 0 and ar[3] <= h and sk[3] - sk[1] >= 44, (sk, ar)
+        assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'no sideways scroll'
+        assert 'Read aloud' in g.text('#aloud') and g.pg.locator('#aloud svg').count() == 1
+        # Read aloud says the line on the screen, and the next one when it changes
+        intro_at(g, 1)
+        g.press('#aloud')
+        assert g.pg.get_attribute('#aloud', 'aria-pressed') == 'true' and g.pg.evaluate('said') == [INTRO_LINES[0]]
+        intro_at(g, 6)
+        assert g.pg.evaluate('said') == INTRO_LINES[:2]
+        # Let's go leaves, and it is saved as seen
+        intro_at(g, 28)
+        g.press('#skip')
+        assert g.pg.locator('#fleet').count() == 1 and g.pg.locator('#intro').count() == 0
+        assert g.saved()['slots'][0]['intro'] == 1
+        g.done()
+    g = Game(browser, 'intro-keys', 1280, 720, start=None, spy=INTRO_SPY)
+    # Enter, Escape and Space each leave it. Reloading in the middle of the intro, before it is left, shows it again
+    for key in ['Enter', 'Escape', ' ']:
+        g.press('#new')
+        g.pg.fill('#nm', 'Kit ' + ('E' if key == 'Enter' else 'X' if key == 'Escape' else 'S'))
+        g.press('#begin')
+        assert g.pg.locator('#intro').count() == 1
+        g.wait(500)
+        if key == 'Escape':
+            g.pg.keyboard.press('Escape')
+        else:
+            assert g.pg.evaluate("document.activeElement.id") == 'skip'
+            g.pg.keyboard.press(key)
+        g.wait(450)
+        assert g.pg.locator('#fleet').count() == 1, key
+        assert g.saved()['slots'][-1]['intro'] == 1
+        g.press('#leave')
+    # a game from before the intro has no `intro` and has seen it; one saved before it was left shows it again; Continue never repeats it
+    g.load(put_save(0, player('Old', ['welcome']), {**player('Half'), 'intro': 0}, {**player('Seen'), 'intro': 1}))
+    g.press('#cont')
+    g.press('[data-slot="0"]')
+    assert g.pg.locator('#intro').count() == 0 and g.pg.locator('#fleet').count() == 1, 'an old save has seen it'
+    assert 'intro' not in g.saved()['slots'][0]
+    g.press('#leave')
+    g.press('#cont')
+    g.press('[data-slot="2"]')
+    assert g.pg.locator('#fleet').count() == 1, 'seen once'
+    g.press('#leave')
+    g.press('#cont')
+    g.press('[data-slot="1"]')
+    assert g.pg.locator('#intro').count() == 1, 'it was not left, so it starts again'
+    g.pg.reload(wait_until='commit')
+    g.pg.wait_for_selector('#panel.menu')
+    g.press('#cont')
+    g.press('[data-slot="1"]')
+    assert g.pg.locator('#intro').count() == 1 and g.text('#cap') == INTRO_LINES[0], 'a reload starts the intro over'
+    g.press('#skip')
+    g.press('#leave')
+    g.press('#cont')
+    g.press('[data-slot="1"]')
+    assert g.pg.locator('#fleet').count() == 1, 'and then it is seen'
+    # Watch the story, from the start page: back to the start page after it, and nothing changes in the save
+    g.press('#leave')
+    before = g.saved()
+    g.press('#story')
+    assert g.pg.locator('#intro').count() == 1 and g.text('#cap') == INTRO_LINES[0]
+    g.pg.keyboard.press('Escape')
+    g.wait(450)
+    assert g.pg.locator('#start').count() == 1 and g.saved() == before
+    g.done()
+    # with nobody saved, the story can be watched too
+    g = Game(browser, 'intro-guest', 1280, 720, start=None)
+    g.press('#story')
+    assert g.pg.locator('#intro').count() == 1
+    g.press('#skip')
+    assert g.pg.locator('#start').count() == 1 and g.saved() is None
+    g.done()
+    # reduced motion: six still pictures, stepped through, with the same lines
+    for name, w, h, touch in share([('still', 1280, 720, False), ('still-phone', 390, 780, True)]):
+        g = Game(browser, 'intro-' + name, w, h, touch, start=None, still=True, spy=INTRO_SPY)
+        g.press('#new')
+        g.press('#begin')
+        assert g.pg.locator('#next').count() == 1
+        pics = set()
+        for i, line in enumerate(INTRO_LINES):
+            g.wait(150)
+            assert g.text('#cap') == line and g.text('#step') == f'{i + 1} of 6', (i, g.text('#cap'))
+            before = g.pg.evaluate("document.querySelector('canvas.scene').toDataURL()")
+            g.wait(300)
+            assert g.pg.evaluate("document.querySelector('canvas.scene').toDataURL()") == before, 'a still picture stands still'
+            pics.add(before[-300:] + str(len(before)))
+            g.shot(f'{i + 1}')
+            assert g.text('#skip') == ('Let’s go' if i == 5 else 'Skip') and g.pg.locator('#next').is_visible() == (i < 5)
+            if i < 5:
+                g.press('#next')
+        assert len(pics) == 6 and not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth')
+        g.press('#skip')
+        assert g.pg.locator('#fleet').count() == 1 and g.saved()['slots'][0]['intro'] == 1
+        g.done()
 
 
 def playthrough(browser):
@@ -357,7 +501,7 @@ def keyboard(browser):
     pg.goto('http://host.test/', wait_until='commit')
     pg.wait_for_timeout(1500)
     f = next(x for x in pg.frames if 'game.test' in x.url)
-    for b in ['#new', '#begin']:
+    for b in ['#new', '#begin', '#skip']:  # a new game starts with the intro
         f.click(b)
         pg.wait_for_timeout(450)
     f.click('[data-ship="2"]')
@@ -540,6 +684,8 @@ def saves(browser):
     g.shot('new')
     g.pg.dblclick('#begin')  # an impatient double click makes one save, and presses nothing on the next page
     g.wait(450)
+    assert g.pg.locator('#intro').count() == 1, 'a new game starts with the intro'
+    g.press('#skip')
     s = g.saved()
     assert [p['name'] for p in s['slots']] == ['Patch', 'Patch 2'] and s['slot'] == 1 and s['slots'][0]['done'] == {'welcome': {'best': 300, 'plays': 1}}
     assert 'mode' not in s['slots'][1] and s['slots'][1]['color'] != s['slots'][0]['color'] and s['slots'][1]['gear'] != s['slots'][0]['gear']
@@ -789,7 +935,7 @@ def missions(browser):
 # The networking words in docs/levels.md, under the mission that teaches them. "Server bay" is the name of a room, so it may stay.
 # LAN and WAN wait for Two Boxes, and "broadband" comes with No New Jobs. "Access point" waits for Noisy Neighbours
 WORDS = {'welcome': 'gateway', 'orders': 'broadband|internet|earth', 'unplugged': 'satellites?', 'boxes': 'router|modem|ISP|LAN|WAN', 'strings': r'wi-?fi|signal|bars|password', 'plug': 'swap test|hardware',
-         'autopilot': r'settings?|null|hacker|hacked', 'sorting': r'switch\w*|hub', 'noisy': r'interference|noise|[\d.]*GHz|access point',
+         'autopilot': r'settings?', 'sorting': r'switch\w*|hub', 'noisy': r'interference|noise|[\d.]*GHz|access point',
          'firewall': r'firewall\w*|virus\w*|worms?', 'numbers': r'IP|address\w*|192\.168[\d.]*|packets?|terminal|ping|reply|replies|timed out|\d*ms|servers?(?! bay)',
          'tickets': r'DHCP|leases?|range|by hand|manual entry|arp-scan|MAC|169\.254', 'stolen': r'conflict|flag\w*|DUP|duplicate',
          'wayout': 'default gateway', 'stowaway': 'guest', 'fullbars': 'provider|hops?|traceroute', 'sweep': 'updates?|updated|virus scans?'}
@@ -3196,7 +3342,7 @@ def autopilot(browser):
         g.press('#play') if touch else (g.pg.focus('#play'), kb.press('Enter'))
         g.wait(450)
         g.shot('01-opening')
-        assert 'Ready to go' in g.text() and 'Beacon' in g.text() and 'Null' not in g.text()
+        assert 'Ready to go' in g.text() and 'Beacon' in g.text()
         g.press('[data-remind]') if touch else (g.pg.focus('[data-remind]'), kb.press('Enter'))
         g.wait(100)
         assert all(w in g.text() for w in ('Router', 'Link light', 'Wi-Fi', 'Swap test'))
@@ -3221,7 +3367,7 @@ def autopilot(browser):
         until(g, "suspectPacket.state.tasks.go && suspectPacket.mode === 'play'")
         g.shot('03-going-somewhere')
         feed = g.text('#feed')
-        assert '???' in feed and 'going somewhere?' in feed and 'Who is that?' in feed and 'Null' not in feed, feed
+        assert '???' not in feed and 'going somewhere?' in feed and 'That is Null.' in feed, feed
         assert alert() and todo() == [True, False, False, False, False]
         assert 'Waiting' in '\n'.join(g.pg.evaluate('[...seen]')), 'the autopilot’s own screen'
 
@@ -6330,7 +6476,7 @@ def adding(browser):
         g.done()
 
 
-CHECKS = {c.__name__: c for c in (playthrough, welcome, quiet, orders, unplugged, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, verdicts, doors, network, keyboard, prompts, saves, wins, missions, adding, wording, title, explore, ships, bodies, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, blackout, detail)}
+CHECKS = {c.__name__: c for c in (intro, playthrough, welcome, quiet, orders, unplugged, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, verdicts, doors, network, keyboard, prompts, saves, wins, missions, adding, wording, title, explore, ships, bodies, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, blackout, detail)}
 CUT = {'detail': 3, 'wins': 4, 'numbers': 6, 'tickets': 6, 'wayout': 7, 'stowaway': 7, 'fullbars': 8, 'sweep': 7, 'blackout': 7, 'sorting': 5, 'noisy': 4, 'firewall': 8, 'playthrough': 2, 'orders': 5, 'unplugged': 4, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2, 'adding': 3}  # how many parts to play side by side
 
 
