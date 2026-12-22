@@ -561,7 +561,7 @@ This also makes Lights Out simpler to build. The network stays on because it has
 
 ### The intro
 
-About 30 seconds, drawn on the page, with a caption for every line and no sound unless the player asks (Read aloud). It plays once for each player, after Begin on New game, and again from Watch the story on the start page. Skip is always there, and becomes “Let’s go” at the end. With reduced motion it is the six pictures, stepped through. It is the first place that says who Null is, so the game never has to keep Null a surprise: what stays unknown is **who** Null is, and the virus until the end of Nobody Asked.
+About 30 seconds, drawn on the page, with a caption for every line and no sound unless the player asks (Read aloud). It plays once for each player, after Begin on New game, and again from Play intro on the start page. Skip is always there, and becomes “Let’s go” at the end. With reduced motion it is the six pictures, stepped through. It is the first place that says who Null is, so the game never has to keep Null a surprise: what stays unknown is **who** Null is, and the virus until the end of Nobody Asked.
 
 | Scene | Seconds | Caption | Picture |
 | --- | --- | --- | --- |
@@ -570,7 +570,7 @@ About 30 seconds, drawn on the page, with a caption for every line and no sound 
 | 3 | 10 to 16 | Ships talk to each other along cables. | A glowing message runs along a cable from a laptop to a box |
 | 4 | 16 to 21 | A shuttle, a cargo ship, a big cruiser. | The three ships glide past, in the order they are played |
 | 5 | 21 to 26 | Meet Null. A hacker, far away, who likes to break things. | A masked shape far off sends “hello, patch. lights out?”, the lights flicker and the link goes dark |
-| 6 | 26 to 30 | Fix the ships. Learn how the internet works. Stop Null. | Patch holds up a spanner and the link lights up |
+| 6 | 26 to 30 | Fix the ships. Learn how the internet works. Defend them from Null. | Patch holds up a spanner and the link lights up |
 
 It says nothing about a virus or a firewall. Null is cheeky, and nothing in it is frightening.
 

@@ -1,6 +1,6 @@
 /* ---------- the intro: about 30 seconds that say who Patch is and what the game is about ----------
    Six scenes, each with one line on the screen: the words are the narration. It plays once for each player, after Begin on the New game page
-   (`intro: 0` in a new save means "not seen yet"; a save without the field has seen it), and again from "Watch the story" on the start page.
+   (`intro: 0` in a new save means "not seen yet"; a save without the field has seen it), and again from "Play intro" on the start page.
    Skip, Escape, and "Let's go" at the end all leave it. With reduced motion it is six still pictures that the player steps through. Drawn on
    Canvas 2D with the game's own pieces: operator(), crew(), the roofs of the three ships (hullIn) and the mask. docs/levels.md, “The intro” */
 
@@ -11,7 +11,7 @@ const INTRO = [
   { at: 10, say: 'Ships talk to each other along cables.', rest: 2.4 },
   { at: 16, say: 'A shuttle, a cargo ship, a big cruiser.', rest: 2.5 },
   { at: 21, say: 'Meet Null. A hacker, far away, who likes to break things.', rest: 4.2 },
-  { at: 26, say: 'Fix the ships. Learn how the internet works. Stop Null.', rest: 2 },
+  { at: 26, say: 'Fix the ships. Learn how the internet works. Defend them from Null.', rest: 2 },
 ];
 const INTRO_LEN = 30; // after this the last picture waits for the button
 const intro = { t0: 0, step: 0, shown: -1, speak: false, done: false, then: null };

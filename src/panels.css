@@ -1605,6 +1605,10 @@ h1 {
   min-height: 96px;
   min-width: 300px;
 }
+#start .play {
+  margin-right: 10px;
+  vertical-align: -2px;
+}
 #start #cont {
   order: 0;
 }

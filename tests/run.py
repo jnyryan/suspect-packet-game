@@ -189,7 +189,7 @@ class Game:
 
 
 INTRO_LINES = ['This is Patch.', 'He fixes things with his old friend Spool.', 'Ships talk to each other along cables.', 'A shuttle, a cargo ship, a big cruiser.',
-               'Meet Null. A hacker, far away, who likes to break things.', 'Fix the ships. Learn how the internet works. Stop Null.']
+               'Meet Null. A hacker, far away, who likes to break things.', 'Fix the ships. Learn how the internet works. Defend them from Null.']
 INTRO_AT = [0, 5, 10, 16, 21, 26]
 # watches what is drawn as text, and what is said aloud
 INTRO_SPY = """(() => { window.drawn = new Set(); window.said = [];
@@ -210,7 +210,7 @@ def intro(browser):
     Escape, is saved as seen, can be watched again from the start page, and with reduced motion is six pictures to step through."""
     for name, w, h, touch in share([('laptop', 1280, 720, False), ('phone', 390, 780, True), ('tablet', 1024, 768, True)]):
         g = Game(browser, 'intro-' + name, w, h, touch, start=None, spy=INTRO_SPY)
-        assert g.pg.locator('#story').count() == 1 and g.text('#story') == 'Watch the story'
+        assert g.pg.locator('#story').count() == 1 and g.text('#story') == 'Play intro'
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight'), 'the start page fits'
         g.press('#new')
         g.press('#begin')
@@ -290,7 +290,7 @@ def intro(browser):
     g.press('#cont')
     g.press('[data-slot="1"]')
     assert g.pg.locator('#fleet').count() == 1, 'and then it is seen'
-    # Watch the story, from the start page: back to the start page after it, and nothing changes in the save
+    # Play intro, from the start page: back to the start page after it, and nothing changes in the save
     g.press('#leave')
     before = g.saved()
     g.press('#story')
