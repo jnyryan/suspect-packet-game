@@ -5,10 +5,12 @@ const SOCKETS = 10, // on the switch. The last is the router's
   outlet = (i) => [892 + i * 16, -105];
 const CABLE = {
   server: [outlet(0), [892, -55], [690, -55], [690, -103]],
+  // the lease log, at the left-hand end of the server bay: it runs along under the server's cable
+  book: [outlet(1), [908, -30], [280, -30], [280, -103]],
   // along the top of the rec deck
-  tv: [outlet(1), [908, 50], [230, 50], [230, 150]],
+  tv: [outlet(2), [924, 50], [230, 50], [230, 150]],
   // along the main deck's back wall to engineering, where an old hub joins two machines to the one cable
-  hub: [outlet(2), [924, 498], [-10, 498]],
+  hub: [outlet(3), [940, 498], [-10, 498]],
   engine: [
     [-20, 510],
     [-20, 838],
@@ -19,14 +21,12 @@ const CABLE = {
     [-38, 340],
   ],
   // all the way down, to the cargo bay
-  ap: [outlet(3), [940, 1195], [1110, 1195], [1110, 1270]],
-  fridge: [outlet(4), [956, 796], [1076, 796], [1076, 900]],
-  helm: [outlet(5), [972, 498], [2085, 498], [2085, 560]],
-  // the ones that go the shortest way round are on the right, so none of them cross: the terminal and the laptop in the operations bay,
-  // and the lease log, which only goes to the right-hand end of the server bay
-  scanner: [outlet(6), [988, 50], [1112, 50], [1112, 160]],
-  laptop: [outlet(7), [1004, 34], [1448, 34], [1448, 160]],
-  book: [outlet(8), [1020, -30], [1410, -30]],
+  ap: [outlet(4), [956, 1195], [1110, 1195], [1110, 1270]],
+  fridge: [outlet(5), [972, 796], [1076, 796], [1076, 900]],
+  helm: [outlet(6), [988, 498], [2085, 498], [2085, 560]],
+  // the ones that go the shortest way round are on the right, so none of them cross: the terminal and the laptop in the operations bay
+  scanner: [outlet(7), [1004, 50], [1112, 50], [1112, 160]],
+  laptop: [outlet(8), [1020, 34], [1448, 34], [1448, 160]],
 };
 /* These have no cable, unless a mission gives them one. What is sent to them goes down the access point's cable and the rest of the
    way by radio, and a small Wi-Fi sign beside each one says so */

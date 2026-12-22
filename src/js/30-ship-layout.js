@@ -143,7 +143,7 @@ const DUCT = [916, 80], // x, how wide
     [673, -72, 207, 34],
     [1052, -79, 152, 34],
     [1204, -95, 163, 34],
-    [1020, -47, 392, 34], // the lease log's cable, along the floor to the right-hand end
+    [262, -47, 618, 34], // the lease log's cable, along the floor to the left-hand end
     [400, 483, 160, 31],
     [750, 483, 160, 31],
     [1160, 483, 160, 31],
@@ -163,7 +163,6 @@ const WALK = [
     return [x, 267 + in_, x + 20, 1052 - in_];
   }),
   [220, -150, 1370, 14], // the server bay
-  [1370, -70, 1440, 14], // and its right-hand end, where the lease log stands
   [320, 1305, 1210, 1474], // the cargo bay
   [186, 1305, 276, 1474], // the airlock at the back
   [240, 1314, 350, 1398], // and the door into it
@@ -178,7 +177,7 @@ const WALK = [
 const STUFF = {
   ...Object.fromEntries(IDS.map((d) => [d, { ...DEV[d], kind: 'dev' }])),
   router: { name: 'router', x: 1190, y: -110, hw: 54, kind: 'router' },
-  book: { name: 'lease log', x: 1410, y: -6, hw: 38, kind: 'book' },
+  book: { name: 'lease log', x: 280, y: -110, hw: 38, kind: 'book' },
   scanner: { name: 'terminal', x: 1112, y: 200, hw: 58, kind: 'task' },
   plates: { name: 'switch', x: 964, y: -110, hw: 82, kind: 'task' },
   modem: { name: 'modem', x: 1350, y: -110, hw: 34, kind: 'spot' },
