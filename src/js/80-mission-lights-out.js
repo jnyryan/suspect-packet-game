@@ -28,7 +28,7 @@
       Airlock: 5,
       'Shuttle dock': 5,
     },
-    MINI = [560, 1110],
+    MINI = [1300, 200], // in the operations bay, beside the laptop
     MESS = [1110, 1120], // where the laptop is, when it is on the Wi-Fi
     NAMES = {
       lead: 'laptop’s cable',
@@ -652,7 +652,7 @@
       ...(S.apAt === 'far'
         ? {
             ap: [outlet(0), [892, -78], [FAR[0], -78], [FAR[0], -103]],
-            // the ones it goes in front of move along by one socket. The laptop has no cable then, so there is room
+            // the ones it goes in front of move along by one socket. The access point's own old socket is free then, so there is room
             server: [outlet(1), [908, -55], [690, -55], [690, -103]],
             tv: [outlet(2), [924, 50], [230, 50], [230, 150]],
             hub: [outlet(3), [940, 498], [-10, 498]],
@@ -661,12 +661,12 @@
       ...(wifi() ? { laptop: null } : {}),
       ...(S.c.touch === 'mini'
         ? {
-            trunk: [outlet(3), [940, 802], [728, 802], [728, 1060], [MINI[0], 1060], [MINI[0], MINI[1] - 30]],
+            trunk: [outlet(7), [1004, 34], [MINI[0] + MINI_SOCK.trunk, 34], [MINI[0] + MINI_SOCK.trunk, MINI[1] - 24]],
             laptop: [
-              [MINI[0] - 25, MINI[1] - 30],
-              [MINI[0] - 25, 1038],
-              [650, 1038],
-              [650, 980],
+              [MINI[0] + MINI_SOCK.laptop, MINI[1] + 5],
+              [MINI[0] + MINI_SOCK.laptop, MINI[1] + 40],
+              [ORIGIN.laptop.x, MINI[1] + 40],
+              [ORIGIN.laptop.x, ORIGIN.laptop.y + 5],
             ],
           }
         : {}),
@@ -754,8 +754,8 @@
       ledger: 'My log does not need lights. Nobody has asked it for anything since they went out.',
       spool: 'I have spares of everything, and a torch. Help yourself!',
       beacon: {
-        lead: 'A shelf came down in the bunk room just now. I heard a crunch.',
-        mini: 'Somebody tripped in the bunk room when it went dark. Nobody is hurt.',
+        lead: 'A shelf came down in the operations bay just now. I heard a crunch.',
+        mini: 'Somebody tripped in the operations bay when it went dark. Nobody is hurt.',
         ap: 'They have been painting the cargo bay wall. It smells lovely.',
       }[S.c.touch],
       core: 'I am keeping everything else running. This one is yours.',
@@ -836,8 +836,8 @@
         spool: 'Spool: has spares of everything.',
         ledger: 'Ledger: nobody has asked for a ticket since it went dark.',
         beacon: {
-          lead: 'Beacon: a shelf came down in the bunk room.',
-          mini: 'Beacon: somebody tripped in the bunk room.',
+          lead: 'Beacon: a shelf came down in the operations bay.',
+          mini: 'Beacon: somebody tripped in the operations bay.',
           ap: 'Beacon: the cargo bay wall has been painted.',
         }[S.c.touch],
       }[id];

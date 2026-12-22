@@ -18,13 +18,15 @@ const CABLE = {
     [-38, 480],
     [-38, 340],
   ],
-  laptop: [outlet(3), [940, 802], [650, 802], [650, 930]],
   // all the way down, to the cargo bay
-  ap: [outlet(4), [956, 1195], [1110, 1195], [1110, 1270]],
-  fridge: [outlet(5), [972, 796], [1076, 796], [1076, 900]],
-  helm: [outlet(6), [988, 498], [2085, 498], [2085, 560]],
-  scanner: [outlet(7), [1004, 50], [1112, 50], [1112, 160]],
-  book: [outlet(8), [1020, 34], [1448, 34], [1448, 160]],
+  ap: [outlet(3), [940, 1195], [1110, 1195], [1110, 1270]],
+  fridge: [outlet(4), [956, 796], [1076, 796], [1076, 900]],
+  helm: [outlet(5), [972, 498], [2085, 498], [2085, 560]],
+  // the ones that go the shortest way round are on the right, so none of them cross: the terminal and the laptop in the operations bay,
+  // and the lease log, which only goes to the right-hand end of the server bay
+  scanner: [outlet(6), [988, 50], [1112, 50], [1112, 160]],
+  laptop: [outlet(7), [1004, 34], [1448, 34], [1448, 160]],
+  book: [outlet(8), [1020, -30], [1410, -30]],
 };
 /* These have no cable, unless a mission gives them one. What is sent to them goes down the access point's cable and the rest of the
    way by radio, and a small Wi-Fi sign beside each one says so */

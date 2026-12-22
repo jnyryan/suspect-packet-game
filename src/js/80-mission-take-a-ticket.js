@@ -365,7 +365,7 @@
             'The lease log says how long a ticket lasts. Show Juno that, and your scan.',
           ]
         : [
-            'The lease log, in the operations bay, says who has a ticket. The terminal says who is still here.',
+            'The lease log, in the server bay, says who has a ticket. The terminal says who is still here.',
             'Type arp-scan on the terminal. Then count how many of the ten answered.',
           ],
     debrief: {

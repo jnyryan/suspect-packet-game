@@ -313,7 +313,7 @@
     cables: () =>
       S.apAt === 'mess'
         ? {
-            ap: [outlet(4), [956, 1060], [SHELF[0], 1060], [SHELF[0], 980]],
+            ap: [outlet(3), [940, 1060], [SHELF[0], 1060], [SHELF[0], 980]],
           }
         : {},
     things: () => ({
