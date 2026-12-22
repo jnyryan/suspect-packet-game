@@ -4330,10 +4330,11 @@ def sorting(browser):
         c, s = g.state()['c'], g.state()
         if not case:
             assert c['fault'] == 'power' and c['loud'] == 'console', 'the first play is always the same one'
-        assert set(s['off']) == {'tv', 'console', 'laptop', 'mini' if c['fault'] == 'power' else 'trunk'}
+        assert set(s['off']) == {'tv', 'console', 'mini' if c['fault'] == 'power' else 'trunk'}
         assert s['x'] > 1100 and s['y'] > 1300, 'Patch comes aboard by the shuttle dock'
         laptop = g.pg.evaluate('suspectPacket.things.laptop')
-        assert laptop['x'] == 380 and laptop['y'] == 200, 'the field laptop was borrowed for games night'
+        assert laptop['x'] == 1448 and laptop['y'] == 200, 'the field laptop stays in the operations bay: it is not one of the quiet devices'
+        assert 'mini' in g.pg.evaluate('Object.keys(suspectPacket.things)')
         assert todo() == [False] * 6 and not g.pg.evaluate('suspectPacket.alert')
         g.shot('01-aboard')
 
@@ -4358,7 +4359,7 @@ def sorting(browser):
 
         # be the main switch, with one wrong cable first
         act('plates')
-        FOR = {'The wall screen': 'trunk', 'The games console': 'trunk', 'The field laptop': 'trunk', 'The smart fridge': 'fridge',
+        FOR = {'The wall screen': 'trunk', 'The games console': 'trunk', 'The smart fridge': 'fridge',
                'The helm': 'helm', 'A killbot': 'ap', 'Pip': 'ap'}
         g.shot('04-sorting')
         first = True
@@ -4374,11 +4375,11 @@ def sorting(browser):
         assert 'plates' in g.state()['clues'] and 'small switch' in g.text('#log')
         shut()
 
-        # the three quiet devices, what they share, and the small switch
-        for d in ['tv', 'console', 'laptop']:
+        # the two quiet devices, what they share, and the small switch
+        for d in ['tv', 'console']:
             act(d)
             assert 'nothing gets through' in g.text() and 'Cable, to the small switch' in g.text(), g.text()
-            if d != 'laptop':
+            if d != 'console':
                 shut()
         g.shot('05-quiet')
         hit('#share')
@@ -4444,7 +4445,7 @@ def sorting(browser):
         hit('#ok')
         g.wait(300)
         assert g.state()['mission'] == 'noisy'
-        assert g.pg.evaluate('suspectPacket.things.laptop.x') == 650, 'the laptop is back in the bunk room'
+        assert g.pg.evaluate('suspectPacket.things.laptop.x') == 1448, 'the laptop never left the operations bay'
         assert 'mini' not in g.pg.evaluate('Object.keys(suspectPacket.things)')
         g.done()
 

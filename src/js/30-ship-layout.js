@@ -143,6 +143,7 @@ const DUCT = [916, 80], // x, how wide
     [673, -72, 207, 34],
     [1052, -79, 152, 34],
     [1204, -95, 163, 34],
+    [1020, -47, 392, 34], // the lease log's cable, along the floor to the right-hand end
     [400, 483, 160, 31],
     [750, 483, 160, 31],
     [1160, 483, 160, 31],
@@ -162,6 +163,7 @@ const WALK = [
     return [x, 267 + in_, x + 20, 1052 - in_];
   }),
   [220, -150, 1370, 14], // the server bay
+  [1370, -70, 1440, 14], // and its right-hand end, where the lease log stands
   [320, 1305, 1210, 1474], // the cargo bay
   [186, 1305, 276, 1474], // the airlock at the back
   [240, 1314, 350, 1398], // and the door into it
@@ -176,7 +178,7 @@ const WALK = [
 const STUFF = {
   ...Object.fromEntries(IDS.map((d) => [d, { ...DEV[d], kind: 'dev' }])),
   router: { name: 'router', x: 1190, y: -110, hw: 54, kind: 'router' },
-  book: { name: 'lease log', x: 1448, y: 200, hw: 38, kind: 'book' },
+  book: { name: 'lease log', x: 1410, y: -6, hw: 38, kind: 'book' },
   scanner: { name: 'terminal', x: 1112, y: 200, hw: 58, kind: 'task' },
   plates: { name: 'switch', x: 964, y: -110, hw: 82, kind: 'task' },
   modem: { name: 'modem', x: 1350, y: -110, hw: 34, kind: 'spot' },
@@ -195,7 +197,7 @@ const STUFF = {
   dock: { name: 'shuttle dock', x: 1385, y: 1340, hw: 30, kind: 'spot' },
   juno: { name: 'Commander Juno', x: 1252, y: 300, kind: 'bot' },
   spool: { name: 'Spool', x: 520, y: -50, kind: 'bot' },
-  ledger: { name: 'Ledger', x: 1352, y: 236, kind: 'bot' },
+  ledger: { name: 'Ledger', x: 1225, y: 225, kind: 'bot' },
   latch: { name: 'Latch', x: 1060, y: 710, kind: 'bot' },
   beacon: { name: 'Beacon', x: 1760, y: 860, kind: 'bot' },
   crumb: { name: 'Crumb', x: 400, y: 715, kind: 'bot' },
@@ -204,14 +206,14 @@ const STUFF = {
 const ORIGIN = { ...STUFF };
 const HOME = Object.fromEntries(Object.keys(CREW).map((k) => [k, [STUFF[k].x, STUFF[k].y]])); // where the squad stand, unless a mission's places says otherwise
 const COUNTER = 1455; // the middle of the mess counter, with the microwave and the baby monitor on it
-const RACER = [590, 318]; // the gaming chair, in front of the games console
+const PODS = [610, 680]; // the charging pods on the bunk room's back wall
 const SOLID = [
+  ...PODS.map((x) => [x, 975, 24, 14]),
   [230, 352, 82, 26],
-  [...RACER, 28, 14],
   [160, 998, 86, 50],
   [160, 1118, 86, 50],
   [1400, 1118, 72, 34],
-]; // sofa, gaming chair, two beds, galley table: x,y,half width,half depth
+]; // charging pods, sofa, two beds, galley table: x,y,half width,half depth
 const round = (s) => [s.x - s.hw - 16, s.y - 40, s.x + s.hw + 16, s.y + 14]; // the floor a thing stands on
 const BLOCK = [
   ...SOLID.map(([x, y, a, b]) => [x - a - 16, y - b - 4, x + a + 16, y + b + 8]),

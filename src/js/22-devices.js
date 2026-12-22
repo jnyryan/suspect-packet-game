@@ -78,6 +78,9 @@ const CARRY = {
     P(g, 'M-7 6H7', null, 2.5, '#6a756c');
   },
 };
+/* the small switch's four sockets, by how far each is from its middle: the cable from the main switch, then up to three devices. Its missions
+   (The Sorting Room, Lights Out) each use some of them */
+const MINI_SOCK = { trunk: -30, tv: -10, console: 10, laptop: 30 };
 const GEAR = {
   tv(g, t, o) {
     R(g, -70, -26, 140, 26, 5, '#4a5348');

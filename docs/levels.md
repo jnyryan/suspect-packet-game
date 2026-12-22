@@ -277,7 +277,7 @@ Everybody here is a robot, and that includes Patch. None of them is ever the cul
 | **Spool** | Cables and repairs | On the right, below the cargo computer | Came over with Patch. In the cockpit, near the two boxes | Server bay. On board the shuttle in Nobody Asked (only a voice) and Clean Sweep |
 | **Beacon** | Radio. In charge of the cargo ship | Only a voice: the call for help in No New Jobs | In the cockpit, by the captain's chair. Hears the evidence in Plug It In and Autopilot Offline | On the bridge, by the captain's chair |
 | **Crumb** | Bomb disposal. Looks guilty, never is | No | Cargo bay, beside the crates | Main deck |
-| **Ledger** | Keeps the records | No | Cargo bay, counting crates | Operations bay, by the lease log |
+| **Ledger** | Keeps the records | No | Cargo bay, counting crates | Operations bay, in the operations bay |
 | **Juno** | Commander of the Star Cruiser | No | Only a voice: says “clear to dock” at the end of Autopilot Offline | Operations bay, at the ops table. Hears the evidence |
 | **Latch** | Security | No | No | Main deck |
 | **Vega** | The Star Cruiser's AI | No | No | On the bridge |
@@ -368,7 +368,7 @@ The big ship. It was laid out again after Lights Out was built, and [null-signal
 
 | What | In short |
 | --- | --- |
-| Its network | AI server, switch, router and modem side by side in the server bay, at the top. The terminal and the lease log are in the operations bay, with the ops table. Each device has its own cable to the switch. A separate access point in the cargo bay does the Wi-Fi |
+| Its network | AI server, switch, router and modem side by side in the server bay, at the top. The terminal and the field laptop are in the operations bay, with the ops table, and the lease log is at the right-hand end of the server bay, by the router and the modem (a router keeps its own log). The rec deck has the wall screen, the games console and the sofa, and the bunk room has the beds, the lockers and the crew's charging pods. Nothing else is in them. Each device has its own cable to the switch. A separate access point in the cargo bay does the Wi-Fi |
 | What changes | Its name on the screen, and nothing before The Sorting Room happens here any more |
 | What runs the power | A small **power computer** beside the breaker in engineering. Lights Out makes it a thing to use. It turns the lights and the power on and off, so Null's virus can too. The breaker itself is worked by hand, so Null cannot reach it. See [the lights](#the-lights) |
 | The engine core | In engineering, at the back of the ship. It makes the light the engines use, has an address of its own (.8) like everything else, and is never a suspect |
@@ -1356,7 +1356,7 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 
 **New:** why a big network needs a switch, what a switch does, and asking what the broken things share. **Place:** the rec deck and the server bay. **Crew:** Spool and Latch. Patch's first time on board the Star Cruiser.
 
-- **Settled.** The games console has a cable for this mission, into the small switch, and so do the wall screen and the field laptop, which sits on the rec deck for games night.
+- **Settled.** The games console has a cable for this mission, into the small switch, and so does the wall screen. Two devices are enough to ask what they share, and the rec deck keeps nothing else: the field laptop stays in the operations bay, and there is no gaming chair. Everywhere else on the ship the console is on the Wi-Fi, and the mission says why it is not now: “Spool gave it a cable for games night.” The small switch is tucked between the wall screen and the console, so that it is the only thing on the rec deck that is not always there.
 - **On arrival.** The crew use the welcome lines Welcome Aboard had on the big ship, before it moved to the shuttle. Juno, if you try the captain's chair: “That is my chair.”
 
   | Who | What they say |
@@ -1370,12 +1370,12 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 
   In the game they are changed to fit games night: Patch comes across from the shuttle dock, and nobody sends anybody to a desk.
 - **Why a switch?** A short first puzzle, with Spool in the server bay. Spool has the cargo ship's router on the bench, with three LAN sockets, and a whole armful of cables to plug in. After three there is nowhere to put the next one. “A router only has a few sockets. So we use one of these.” The switch has a socket for everybody, and one cable from it goes to the router.
-- **Symptom.** It is games night, and the whole rec deck goes quiet at the same moment: wall screen, games console, and the field laptop somebody borrowed. Every other room is fine.
+- **Symptom.** It is games night, and the whole rec deck goes quiet at the same moment: the wall screen and the games console. Every other room is fine.
 - **Suspects.** The games console, the main switch in the server bay, the small switch on the rec deck.
 - **Culprit.** The small switch. Its power lead has come out.
-- **The clue that proves it.** “All three quiet devices plug into the small switch, and it has no lights.” Pip saves it once Patch has answered “What do they share?” and looked at the small switch.
+- **The clue that proves it.** “Both quiet devices plug into the small switch, and it has no lights.” Pip saves it once Patch has answered “What do they share?” and looked at the small switch.
 - **Before the debrief.** Juno wants Spool's puzzle and the sorting done too, as well as the proof.
-- **False lead.** Latch blames the console, because it was the loudest. When it is played again, Ledger points out that all three devices use the router. So does everything that still works, and that rules it out.
+- **False lead.** Latch blames the console, because it was the loudest. When it is played again, Ledger points out that both devices use the router. So does everything that still works, and that rules it out.
 - **Main puzzle.** First, be the main switch: sort messages down the right cable by the name on the front. This is the existing game in `61-switch.js` with names instead of numbers. Messages for the rec deck come back with nothing, which is the first hint. Then “What do they share?”, a button in the panel of any quiet device: pick from same room, same switch, same router, same kind of cable. The answer has to be shared by every broken device and by no working one. “Same room” is the trap: Pip is in that room too, on the Wi-Fi, and Pip is fine.
 - **Tool.** Following cables by eye. “What if it was a hub?” moves here as an optional extra, with its text reworded to avoid addresses.
 - **The reveal.** After the fix and before the win card, Spool opens up the gateway from the shuttle: a modem, a router and the radio for the Wi-Fi, all in one case. And behind the sockets marked LAN is a small switch. “You have had one of these all along.”
@@ -1383,7 +1383,7 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
   - Tell me more: “That is how two computers on the shuttle could swap messages. The Star Cruiser needs a bigger switch, so it has a box of its own.”
 - **Own up.** A real switch goes by a name each device is given in the factory, not the name we call it. Under Tell me more: that name comes in a later mission, and you add a switch at home too, when the box runs out of sockets.
 - **To build.** As drawn, every device runs to one switch, so no fault could silence a single room. For this mission only, Spool has put a small second switch on the rec deck for games night. Each device still has its own cable into it, so the rule about shared lines holds. The one cable between the two switches is how real networks do it. The reveal needs a drawing of a home box, open and from the back.
-- **On replay.** Whether the fault is its power or the cable between the switches, and whether Latch blames the console or the wall screen. The small switch stays on the rec deck: no other room has three devices to share one.
+- **On replay.** Whether the fault is its power or the cable between the switches, and whether Latch blames the console or the wall screen. The small switch stays on the rec deck: no other room has two devices to share one.
 - **Field mission.** With a parent, look at the sockets on the back of your internet box. How many are there for your own devices? How many are in use? Look, but do not unplug.
 
 <a id="mission-8-noisy-neighbours"></a>
@@ -1613,7 +1613,7 @@ Then: “Is it my fault? I wrote to the shuttle.” is a button. Juno: “No. Th
 
 ## The Way Out
 
-**State:** built. **Id:** `wayout`. **Teaches:** the default gateway, the setting that says where the gateway is. **New words:** default gateway. **Place:** the bunk room, the operations bay and the server bay. **Crew:** Ledger and Crumb.
+**State:** built. **Id:** `wayout`. **Teaches:** the default gateway, the setting that says where the gateway is. **New words:** default gateway. **Place:** the operations bay and the server bay. **Crew:** Ledger and Crumb.
 
 - **Builds on the shuttle.** “You met a gateway on the shuttle. This setting says where ours is.” Somebody who has not played First Hello is told instead that a gateway is the way out of a network.
 - **Symptom.** The field laptop can message anyone on the ship but cannot reach Earth. Everything else can.

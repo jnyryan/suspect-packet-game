@@ -745,19 +745,31 @@ const DECOR = [
     },
   },
   {
-    // a gaming chair, seen from behind, because it faces the console
-    y: RACER[1],
+    // a round rug in the middle of the bunk room, flat on the floor: it is drawn first, so that everybody stands on it
+    y: 900,
     d(g) {
-      g.translate(...RACER);
-      P(g, 'M0 -30V-8M-26 0L0 -9L26 0', null, 8);
-      P(g, 'M0 -30V-10', null, 4, '#8b9a92');
-      for (const x of [-27, 0, 27]) C(g, x, 1, 4.5, '#333d3a', 2.5);
-      R(g, -33, -40, 66, 16, 7, '#26312d', 5);
-      for (const x of [-40, 30]) R(g, x, -58, 10, 24, 4, '#39443f', 4); // the arms
-      P(g, 'M-24 -34L-30 -84L-21 -94L-17 -122Q0 -130 17 -122L21 -94L30 -84L24 -34Z', '#26312d', 6);
-      P(g, 'M-17 -38L-21 -82L-12 -92L-9 -116M17 -38L21 -82L12 -92L9 -116', null, 5, '#8dff5a');
-      R(g, -9, -114, 18, 11, 4, '#8dff5a', 3);
-      P(g, 'M-7 -82H7M-7 -70H7M-7 -58H7', null, 4, '#4c5952');
+      g.translate(560, 1090);
+      C(g, 0, 0, 104, '#5a6a3f', 0, INK, 58);
+      C(g, 0, 0, 82, null, 6, '#7d8f58', 45);
+      C(g, 0, 0, 46, null, 4, '#8fa365', 25);
+    },
+  },
+  {
+    // the squad's charging pods, side by side on the back wall
+    y: 975,
+    d(g) {
+      for (const x of PODS) {
+        g.save();
+        g.translate(x, 975);
+        R(g, -30, -8, 60, 12, 4, '#59665f', 4);
+        R(g, -24, -116, 48, 112, 12, '#3d4a45', 5);
+        R(g, -16, -104, 32, 62, 8, '#0d1f22', 3);
+        P(g, 'M3 -94L-8 -74H0L-3 -54L9 -78H1Z', '#ffd257', 2);
+        R(g, -16, -32, 32, 10, 3, '#2b3531', 2.5);
+        C(g, -7, -27, 2.8, '#8dffab', 1.2);
+        C(g, 3, -27, 2.8, '#8dffab', 1.2);
+        g.restore();
+      }
     },
   },
   { y: 1030, d: (g) => bed(g, 1030) },

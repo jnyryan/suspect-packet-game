@@ -16,10 +16,10 @@ const DEV = {
   },
   laptop: {
     name: 'field laptop',
-    x: 650,
-    y: 975,
+    x: 1448,
+    y: 200,
     hw: 62,
-    room: 'bunk room',
+    room: 'operations bay',
   },
   fridge: {
     name: 'smart fridge',
