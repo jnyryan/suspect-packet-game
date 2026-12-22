@@ -1488,6 +1488,7 @@ def unplugged(browser):
         tap('#pull')
         g.wait(300)
         assert g.state()['bb'] == 0 and g.state()['tasks']['unplug']
+        assert g.state()['line'] == 'dish' and g.state()['ports']['line'] == 'wan', 'the gateway is on the dish the moment the cable is out'
         if touch:
             g.put(3110, 1220)
             g.wait(700)  # the camera catches up
@@ -1501,10 +1502,20 @@ def unplugged(browser):
         watched()
         assert 'cannot see the sky' in g.text('#chat') or 'cannot see the sky' in g.pg.evaluate('suspectPacket.state.chat.map((m) => m.text).join()')
         inside(g, 'box', touch)
-        assert 'changed to the dish by itself' in g.text() and 'Dish: ✕ Light off' in g.text()
+        assert 'changed to the dish by itself' in g.text() and 'Dish chosen: Light on' in g.text() and 'cannot see the sky yet' in g.text()
+        assert g.pg.evaluate('suspectPacket.state.ports.line') == 'wan' and g.pg.evaluate('suspectPacket.state.line') == 'dish', 'the dish is plugged in'
         g.shot('5-gateway')
         g.close()
-        message('earth', 'Nothing can get out')  # the dish cannot see the sky through the hangar roof
+        message('earth', 'shut door')  # the message goes up to the dish and stops at the shut door
+        inside(g, 'desk', touch)
+        assert 'dish chosen, cannot see the sky yet' in g.text(), g.text()
+        g.close()
+        if touch:
+            g.put(3560, 1000)
+            g.wait(900)
+            g.shot('5b-shut-door')  # the dish is on its cable, and its waves stop at the shut door
+            g.put(3110, 1220)
+            g.wait(700)
         if still:
             g.resume()  # loaded again with the door shut
             assert g.state()['line'] == 'dish' and g.state()['ports']['line'] == 'wan' and not g.state()['hangar']
@@ -1522,9 +1533,11 @@ def unplugged(browser):
             g.resume()  # loaded again while the door rolls up: the dish is watched finding the satellite all the same
             assert g.mode() == 'watch' and g.state()['seek']
         g.wait(600)
+        assert g.pg.evaluate('suspectPacket.mail') is None, 'no message is waiting or travelling while the dish looks for the satellite'
         g.shot('6-door')
         watched()
         assert not g.state().get('seek')
+        assert g.pg.evaluate('suspectPacket.mail') is None, 'nothing is on the line once the satellite is found: the message is sent again by the player'
         g.shot('6-connected')
         if touch:
             g.put(3110, 1220)
