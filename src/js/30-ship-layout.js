@@ -197,7 +197,7 @@ const STUFF = {
   dock: { name: 'shuttle dock', x: 1385, y: 1340, hw: 30, kind: 'spot' },
   juno: { name: 'Commander Juno', x: 1252, y: 300, kind: 'bot' },
   spool: { name: 'Spool', x: 520, y: -50, kind: 'bot' },
-  ledger: { name: 'Ledger', x: 1410, y: 332, kind: 'bot' },
+  ledger: { name: 'Ledger', x: 1225, y: 225, kind: 'bot' },
   latch: { name: 'Latch', x: 1060, y: 710, kind: 'bot' },
   beacon: { name: 'Beacon', x: 1760, y: 860, kind: 'bot' },
   crumb: { name: 'Crumb', x: 400, y: 715, kind: 'bot' },

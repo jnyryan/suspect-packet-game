@@ -251,7 +251,7 @@ Everybody here is a robot, and that includes Patch. None of them is ever the cul
 | **Spool** | Cables and repairs | On the right, below the cargo computer | Came over with Patch. In the cockpit, near the two boxes | Server bay. On board the shuttle in Nobody Asked (only a voice) and Clean Sweep |
 | **Beacon** | Radio. In charge of the cargo ship | Only a voice: the call for help in No New Jobs | In the cockpit, by the captain's chair. Hears the evidence in Plug It In and Autopilot Offline | On the bridge, by the captain's chair |
 | **Crumb** | Bomb disposal. Looks guilty, never is | No | Cargo bay, beside the crates | Main deck |
-| **Ledger** | Keeps the records | No | Cargo bay, counting crates | Operations bay, beside the field laptop |
+| **Ledger** | Keeps the records | No | Cargo bay, counting crates | Operations bay, in the operations bay |
 | **Juno** | Commander of the Star Cruiser | No | Only a voice: says “clear to dock” at the end of Autopilot Offline | Operations bay, at the ops table. Hears the evidence |
 | **Latch** | Security | No | No | Main deck |
 | **Vega** | The Star Cruiser's AI | No | No | On the bridge |
