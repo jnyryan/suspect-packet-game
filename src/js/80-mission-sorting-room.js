@@ -44,7 +44,7 @@
   /* ---- the cables for games night: each quiet device has its own cable into the small switch, and one cable joins the two
      switches. None of them cross ---- */
   const CABLES = {
-    trunk: [outlet(1), [908, 50], [MINI[0] + MINI_SOCK.trunk, 50], [MINI[0] + MINI_SOCK.trunk, 176]],
+    trunk: [outlet(2), [924, 50], [MINI[0] + MINI_SOCK.trunk, 50], [MINI[0] + MINI_SOCK.trunk, 176]],
     tv: [
       [MINI[0] + MINI_SOCK.tv, 205],
       [MINI[0] + MINI_SOCK.tv, 240],

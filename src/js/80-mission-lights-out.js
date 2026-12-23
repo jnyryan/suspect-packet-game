@@ -654,14 +654,15 @@
             ap: [outlet(0), [892, -78], [FAR[0], -78], [FAR[0], -103]],
             // the ones it goes in front of move along by one socket. The access point's own old socket is free then, so there is room
             server: [outlet(1), [908, -55], [690, -55], [690, -103]],
-            tv: [outlet(2), [924, 50], [230, 50], [230, 150]],
-            hub: [outlet(3), [940, 498], [-10, 498]],
+            book: [outlet(2), [924, -30], [ORIGIN.book.x, -30], [ORIGIN.book.x, -103]],
+            tv: [outlet(3), [940, 50], [230, 50], [230, 150]],
+            hub: [outlet(4), [956, 498], [-10, 498]],
           }
         : {}),
       ...(wifi() ? { laptop: null } : {}),
       ...(S.c.touch === 'mini'
         ? {
-            trunk: [outlet(7), [1004, 34], [MINI[0] + MINI_SOCK.trunk, 34], [MINI[0] + MINI_SOCK.trunk, MINI[1] - 24]],
+            trunk: [outlet(8), [1020, 34], [MINI[0] + MINI_SOCK.trunk, 34], [MINI[0] + MINI_SOCK.trunk, MINI[1] - 24]],
             laptop: [
               [MINI[0] + MINI_SOCK.laptop, MINI[1] + 5],
               [MINI[0] + MINI_SOCK.laptop, MINI[1] + 40],
