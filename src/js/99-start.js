@@ -46,6 +46,11 @@ window.suspectPacket = {
   get mail() {
     return mail && { from: mail.path[0], rise: mail.pop * mail.size }; // for the checks: where the last message started
   },
+  tell: (who, text, anon) => msg(who, text, 0, anon), // for the checks: a line in the chat, and so a bubble
+  later,
+  get pipSay() {
+    return pipSay && { text: pipSay.text, who: pipSay.who, side: pipSay.side, x: pipSay.x, y: pipSay.y }; // Pip's bubble
+  },
   get near() {
     return near;
   },

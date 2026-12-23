@@ -399,3 +399,104 @@ kbd {
     box-shadow: 0 0 0 7px #f5a92f55;
   }
 }
+
+/* Pip's bubble: what Pip (or Null, through Pip) says, beside Pip. Clicks go through it to the floor, except on its x */
+#hud > #pipsay {
+  position: absolute;
+  display: flex;
+  gap: 4px;
+  align-items: flex-start;
+  max-width: min(360px, calc(100vw - 16px));
+  padding: 8px 4px 8px 14px;
+  border-radius: 12px;
+  background: #eef2e6;
+  color: #17130b;
+  border: 3px solid #141b19;
+  font:
+    600 16px/1.25 'Chakra Petch',
+    'Trebuchet MS',
+    sans-serif;
+  pointer-events: none;
+  --tail: 50%;
+}
+#hud > #pipsay[hidden] {
+  display: none;
+}
+#pipsay.null {
+  border-color: var(--null);
+}
+#pipsay span {
+  padding-top: 4px;
+}
+#pipsay button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -6px 0 -6px 0;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: #17130b;
+  cursor: pointer;
+  pointer-events: auto;
+}
+#pipsay button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+#pipsay button:hover {
+  background: #17130b22;
+}
+#pipsay button:focus-visible {
+  outline: 3px solid #1d6fd8;
+  outline-offset: -2px;
+}
+/* the point, towards Pip */
+#pipsay::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #eef2e6;
+  border: solid #141b19;
+  border-width: 0 3px 3px 0;
+}
+#pipsay.null::after {
+  border-color: var(--null);
+}
+#pipsay[data-side='above']::after {
+  left: calc(var(--tail) - 7px);
+  bottom: -9px;
+  transform: rotate(45deg);
+}
+#pipsay[data-side='below']::after {
+  left: calc(var(--tail) - 7px);
+  top: -9px;
+  transform: rotate(225deg);
+}
+#pipsay[data-side='left']::after {
+  top: calc(var(--tail) - 7px);
+  right: -9px;
+  transform: rotate(-45deg);
+}
+#pipsay[data-side='right']::after {
+  top: calc(var(--tail) - 7px);
+  left: -9px;
+  transform: rotate(135deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #pipsay:not([hidden]) {
+    animation: pipin 0.2s ease-out;
+  }
+  @keyframes pipin {
+    from {
+      opacity: 0;
+    }
+  }
+}

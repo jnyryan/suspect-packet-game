@@ -10,6 +10,7 @@ function msg(who, text, clue, anon) {
   if (chat.classList.contains('shut')) unread++;
   paintChat();
   flash();
+  pipTell(who, text, anon);
 }
 function flash() {
   chat.classList.remove('new');
@@ -19,8 +20,10 @@ function flash() {
 /* the answer to anything that has not been taught yet */
 function later() {
   const line = 'That is a job for another day.';
-  if (S.chat[S.chat.length - 1]?.text === line) flash();
-  else msg('pip', line);
+  if (S.chat[S.chat.length - 1]?.text === line) {
+    flash();
+    pipTell('pip', line); // asked again: the bubble comes back if it was shut or left behind
+  } else msg('pip', line);
 }
 function paintChat() {
   if (!S) return;
@@ -101,3 +104,128 @@ const nq = (s) => `<div class="nq">${NULL}<p>${s}</p></div>`;
 /* a message from nobody knows who. Never say who it is, and never draw Null's mask or use pink */
 const unknown = (s) =>
   `<div class="nq who"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25" fill="#141b19" stroke="#8b9a92" stroke-width="4"/><path d="M22 24a8 8 0 1 1 12 7c-3 2-4 3-4 7M30 45v1" fill="none" stroke="#8b9a92" stroke-width="5" stroke-linecap="round"/></svg><p><b>unknown</b><br>${s}</p></div>`;
+
+/* ---------- Pip's bubble ----------
+   What Pip says, and what Null says through Pip, is also a bubble by Pip in the play field, so that nobody has to open Intel to
+   read it. It is the same text as the chat line, which keeps it all. It stays until the player walks PIP_RADIUS away from where
+   it was said, shuts it with the x, or a newer one comes. It never shows over a panel. Pip stays where he is: the bubble goes to
+   the first spot beside him that is clear of whatever the player is working with. */
+const PIP_RADIUS = 320, // world units from where it was said, at the zoom every ship shares
+  PIP_PAD = 8; // clear space round whatever it must not cover, in screen pixels
+let pipSay = null; // { for: S, who, text, at, x, y, side, key }
+function pipTell(who, text, anon) {
+  if (!S || (who !== 'pip' && who !== 'null')) return;
+  const line = who === 'null' ? `${anon ? '???' : 'Null'} says: ${text}` : text,
+    more = pipSay?.for === S && pipSay.at === t && who === 'pip' && pipSay.who === 'pip'; // two lines at once are one bubble
+  pipSay = {
+    for: S,
+    who,
+    text: more ? pipSay.text + ' ' + text : line,
+    at: t,
+    x: S.x,
+    y: S.y,
+    side: pipSay?.side,
+    key: pipSay?.key,
+  };
+}
+const pipBox = $('#pipsay'),
+  pipText = pipBox.querySelector('span');
+let pipShown = '';
+function pipShut() {
+  pipSay = null;
+  pipSpeech();
+}
+pipBox.querySelector('button').onclick = () => {
+  pipShut();
+  if (mode === 'play') cv.focus({ preventScroll: true });
+};
+const hits = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
+/* the places on the screen that the bubble must leave free: [x, y, w, h] */
+function pipKeepClear() {
+  const L = [];
+  for (const q of ['#job', '#chat', '#use', '#meter', '#away']) {
+    const b = $(q).getBoundingClientRect();
+    if (b.width) L.push([b.left, b.top, b.width, b.height]);
+  }
+  if (hint?.box) L.push(hint.box);
+  if (guideBox) L.push(guideBox);
+  const thing = (id) => {
+    const s = STUFF[id];
+    if (!s) return;
+    const w = (s.hw || 36) + (s.wide || 0),
+      [x, y] = toScreen(s.x - w, s.y - (TALL[id] || 0));
+    L.push([x, y, w * 2 * sc, (TALL[id] || 0) * sc]);
+  };
+  if (near) thing(near);
+  const id = mission().guide?.();
+  if (typeof id === 'string') thing(id);
+  else if (id?.x !== undefined) {
+    const [x, y] = toScreen(id.x, id.y);
+    L.push([x - 40, y - 60, 80, 80]);
+  }
+  const [px, py] = toScreen(S.x, S.y);
+  L.push([px - 11 * sc, py - 30 * sc, 22 * sc, 34 * sc]); // the player, who is about 28 units tall
+  return L.map(([x, y, w, h]) => [x - PIP_PAD, y - PIP_PAD, w + 2 * PIP_PAD, h + 2 * PIP_PAD]);
+}
+function pipSpeech() {
+  if (pipSay && (!S || pipSay.for !== S)) pipSay = null;
+  if (pipSay && mode === 'play' && Math.hypot(S.x - pipSay.x, S.y - pipSay.y) > PIP_RADIUS) pipSay = null; // walked away from it
+  const on = !!pipSay && mode === 'play' && !$('#hud').hidden;
+  if (!on) {
+    if (!pipBox.hidden) {
+      if (document.activeElement && pipBox.contains(document.activeElement) && mode === 'play')
+        cv.focus({ preventScroll: true });
+      pipBox.hidden = true;
+    }
+    return;
+  }
+  pipBox.hidden = false;
+  if (pipShown !== pipSay.text) {
+    pipShown = pipSay.text;
+    pipText.textContent = pipSay.text;
+    pipBox.classList.toggle('null', pipSay.who === 'null' && !pipSay.text.startsWith('???'));
+  }
+  const w = pipBox.offsetWidth,
+    h = pipBox.offsetHeight,
+    [qx, qy] = toScreen(pet.x, pet.y),
+    r = 12 * sc + 14, // Pip's own size, and a gap
+    clamp = (x, y) => [Math.max(8, Math.min(vw - w - 8, x)), Math.max(8, Math.min(vh - h - 8, y))],
+    // beside Pip first, then slid along that side, then a step further out each time, until it is clear of everything
+    spots = [];
+  for (const far of [0, 1, 2, 3, 4, 5, 6])
+    for (const slide of [0, -0.55, 0.55])
+      for (const side of ['above', 'left', 'right', 'below']) {
+        const up = side === 'above' || side === 'below',
+          gap = r + far * 28,
+          [x, y] = up
+            ? clamp(qx - w / 2 + slide * w, qy + (side === 'above' ? -gap - h : gap))
+            : clamp(qx + (side === 'left' ? -gap - w : gap), qy - h / 2 + slide * h);
+        spots.push({ key: side + slide + far, side, x, y });
+      }
+  const keep = spots.findIndex((p) => p.key === pipSay.key);
+  if (keep > 0) spots.unshift(...spots.splice(keep, 1)); // the one it had, so that it does not jump about
+  const avoid = pipKeepClear(),
+    cost = (p) => {
+      const b = [p.x, p.y, w, h];
+      let c = Math.hypot(p.x + w / 2 - qx, p.y + h / 2 - qy) / 1e4; // nearer Pip is better, when nothing is clear
+      for (const a of avoid)
+        if (hits(a, b))
+          c += Math.min(w, a[0] + a[2] - p.x, p.x + w - a[0]) * Math.min(h, a[1] + a[3] - p.y, p.y + h - a[1]) + 1;
+      return c;
+    },
+    pick = spots.find((p) => cost(p) < 1) || spots.reduce((a, p) => (cost(p) < cost(a) ? p : a)), // the first that covers nothing
+    { side, x, y } = pick;
+  pipSay.key = pick.key;
+  pipSay.side = side;
+  pipBox.style.left = Math.round(x) + 'px';
+  pipBox.style.top = Math.round(y) + 'px';
+  pipBox.dataset.side = side;
+  pipBox.style.setProperty(
+    '--tail',
+    Math.round(
+      side === 'above' || side === 'below'
+        ? Math.max(20, Math.min(w - 20, qx - x))
+        : Math.max(20, Math.min(h - 20, qy - y)),
+    ) + 'px',
+  );
+}

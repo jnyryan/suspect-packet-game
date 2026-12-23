@@ -658,6 +658,131 @@ def prompts(browser):
         g.done()
 
 
+def pipsay(browser):
+    """Pip's bubble: what Pip and Null say is a bubble by Pip in the play field, as well as a line in Intel. It stays until the player walks
+    away from where it was said, or shuts it with the x, and then the line is still in Intel. It never covers what is in reach, its prompt,
+    the player, the to-do list or the buttons, and it hides behind a panel."""
+    for (name, (w, h)), still in share([(z, s) for z in SIZES.items() for s in (False, True)]):
+        touch = name != 'laptop'
+        g = Game(browser, f'pipsay-{name}-{int(still)}', w, h, touch, mission='stolen', still=still)
+        bub = lambda: g.pg.query_selector('#pipsay')
+        shown = lambda: bub().is_visible()
+        spot = lambda: bub().bounding_box()
+        log = lambda: g.pg.evaluate('suspectPacket.state.chat.map((m) => m.text)')
+
+        def clear_of_everything():
+            b = spot()
+            assert b['x'] >= 0 and b['y'] >= 0 and b['x'] + b['width'] <= w and b['y'] + b['height'] <= h, f'the bubble is cut off, {g.name}, {b}'
+            boxes = [bb for bb in (g.pg.query_selector(q).bounding_box() for q in ['#job', '#chat', '#use', '#meter']) if bb]
+            hint = g.pg.evaluate('suspectPacket.hint?.box')
+            if hint:
+                boxes.append(dict(x=hint[0], y=hint[1], width=hint[2], height=hint[3]))
+            sx, sy = g.pg.evaluate('suspectPacket.toScreen(suspectPacket.state.x, suspectPacket.state.y)')
+            k = g.pg.evaluate('suspectPacket.toScreen(1, 0)[0] - suspectPacket.toScreen(0, 0)[0]')
+            boxes.append(dict(x=sx - 9 * k, y=sy - 26 * k, width=18 * k, height=28 * k))  # the player, at least the middle of him
+            near = g.pg.evaluate('suspectPacket.near')
+            if near:
+                t = g.pg.evaluate(f'suspectPacket.things.{near}')
+                x, y = g.pg.evaluate(f'suspectPacket.toScreen({t["x"]}, {t["y"]})')
+                tall = g.pg.evaluate(f'suspectPacket.tall.{near}')
+                sc = g.pg.evaluate('suspectPacket.toScreen(1, 0)[0] - suspectPacket.toScreen(0, 0)[0]')
+                half = (t.get('hw') or 36) + (t.get('wide') or 0)
+                boxes.append(dict(x=x - half * sc, y=y - tall * sc, width=2 * half * sc, height=tall * sc))
+            for q in boxes:
+                assert b['x'] + b['width'] <= q['x'] + 2 or b['x'] >= q['x'] + q['width'] - 2 or b['y'] + b['height'] <= q['y'] + 2 or b['y'] >= q['y'] + q['height'] - 2, \
+                    f'the bubble covers {q}, {g.name}, {b}'
+
+        # Stolen Address begins with a line from Null, and it shows as a bubble from the start, clear of everything
+        g.wait(500)
+        assert shown() and bub().inner_text().startswith('Null says: knock knock'), f'the opening line from Null is a bubble, {g.name}'
+        clear_of_everything()
+        g.shot('null')
+        g.pg.evaluate("suspectPacket.state.x += 0")
+        # in the open: a Pip line makes a bubble, and it is kept in Intel
+        g.put(1500, 640)
+        g.wait(500)
+        g.pg.evaluate("suspectPacket.tell('pip', 'That is a job for another day.')")
+        g.wait(300)
+        assert shown() and 'another day' in bub().inner_text(), f'Pip says it, {g.name}'
+        assert g.pg.get_attribute('#pipsay button', 'aria-label') == 'Close message'
+        b = g.pg.query_selector('#pipsay button').bounding_box()
+        assert b['width'] >= 44 and b['height'] >= 44, f'a finger can hit the x, {g.name}'
+        if still:
+            assert g.pg.evaluate("getComputedStyle(document.querySelector('#pipsay')).animationName") == 'none', 'no animation with reduced motion'
+        g.shot('open')
+        clear_of_everything()
+        # it stays while the player is near, and goes when they walk away
+        g.put(1500 + 150, 640)
+        g.wait(400)
+        assert shown(), f'it stays inside the radius, {g.name}'
+        g.put(1500 + 600, 640)
+        g.wait(400)
+        assert not shown() and not g.pg.evaluate('suspectPacket.pipSay'), f'it goes outside the radius, {g.name}'
+        assert any('another day' in m for m in log()), 'and it is still in Intel'
+
+        # beside something in reach: clear of its prompt, and of the thing
+        for thing in ['scanner', 'latch', 'plates']:
+            t = g.pg.evaluate(f'suspectPacket.things.{thing}')
+            g.put(t['x'], t['y'] + (t.get('ay') or 40))
+            g.wait(900)
+            assert g.pg.evaluate('suspectPacket.near') == thing, (thing, g.name)
+            g.pg.evaluate("suspectPacket.tell('pip', 'Look at the lights on the front. They are on when something is plugged in.')")
+            g.wait(300)
+            assert shown(), f'a bubble at {thing}, {g.name}'
+            g.shot('at-' + thing)
+            clear_of_everything()
+            g.pg.evaluate("suspectPacket.tell('null', 'hello again.')")
+            g.wait(200)
+            assert bub().inner_text().startswith('Null says:') and 'null' in bub().get_attribute('class'), 'Null speaks through Pip'
+            clear_of_everything()
+            g.pg.evaluate("suspectPacket.tell('null', 'going somewhere?', true)")
+            g.wait(200)
+            assert bub().inner_text().startswith('??? says:') and 'null' not in (bub().get_attribute('class') or ''), 'a stranger stays ???'
+            assert not any(w_ in bub().inner_text().lower() for w_ in ('hacker', 'virus', 'firewall'))
+            clear_of_everything()
+            assert shown() and g.pg.evaluate('suspectPacket.pipSay.text').startswith('??? says:'), 'a newer one replaces it'
+            # it follows what moves: the player steps away from the thing, and it is still clear
+            g.put(t['x'] + 120, t['y'] + (t.get('ay') or 40))
+            g.wait(900)
+            if shown():
+                clear_of_everything()
+            g.put(t['x'], t['y'] + (t.get('ay') or 40))
+            g.wait(600)
+        # the x shuts it, and the line stays in Intel. Keyboard too
+        g.pg.evaluate("suspectPacket.tell('pip', 'Shut me.')")
+        g.wait(250)
+        (g.pg.tap if touch else g.pg.click)('#pipsay button')
+        g.wait(200)
+        assert not shown() and 'Shut me.' in log(), f'the x shuts it, and it is still in Intel, {g.name}'
+        assert g.mode() == 'play'
+        g.pg.evaluate("suspectPacket.tell('pip', 'Shut me by key.')")
+        g.wait(250)
+        g.pg.focus('#pipsay button')
+        g.pg.keyboard.press('Enter')
+        g.wait(200)
+        assert not shown() and 'Shut me by key.' in log(), f'the x can be pressed with the keyboard, {g.name}'
+        assert g.pg.evaluate("document.activeElement.id") == 'view', 'and the keys still go to the ship'
+        # asked again, it comes back
+        g.pg.evaluate("suspectPacket.later()")
+        g.wait(250)
+        assert shown() and 'another day' in bub().inner_text()
+        g.pg.evaluate("suspectPacket.later()")
+        g.wait(250)
+        assert shown(), 'again, the same line'
+        # a panel hides it, and it is there again afterwards
+        g.use('scanner')
+        assert g.mode() == 'panel'
+        g.wait(450)
+        assert not shown(), f'not over a panel, {g.name}'
+        g.pg.evaluate("suspectPacket.tell('pip', 'Said behind the panel.')")
+        g.wait(200)
+        assert not shown()
+        g.close()
+        g.wait(300)
+        assert g.mode() == 'play' and shown(), f'it is there again when the panel is shut, {g.name}'
+        g.done()
+
+
 def put_save(slot, *players, v=2, key=KEY, spare=False):
     """JavaScript that stores a save with these players, in today's shape or, with v=None, an old one. The page keeps a spare
     copy too, and it goes unless `spare` says to keep it."""
@@ -6593,8 +6718,8 @@ def adding(browser):
         g.done()
 
 
-CHECKS = {c.__name__: c for c in (intro, playthrough, welcome, quiet, orders, unplugged, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, verdicts, doors, network, keyboard, prompts, saves, wins, missions, adding, wording, title, explore, ships, bodies, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, blackout, detail, opening)}
-CUT = {'opening': 4, 'detail': 3, 'wins': 4, 'numbers': 6, 'tickets': 6, 'wayout': 7, 'stowaway': 7, 'fullbars': 8, 'sweep': 7, 'blackout': 7, 'sorting': 5, 'noisy': 4, 'firewall': 8, 'playthrough': 2, 'orders': 5, 'unplugged': 4, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'culprits': 2, 'adding': 3}  # how many parts to play side by side
+CHECKS = {c.__name__: c for c in (intro, playthrough, welcome, quiet, orders, unplugged, boxes, cockpit, strings, radio, plug, faults, swaps, autopilot, settings, hurry, culprits, verdicts, doors, network, keyboard, prompts, pipsay, saves, wins, missions, adding, wording, title, explore, ships, bodies, sorting, noisy, firewall, numbers, tickets, wayout, stowaway, fullbars, sweep, blackout, detail, opening)}
+CUT = {'opening': 4, 'detail': 3, 'wins': 4, 'numbers': 6, 'tickets': 6, 'wayout': 7, 'stowaway': 7, 'fullbars': 8, 'sweep': 7, 'blackout': 7, 'sorting': 5, 'noisy': 4, 'firewall': 8, 'playthrough': 2, 'orders': 5, 'unplugged': 4, 'welcome': 5, 'quiet': 2, 'boxes': 5, 'cockpit': 2, 'strings': 5, 'radio': 2, 'plug': 5, 'faults': 4, 'swaps': 2, 'autopilot': 5, 'settings': 2, 'hurry': 2, 'wording': 3, 'doors': 3, 'prompts': 8, 'pipsay': 5, 'culprits': 2, 'adding': 3}  # how many parts to play side by side
 
 
 def play(job):

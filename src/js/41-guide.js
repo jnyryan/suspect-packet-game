@@ -92,11 +92,13 @@ const offered = (e) => {
   return b && e.clientX > b[0] && e.clientX < b[0] + b[2] && e.clientY > b[1] && e.clientY < b[1] + b[3];
 };
 const ARROW = 'M-30 -11H2V-27L34 0L2 27V11H-30Z';
-let way = null, // which way the arrow points, in radians
+let guideBox = null, // where the arrow is on the screen, for Pip's bubble to keep clear of
+  way = null, // which way the arrow points, in radians
   wayAt = 0;
 /* mission().guide() names the next place to go. An arrow hangs over it when it is in view. Until then one at the edge of the
    screen points along the way there, round the walls, not straight through them */
 function guide() {
+  guideBox = null;
   const id = S && mode === 'play' && mission().guide?.();
   if (!id || id === near) {
     way = null; // there already, and offer() says what to do
@@ -112,6 +114,7 @@ function guide() {
       !boxes.some((b) => x > b.left - m && x < b.right + m && y > b.top - m && y < b.bottom + m),
     put = (x, y, a, size) => {
       const b = still ? 0 : Math.sin(t * 5) * 5;
+      guideBox = [x - 40 * size, y - 40 * size, 80 * size, 80 * size];
       g.save();
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.translate(x + Math.cos(a) * b, y + Math.sin(a) * b);
