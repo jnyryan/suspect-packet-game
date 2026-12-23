@@ -9,11 +9,11 @@ function swInfo(body, done) {
         : taught('address')
           ? 'A real switch goes by another number each device has, not the IP address. That comes in a later mission.'
           : 'A real switch goes by a name each device is given in the factory. That comes in a later mission.',
-    )}<div class="row">${btn('hub', 'What if it was a hub?')}</div>${OK()}`,
+    )}${taught('hub') ? `<div class="row">${btn('hub', 'What if it was a hub?')}</div>` : ''}${OK()}`,
   );
   gearPic('plates', 0.8, 34);
   $('#ok').onclick = shut;
-  $('#hub').onclick = hubMode;
+  if ($('#hub')) $('#hub').onclick = hubMode;
 }
 function board() {
   const c = S.c,

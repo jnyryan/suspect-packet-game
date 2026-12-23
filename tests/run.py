@@ -789,7 +789,7 @@ def saves(browser):
 
 # what each mission mends at the end, as it tells finish()
 MENDS = {'welcome': ['pilot'], 'orders': ['box'], 'unplugged': ['box'], 'boxes': ['spool'], 'strings': ['beacon'], 'plug': ['cargo'], 'autopilot': ['autopilot'],
-         'sorting': ['mini'], 'noisy': ['ap'], 'firewall': ['router'], 'numbers': ['tv'], 'tickets': ['itab', 'router'], 'stolen': ['tv', 'console'], 'wayout': ['laptop'], 'stowaway': ['ap'], 'fullbars': ['tv'], 'sweep': ['desk'], 'lights': ['chair'], 'loose': ['fridge']}
+         'sorting': ['tv'], 'noisy': ['ap'], 'firewall': ['router'], 'numbers': ['tv'], 'tickets': ['itab', 'router'], 'stolen': ['tv', 'console'], 'wayout': ['laptop'], 'stowaway': ['ap'], 'fullbars': ['tv'], 'sweep': ['desk'], 'lights': ['chair'], 'loose': ['fridge']}
 
 
 def won_by_now(g, mission, plays=1):
@@ -987,7 +987,7 @@ def missions(browser):
 # The networking words in docs/levels.md, under the mission that teaches them. "Server bay" is the name of a room, so it may stay.
 # LAN and WAN wait for Two Boxes, and "broadband" comes with No New Jobs. "Access point" waits for Noisy Neighbours
 WORDS = {'welcome': 'gateway', 'orders': 'broadband|internet|earth', 'unplugged': 'satellites?', 'boxes': 'router|modem|ISP|LAN|WAN', 'strings': r'wi-?fi|signal|bars|password', 'plug': 'swap test|hardware',
-         'autopilot': r'settings?', 'sorting': r'switch\w*|hub', 'noisy': r'interference|noise|[\d.]*GHz|access point',
+         'autopilot': r'settings?', 'sorting': r'switch\w*', 'noisy': r'interference|noise|[\d.]*GHz|access point|hub',
          'firewall': r'firewall\w*|virus\w*|worms?', 'numbers': r'IP|address\w*|192\.168[\d.]*|packets?|terminal|ping|reply|replies|timed out|\d*ms|servers?(?! bay)',
          'tickets': r'DHCP|leases?|range|by hand|manual entry|arp-scan|MAC|169\.254', 'stolen': r'conflict|flag\w*|DUP|duplicate',
          'wayout': 'default gateway', 'stowaway': 'guest', 'fullbars': 'provider|hops?|traceroute', 'sweep': 'updates?|updated|virus scans?'}
@@ -4323,9 +4323,9 @@ def replay(g, mission, want):
 def sorting(browser):
     """The Sorting Room from the ship page to the win card: the first time and again, by keys, taps and a mouse, at the four sizes, the first case and each
     replay, with wrong turns: the debrief too early, the wrong cable at the switch, the wrong answers, a wrong call and weak proof."""
-    for size, mode, how, case in share([('laptop', 'first', 'keys', None), ('wide', 'again', 'taps', {'fault': 'link', 'loud': 'tv'}),
-                                        ('upright', 'first', 'taps', {'fault': 'power', 'loud': 'tv'}),
-                                        ('phone', 'again', 'taps', {'fault': 'link', 'loud': 'console'}), ('pane', 'again', 'mouse', None)]):
+    for size, mode, how, case in share([('laptop', 'first', 'keys', None), ('wide', 'again', 'taps', {'loud': 'fridge'}),
+                                        ('upright', 'first', 'taps', {'loud': 'console'}),
+                                        ('phone', 'again', 'taps', {'loud': 'fridge'}), ('pane', 'again', 'mouse', None)]):
         keys = how == 'keys'
         g = Game(browser, f'sorting-{size}-{mode}', *LOOKS[size], how == 'taps', mode, start=False, spy=SPY)
         kb = g.pg.keyboard
@@ -4358,13 +4358,13 @@ def sorting(browser):
             shut()
         c, s = g.state()['c'], g.state()
         if not case:
-            assert c['fault'] == 'power' and c['loud'] == 'console', 'the first play is always the same one'
-        assert set(s['off']) == {'tv', 'console', 'mini' if c['fault'] == 'power' else 'trunk'}
+            assert c['loud'] == 'console', 'the first play is always the same one'
+        assert c['culprit'] == 'tv' and set(s['off']) == {'tv'}, 'one fault: the wall screen’s cable'
         assert s['x'] > 1100 and s['y'] > 1300, 'Patch comes aboard by the shuttle dock'
         laptop = g.pg.evaluate('suspectPacket.things.laptop')
         assert laptop['x'] == 1448 and laptop['y'] == 200, 'the field laptop stays in the operations bay: it is not one of the quiet devices'
-        assert 'mini' in g.pg.evaluate('Object.keys(suspectPacket.things)')
-        assert todo() == [False] * 6 and not g.pg.evaluate('suspectPacket.alert')
+        assert 'mini' not in g.pg.evaluate('Object.keys(suspectPacket.things)'), 'no small switch on the rec deck, and the console is on the Wi-Fi'
+        assert todo() == [False] * 4 and not g.pg.evaluate('suspectPacket.alert')
         g.shot('01-aboard')
 
         # too early for the debrief
@@ -4388,7 +4388,7 @@ def sorting(browser):
 
         # be the main switch, with one wrong cable first
         act('plates')
-        FOR = {'The wall screen': 'trunk', 'The games console': 'trunk', 'The smart fridge': 'fridge',
+        FOR = {'The wall screen': 'tv', 'The games console': 'ap', 'The smart fridge': 'fridge',
                'The helm': 'helm', 'A killbot': 'ap', 'Pip': 'ap'}
         g.shot('04-sorting')
         first = True
@@ -4399,52 +4399,41 @@ def sorting(browser):
                 assert 'That cable goes to' in g.text('#log'), g.text('#log')
                 first = False
             hit(f'[data-port="{FOR[who]}"]', 150)
-            if FOR[who] == 'trunk' and 'All sorted' not in g.text('.pkt'):
+            if FOR[who] == 'tv' and 'All sorted' not in g.text('.pkt'):
                 assert 'came back' in g.text('#log'), g.text('#log')
-        assert 'plates' in g.state()['clues'] and 'small switch' in g.text('#log')
+        assert 'plates' in g.state()['clues'] and 'wall screen' in g.text('#log')
         shut()
 
-        # the two quiet devices, what they share, and the small switch
-        for d in ['tv', 'console']:
-            act(d)
-            assert 'nothing gets through' in g.text() and 'Cable, to the small switch' in g.text(), g.text()
-            if d != 'console':
-                shut()
-        g.shot('05-quiet')
-        hit('#share')
-        for wrong, why in [('room', 'Pip'), ('router', 'fridge'), ('cable', 'same kind of cable')]:
-            hit(f'[data-a={wrong}]', 450 if wrong == 'room' else 150)  # a tap is ignored just after the panel opens
-            assert why in g.text('#log') and not g.state()['tasks'].get('share'), (wrong, g.text('#log'))
-        hit('[data-a=switch]', 150)
-        g.shot('06-shared')
-        assert g.state()['tasks']['share'] and 'share' in g.state()['clues']
+        # the games console is fine, and the wall screen’s light is off
+        act('console')
+        assert 'd:console' in g.state()['clues'] and 'Wi-Fi' in g.text() or 'd:console' in g.state()['clues']
+        shut()
+        act('tv')
+        g.shot('05-wall-screen')
+        assert 'nothing gets through' in g.text() and 'Cable, to the main switch' in g.text() and 'Off' in g.text(), g.text()
+        assert 'proof' in g.state()['clues'], 'the switch test and the light, saved as one'
         shut()
         act('latch')
-        assert 'loud' in g.state()['clues'] and ('wall screen' if c['loud'] == 'tv' else 'games console') in g.text()
+        assert 'loud' in g.state()['clues'] and ('games console' if c['loud'] == 'console' else 'smart fridge') in g.text()
         shut()
         act('ledger')
         assert ('router' in g.state()['clues']) == g.state()['again'] == (bool(case) or mode == 'again'), 'one more lead when it is played again'
         shut()
         assert g.pg.is_visible('#ask'), 'anybody can ask for a hint'
-        act('mini')
-        g.shot('07-small-switch')
-        assert ('None' if c['fault'] == 'power' else 'Off on the cable') in g.text()
-        assert 'proof' in g.state()['clues'], 'what they share and the lights, saved as one'
-        shut()
-        assert todo() == [True] * 5 + [False]
+        assert todo() == [True] * 3 + [False]
 
         # the debrief: a wrong call, weak proof, then the proof
         act('table')
         g.pg.wait_for_selector('[data-s]', timeout=9000)
         g.shot('08-debrief')
-        assert [x.strip() for x in g.pg.locator('[data-s]').all_inner_texts()] == [{'tv': 'Wall screen', 'console': 'Games console'}[c['loud']], 'Main switch', 'Small switch']
+        assert [x.strip() for x in g.pg.locator('[data-s]').all_inner_texts()] == [{'fridge': 'Smart fridge', 'console': 'Games console'}[c['loud']], 'Main switch', 'Wall screen']
         hit('[data-s=plates]')
         hit('[data-c="plates"]', 150)
         hit('#acc', 150)
         assert 'It wasn’t the main switch' in g.text() and g.state()['wrong'] == 1
         hit('#ok')
-        hit('[data-s=mini]')
-        for weak in ['share', 'mini', 'loud'] if 'share' in g.state()['clues'] else ['mini', 'loud']:
+        hit('[data-s=tv]')
+        for weak in ['plates', 'd:tv', 'd:console', 'loud']:
             hit(f'[data-c="{weak}"]', 150)
             hit('#acc', 150)
             assert 'Back it up' in g.text() and g.pg.locator('#log.bad, #log .judged.no').count(), weak
@@ -4452,7 +4441,7 @@ def sorting(browser):
         hit('#acc', 150)
         g.wait(450)
         g.shot('09-confirmed')
-        assert 'Confirmed: the small switch' in g.text() and ('power lead' if c['fault'] == 'power' else 'cable') in g.text()
+        assert 'Confirmed: the wall screen' in g.text() and 'cable' in g.text()
         hit('#ok', 0)
         hit('#plug')
         g.wait(800)
@@ -4465,17 +4454,16 @@ def sorting(browser):
         g.wait(200)
         g.shot('11-win')
         won = g.text()
-        assert 'Rec deck sorted' in won and 'hub' in won and 'Own up' in won and 'Field mission' in won
+        assert 'Rec deck sorted' in won and 'hub' not in won and 'Own up' in won and 'Field mission' in won
         assert 'so that is what a switch does. good to know.' in won and 'unknown' not in won and g.pg.locator('#panel .nq').count() == 1
         assert not g.pg.evaluate('suspectPacket.alert'), 'Null only watches'
-        words(g, 'sorting', 'Small switch', 'Main switch', 'Why a switch?', 'What do they share?', 'Rec deck sorted')
+        words(g, 'sorting', 'Wall screen', 'Main switch', 'Why a switch?', 'Rec deck sorted')
         assert not g.pg.evaluate('document.documentElement.scrollWidth > innerWidth'), 'page scrolls sideways'
         assert g.saved()['slots'][0]['done']['sorting']['plays'] == (2 if case else 1)
         hit('#ok')
         g.wait(300)
         assert g.state()['mission'] == 'noisy'
         assert g.pg.evaluate('suspectPacket.things.laptop.x') == 1448, 'the laptop never left the operations bay'
-        assert 'mini' not in g.pg.evaluate('Object.keys(suspectPacket.things)')
         g.done()
 
 

@@ -71,6 +71,37 @@
 
   /* ---- drawings ---- */
   /* its number, as a suspect: two tags with the same one */
+  /* ---- the small switch: four sockets with a link light over each, and a power light. The small switch in the operations bay; its cables are in cables() ---- */
+  GEAR.mini = (g, t, o) => {
+    const on = !o.down && !S?.off?.mini,
+      out = S?.off?.trunk; // the cable from the main switch has come out
+    P(g, 'M-38 -40V0M38 -40V0', null, 7); // a little stand
+    R(g, -48, -46, 96, 10, 3, '#6a756c');
+    R(g, -46, -84, 92, 40, 6, '#e8a33a');
+    R(g, -46, -84, 92, 8, 4, '#ffc766', 0);
+    R(g, -46, -84, 92, 40, 6, null);
+    for (const [k, x] of Object.entries(MINI_SOCK)) {
+      const lit = on && (k === 'trunk' ? !out : !onShip() || !!VIA[k]); // a device that is plugged in and awake lights its socket, even if nothing gets past
+      R(g, x - 5, -60, 10, 11, 1.5, '#1a1f1d', 1.5);
+      C(g, x, -68, 2.8, lit ? '#8dffab' : '#26443a', 1.2);
+    }
+    C(g, 36, -66, 4, on ? '#8dffab' : '#3a2a22', 2); // power
+    if (on || o.face)
+      P(g, 'M46 -64C62 -64 60 -10 70 -2', null, 4, '#2b3531'); // the power lead, plugged in
+    else {
+      P(g, 'M46 -64C58 -64 56 -30 54 -16', null, 4, '#2b3531'); // hanging loose, and its plug on the floor
+      R(g, 50, -18, 14, 12, 2, '#2b3531', 2.5);
+      P(g, 'M53 -6v5M61 -6v5', null, 2.5, STEEL);
+    }
+    if (out && !o.face) {
+      P(g, 'M0 -92C2 -100 -18 -104 -22 -94', null, 5, HUE.trunk); // its plug, pulled out and resting on top
+      R(g, -30, -98, 12, 10, 2, '#dfe9dd', 2.5);
+    }
+    if (o.face) face(g, 0, -70, t, o.face);
+  };
+  GEAR.mini.fit = [120, 40];
+  GEAR.helm.fit ??= [236, 40];
+
   GEAR.taken = (g, t, o) => {
     for (const [x, y, a] of [
       [-16, -70, -0.2],

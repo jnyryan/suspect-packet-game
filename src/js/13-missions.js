@@ -48,7 +48,7 @@ const TAUGHT = {
   firewall: 'firewall',
   virus: 'firewall', // what Null lets loose
   plates: 'sorting',
-  hub: 'sorting',
+  hub: 'noisy', // the old box in engineering is named from the second mission on the big ship
   noise: 'noisy', // interference
   scanner: 'numbers',
   server: 'numbers',
