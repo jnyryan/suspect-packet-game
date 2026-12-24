@@ -611,6 +611,7 @@ function draw() {
   guide();
   offer();
   areaHelp();
+  pipSpeech();
 }
 let frameDt = 0;
 function frame(now) {
