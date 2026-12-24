@@ -1,63 +1,11 @@
-/* ---------- mission: The Sorting Room. Patch's first time on the Star Cruiser. Spool has put a small second switch on the rec deck
-   for games night, and the two devices plugged into it go quiet together ---------- */
+/* ---------- mission: The Sorting Room. Patch's first time on the Star Cruiser. It is games night, and the wall screen on the rec deck has gone
+   blank. One idea: a switch sends each message down the one cable meant for it, so one loose cable silences one device ---------- */
 {
-  /* S.c.fault: 'power' (its power lead is out) or 'link' (the cable between the two switches is out). S.c.loud: what Latch blames */
-  const QUIET = ['tv', 'console'], // plugged into the small switch, which is tucked between them on the wall
-    MINI = [500, 200],
-    NAMES = { plates: 'main switch', mini: 'small switch' },
+  /* S.c.loud: what Latch blames, the games console (or, when it is played again, the smart fridge). The culprit is always the wall
+     screen, whose cable has come out of the main switch. The console is on the Wi-Fi, as it is everywhere else on the ship */
+  const NAMES = { plates: 'main switch' },
     broken = () => !S.fixed && !S.cured?.length,
-    power = () => S.c.fault === 'power',
-    name = (d) => DEV[d]?.name || NAMES[d],
-    seen = () => QUIET.filter((d) => S.seen[d]).length;
-
-  /* ---- the small switch: four sockets with a link light over each, and a power light. Its cables are in cables() ---- */
-  GEAR.mini = (g, t, o) => {
-    const on = !o.down && !S?.off?.mini,
-      out = S?.off?.trunk; // the cable from the main switch has come out
-    P(g, 'M-38 -40V0M38 -40V0', null, 7); // a little stand
-    R(g, -48, -46, 96, 10, 3, '#6a756c');
-    R(g, -46, -84, 92, 40, 6, '#e8a33a');
-    R(g, -46, -84, 92, 8, 4, '#ffc766', 0);
-    R(g, -46, -84, 92, 40, 6, null);
-    for (const [k, x] of Object.entries(MINI_SOCK)) {
-      const lit = on && (k === 'trunk' ? !out : !onShip() || !!VIA[k]); // a device that is plugged in and awake lights its socket, even if nothing gets past
-      R(g, x - 5, -60, 10, 11, 1.5, '#1a1f1d', 1.5);
-      C(g, x, -68, 2.8, lit ? '#8dffab' : '#26443a', 1.2);
-    }
-    C(g, 36, -66, 4, on ? '#8dffab' : '#3a2a22', 2); // power
-    if (on || o.face)
-      P(g, 'M46 -64C62 -64 60 -10 70 -2', null, 4, '#2b3531'); // the power lead, plugged in
-    else {
-      P(g, 'M46 -64C58 -64 56 -30 54 -16', null, 4, '#2b3531'); // hanging loose, and its plug on the floor
-      R(g, 50, -18, 14, 12, 2, '#2b3531', 2.5);
-      P(g, 'M53 -6v5M61 -6v5', null, 2.5, STEEL);
-    }
-    if (out && !o.face) {
-      P(g, 'M0 -92C2 -100 -18 -104 -22 -94', null, 5, HUE.trunk); // its plug, pulled out and resting on top
-      R(g, -30, -98, 12, 10, 2, '#dfe9dd', 2.5);
-    }
-    if (o.face) face(g, 0, -70, t, o.face);
-  };
-  GEAR.mini.fit = [120, 40];
-  GEAR.helm.fit ??= [236, 40];
-
-  /* ---- the cables for games night: each quiet device has its own cable into the small switch, and one cable joins the two
-     switches. None of them cross ---- */
-  const CABLES = {
-    trunk: [outlet(2), [924, 50], [MINI[0] + MINI_SOCK.trunk, 50], [MINI[0] + MINI_SOCK.trunk, 176]],
-    tv: [
-      [MINI[0] + MINI_SOCK.tv, 205],
-      [MINI[0] + MINI_SOCK.tv, 240],
-      [230, 240],
-      [230, 200],
-    ],
-    console: [
-      [MINI[0] + MINI_SOCK.console, 205],
-      [MINI[0] + MINI_SOCK.console, 250],
-      [650, 250],
-      [650, 200],
-    ],
-  };
+    name = (d) => DEV[d]?.name || NAMES[d];
 
   /* ---- Why a switch? Spool has the cargo ship's router on the bench, with three sockets for the ship's own devices ---- */
   const ARMFUL = ['tv', 'console', 'laptop', 'fridge', 'helm', 'scanner'],
@@ -209,10 +157,10 @@
   const PORTS = [
       ['fridge', 'Smart fridge', 'fridge'],
       ['helm', 'Helm', 'helm'],
-      ['trunk', 'Small switch, rec deck', 'mini'],
+      ['tv', 'Wall screen, rec deck', 'tv'],
       ['ap', 'Cargo bay', 'ap'],
     ],
-    FOR = { tv: 'trunk', console: 'trunk', fridge: 'fridge', helm: 'helm', bot: 'ap', pip: 'ap' },
+    FOR = { tv: 'tv', console: 'ap', fridge: 'fridge', helm: 'helm', bot: 'ap', pip: 'ap' }, // the console and Pip are on the Wi-Fi
     WHO = { bot: 'a killbot', pip: 'Pip', helm: 'the helm' };
   function sorter() {
     const q = mix(['tv', 'fridge', 'bot', 'console', 'helm', 'tv', 'pip', 'fridge']);
@@ -237,10 +185,10 @@
           if (p === want) {
             run++;
             hit = p;
-            if (p === 'trunk' && broken()) {
+            if (p === 'tv' && broken()) {
               cls = 'clash';
               tone(160, 0.25, 0, 'sine', 0.12);
-              say_ = 'Sent to the small switch. Nothing came back.';
+              say_ = 'Sent down the wall screen’s cable. Nothing came back.';
             } else {
               cls = 'hit';
               tone(420 + run * 60, 0.09, 0, 'square', 0.05);
@@ -269,76 +217,22 @@
     paint();
   }
 
-  /* ---- a quiet device, and what the two share ---- */
-  function quiet(d) {
-    const dead = !linked(d);
-    learn('d:' + d);
-    show(
-      `${head(cap(name(d)))}<dl class="facts">${fact('Status', dead ? 'On, but nothing gets through' : 'Working')}${fact('Joined by', 'Cable, to the small switch')}${fact('Room', 'Rec deck')}</dl><p class="tip">${
-        d === 'console'
-          ? 'It used the Wi-Fi until today. Spool gave it a cable for games night.'
-          : 'The big screen for games night.'
-      } ${dead ? 'Stand close, and its cable lights up. Where does it go?' : ''}</p>${SAVED('d:' + d)}${more(d === 'console' && 'A cable is steadier than Wi-Fi, and in a game that matters.')}<div class="row">${seen() === 2 && !S.tasks.share ? btn('share', 'What do they share?', 1) : ''}${btn('ok', 'Close<kbd>E</kbd>', !(seen() === 2 && !S.tasks.share))}${READ()}</div>`,
-    );
-    devIcon($('#pic'), d, undefined, dead);
-    $('#ok').onclick = shut;
-    if ($('#share')) $('#share').onclick = share;
-  }
-  const ANSWERS = [
-    ['room', 'The same room'],
-    ['switch', 'The same switch'],
-    ['router', 'The same router'],
-    ['cable', 'The same kind of cable'],
-  ];
-  function share() {
-    sprung();
-    show(
-      `<h2 style="padding-right:54px">What do they share?</h2><p class="big">The wall screen and the games console went quiet together. What do both have?</p><div class="picks">${ANSWERS.map(([k, s]) => `<button data-a="${k}">${s}</button>`).join('')}</div><p class="tip" id="log" aria-live="polite">It has to be true of both, and of nothing that still works.</p><div class="row">${btn('ok', 'Close')}${READ()}</div>`,
-    );
-    $('#ok').onclick = shut;
-    panel.querySelectorAll('[data-a]').forEach(
-      (b) =>
-        (b.onclick = () => {
-          const a = b.dataset.a,
-            log = $('#log');
-          log.classList.toggle('bad', a !== 'switch');
-          log.classList.toggle('ok', a === 'switch');
-          if (a !== 'switch') sfx.no();
-          log.textContent = {
-            room: 'Pip is in the rec deck too, on the Wi-Fi, and Pip is fine. So it is not the room.',
-            router: 'Everything uses the router. The smart fridge and the helm do too, and they work.',
-            cable: 'The smart fridge has the same kind of cable, and it works.',
-            switch: 'Yes! Both plug into the small switch, and nothing else on this deck does.',
-          }[a];
-          if (a === 'switch') {
-            taskDone('share');
-            $('#ok').classList.add('go');
-            $('#ok').focus({ preventScroll: true });
-          }
-        }),
-    );
-    keysFor();
-    choices('[data-a], #ok');
-  }
-  /* the proof: what they share, and what the small switch looks like. Once both are known, Pip saves it as one */
+  /* ---- the wall screen: its cable has come out, so its link light is off ---- */
   const proof = () => {
-    if (S.tasks.share && S.seen.mini) learn('proof');
+    if (S.tasks.plates && S.seen.tv) learn('proof'); // the switch test, and the light on the screen's own cable
   };
-  function mini() {
-    learn('mini');
+  function screen() {
+    const dead = !linked('tv');
+    learn('d:tv');
     proof();
     show(
-      `${head('Small switch')}<dl class="facts">${fact('Power', power() && broken() ? 'Off' : 'On')}${fact('Cables in', 'Three: two devices, and one from the main switch')}${fact(
-        'Link lights',
-        !broken() ? 'All on' : power() ? 'None' : 'Off on the cable from the main switch',
-      )}</dl><p class="tip">${
-        broken()
-          ? 'Spool put this here for games night, so the rec deck would have more sockets.' +
-            (S.tasks.share ? '' : ' What do the quiet devices have to do with it?')
-          : 'All lights on. The rec deck is back.'
-      }</p>${SAVED('mini')}${OK()}`,
+      `${head('Wall screen')}<dl class="facts">${fact('Status', dead ? 'On, but nothing gets through' : 'Working')}${fact('Joined by', 'Cable, to the main switch')}${fact('Link light', dead ? 'Off' : 'On')}${fact('Room', 'Rec deck')}</dl><p class="tip">${
+        dead
+          ? 'The big screen for games night. Stand close, and its cable lights up. Follow it.'
+          : 'The big screen for games night. It is back.'
+      }</p>${SAVED('d:tv')}${OK()}`,
     );
-    gearPic('mini', 0.95, 30);
+    devIcon($('#pic'), 'tv', undefined, dead);
     $('#ok').onclick = shut;
   }
 
@@ -381,7 +275,7 @@
     });
     $('#ok').onclick = () => {
       canClose = true;
-      finish('mini');
+      finish('tv');
     };
     keysFor('#ok');
   }
@@ -389,86 +283,71 @@
   MISSIONS.sorting = {
     name: 'The Sorting Room',
     line: 'So many cables, so few sockets.',
-    words: ['switch', 'hub'],
-    notYet: () => [!S.tasks.plates && 'hub'], // the hub in engineering waits until the player has been the switch
+    words: ['switch'],
     remind: ['network', 'cable', 'light', 'router', 'wifi'],
     state() {
-      const first = !record(me(), 'sorting').plays, // everybody starts with the same one
-        fault = first ? 'power' : pick(['power', 'link']);
+      const first = !record(me(), 'sorting').plays; // everybody starts with the same one
       return {
         x: 1165,
         y: 1455, // just through the door from the shuttle
         dir: -1,
-        c: { ...healthy(), fault, loud: first ? 'console' : pick(['console', 'tv']), culprit: 'mini' },
-        off: { ...Object.fromEntries(QUIET.map((d) => [d, 1])), [fault === 'power' ? 'mini' : 'trunk']: 1 },
-        tasks: { why: false, plates: false, share: false },
+        c: { ...healthy(), loud: first ? 'console' : pick(['console', 'fridge']), culprit: 'tv' },
+        off: { tv: 1 },
+        tasks: { why: false, plates: false },
       };
     },
-    cables: () => CABLES,
-    via: () => ({ tv: 'trunk', console: 'trunk' }),
-    things: () => ({
-      mini: { name: 'small switch', x: MINI[0], y: MINI[1], hw: 42, kind: 'spot', solid: true },
-    }),
     places: { latch: [690, 345], spool: [800, -40] },
     open() {
       opening({
         speaker: 'juno',
         say: `Welcome to the Star Cruiser, ${esc(me().name)}. It is games night.`,
         name: 'Welcome aboard',
-        problem: 'The whole rec deck just went quiet. Every other room is fine.',
-        mission: 'Help Spool first, then find out what the quiet things share. Bring me one piece of proof.',
+        problem: 'The wall screen on the rec deck just went blank. Everything else is fine.',
+        mission: 'Help Spool first, then be the main switch. Bring me one piece of proof.',
         ok: 'Let’s go',
       });
     },
     todo: () => [
       [S.tasks.why, 'Help Spool in the server bay'],
       [S.tasks.plates, 'Be the main switch in the server bay'],
-      [seen() === 2, `Look at the quiet devices on the rec deck (${seen()} of 2)`],
-      [S.tasks.share, 'Find out what the quiet devices share'],
-      [!!S.seen.mini, 'Look at the small switch on the rec deck'],
+      [!!S.seen.tv, 'Look at the wall screen on the rec deck'],
       [S.fixed, 'Prove it to Juno at the ops table'],
     ],
     mark: (id) =>
-      id === 'spool'
-        ? !S.tasks.why
-        : id === 'plates'
-          ? !S.tasks.plates
-          : QUIET.includes(id) || id === 'mini'
-            ? !S.seen[id]
-            : false,
-    label: (id) => ({ plates: 'Main switch', mini: 'Small switch' })[id],
+      id === 'spool' ? !S.tasks.why : id === 'plates' ? !S.tasks.plates : id === 'tv' ? !S.seen.tv : false,
+    label: (id) => ({ plates: 'Main switch' })[id],
     action: (id) =>
       ({
-        mini: 'Look at the small switch',
         plates: S.tasks.plates ? 'Use the main switch' : 'Be the main switch',
         spool: !S.tasks.why ? 'Help Spool' : undefined,
-      })[id] || (QUIET.includes(id) ? 'Look at it' : undefined),
+        tv: 'Look at it',
+      })[id],
     use(id) {
       if (id === 'spool' && !S.tasks.why) why();
       else if (id === 'plates') {
         if (S.tasks.plates) swInfo(`<p>${clueText('plates')}</p>`);
         else sorter();
-      } else if (QUIET.includes(id)) quiet(id);
-      else if (id === 'mini') mini();
+      } else if (id === 'tv') screen();
       else {
         if (id === 'latch') learn('loud');
+        if (id === 'console') learn('d:console'); // and its usual panel opens
         if (id === 'ledger' && S.again) learn('router');
         return false;
       }
       return true;
     },
-    taskDone: (k) => k === 'share' && proof(),
+    taskDone: (k) => k === 'plates' && proof(),
     crew: () => {
       const n = me().name;
       return {
-        juno: `Welcome aboard, ${n}. The rec deck went quiet. Find out why, then bring me one piece of proof.`,
+        juno: `Welcome aboard, ${n}. The wall screen on the rec deck went blank. Find out why, then bring me one piece of proof.`,
         ledger: S.again
-          ? `${n}, back on my list. Two quiet devices. And for the record: both use the router.`
+          ? `${n}, back on my list. One blank screen. And for the record: the router is fine. Everything gets out through it.`
           : `${n}. One new crew member. You are now officially on my list.`,
-        latch: `New face. I have my eye on you. And on the ${name(S.c.loud)}. It was the loudest thing in here.`,
+        latch: `New face. I have my eye on you. And on the ${name(S.c.loud)}. It was the loudest thing tonight.`,
         beacon: 'You made it! Everything on the bridge still works.',
-        crumb: 'I did not touch the rec deck. I was nowhere near it.',
-        spool: 'Every cable on this ship goes to the main switch. Well, nearly every one.',
+        crumb: 'I did not touch the wall screen. I was nowhere near it.',
+        spool: 'Every cable on this ship has its own socket on the main switch. Well, nearly every one.',
         core: `Welcome aboard, ${n}. I am Vega, the ship’s AI. Ask me anything. Except about the airlock.`,
       };
     },
@@ -476,74 +355,68 @@
       id === 'core'
         ? {
             status: broken()
-              ? 'The rec deck has gone quiet: the wall screen and the games console. Every other room is healthy.'
-              : 'All systems healthy. The rec deck is back.',
+              ? 'The wall screen on the rec deck has gone blank. Every other device is healthy.'
+              : 'All systems healthy. The wall screen is back.',
           }
         : {},
     clue(id) {
-      const lights = power() ? 'and it has no lights' : 'and the cable from it to the main switch has no link light';
       return {
         plates:
-          'Main switch: every message for the rec deck goes down one cable, to the small switch. Everything else gets through.',
-        share: 'The two quiet devices both plug into the small switch, and nothing that works does.',
-        mini: power()
-          ? 'Small switch: no lights at all.'
-          : 'Small switch: no link light on the cable from the main switch.',
-        proof: `Both quiet devices plug into the small switch, ${lights}.`,
-        loud: `Latch: the ${name(S.c.loud)} was the loudest thing on the rec deck.`,
-        router: 'Ledger: both quiet devices use the router.',
-        'd:tv': 'Wall screen: on, but nothing gets through.',
-        'd:console': 'Games console: on, but nothing gets through.',
+          'Main switch: every message got through except the one for the wall screen. Nothing came back down its cable.',
+        proof:
+          'Main switch: only the message for the wall screen got nothing back. And the link light on the wall screen’s cable is off.',
+        'd:tv': 'Wall screen: on, but the link light on its cable is off.',
+        'd:console': 'Games console: working. It is on the Wi-Fi, so it has no cable to lose.',
+        loud: `Latch: the ${name(S.c.loud)} was the loudest thing tonight.`,
+        router: 'Ledger: the router is fine. Everything else gets out through it.',
       }[id];
     },
     hints: () =>
-      S.tasks.share && !S.seen.mini
-        ? ['Go and look at the small switch on the rec deck.', 'Look at its lights. Are any on?']
+      S.tasks.plates && !S.seen.tv
+        ? ['Go and look at the wall screen on the rec deck.', 'Look at its link light. Is it on?']
         : [
-            'Two things went quiet at once. What do both share?',
-            'Stand close to each quiet device. Its cable lights up. Where does it go?',
+            'Be the main switch. Which message gets no answer?',
+            'Stand close to the wall screen. Its cable lights up. Where does it go?',
           ],
     debrief: {
       clues: 1,
       more: () =>
-        power()
-          ? 'No power, no sorting. The two devices behind it were cut off together, and nothing else was.'
-          : 'The small switch kept its two devices, but they could not reach the rest of the ship.',
-      ask: 'What silenced the rec deck?',
+        'That is why every device gets its own cable. When one cable comes out, only the device on it goes quiet, and the others are not touched.',
+      ask: 'What blanked the wall screen?',
       names: NAMES,
-      suspects: () => [S.c.loud, 'plates', 'mini'],
+      suspects: () => [S.c.loud, 'plates', 'tv'],
       need: () =>
         [
           !S.tasks.why && 'help Spool in the server bay',
           !S.tasks.plates && 'be the main switch in the server bay',
-          !S.clues.includes('proof') && 'find out what the quiet devices share, and look at the small switch',
+          !S.clues.includes('proof') && 'look at the wall screen on the rec deck',
         ].filter(Boolean),
-      problem: () => 'The wall screen and the games console both went quiet at once.',
+      problem: () => 'The wall screen on the rec deck went blank. Everything else still works.',
       alibi: (d) =>
         d === 'plates'
           ? 'Look at my lights. The fridge, the helm and the cargo bay all get their messages through me.'
-          : `I was loud, I admit it. But the ${d === 'tv' ? 'games console' : 'wall screen'} went quiet too, and I never touched it.`,
+          : d === 'console'
+            ? 'I am loud, I admit it. But I am on the Wi-Fi and I am working. The game is on.'
+            : 'I hum, I admit it. But my cable has its light on, and my messages get through.',
       weak([id]) {
         if (id === 'proof') return '';
-        if (id === 'share' || id === 'plates')
-          return 'That is where their messages go. Is the small switch working? Go and look at it.';
-        if (id === 'mini')
-          return 'No lights. But is that why the rec deck went quiet? Find what the quiet devices share.';
-        if (id === 'router') return 'So does everything that still works. That rules the router out, not in.';
-        if (id === 'loud') return 'Loud is not the same as broken. Show me what the quiet devices share.';
-        return 'That says it is quiet. It does not say why. Show me what the quiet devices share.';
+        if (id === 'plates') return 'The screen got nothing back. But why? Go and look at the wall screen.';
+        if (id === 'd:tv')
+          return 'Its light is off. But is the switch to blame? Be the main switch and see who gets through.';
+        if (id === 'd:console') return 'The console works. That does not say what is wrong with the wall screen.';
+        if (id === 'router') return 'Everything that still works uses it. That rules the router out, not in.';
+        if (id === 'loud') return 'Loud is not the same as broken. Show me what is wrong with the wall screen.';
+        return 'That says it is quiet. It does not say why. Show me what the main switch and the wall screen say.';
       },
       solved: () =>
-        power()
-          ? 'The small switch’s power lead came out. With no power it cannot pass anything on, so everything plugged into it went quiet.'
-          : 'The cable between the two switches came out. The small switch was on, but nothing could get to it.',
+        'The wall screen’s cable had come out. A switch sends each message down the one cable meant for it, so only the wall screen went quiet.',
       fix() {
         sprung();
         show(
-          `${head('Fix it')}<p class="tip">${power() ? 'The power lead is lying on the floor.' : 'The cable from the main switch is lying on top of the small switch.'}</p><div class="row">${btn('plug', power() ? 'Plug the power lead back in' : 'Plug the cable back in', 1)}${READ()}</div>`,
+          `${head('Fix it')}<p class="tip">The wall screen’s cable has come out of the main switch.</p><div class="row">${btn('plug', 'Plug the cable back in', 1)}${READ()}</div>`,
           { close: false },
         );
-        gearPic('mini', 0.95, 30);
+        devIcon($('#pic'), 'tv', undefined, true);
         keysFor('#plug');
         $('#plug').onclick = () => {
           cured();
@@ -552,18 +425,18 @@
           sfx.up();
           setTimeout(reveal, 600); // the lights come on first
           $('#plug').disabled = true;
-          gearPic('mini', 0.95, 30);
-          panel.querySelector('.tip').textContent = 'All four link lights are on.';
+          devIcon($('#pic'), 'tv', undefined, false);
+          panel.querySelector('.tip').textContent = 'The link light is on. The wall screen is back.';
         };
       },
     },
     card: () => ({
       badge: 'Rec deck sorted',
       learned:
-        'A <b>switch</b> sends each message down the one cable that leads to whoever it is for. An old <b>hub</b> copied every message to every cable. And when two things break at once, ask what they share.',
+        'A <b>switch</b> sends each message down the one cable that leads to whoever it is for. So when one cable comes out, only the device on it goes quiet.',
       own: 'A real switch goes by a name each device is given in the factory, not the name we call it.',
       more: [
-        'When several things fail together, look for what they share that nothing working does.',
+        'Every device has its own cable and its own socket on the switch. That is why you can follow one cable by eye and find what is wrong.',
         'That name from the factory comes in a later mission. And you can add a switch at home too, when the box runs out of sockets.',
       ],
       home: 'With a parent, look at the sockets on the back of your internet box. How many are there for your own devices? How many are in use? Look, but do not unplug.',

@@ -293,7 +293,7 @@
   MISSIONS.noisy = {
     name: 'Noisy Neighbours',
     line: 'The killbots keep freezing. Why?',
-    words: ['interference', 'access point'],
+    words: ['interference', 'access point', 'hub'],
     remind: ['wifi', 'signal', 'switch', 'router'],
     state() {
       const first = !record(me(), 'noisy').plays; // everybody starts with the same one

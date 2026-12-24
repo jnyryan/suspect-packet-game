@@ -57,7 +57,7 @@ The Star Cruiser is a patrol ship. It is never called a battleship, and it has n
 | 3 | Plug It In | Find a fault by swapping one part at a time | The cargo computer is cut off | A broken cable that looks fine |
 | 4 | Autopilot Offline | A setting can be wrong when every part is fine | The ship will not fly itself | The autopilot is listening to the wrong Wi-Fi |
 | | **Star Cruiser** | | | |
-| 1 | The Sorting Room | Why a big network needs a switch. Ask what the broken things share | The rec deck goes quiet all at once | A small switch with no power |
+| 1 | The Sorting Room | What a switch does: one cable for each device, and each message goes down only its own | The wall screen on the rec deck goes blank | The wall screen's cable |
 | 2 | Noisy Neighbours | Other things can drown out Wi-Fi | The killbots freeze when somebody makes popcorn | The microwave |
 | 3 | Nobody Asked | A firewall guards the door between two networks. It cannot remove what is already inside | One message goes out and two come back | The firewall is set to let everything in |
 | 4 | House Numbers | Every device has a number, and you can call it | The star map goes to the wrong screen | Two swapped lines in the label list |
@@ -185,7 +185,7 @@ Every mission opens on the same card, made by `opening()` in 52-panels.js: the s
 | No Strings | The killbots have no cables. | Get a tablet and check that all five killbots are awake. |
 | Plug It In | The broken thing says “Not connected”, and one part is broken. | Look at all three parts, then try them on my test bench. |
 | Autopilot Offline | The cargo ship will not fly itself. | Press Go at the helm, then find out why it does not fly. |
-| The Sorting Room | The whole rec deck just went quiet. Every other room is fine. | Help Spool first, then find out what the quiet things share. Bring me one piece of proof. |
+| The Sorting Room | The wall screen on the rec deck just went blank. Everything else is fine. | Help Spool first, then be the main switch. Bring me one piece of proof. |
 | Noisy Neighbours | The killbots keep freezing. | Test the Wi-Fi, then bring Juno one piece of proof. |
 | Nobody Asked | Spool has it, and Spool is far away on the shuttle. | Send Spool a message and ask for it. |
 | House Numbers | The star map keeps going to the wrong place. | Find out why, then bring Juno two pieces of proof. |
@@ -372,7 +372,7 @@ The big ship. It was laid out again after Lights Out was built, and [null-signal
 | What changes | Its name on the screen, and nothing before The Sorting Room happens here any more |
 | What runs the power | A small **power computer** beside the breaker in engineering. Lights Out makes it a thing to use. It turns the lights and the power on and off, so Null's virus can too. The breaker itself is worked by hand, so Null cannot reach it. See [the lights](#the-lights) |
 | The engine core | In engineering, at the back of the ship. It makes the light the engines use, has an address of its own (.8) like everything else, and is never a suspect |
-| The hub | An old one in engineering. The engine core and the power computer plug into it, and one cable joins it to the switch. It copies every message to both of them, and its panel says that a switch sends each one only where it is meant to go. It has its name once the player has been the main switch in The Sorting Room. No mission is about it |
+| The hub | An old one in engineering. The engine core and the power computer plug into it, and one cable joins it to the switch. It copies every message to both of them, and its panel says that a switch sends each one only where it is meant to go. It has its name from Noisy Neighbours on (it is one of that mission's words, and “What if it was a hub?” on the switch's panel waits for it too). The Sorting Room teaches one idea, the switch, and never says it. No mission is about it |
 | What it says on arrival | The welcome lines the crew had in Welcome Aboard fit The Sorting Room, when Patch first comes on board. They are under [The Sorting Room](#mission-7-the-sorting-room) |
 
 ## The menus
@@ -619,7 +619,7 @@ Nobody asks how the virus got on to the cargo ship, and nobody says.
 | hardware | The parts you can touch | Plug It In | 4 |
 | setting | Something you choose on a screen. You cannot see it by looking at the machine | Autopilot Offline | 7 |
 | switch | The sorting room. Sends each message down one cable only | The Sorting Room | 5 |
-| hub | An older box that copies every message to every cable | The Sorting Room | 5 |
+| hub | An older box that copies every message to every cable | Noisy Neighbours | 6 |
 | interference (noise) | Other things making a racket on the same radio | Noisy Neighbours | 6 |
 | access point | A box whose only job is to join Wi-Fi to the cables | Noisy Neighbours | 3 |
 | 2.4 GHz and 5 GHz | Two sets of radio channels Wi-Fi can use | Noisy Neighbours, T | 6 |
@@ -1358,9 +1358,9 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 
 ## The Sorting Room
 
-**New:** why a big network needs a switch, what a switch does, and asking what the broken things share. **Place:** the rec deck and the server bay. **Crew:** Spool and Latch. Patch's first time on board the Star Cruiser.
+**New:** what a switch does: one cable for each device, and each message goes down only the cable meant for it. Nothing else. **Place:** the rec deck and the server bay. **Crew:** Spool and Latch. Patch's first time on board the Star Cruiser.
 
-- **Settled.** The games console has a cable for this mission, into the small switch, and so does the wall screen. Two devices are enough to ask what they share, and the rec deck keeps nothing else: the field laptop stays in the operations bay, and there is no gaming chair. Everywhere else on the ship the console is on the Wi-Fi, and the mission says why it is not now: “Spool gave it a cable for games night.” The small switch is tucked between the wall screen and the console, so that it is the only thing on the rec deck that is not always there.
+- **Settled.** One idea, one fault. The games console stays on the Wi-Fi, exactly as in Explore, and the rec deck keeps nothing but the wall screen, the console and the sofa. There is no small switch on the rec deck in this mission (there is one in the operations bay in Lights Out), and no hub (that comes in Noisy Neighbours) and no “what do the broken things share?” puzzle: with one broken device there is nothing to compare.
 - **On arrival.** The crew use the welcome lines Welcome Aboard had on the big ship, before it moved to the shuttle. Juno, if you try the captain's chair: “That is my chair.”
 
   | Who | What they say |
@@ -1374,20 +1374,20 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 
   In the game they are changed to fit games night: Patch comes across from the shuttle dock, and nobody sends anybody to a desk.
 - **Why a switch?** A short first puzzle, with Spool in the server bay. Spool has the cargo ship's router on the bench, with three LAN sockets, and a whole armful of cables to plug in. After three there is nowhere to put the next one. “A router only has a few sockets. So we use one of these.” The switch has a socket for everybody, and one cable from it goes to the router.
-- **Symptom.** It is games night, and the whole rec deck goes quiet at the same moment: the wall screen and the games console. Every other room is fine.
-- **Suspects.** The games console, the main switch in the server bay, the small switch on the rec deck.
-- **Culprit.** The small switch. Its power lead has come out.
-- **The clue that proves it.** “Both quiet devices plug into the small switch, and it has no lights.” Pip saves it once Patch has answered “What do they share?” and looked at the small switch.
+- **Symptom.** It is games night, and the wall screen on the rec deck goes blank. Everything else, the console included, is fine.
+- **Suspects.** The games console (Latch's pick, and on a replay maybe the smart fridge), the main switch in the server bay, the wall screen.
+- **Culprit.** The wall screen: its cable has come out of the main switch, so the link light on it is off. Fix: plug it back in.
+- **The clue that proves it.** “Main switch: only the message for the wall screen got nothing back. And the link light on the wall screen's cable is off.” Pip saves it once Patch has been the main switch and looked at the wall screen. Alone, each is weaker: the switch test says the screen is silent but not why, and the light says nothing about whether the switch is to blame. Looking at the console saves “working, on the Wi-Fi”, which is a clue against it, not proof.
 - **Before the debrief.** Juno wants Spool's puzzle and the sorting done too, as well as the proof.
-- **False lead.** Latch blames the console, because it was the loudest. When it is played again, Ledger points out that both devices use the router. So does everything that still works, and that rules it out.
-- **Main puzzle.** First, be the main switch: sort messages down the right cable by the name on the front. This is the existing game in `61-switch.js` with names instead of numbers. Messages for the rec deck come back with nothing, which is the first hint. Then “What do they share?”, a button in the panel of any quiet device: pick from same room, same switch, same router, same kind of cable. The answer has to be shared by every broken device and by no working one. “Same room” is the trap: Pip is in that room too, on the Wi-Fi, and Pip is fine.
-- **Tool.** Following cables by eye. “What if it was a hub?” moves here as an optional extra, with its text reworded to avoid addresses.
+- **False lead.** Latch blames the console, because it was the loudest. It is on the Wi-Fi, so the cable has nothing to do with it. When it is played again, Latch may blame the smart fridge, and Ledger points out that the router is fine, as it is for everything else.
+- **Main puzzle.** Be the main switch: sort messages down the right cable by the name on the front (the game in `61-switch.js`, with names instead of numbers). The console and Pip are on the Wi-Fi, so their messages go to the cargo bay and out by radio. The message for the wall screen comes back with nothing, which is the hint. Then look at the wall screen: its link light is off.
+- **Tool.** Following the cable by eye: stand by the wall screen and its cable lights up.
 - **The reveal.** After the fix and before the win card, Spool opens up the gateway from the shuttle: a modem, a router and the radio for the Wi-Fi, all in one case. And behind the sockets marked LAN is a small switch. “You have had one of these all along.”
   - What it says: “See the sockets marked LAN? Behind them is a little **switch**.”
   - Tell me more: “That is how two computers on the shuttle could swap messages. The Star Cruiser needs a bigger switch, so it has a box of its own.”
 - **Own up.** A real switch goes by a name each device is given in the factory, not the name we call it. Under Tell me more: that name comes in a later mission, and you add a switch at home too, when the box runs out of sockets.
-- **To build.** As drawn, every device runs to one switch, so no fault could silence a single room. For this mission only, Spool has put a small second switch on the rec deck for games night. Each device still has its own cable into it, so the rule about shared lines holds. The one cable between the two switches is how real networks do it. The reveal needs a drawing of a home box, open and from the back.
-- **On replay.** Whether the fault is its power or the cable between the switches, and whether Latch blames the console or the wall screen. The small switch stays on the rec deck: no other room has two devices to share one.
+- **To build.** Nothing new on the ship. The reveal needs a drawing of a home box, open and from the back.
+- **On replay.** Only who Latch blames, the console or the smart fridge, and Ledger's extra line about the router.
 - **Field mission.** With a parent, look at the sockets on the back of your internet box. How many are there for your own devices? How many are in use? Look, but do not unplug.
 
 <a id="mission-8-noisy-neighbours"></a>
@@ -1407,6 +1407,7 @@ Each of these has a debrief at the ops table with Juno, as Stolen Address does. 
 - **A planted clue.** Beacon mentions that the Wi-Fi password was changed to something easy for the visitors. Nobody comments. See Stowaway.
 - **Own up.** A microwave leaks a tiny bit of radio. It is safe for people, but loud to Wi-Fi. Under Tell me more: microwave ovens and a lot of Wi-Fi share the same radio channels, around 2.4 GHz. Most Wi-Fi can also use 5 GHz, well away from the microwave, and at home that is often the easiest fix.
 - **On replay.** The noisy thing is the microwave or an old cordless baby monitor, which Crumb uses to listen to killbot 5 snoring. It stays in the mess, so the best spot is always the cargo bay wall.
+- **The hub.** The word `hub` is taught here, as a side word, not part of the lesson: the old box in engineering has its name from this mission on, and its panel and “What if it was a hub?” on the switch's panel (see The Sorting Room) work from here. Nothing in the mission is about it.
 - **Field mission.** With a parent, look at where your internet box lives. Is it in the open, or behind a TV or inside a cupboard? Is the microwave close by?
 
 <a id="mission-9-nobody-asked"></a>
